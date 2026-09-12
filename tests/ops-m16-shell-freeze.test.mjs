@@ -10,11 +10,11 @@ test("SITE-IA mentions M16 / shell freeze / Live now / Coming next", async () =>
     "utf8",
   );
 
-  assert.match(ia, /Ops Web M16|M16 shell freeze/i);
-  assert.match(ia, /shell freeze/i);
+  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17/i);
+  assert.match(ia, /shell freeze|M16→M17|stock-request/i);
   assert.match(ia, /Live now/);
   assert.match(ia, /Coming next/);
-  assert.match(ia, /no new product pages/i);
+  assert.match(ia, /no new product pages|exactly one new dealer first-path/i);
   assert.match(ia, /engines stay on VPS/i);
 
   // Frozen inventory covers public / consumer / dealer / owner shells
@@ -52,6 +52,7 @@ test("smoke script exists and lists key routes", async () => {
     "/dealer",
     "/dealer/tiers",
     "/dealer/group-buy",
+    "/dealer/requests",
     "/dealer-map/claim",
     "/operations",
     "/auth/sign-in",
