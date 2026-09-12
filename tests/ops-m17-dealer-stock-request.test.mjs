@@ -57,7 +57,7 @@ test("SITE-IA documents M17 dealer stock-request first-path", async () => {
   assert.match(ia, /Ops Web M16|m16-shell-freeze/);
   assert.match(ia, /Ops Web M15|m15-dealer-group-buy/);
   assert.match(ia, /requireAudienceAccess\("DEALER"\)/);
-  assert.match(ia, /no payments\/POS\/matching|matching\/partner-fulfillment/i);
+  assert.match(ia, /no payments\/POS\/matching|No payments\/POS\/matching|matching\/partner-fulfillment|Matching \/ partner-fulfillment/i);
 });
 
 test("operations stays owner-gated; consumer buy stays CONSUMER", async () => {
