@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M21).
+ * Anonymous staging smoke matrix (Ops Web M22 build freeze).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.
