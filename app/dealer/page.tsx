@@ -24,7 +24,7 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Network entry for dealers—open the directory, claim an unjoined location, and track claim status beside the existing green joined / grey claimable map."
+      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, and track claim status beside the existing green joined / grey claimable map."
       cards={[
         {
           label: "Network",
@@ -46,6 +46,13 @@ export default async function DealerPortalShellPage() {
           body: "Browse search, Nevada pilot pins, and participation legend without inventing a second map system.",
           href: "/dealer-map",
           cta: "Browse directory",
+        },
+        {
+          label: "Tiers",
+          title: "Participation ladder",
+          body: "Read-only overview of Verified → Buying Group → Connected → Performance → Strategic unlocks. Default entry label is Verified (no stored dealer tier field yet).",
+          href: "/dealer/tiers",
+          cta: "Open dealer tiers",
         },
       ]}
     />
