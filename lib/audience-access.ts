@@ -104,3 +104,56 @@ export async function completeAudienceJoin(input: {
     membership,
   };
 }
+
+/**
+ * API gate for dealer profile claims: Google identity (or owner OAI soak)
+ * plus owner privilege OR active DEALER purchasing membership.
+ * Does not redirect — returns 401/403 ReviewHttpError for route handlers.
+ */
+export type DealerClaimActor = {
+  identity: GoogleIdentity;
+  owner: OwnerUser | null;
+  member: ActiveMember;
+  accessVia: "owner" | "membership";
+};
+
+export async function requireDealerClaimActor(): Promise<DealerClaimActor> {
+  const googleIdentity = await getGoogleIdentity();
+  const owner = await getOwnerUser();
+  // OAI soak: owners may still arrive via oai-* headers without a Google cookie.
+  const identity = googleIdentity ?? owner;
+  if (!identity?.email) {
+    throw new ReviewHttpError(
+      401,
+      "AUTHENTICATION_REQUIRED",
+      "Sign in before claiming a profile.",
+    );
+  }
+
+  const member = await requireActiveMember(identity);
+
+  if (owner) {
+    return {
+      identity,
+      owner,
+      member,
+      accessVia: "owner",
+    };
+  }
+
+  const membership = await findActiveAudienceMembership(member.id, "DEALER");
+  if (!membership) {
+    throw new ReviewHttpError(
+      403,
+      "DEALER_MEMBERSHIP_REQUIRED",
+      "A dealer membership is required to claim a profile.",
+    );
+  }
+
+  return {
+    identity,
+    owner: null,
+    member,
+    accessVia: "membership",
+  };
+}

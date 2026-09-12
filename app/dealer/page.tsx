@@ -24,22 +24,28 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Placeholder shell for dealer operations—demand intake, claim status, map presence, and fulfillment handoffs will land here."
+      lede="Network entry for dealers—open the directory, claim an unjoined location, and track claim status beside the existing green joined / grey claimable map."
       cards={[
         {
-          label: "Demand",
-          title: "Incoming interest",
-          body: "Community-buy and consumer demand routed to your shop will appear here.",
+          label: "Network",
+          title: "Map teaser",
+          body: "Green markers are joined AmmoSync locations. Grey markers are unjoined and claimable from the directory detail pane.",
+          href: "/dealer-map",
+          cta: "Open dealer map",
         },
         {
-          label: "Presence",
-          title: "Map & claim",
-          body: "Directory listing, claim review, and profile completeness live beside the public map.",
+          label: "Claim",
+          title: "Claim & status",
+          body: "Select an unjoined listing on the map to open /dealer-map/claim. DEALER members and owners can submit or re-check claim status there.",
+          href: "/dealer-map/claim",
+          cta: "Open claim path",
         },
         {
-          label: "Fulfillment",
-          title: "Handoffs",
-          body: "FFL delivery and vault release steps will share this dealer chrome.",
+          label: "Directory",
+          title: "Full map",
+          body: "Browse search, Nevada pilot pins, and participation legend without inventing a second map system.",
+          href: "/dealer-map",
+          cta: "Browse directory",
         },
       ]}
     />

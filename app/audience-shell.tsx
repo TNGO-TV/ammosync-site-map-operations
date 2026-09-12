@@ -4,6 +4,14 @@ import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import type { GoogleIdentity } from "@/lib/owner-user";
 import styles from "./audience-shell.module.css";
 
+export type AudienceShellCard = {
+  label: string;
+  title: string;
+  body: string;
+  href?: string;
+  cta?: string;
+};
+
 export type AudienceShellProps = {
   audience: "consumer" | "dealer";
   user: GoogleIdentity;
@@ -11,7 +19,7 @@ export type AudienceShellProps = {
   membershipLabel?: string | null;
   title: string;
   lede: string;
-  cards: Array<{ label: string; title: string; body: string }>;
+  cards: AudienceShellCard[];
   children?: ReactNode;
 };
 
@@ -68,6 +76,11 @@ export function AudienceShell({
               <small>{card.label}</small>
               <strong>{card.title}</strong>
               <p>{card.body}</p>
+              {card.href ? (
+                <Link href={card.href} className={styles.cardLink}>
+                  {card.cta || "Open"}
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>
