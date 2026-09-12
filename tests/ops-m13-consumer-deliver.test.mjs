@@ -27,13 +27,13 @@ test("consumer deliver page exists, gates CONSUMER, is real first-path not stub"
   assert.doesNotMatch(page, /drizzle|ALTER TABLE|wrangler\.jsonc/i);
 });
 
-test("remaining offer stub is store only; buy, group-buy, trade, buyback, and deliver may be real", async () => {
-  const stubSlugs = ["store"];
-  for (const slug of stubSlugs) {
+test("no remaining offer stubs; store is first-path like buy, group-buy, trade, buyback, and deliver", async () => {
+  const slugs = ["buy", "group-buy", "trade", "buyback", "deliver", "store"];
+  for (const slug of slugs) {
     const page = await readFile(new URL(`app/app/${slug}/page.tsx`, root), "utf8");
     assert.match(page, /requireAudienceAccess\("CONSUMER"/);
-    assert.match(page, /Stub|workflow wires later/i);
     assert.match(page, /href: "\/app"/);
+    assert.doesNotMatch(page, /Stub — workflow wires later/i);
   }
 });
 
@@ -46,7 +46,7 @@ test("consumer home still frames DELIVER and links six offers", async () => {
   assert.match(home, /href: "\/app\/trade"/);
   assert.match(home, /href: "\/app\/buyback"/);
   assert.match(home, /href: "\/app\/store"/);
-  assert.match(home, /Buyback, and Deliver are first-path|Deliver are first-path/i);
+  assert.match(home, /Deliver, and Store are first-path|first-path orientation pages/i);
 });
 
 test("SITE-IA documents M13 consumer deliver first-path", async () => {

@@ -77,7 +77,7 @@ export default async function ConsumerTradePage() {
         {
           label: "Nearby",
           title: "Store",
-          body: "Keep sealed inventory in verified vault positions with intact lot identity. Still a stub path.",
+          body: "Keep sealed inventory in verified vault positions with intact lot identity. Store is also a first-path orientation page.",
           href: "/app/store",
           cta: "Open Store",
         },

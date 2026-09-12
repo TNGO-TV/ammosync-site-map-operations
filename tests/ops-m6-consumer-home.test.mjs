@@ -5,8 +5,8 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 const OFFER_SLUGS = ["buy", "trade", "group-buy", "buyback", "deliver", "store"];
-/** Remaining offer stub; buy (M9), group-buy (M10), trade (M11), buyback (M12), and deliver (M13) may be real first-paths. */
-const STUB_OFFER_SLUGS = ["store"];
+/** All six offers are first-paths after M14; no remaining offer stubs. */
+const STUB_OFFER_SLUGS = [];
 
 test("consumer home gates CONSUMER and exposes six offer hrefs", async () => {
   const page = await readFile(new URL("app/app/page.tsx", root), "utf8");
@@ -27,7 +27,7 @@ test("consumer home gates CONSUMER and exposes six offer hrefs", async () => {
   assert.match(page, /label: "STORE"/);
 });
 
-test("offer pages exist and gate CONSUMER with back link to /app; remaining stub stays stub", async () => {
+test("offer pages exist and gate CONSUMER with back link to /app; no remaining stubs", async () => {
   for (const slug of OFFER_SLUGS) {
     const rel = `app/app/${slug}/page.tsx`;
     await access(new URL(rel, root));
@@ -36,6 +36,7 @@ test("offer pages exist and gate CONSUMER with back link to /app; remaining stub
     assert.match(page, new RegExp(`requireAudienceAccess\\("CONSUMER", "/app/${slug}"\\)`));
     assert.match(page, /href: "\/app"/);
     assert.match(page, /AudienceShell/);
+    assert.doesNotMatch(page, /Stub — workflow wires later/i);
   }
 
   for (const slug of STUB_OFFER_SLUGS) {
