@@ -1,10 +1,20 @@
-import { getOwnerUser } from "@/lib/owner-user";
+import { requireDealerClaimActor } from "@/lib/audience-access";
 import { getD1 } from "@/db";
 import { addressKey } from "@/lib/dealer-map/contracts";
 import { mapBody, resolveMapLocation } from "@/lib/dealer-map/mutations";
+import { ReviewHttpError } from "@/lib/review-error";
 export async function POST(request: Request) {
-  const user = await getOwnerUser();
-  if (!user?.email) return Response.json({ message: "Sign in before claiming a profile." }, { status: 401 });
+  let actor;
+  try {
+    actor = await requireDealerClaimActor();
+  } catch (e) {
+    if (e instanceof ReviewHttpError) {
+      return Response.json({ message: e.message }, { status: e.status });
+    }
+    throw e;
+  }
+  const user = actor.identity;
+  if (!user.email) return Response.json({ message: "Sign in before claiming a profile." }, { status: 401 });
   try {
     const input = await mapBody(request);
     if (input.authorized !== true) throw new Error("Confirm that you are authorized to represent this location.");
@@ -22,8 +32,16 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = await getOwnerUser();
-  if (!user) return Response.json({message:"Sign in to view your claim."},{status:401});
+  let actor;
+  try {
+    actor = await requireDealerClaimActor();
+  } catch (e) {
+    if (e instanceof ReviewHttpError) {
+      return Response.json({ message: e.message }, { status: e.status });
+    }
+    throw e;
+  }
+  const user = actor.identity;
   const licenseId = new URL(request.url).searchParams.get("id") || "";
   if (!licenseId || licenseId.length > 180) return Response.json({message:"Select a location."},{status:400});
   try {
