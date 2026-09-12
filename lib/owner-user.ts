@@ -1,6 +1,5 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import {
@@ -22,7 +21,7 @@ import {
 export type OwnerAuthProvider = "google" | "oai-headers";
 
 /**
- * Verified Google identity (or OAI-shaped owner soak identity).
+ * Verified Google identity (or retired OAI-shaped identity when explicitly enabled).
  * Holding this does NOT imply owner privilege or audience membership.
  */
 export type GoogleIdentity = {
@@ -33,7 +32,7 @@ export type GoogleIdentity = {
   authProvider: OwnerAuthProvider;
 };
 
-/** Allowlisted owner (Google session or OAI fallback). */
+/** Allowlisted owner (Google session; OAI only if explicitly ENABLED). */
 export type OwnerUser = GoogleIdentity;
 
 export {
@@ -73,7 +72,8 @@ async function readGoogleSessionClaims(
 
 /**
  * Any verified Google identity session (cookie), without owner allowlist.
- * Does not include OAI header fallback — that remains owner-soak only.
+ * Does not include OAI header fallback — that remains owner-soak only when
+ * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is explicitly ENABLED.
  */
 export async function getGoogleIdentity(
   environment: Record<string, unknown> = getServerEnvironment(),
@@ -84,9 +84,9 @@ export async function getGoogleIdentity(
 }
 
 /**
- * Dual-read soak: prefer Google session cookie **and** owner allowlist; when
- * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is not DISABLED (default ENABLED), also
- * accept existing oai-authenticated-user-* headers from chatgpt-auth.
+ * Prefer Google session cookie **and** owner allowlist. ChatGPT / OAI
+ * dual-read is retired: only when AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is
+ * explicitly ENABLED, accept oai-authenticated-user-* request headers.
  */
 export async function getOwnerUserFromGoogleSession(
   environment: Record<string, unknown> = getServerEnvironment(),
@@ -97,22 +97,38 @@ export async function getOwnerUserFromGoogleSession(
   return identity;
 }
 
+/** Retired OAI header reader (no chatgpt-auth). Used only when explicitly ENABLED. */
+async function readOaiOwnerIdentityFromHeaders(): Promise<OwnerUser | null> {
+  const requestHeaders = await headers();
+  const userId = requestHeaders.get("oai-authenticated-user-id");
+  const email = requestHeaders.get("oai-authenticated-user-email");
+  if (!userId || !email) return null;
+  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
+  const encoding = requestHeaders.get("oai-authenticated-user-full-name-encoding");
+  let fullName: string | null = null;
+  if (encodedFullName && encoding === "percent-encoded-utf-8") {
+    try {
+      fullName = decodeURIComponent(encodedFullName);
+    } catch {
+      fullName = null;
+    }
+  }
+  return {
+    userId,
+    displayName: fullName ?? email,
+    email: email.trim().toLowerCase(),
+    fullName,
+    authProvider: "oai-headers",
+  };
+}
+
 export async function getOwnerUser(): Promise<OwnerUser | null> {
   const environment = getServerEnvironment();
   const googleUser = await getOwnerUserFromGoogleSession(environment);
   if (googleUser) return googleUser;
 
   if (!isOwnerAuthOaiFallbackEnabled(environment)) return null;
-
-  const oaiUser = await getChatGPTUser();
-  if (!oaiUser) return null;
-  return {
-    userId: oaiUser.userId,
-    displayName: oaiUser.displayName,
-    email: oaiUser.email.trim().toLowerCase(),
-    fullName: oaiUser.fullName,
-    authProvider: "oai-headers",
-  };
+  return readOaiOwnerIdentityFromHeaders();
 }
 
 export async function requireOwnerUser(returnTo: string): Promise<OwnerUser> {

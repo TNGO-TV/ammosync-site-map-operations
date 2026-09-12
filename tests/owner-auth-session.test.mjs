@@ -88,10 +88,9 @@ test("OAuth state HMAC and return_to safety", async () => {
   assert.equal(safeRelativeReturnPath("/signin-with-chatgpt"), "/signin-with-chatgpt");
 });
 
-test("dual-read email resolution prefers cookie and honors OAI fallback flag", async () => {
+test("email resolution prefers Google cookie; OAI fallback disabled unless ENABLED", async () => {
   const environment = {
     AUTH_SECRET: TEST_AUTH_SECRET,
-    AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "ENABLED",
   };
   const token = await signOwnerSessionToken(
     { sub: "sub", email: "zenas.capetown@gmail.com", name: "Z" },
@@ -111,16 +110,26 @@ test("dual-read email resolution prefers cookie and honors OAI fallback flag", a
   );
   assert.equal(withCookie, "zenas.capetown@gmail.com");
 
-  const oaiOnly = await resolveAuthenticatedEmailFromRequest(
+  // Unset / default: ChatGPT Sites + OAI dual-read retired — no live OAI path
+  assert.equal(isOwnerAuthOaiFallbackEnabled({}), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "DISABLED" }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "enabled" }), true);
+
+  const oaiOnlyDefault = await resolveAuthenticatedEmailFromRequest(
     new Request("https://ammosync.co.za/api/model", {
       headers: { "oai-authenticated-user-email": "zenas.capetown@gmail.com" },
     }),
     environment,
   );
-  assert.equal(oaiOnly, "zenas.capetown@gmail.com");
+  assert.equal(oaiOnlyDefault, null);
 
-  assert.equal(isOwnerAuthOaiFallbackEnabled({}), true);
-  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "DISABLED" }), false);
+  const oaiOnlyEnabled = await resolveAuthenticatedEmailFromRequest(
+    new Request("https://ammosync.co.za/api/model", {
+      headers: { "oai-authenticated-user-email": "zenas.capetown@gmail.com" },
+    }),
+    { ...environment, AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "ENABLED" },
+  );
+  assert.equal(oaiOnlyEnabled, "zenas.capetown@gmail.com");
 
   const disabled = await resolveAuthenticatedEmailFromRequest(
     new Request("https://ammosync.co.za/api/model", {

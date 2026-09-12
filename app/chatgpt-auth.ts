@@ -1,5 +1,11 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+
+/**
+ * ChatGPT Sites + OAI dual-read auth — RETIRED (Ops Web M36).
+ * Owner gates use Google OAuth via lib/owner-user.ts only.
+ * This module remains as a thin compatibility stub so accidental imports
+ * fail closed rather than reading oai-* headers as a live path.
+ */
 
 export type ChatGPTUser = {
   userId: string;
@@ -12,49 +18,21 @@ export type ReviewUser = ChatGPTUser & {
   accessMode: "AUTHENTICATED";
 };
 
-const USER_ID_HEADER = "oai-authenticated-user-id";
-const USER_EMAIL_HEADER = "oai-authenticated-user-email";
-const USER_FULL_NAME_HEADER = "oai-authenticated-user-full-name";
-const USER_FULL_NAME_ENCODING_HEADER =
-  "oai-authenticated-user-full-name-encoding";
-const PERCENT_ENCODED_UTF8 = "percent-encoded-utf-8";
-const SIGN_IN_PATH = "/signin-with-chatgpt";
-const SIGN_OUT_PATH = "/signout-with-chatgpt";
-const CALLBACK_PATH = "/callback";
 const OWNER_SIGN_IN_PATH = "/auth/sign-in";
 
-/** Raw Sites Dispatch oai headers only (dual-read fallback source for OwnerUser). */
+/** Always null — ChatGPT Sites dual-read retired. Prefer getOwnerUser(). */
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get(USER_ID_HEADER);
-  const email = requestHeaders.get(USER_EMAIL_HEADER);
-  if (!userId || !email) return null;
-
-  const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get(USER_FULL_NAME_ENCODING_HEADER) === PERCENT_ENCODED_UTF8
-      ? safeDecodeURIComponent(encodedFullName)
-      : null;
-
-  return {
-    userId,
-    displayName: fullName ?? email,
-    email,
-    fullName,
-  };
+  return null;
 }
 
-/** Prefer getOwnerUser(); this remains OAI-header-only for soak diagnostics. */
+/** Always null — retired soak diagnostic. Prefer getOwnerUser(). */
 export async function getReviewUser(): Promise<ReviewUser | null> {
-  const user = await getChatGPTUser();
-  if (!user) return null;
-  return { ...user, accessMode: "AUTHENTICATED" };
+  return null;
 }
 
 /**
- * Compatibility wrapper. Uses OwnerUser dual-read when available and redirects
- * to /auth/sign-in (not /signin-with-chatgpt). Prefer requireOwnerUser().
+ * Compatibility wrapper. Redirects to Google owner sign-in.
+ * Prefer requireOwnerUser() from lib/owner-user.ts.
  */
 export async function requireChatGPTUser(
   returnTo: string,
@@ -69,18 +47,19 @@ export async function requireChatGPTUser(
       fullName: user.fullName,
     };
   }
-  redirect(ownerSignInPath(returnTo));
+  redirect(ownerSignInPath(returnTo) || OWNER_SIGN_IN_PATH);
 }
 
-/** @deprecated Sites Dispatch path — retained for soak reference only. */
+/** @deprecated Sites Dispatch path — retained for path-safety tests only. */
 export function chatGPTSignInPath(returnTo: string): string {
   const safeReturnTo = safeRelativeReturnPath(returnTo);
-  return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
+  return `/signin-with-chatgpt?return_to=${encodeURIComponent(safeReturnTo)}`;
 }
 
+/** @deprecated Sites Dispatch path — retained for path-safety tests only. */
 export function chatGPTSignOutPath(returnTo = "/"): string {
   const safeReturnTo = safeRelativeReturnPath(returnTo);
-  return `${SIGN_OUT_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
+  return `/signout-with-chatgpt?return_to=${encodeURIComponent(safeReturnTo)}`;
 }
 
 function safeRelativeReturnPath(value: string): string {
@@ -93,25 +72,15 @@ function safeRelativeReturnPath(value: string): string {
     return "/";
   }
   if (url.origin !== "https://app.local") return "/";
-  if (isReservedAuthPath(url.pathname)) return "/";
+  if (
+    url.pathname === "/signin-with-chatgpt" ||
+    url.pathname === "/signout-with-chatgpt" ||
+    url.pathname === "/callback" ||
+    url.pathname === OWNER_SIGN_IN_PATH ||
+    url.pathname.startsWith("/auth/")
+  ) {
+    return "/";
+  }
 
   return `${url.pathname}${url.search}${url.hash}`;
-}
-
-function isReservedAuthPath(pathname: string): boolean {
-  return (
-    pathname === SIGN_IN_PATH ||
-    pathname === SIGN_OUT_PATH ||
-    pathname === CALLBACK_PATH ||
-    pathname === OWNER_SIGN_IN_PATH ||
-    pathname.startsWith("/auth/")
-  );
-}
-
-function safeDecodeURIComponent(value: string): string | null {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return null;
-  }
 }
