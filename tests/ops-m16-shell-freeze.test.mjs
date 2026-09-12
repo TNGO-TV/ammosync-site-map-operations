@@ -10,15 +10,15 @@ test("SITE-IA mentions M16 / shell freeze / Live now / Coming next", async () =>
     "utf8",
   );
 
-  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17|Ops Web M18|Ops Web M19/i);
-  assert.match(ia, /shell freeze|M16→M17|M17→M18|M18→M19|stock-request|questionnaire|POS read-only/i);
+  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17|Ops Web M18|Ops Web M19|Ops Web M20/i);
+  assert.match(ia, /shell freeze|M16→M17|M17→M18|M18→M19|M19→M20|stock-request|questionnaire|POS read-only|dealer hub/i);
   assert.match(ia, /Live now/);
   assert.match(ia, /Coming next/);
   assert.match(ia, /no new product pages|exactly one new dealer first-path/i);
   assert.match(ia, /engines stay on VPS/i);
 
   // Frozen inventory covers public / consumer / dealer / owner shells
-  // (M17–M19 add intentional post-freeze dealer first-paths)
+  // (M17–M19 add intentional post-freeze dealer first-paths; M20 consolidates /dealer hub)
   assert.match(ia, /\/dealers/);
   assert.match(ia, /\/app\/buy/);
   assert.match(ia, /\/app\/store/);

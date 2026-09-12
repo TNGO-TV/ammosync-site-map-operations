@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M19).
+ * Anonymous staging smoke matrix (Ops Web M20).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.

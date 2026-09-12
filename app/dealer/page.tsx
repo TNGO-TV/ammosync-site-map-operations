@@ -24,7 +24,7 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open the questionnaire / tier-gate orientation, open POS read-only sales & inventory feed orientation, open Group Buy orientation for network/community volume buys, open Stock request orientation for partner fulfillment signals, and track claim status beside the existing green joined / grey claimable map."
+      lede="Network entry for dealers—open the map, claim a location, review tiers, the questionnaire, POS, Group Buy, or Stock request. These are first-path orientation pages."
       cards={[
         {
           label: "Network",
@@ -41,46 +41,46 @@ export default async function DealerPortalShellPage() {
           cta: "Open claim path",
         },
         {
-          label: "Directory",
-          title: "Full map",
-          body: "Browse search, Nevada pilot pins, and participation legend without inventing a second map system.",
-          href: "/dealer-map",
-          cta: "Browse directory",
-        },
-        {
           label: "Tiers",
           title: "Participation ladder",
-          body: "Read-only overview of Verified → Buying Group → Connected → Performance → Strategic unlocks. Default entry label is Verified (no stored dealer tier field yet).",
+          body: "Read-only overview of Verified → Buying Group → Connected → Performance → Strategic unlocks. Default entry label is Verified.",
           href: "/dealer/tiers",
           cta: "Open dealer tiers",
         },
         {
           label: "Questionnaire",
           title: "Tier-gate questionnaire",
-          body: "Dealer-side first-path orientation for the questionnaire that later gates higher tier benefits. Scoring, answer persistence unlocks, POS, and payments are not live here.",
+          body: "Orientation for the questionnaire that later gates higher tier benefits. Scoring and unlocks are not live here.",
           href: "/dealer/questionnaire",
           cta: "Open Questionnaire",
         },
         {
           label: "POS",
           title: "Read-only sales & inventory feed",
-          body: "Dealer-side first-path orientation for later read-only POS / sales & inventory visibility. Real POS integrations, credential vault, sync, and payments are not live here.",
+          body: "Orientation for later read-only sales and inventory visibility. Real POS connections are not live here.",
           href: "/dealer/pos",
           cta: "Open POS",
         },
         {
           label: "Group Buy",
           title: "Network & community volume buys",
-          body: "Dealer-side first-path orientation for FFL host/fulfill/allocate roles on buying-group opportunities. Pairs with consumer Group Buy. Payments, pooling, POS, and commission are not live here.",
+          body: "Orientation for FFL host, fulfill, and allocate roles on buying-group opportunities. Pairs with consumer Group Buy.",
           href: "/dealer/group-buy",
           cta: "Open Group Buy",
         },
         {
           label: "Stock request",
           title: "Network stock requests",
-          body: "Dealer-side first-path orientation for signaling needed stock into the network and partner FFL fulfillment. Payments, POS, matching, and commission calc are not live here.",
+          body: "Orientation for signaling needed stock into the network and partner FFL fulfillment.",
           href: "/dealer/requests",
           cta: "Open Stock request",
+        },
+        {
+          label: "Public story",
+          title: "Dealers network story",
+          body: "Public page anyone can read—the dealer network story and map teaser.",
+          href: "/dealers",
+          cta: "Open public story",
         },
       ]}
     />

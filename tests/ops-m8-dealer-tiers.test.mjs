@@ -26,7 +26,7 @@ test("dealer tiers page exists, gates DEALER, lists five tiers", async () => {
   assert.doesNotMatch(page, /drizzle|ALTER TABLE|dealer_tier|purchasing_accounts.*tier/i);
 });
 
-test("dealer portal links to /dealer/tiers and keeps Network/Claim/Directory", async () => {
+test("dealer portal links to /dealer/tiers and keeps Network/Claim", async () => {
   const dealer = await readFile(new URL("app/dealer/page.tsx", root), "utf8");
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
@@ -36,7 +36,6 @@ test("dealer portal links to /dealer/tiers and keeps Network/Claim/Directory", a
   assert.match(dealer, /href: "\/dealer-map\/claim"/);
   assert.match(dealer, /label: "Network"/);
   assert.match(dealer, /label: "Claim"/);
-  assert.match(dealer, /label: "Directory"/);
 });
 
 test("SITE-IA documents M8 dealer tiers", async () => {
