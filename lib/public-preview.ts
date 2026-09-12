@@ -26,11 +26,16 @@ export function isPublicPreviewEnabled(
     .toUpperCase();
   if (configuredMode === PUBLIC_PREVIEW_MODE) return true;
 
-  // The canonical public hostname must fail closed even if a deployment loses
-  // the explicit environment binding. The owner identity still receives the
-  // private working model through the separate visitor check below.
+  // Canonical public hostnames fail closed even if a deployment loses the
+  // explicit environment binding. Staging workers.dev is included so anonymous
+  // visitors get the public demo without Google login; allowlisted owners still
+  // receive the private working model via isPublicPreviewVisitor.
   const normalizedHostname = hostname?.trim().toLowerCase().replace(/\.$/, "");
-  return normalizedHostname === "ammosync.co.za" || normalizedHostname === "www.ammosync.co.za";
+  return (
+    normalizedHostname === "ammosync.co.za"
+    || normalizedHostname === "www.ammosync.co.za"
+    || normalizedHostname === "ammosync-site-staging.zenas-capetown.workers.dev"
+  );
 }
 
 export function isPublicPreviewOwnerEmail(

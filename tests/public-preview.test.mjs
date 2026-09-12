@@ -16,6 +16,11 @@ test("public preview is explicit and preserves the owner bypass", () => {
   assert.equal(isPublicPreviewEnabled({}, "ammosync.co.za"), true);
   assert.equal(isPublicPreviewEnabled({}, "www.ammosync.co.za"), true);
   assert.equal(isPublicPreviewEnabled({}, "localhost"), false);
+  assert.equal(
+    isPublicPreviewEnabled({}, "ammosync-site-staging.zenas-capetown.workers.dev"),
+    true,
+  );
+  assert.equal(isPublicPreviewEnabled({}, "other.workers.dev"), false);
   assert.equal(isPublicPreviewEnabled({ AMMOSYNC_PUBLIC_PREVIEW_MODE: "isolated_demo" }), true);
   assert.equal(isPublicPreviewOwnerEmail(" ZENAS.CAPETOWN@GMAIL.COM "), true);
 
@@ -65,7 +70,9 @@ test("public experience is browser-session-only and covers the full private trad
     page.indexOf("if (isPublicPreviewVisitor") <
       page.indexOf("signedInUser ?? await requireOwnerUser"),
   );
-  assert.match(page, /<PublicDemoExperience/);
+  // M3: anonymous / uses MarketingLanding; PublicDemoExperience remains in-repo unused by /.
+  assert.match(page, /MarketingLanding/);
+  assert.doesNotMatch(page, /PublicDemoExperience/);
   assert.match(worker, /publicPreviewRestrictionForRequest/);
   assert.match(review, /PUBLIC_PREVIEW_ISOLATED/);
 
@@ -108,4 +115,12 @@ test("only explicit dealer directory and claim routes cross the public demo gate
   for (const [method, path] of [["POST", "/api/dealer-map"], ["GET", "/api/dealer-map/manage"], ["GET", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/manage"], ["GET", "/api/tervory/registry"], ["GET", "/api/commerce/model"], ["GET", "/api/dealer-map/"], ["GET", "/api/%64ealer-map"]]) {
     assert.equal(publicPreviewRestrictionForRequest(new Request("https://ammosync.co.za" + path, { method }), {})?.status, 403);
   }
+});
+
+
+test("staging workers.dev is public-preview without env binding", () => {
+  const page = new Request("https://ammosync-site-staging.zenas-capetown.workers.dev/", { method: "GET" });
+  assert.equal(publicPreviewRestrictionForRequest(page, {}), null);
+  const api = new Request("https://ammosync-site-staging.zenas-capetown.workers.dev/api/model", { method: "GET" });
+  assert.equal(publicPreviewRestrictionForRequest(api, {})?.code, "PUBLIC_PREVIEW_ISOLATED");
 });

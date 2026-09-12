@@ -32,3 +32,6 @@ Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and
 
 Google OAuth redirect for soak: `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
 (also keep `https://ammosync.co.za/auth/callback` for later apex — no DNS cut until Jonathan OK).
+
+## Public surface on staging
+Anonymous `/` on `ammosync-site-staging.zenas-capetown.workers.dev` is treated as isolated public preview (same rule as `ammosync.co.za`) and serves the marketing landing. Allowlisted Google owners still get the private Working Model after `/auth/sign-in`.

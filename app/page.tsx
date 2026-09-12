@@ -5,7 +5,7 @@ import { resolvePurchasingContext } from "@/lib/commerce-audience";
 import { isPublicPreviewVisitor } from "@/lib/public-preview";
 import { requireActiveMember } from "@/lib/review";
 import { getOwnerUser, requireOwnerUser } from "@/lib/owner-user";
-import { PublicDemoExperience } from "./public-demo-experience";
+import { MarketingLanding } from "./marketing-landing";
 import { WorkingModel, type WorkingModelData } from "./working-model";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function Home() {
   const signedInUser = await getOwnerUser();
 
   if (isPublicPreviewVisitor(environment, signedInUser?.email, requestHost)) {
-    return <PublicDemoExperience />;
+    return <MarketingLanding />;
   }
 
   const authenticatedUser = signedInUser ?? await requireOwnerUser("/");
