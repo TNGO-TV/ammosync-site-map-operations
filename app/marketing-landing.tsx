@@ -46,6 +46,7 @@ export function MarketingLanding() {
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="#offers">Offers</Link>
+          <Link href="/dealers">Dealers</Link>
           <Link href="/dealer-map">Dealer map</Link>
           <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
             Sign in
@@ -128,16 +129,22 @@ export function MarketingLanding() {
         <div className={styles.networkCard}>
           <div>
             <p className={styles.sectionEyebrow}>Dealer network</p>
-            <h2 id="network-title">Find and claim dealers on the public map</h2>
+            <h2 id="network-title">Dealers on one map—green joined, grey claimable</h2>
             <p>
-              Browse the living dealer directory, then continue into claim flows when you are
-              ready to connect a shop to AmmoSync.
+              Read the public network story, preview the anonymous map teaser, then join as a
+              dealer or open the full directory when you are ready to claim a shop.
             </p>
           </div>
-          <Link href="/dealer-map" className={styles.ctaPrimary}>
-            Open dealer map
-            <span aria-hidden>→</span>
-          </Link>
+          <div className={styles.ctaRow} style={{ marginTop: 0 }}>
+            <Link href="/dealers" className={styles.ctaPrimary}>
+              Dealer network
+              <span aria-hidden>→</span>
+            </Link>
+            <Link href="/dealer-map" className={styles.ctaSecondary}>
+              Full dealer map
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
       </section>
 
