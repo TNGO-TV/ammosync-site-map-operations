@@ -9,9 +9,19 @@ const OFFERS = [
     body: "Compare clear price signals across verified supply—not ad-weighted listings—so you know when an offer is actually strong.",
   },
   {
+    key: "GROUP BUY",
+    title: "Group Buy",
+    body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
+  },
+  {
     key: "TRADE",
     title: "Trade",
     body: "Move eligible sealed lots privately through AmmoSync-verified counterparties without meetups or exchanging personal details.",
+  },
+  {
+    key: "BUYBACK",
+    title: "Buyback",
+    body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
   },
   {
     key: "DELIVER",
@@ -22,16 +32,6 @@ const OFFERS = [
     key: "STORE",
     title: "Store",
     body: "Keep sealed inventory in verified vault positions so your cost basis, lot identity, and availability stay intact.",
-  },
-  {
-    key: "GROUP BUY",
-    title: "Group Buy",
-    body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
-  },
-  {
-    key: "BUYBACK",
-    title: "Buyback",
-    body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
   },
 ] as const;
 
@@ -46,6 +46,7 @@ export function MarketingLanding() {
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="#offers">Offers</Link>
+          <Link href="#audiences">Who it is for</Link>
           <Link href="/dealers">Dealers</Link>
           <Link href="/dealer-map">Dealer map</Link>
           <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
@@ -58,12 +59,13 @@ export function MarketingLanding() {
         <div>
           <p className={styles.eyebrow}>Ammunition commerce · U.S. buyers & dealers</p>
           <h1 id="landing-hero-title">
-            Buy ammo smarter. <em>Trade it easier.</em>
+            One network for shooters <em>and</em> shops.
           </h1>
           <p className={styles.lede}>
-            AmmoSync is building a fair-pricing network for verified supply, private eligible
-            trade, vault custody, community buys, and dealer-connected fulfillment—so shooters
-            and shops share one operating model instead of fragmented marketplaces.
+            AmmoSync connects consumer offerings—Buy, Group Buy, Trade, Buyback, Deliver,
+            Store—with a dealer network that claims locations, hosts volume, and fulfills
+            through compliant FFL paths. Fair price signals, vault custody, and eligible exit
+            on one operating model—not another ad-weighted marketplace.
           </p>
           <div className={styles.ctaRow}>
             <Link href="/app" className={styles.ctaPrimary}>
@@ -78,24 +80,24 @@ export function MarketingLanding() {
         </div>
 
         <aside className={styles.heroPanel} aria-label="Platform positioning">
-          <p className={styles.heroPanelLabel}>Working model</p>
-          <strong>One network for price, custody, and eligible exit.</strong>
+          <p className={styles.heroPanelLabel}>Dual audience</p>
+          <strong>Price, custody, and eligible exit—shared by buyers and dealers.</strong>
           <p>
-            Consumers see ranked offers and vault-backed workflows. Dealers plug into demand,
+            Consumers get ranked offers and vault-backed workflows. Dealers plug into demand,
             claims, and map discovery without surrendering compliance control.
           </p>
           <div className={styles.heroStats}>
             <span>
-              <small>Price</small>
-              <b>Signal-led offers</b>
+              <small>Buyers</small>
+              <b>Six offer paths</b>
+            </span>
+            <span>
+              <small>Dealers</small>
+              <b>Claim · fulfill</b>
             </span>
             <span>
               <small>Custody</small>
               <b>Verified lots</b>
-            </span>
-            <span>
-              <small>Trade</small>
-              <b>Private eligible</b>
             </span>
             <span>
               <small>Network</small>
@@ -105,14 +107,53 @@ export function MarketingLanding() {
         </aside>
       </section>
 
+      <section id="audiences" className={styles.audiences} aria-labelledby="audiences-title">
+        <p className={styles.sectionEyebrow}>Who AmmoSync is for</p>
+        <h2 id="audiences-title" className={styles.sectionTitle}>
+          Two doors. One commerce loop.
+        </h2>
+        <p className={styles.sectionLede}>
+          Start where you belong—member app for shooters and collectors, dealer portal for shops
+          that want network demand and a claimable map presence.
+        </p>
+        <div className={styles.audienceGrid}>
+          <article className={styles.audienceCard}>
+            <small>CONSUMERS</small>
+            <h3>Buyers & collectors</h3>
+            <p>
+              Clear price signals, community volume buys, private eligible trade, illustrated
+              buyback, FFL handoff, and vault storage—six paths that stay exact-lot and policy-aware.
+            </p>
+            <Link href="/app" className={styles.ctaPrimary}>
+              Open consumer app
+              <span aria-hidden>→</span>
+            </Link>
+          </article>
+          <article className={styles.audienceCard}>
+            <small>DEALERS</small>
+            <h3>FFLs & shops</h3>
+            <p>
+              Join the map (green joined, grey claimable), climb the participation ladder, host
+              group buys, signal stock needs, and connect later POS visibility—without losing
+              compliance control.
+            </p>
+            <Link href="/dealer" className={styles.ctaSecondary}>
+              Open dealer portal
+              <span aria-hidden>→</span>
+            </Link>
+          </article>
+        </div>
+      </section>
+
       <section id="offers" className={styles.offers} aria-labelledby="offers-title">
         <p className={styles.sectionEyebrow}>What AmmoSync offers</p>
         <h2 id="offers-title" className={styles.sectionTitle}>
-          Six surfaces. One commerce loop.
+          Six consumer surfaces. One commerce loop.
         </h2>
         <p className={styles.sectionLede}>
           From first purchase through vault storage and exit, each offer is designed to stay
-          exact-lot, policy-aware, and readable—whether you are buying boxes or running a shop.
+          exact-lot, policy-aware, and readable—whether you are buying boxes or running a shop
+          that fulfills them.
         </p>
         <ul className={styles.offerGrid}>
           {OFFERS.map((offer) => (
@@ -131,8 +172,9 @@ export function MarketingLanding() {
             <p className={styles.sectionEyebrow}>Dealer network</p>
             <h2 id="network-title">Dealers on one map—green joined, grey claimable</h2>
             <p>
-              Read the public network story, preview the anonymous map teaser, then join as a
-              dealer or open the full directory when you are ready to claim a shop.
+              Shops share a public directory so buyers see who is already on AmmoSync and dealers
+              can claim an unjoined location. Read the network story, preview the anonymous map
+              teaser, then join or open the full directory when you are ready.
             </p>
           </div>
           <div className={styles.ctaRow} style={{ marginTop: 0 }}>

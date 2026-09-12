@@ -352,3 +352,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+.audiences {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px clamp(20px, 4vw, 64px) 8px;
+}
+
+.audienceGrid {
+  margin-top: 28px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+}
+
+.audienceCard {
+  border: 1px solid #3c382d;
+  border-radius: 18px;
+  padding: 22px 22px 24px;
+  background:
+    linear-gradient(145deg, rgba(255, 184, 0, 0.05), transparent 50%),
+    var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 100%;
+}
+
+.audienceCard small {
+  display: block;
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.audienceCard h3 {
+  margin: 10px 0 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.audienceCard p {
+  margin: 12px 0 0;
+  color: #9aa6ac;
+  font-size: 14px;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.audienceCard .ctaPrimary,
+.audienceCard .ctaSecondary {
+  margin-top: 22px;
+  align-self: flex-start;
+}

@@ -32,14 +32,15 @@ export default function DealersNetworkPage() {
 
       <main className={styles.main}>
         <section className={styles.hero} aria-labelledby="dealers-hero-title">
-          <p className={styles.eyebrow}>Dealer network story</p>
+          <p className={styles.eyebrow}>Dealer network</p>
           <h1 id="dealers-hero-title">
-            Dealers on one map. <em>Green joined. Grey claimable.</em>
+            Shops on one map. <em>Green joined. Grey claimable.</em>
           </h1>
           <p className={styles.lede}>
-            AmmoSync puts shops on a shared directory so buyers see who is already on the
-            network and dealers can claim an unjoined location. Green markers are joined
-            AmmoSync dealers; grey markers are not yet joined—and remain claimable.
+            AmmoSync puts FFLs on a shared directory so buyers see who is already on the
+            network—and so shops can claim an unjoined location instead of staying invisible.
+            Green markers are joined AmmoSync dealers. Grey markers are not yet joined and
+            remain claimable from the full map.
           </p>
           <div className={styles.ctaRow}>
             <Link href={JOIN_DEALER_HREF} className={styles.ctaPrimary}>
@@ -53,14 +54,44 @@ export default function DealersNetworkPage() {
           </div>
         </section>
 
+        <section className={styles.valueGrid} aria-labelledby="why-join-title">
+          <p className={styles.sectionEyebrow}>Why dealers join</p>
+          <h2 id="why-join-title" className={styles.sectionTitle}>
+            Demand, discovery, and compliant handoff—without giving up control
+          </h2>
+          <ul className={styles.valueList}>
+            <li>
+              <strong>Visible on the map</strong>
+              <p>
+                Joined locations show as green so buyers and partners can find you. Unjoined
+                shops stay grey and claimable until someone owns the listing.
+              </p>
+            </li>
+            <li>
+              <strong>Network demand paths</strong>
+              <p>
+                Group Buy host/fulfill roles, stock-request signaling, and later read-only POS
+                visibility sit behind the dealer portal—orientation first, engines on the VPS.
+              </p>
+            </li>
+            <li>
+              <strong>Participation ladder</strong>
+              <p>
+                Verified → Buying Group → Connected → Performance → Strategic. Climb with
+                contribution; scoring and POS connectors are Coming next, not live on the Worker.
+              </p>
+            </li>
+          </ul>
+        </section>
+
         <section className={styles.mapSection} aria-labelledby="teaser-title">
           <p className={styles.sectionEyebrow}>Anonymous map teaser</p>
           <h2 id="teaser-title" className={styles.sectionTitle}>
             Preview the network without signing in
           </h2>
           <p className={styles.sectionLede}>
-            Same MapCanvas and participation legend as the public dealer map—demo locations
-            only until you open the full directory.
+            Same MapCanvas and participation legend as the public dealer map—demo pins only
+            until you open the full directory and claim path.
           </p>
           <DealersMapTeaser />
         </section>
@@ -70,9 +101,9 @@ export default function DealersNetworkPage() {
             <p className={styles.sectionEyebrow}>Ready to connect your shop?</p>
             <h2 id="join-title">Join as a dealer, then claim on the map</h2>
             <p>
-              Continue through Google sign-in and dealer membership (
-              <code>/join?audience=DEALER</code>
-              ), then land on the dealer portal to open the directory and claim path.
+              Sign in with Google, complete dealer membership, then open the dealer portal to
+              claim a grey listing and work the network paths (tiers, questionnaire, Group Buy,
+              stock request, POS orientation).
             </p>
           </div>
           <div className={styles.ctaRow}>

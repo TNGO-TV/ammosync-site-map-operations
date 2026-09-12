@@ -10,15 +10,15 @@ test("SITE-IA mentions M16 / shell freeze / Live now / Coming next", async () =>
     "utf8",
   );
 
-  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17|Ops Web M18|Ops Web M19|Ops Web M20|Ops Web M21|Ops Web M22|M22 build freeze/i);
-  assert.match(ia, /shell freeze|M16→M17|M17→M18|M18→M19|M19→M20|M20→M21|M21→M22|stock-request|questionnaire|POS read-only|dealer hub|consumer hub|build freeze/i);
+  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17|Ops Web M18|Ops Web M19|Ops Web M20|Ops Web M21|Ops Web M22|M22 build freeze|Ops Web M23|M23 pages-first/i);
+  assert.match(ia, /shell freeze|M16→M17|M17→M18|M18→M19|M19→M20|M20→M21|M21→M22|M22→M23|stock-request|questionnaire|POS read-only|dealer hub|consumer hub|build freeze|pages-first/i);
   assert.match(ia, /Live now/);
   assert.match(ia, /Coming next/);
-  assert.match(ia, /no new product pages|exactly one new dealer first-path|build freeze for Jonathan edit/i);
+  assert.match(ia, /no new product pages|exactly one new dealer first-path|build freeze for Jonathan edit|pages-first polish|no new routes/i);
   assert.match(ia, /engines stay on VPS/i);
 
   // Frozen inventory covers public / consumer / dealer / owner shells
-  // (M17–M19 add intentional post-freeze dealer first-paths; M20 consolidates /dealer hub; M21 consolidates /app hub; M22 freezes map for Jonathan edit)
+  // (M17–M19 add intentional post-freeze dealer first-paths; M20 consolidates /dealer hub; M21 consolidates /app hub; M22 freezes map for Jonathan edit; M23 pages-first polish)
   assert.match(ia, /\/dealers/);
   assert.match(ia, /\/app\/buy/);
   assert.match(ia, /\/app\/store/);

@@ -43,7 +43,7 @@ test("consumer hub is CONSUMER-gated AudienceShell and lists all six shipped fir
   assert.match(page, /Open Store/);
 
   // Short lede — six offers named once, not a redundant double list
-  assert.match(page, /first-path orientation/i);
+  assert.match(page, /Six real paths|first-path orientation/i);
   assert.doesNotMatch(
     page,
     /open Buy, Trade, Group Buy, Buyback, Deliver, or Store\. Buy, Trade/,
