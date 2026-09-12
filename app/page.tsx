@@ -2,9 +2,11 @@ import { headers } from "next/headers";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { getCommerceModel } from "@/lib/commerce-store";
 import { resolvePurchasingContext } from "@/lib/commerce-audience";
+import { portalEntryPathForHost } from "@/lib/portal-hosts";
 import { isPublicPreviewVisitor } from "@/lib/public-preview";
 import { requireActiveMember } from "@/lib/review";
 import { getOwnerUser, requireOwnerUser } from "@/lib/owner-user";
+import { redirect } from "next/navigation";
 import { MarketingLanding } from "./marketing-landing";
 import { WorkingModel, type WorkingModelData } from "./working-model";
 
@@ -17,6 +19,12 @@ export default async function Home() {
     ?.split(",", 1)[0]
     .trim()
     .split(":", 1)[0];
+  const portalEntry = portalEntryPathForHost(requestHost);
+  if (portalEntry) {
+    // Dedicated portal hosts: never MarketingLanding / Working Model on "/".
+    // Redirect into the existing gated shell (sign-in → join).
+    redirect(portalEntry);
+  }
   const signedInUser = await getOwnerUser();
 
   if (isPublicPreviewVisitor(environment, signedInUser?.email, requestHost)) {

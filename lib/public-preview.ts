@@ -1,4 +1,5 @@
 import { isOwnerAllowlistedEmail } from "./owner-allowlist.ts";
+import { isPortalHost } from "./portal-hosts.ts";
 export const PUBLIC_PREVIEW_MODE = "ISOLATED_DEMO";
 export const PUBLIC_PREVIEW_OWNER_EMAIL = "zenas.capetown@gmail.com";
 
@@ -21,12 +22,17 @@ export function isPublicPreviewEnabled(
   environment: PublicPreviewEnvironment,
   hostname?: string | null,
 ): boolean {
+  // Portal hosts are dedicated audience shells — never marketing public-preview.
+  // Even when AMMOSYNC_PUBLIC_PREVIEW_MODE is set on the Worker, clients/dealers/
+  // operations hostnames must hit their gates (not MarketingLanding).
+  if (isPortalHost(hostname)) return false;
+
   const configuredMode = String(environment.AMMOSYNC_PUBLIC_PREVIEW_MODE ?? "")
     .trim()
     .toUpperCase();
   if (configuredMode === PUBLIC_PREVIEW_MODE) return true;
 
-  // Canonical public hostnames fail closed even if a deployment loses the
+  // Canonical marketing hostnames fail closed even if a deployment loses the
   // explicit environment binding. Staging workers.dev is included so anonymous
   // visitors get the public demo without Google login; allowlisted owners still
   // receive the private working model via isPublicPreviewVisitor.
