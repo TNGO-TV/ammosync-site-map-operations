@@ -61,7 +61,7 @@
 .headerNav a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -113,9 +113,10 @@
 
 .lede,
 .sectionLede {
-  margin: 14px 0 0;
-  color: #8d999f;
-  line-height: 1.55;
+  margin: 16px 0 0;
+  color: #93a0a6;
+  font-size: 16px;
+  line-height: 1.6;
   max-width: 42rem;
 }
 

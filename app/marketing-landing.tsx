@@ -4,8 +4,11 @@ import {
   DEALER_PORTAL_ORIGIN,
   OPERATIONS_PORTAL_ORIGIN,
 } from "@/lib/cross-portal-nav";
-import { ownerSignInPath } from "@/lib/owner-auth-paths";
+import { audienceJoinPath, ownerSignInPath } from "@/lib/owner-auth-paths";
 import styles from "./marketing-landing.module.css";
+
+const JOIN_CONSUMER_HREF = audienceJoinPath("CONSUMER", "/app");
+const JOIN_DEALER_HREF = audienceJoinPath("DEALER", "/dealer");
 
 const OFFERS = [
   {
@@ -54,6 +57,7 @@ export function MarketingLanding() {
           <Link href="#audiences">Who it is for</Link>
           <Link href="/dealers">Dealers</Link>
           <Link href="/dealer-map">Dealer map</Link>
+          <Link href={JOIN_CONSUMER_HREF}>Join</Link>
           <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
             Sign in
           </Link>
@@ -74,7 +78,7 @@ export function MarketingLanding() {
           </p>
           <div className={styles.ctaRow}>
             <Link href={CLIENT_PORTAL_ORIGIN} className={styles.ctaPrimary}>
-              Consumer app
+              Client portal
               <span aria-hidden>→</span>
             </Link>
             <Link href={DEALER_PORTAL_ORIGIN} className={styles.ctaSecondary}>
@@ -82,6 +86,14 @@ export function MarketingLanding() {
               <span aria-hidden>→</span>
             </Link>
           </div>
+          <p className={styles.ctaHint}>
+            New here?{" "}
+            <Link href={JOIN_CONSUMER_HREF}>Join as a buyer</Link>
+            {" · "}
+            <Link href="/dealers">Read the dealer network story</Link>
+            {" · "}
+            <Link href={JOIN_DEALER_HREF}>Join as a dealer</Link>
+          </p>
         </div>
 
         <aside className={styles.heroPanel} aria-label="Platform positioning">
@@ -131,8 +143,11 @@ export function MarketingLanding() {
               buyback, FFL handoff, and vault storage—six paths that stay exact-lot and policy-aware.
             </p>
             <Link href={CLIENT_PORTAL_ORIGIN} className={styles.ctaPrimary}>
-              Open consumer app
+              Open client portal
               <span aria-hidden>→</span>
+            </Link>
+            <Link href={JOIN_CONSUMER_HREF} className={styles.ctaText}>
+              Join as a buyer
             </Link>
           </article>
           <article className={styles.audienceCard}>
@@ -146,6 +161,9 @@ export function MarketingLanding() {
             <Link href={DEALER_PORTAL_ORIGIN} className={styles.ctaSecondary}>
               Open dealer portal
               <span aria-hidden>→</span>
+            </Link>
+            <Link href={JOIN_DEALER_HREF} className={styles.ctaText}>
+              Join as a dealer
             </Link>
           </article>
         </div>
@@ -206,7 +224,11 @@ export function MarketingLanding() {
         <span>
           <Link href="/assets">Brand assets</Link>
           {" · "}
-          <Link href="/auth/sign-in?return_to=%2Fapp">Sign in</Link>
+          <Link href="/dealers">Dealers</Link>
+          {" · "}
+          <Link href={JOIN_CONSUMER_HREF}>Join</Link>
+          {" · "}
+          <Link href={ownerSignInPath("/app")}>Sign in</Link>
           {" · "}
           <Link href={CLIENT_PORTAL_ORIGIN}>Client portal</Link>
           {" · "}

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M33 nav/workflow consolidation; builds on Ops Web M32 operations portal desk + M23/M29/M30/M31).
+ * Anonymous staging smoke matrix (Ops Web M34 site experience; builds on Ops Web M33 nav/workflow + M32/M31/M30/M29/M23).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.
  *
- * M33 portal notes (manual / separate BASE):
+ * M34/M33 portal notes (manual / separate BASE):
  * - clients.ammosync.com `/` → 307 `/app`; `/app` anonymous → 307 sign-in on clients host.
  * - dealers.ammosync.com `/` → 307 `/dealer`; `/dealer` anonymous → 307 sign-in on dealers host.
  * - operations.ammosync.com `/` → 307 `/operations`; `/operations` anonymous → 307 sign-in on ops host.
+ * - Marketing `/` + `/dealers` stay 200; `/join` anonymous → sign-in (membership chooser after Google).
  * - Signed-in `/app`, `/dealer`, and `/operations` desks are not covered here (session required); gates must stay.
  * - Cross-portal: on portal hosts, Marketing site links must be absolute https://ammosync.com (relative `/` loops to portal entry).
  */

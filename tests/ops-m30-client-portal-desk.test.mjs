@@ -96,7 +96,7 @@ test("smoke script labels M30 and still covers hubs + gates", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M32|Ops Web M31|Ops Web M30/);
+  assert.match(smoke, /Ops Web M34|Ops Web M33|Ops Web M32|Ops Web M31|Ops Web M30/);
   assert.match(smoke, /clients\.ammosync\.com/);
   for (const path of ["/", "/dealers", "/app", "/dealer", "/operations"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
