@@ -29,7 +29,7 @@ export default async function DealerTiersOverviewPage() {
             : null
       }
       title="Dealer tiers"
-      lede="Read-only ladder of five dealer participation levels and what each unlocks. Scoring engines, POS, and bank connections stay out of scope here. Membership stores CONSUMER|DEALER only—no stored dealer tier—so Verified is shown as the default entry “you are here” label, not a computed rank. Open the questionnaire path for tier-gate orientation."
+      lede="Read-only ladder of five dealer participation levels and what each unlocks. Scoring engines, POS, and bank connections stay out of scope here. Membership stores CONSUMER|DEALER only—no stored dealer tier—so Verified is shown as the default entry “you are here” label, not a computed rank. Open the questionnaire path for tier-gate orientation, and the POS path for read-only sales & inventory feed orientation."
       cards={[
         {
           label: "Entry · You are here (default)",
@@ -64,9 +64,16 @@ export default async function DealerTiersOverviewPage() {
           cta: "Open Questionnaire",
         },
         {
+          label: "POS",
+          title: "Read-only sales & inventory orientation",
+          body: "First-path explanation of later read-only POS / sales & inventory feed connection—feeds the Connected/Performance live-data story. Real connectors and credential vault are not live there yet.",
+          href: "/dealer/pos",
+          cta: "Open POS",
+        },
+        {
           label: "Network",
           title: "Back to dealer portal",
-          body: "Return to the dealer network entry—map, claim, directory, questionnaire, and this tiers overview.",
+          body: "Return to the dealer network entry—map, claim, directory, questionnaire, POS, and this tiers overview.",
           href: "/dealer",
           cta: "Back to /dealer",
         },

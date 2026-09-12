@@ -24,7 +24,7 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open the questionnaire / tier-gate orientation, open Group Buy orientation for network/community volume buys, open Stock request orientation for partner fulfillment signals, and track claim status beside the existing green joined / grey claimable map."
+      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open the questionnaire / tier-gate orientation, open POS read-only sales & inventory feed orientation, open Group Buy orientation for network/community volume buys, open Stock request orientation for partner fulfillment signals, and track claim status beside the existing green joined / grey claimable map."
       cards={[
         {
           label: "Network",
@@ -60,6 +60,13 @@ export default async function DealerPortalShellPage() {
           body: "Dealer-side first-path orientation for the questionnaire that later gates higher tier benefits. Scoring, answer persistence unlocks, POS, and payments are not live here.",
           href: "/dealer/questionnaire",
           cta: "Open Questionnaire",
+        },
+        {
+          label: "POS",
+          title: "Read-only sales & inventory feed",
+          body: "Dealer-side first-path orientation for later read-only POS / sales & inventory visibility. Real POS integrations, credential vault, sync, and payments are not live here.",
+          href: "/dealer/pos",
+          cta: "Open POS",
         },
         {
           label: "Group Buy",
