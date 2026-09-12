@@ -1,5 +1,6 @@
 {
+  "_status": "ChatGPT Sites hosting abandoned for this fork. Do not use project_id or Sites dashboard to deploy.",
+  "_owner": "Deploy bindings are owned solely by ../wrangler.jsonc (D1 DB + R2 RESEARCH_EVIDENCE).",
   "d1": "DB",
-  "project_id": "appgprj_6a88d7e0d4888191af5cda84deb2351c",
   "r2": "RESEARCH_EVIDENCE"
 }
