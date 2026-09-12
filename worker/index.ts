@@ -2,6 +2,7 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { runGroupBuyLifecycleMaintenance } from "../lib/group-buy-lifecycle";
+import { portalEntryPathForHost } from "../lib/portal-hosts";
 import {
   isOwnerCaptureBridgeRequest,
   publicPreviewBlockedResponse,
@@ -54,6 +55,19 @@ interface ScheduledController {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    // Portal hosts: "/" → gated shell entry (clients → /app, dealers → /dealer, ops → /operations).
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") {
+      const portalEntry = portalEntryPathForHost(url.hostname);
+      if (portalEntry) {
+        return new Response(null, {
+          status: 307,
+          headers: {
+            location: portalEntry,
+            "cache-control": "private, no-store",
+          },
+        });
+      }
+    }
     if (url.pathname === MIGRATION_PATH) return handleMigrationExport(request, env);
     // A bounded migration window drains every dynamic handler, including GETs
     // that initialize member records. Static assets remain available.

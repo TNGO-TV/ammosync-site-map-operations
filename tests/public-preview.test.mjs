@@ -136,3 +136,14 @@ test("ammosync.com apex and www are public-preview without env binding", () => {
     assert.equal(publicPreviewRestrictionForRequest(api, {})?.code, "PUBLIC_PREVIEW_ISOLATED");
   }
 });
+
+test("portal hosts are excluded from marketing public-preview allowlist", () => {
+  const enabled = { AMMOSYNC_PUBLIC_PREVIEW_MODE: "ISOLATED_DEMO" };
+  for (const host of ["clients.ammosync.com", "dealers.ammosync.com", "operations.ammosync.com"]) {
+    assert.equal(isPublicPreviewEnabled({}, host), false);
+    assert.equal(isPublicPreviewEnabled(enabled, host), false);
+  }
+  // Marketing hosts remain allowlisted.
+  assert.equal(isPublicPreviewEnabled({}, "ammosync.com"), true);
+  assert.equal(isPublicPreviewEnabled({}, "www.ammosync.com"), true);
+});
