@@ -193,7 +193,7 @@ export async function verifyOAuthState(
       iat?: unknown;
     };
     if (typeof parsed.returnTo !== "string" || typeof parsed.nonce !== "string") return null;
-    if (!Number.isSafeInteger(parsed.iat)) return null;
+    if (typeof parsed.iat !== "number" || !Number.isSafeInteger(parsed.iat)) return null;
     if (Math.abs(nowSeconds - parsed.iat) > 600) return null;
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(parsed.nonce)) {
       return null;
