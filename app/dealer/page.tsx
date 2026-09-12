@@ -24,7 +24,7 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, and track claim status beside the existing green joined / grey claimable map."
+      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open Group Buy orientation for network/community volume buys, and track claim status beside the existing green joined / grey claimable map."
       cards={[
         {
           label: "Network",
@@ -53,6 +53,13 @@ export default async function DealerPortalShellPage() {
           body: "Read-only overview of Verified → Buying Group → Connected → Performance → Strategic unlocks. Default entry label is Verified (no stored dealer tier field yet).",
           href: "/dealer/tiers",
           cta: "Open dealer tiers",
+        },
+        {
+          label: "Group Buy",
+          title: "Network & community volume buys",
+          body: "Dealer-side first-path orientation for FFL host/fulfill/allocate roles on buying-group opportunities. Pairs with consumer Group Buy. Payments, pooling, POS, and commission are not live here.",
+          href: "/dealer/group-buy",
+          cta: "Open Group Buy",
         },
       ]}
     />
