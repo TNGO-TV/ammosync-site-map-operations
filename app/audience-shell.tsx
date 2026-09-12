@@ -38,7 +38,8 @@ export type AudienceShellProps = {
   children?: ReactNode;
   /**
    * Optional member-desk chrome (Ops Web M30+). Used by consumer `/app` and
-   * dealer `/dealer`. Operations hub omits these and keeps the thin shell.
+   * dealer `/dealer`. Owner `/operations` ships its own desk UX (M32) inside
+   * the operations layout so owner nav is not doubled.
    */
   roleLabelOverride?: string;
   statusChips?: AudienceShellStatusChip[];

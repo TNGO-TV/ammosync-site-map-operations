@@ -98,7 +98,7 @@ test("smoke script header labels M23; matrix still covers hubs", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M31|Ops Web M30|Ops Web M23/);
+  assert.match(smoke, /Ops Web M32|Ops Web M31|Ops Web M30|Ops Web M23/);
   for (const path of ["/", "/dealers", "/app", "/dealer"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
