@@ -17,7 +17,7 @@ One Cloudflare Worker edge for the AmmoSync website, with app-owned Google owner
 ### 2. Owner tools (Google allowlist)
 - Auth: `/auth/sign-in` → Google → `/auth/callback` → HMAC session cookie.
 - Allowlist: `AMMOSYNC_OWNER_EMAILS` (default `zenas.capetown@gmail.com`).
-- Soak: `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK=ENABLED` dual-reads ChatGPT `oai-*` headers until soak proves Google alone; then **disable** OAI path (no SIWC revival).
+- Ops Web M36: ChatGPT Sites + OAI dual-read **retired**. `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` defaults DISABLED (honor explicit ENABLED only). Owner gates are Google OAuth only (no SIWC revival).
 - Owner surfaces: `/operations/provider-tests`, research-capture / Market Lab owner UI, dealer claim/manage, `/tervory` (+ map), operations console bits that require owner.
 - Binding/secrets ownership: Worker secrets + `wrangler.jsonc` only (see `CF-STAGING-OWNERSHIP-20260912.md`).
 

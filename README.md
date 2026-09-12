@@ -88,7 +88,7 @@ Scripts that need writable project-scoped home, npm, XDG, and temporary paths us
 
 - edit site code under `app/`
 - Owner Google OAuth: `/auth/sign-in`, `/auth/callback`, `/auth/sign-out` (allowlisted emails)
-- `app/chatgpt-auth.ts` remains only as dual-read OAI soak fallback (to be disabled after soak)
+- `app/chatgpt-auth.ts` is a retired stub — ChatGPT Sites + OAI dual-read is not a live owner path
 - `.openai/hosting.json` is abandoned Sites metadata (binding *names* only; no project_id / Sites deploy)
 - `vite.config.ts` uses `wrangler.jsonc` as the Cloudflare config source
 - `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
@@ -99,11 +99,11 @@ Scripts that need writable project-scoped home, npm, XDG, and temporary paths us
 
 ## Owner authentication
 
-App-owned Google OAuth for allowlisted owner emails. Session cookie + optional dual-read of ChatGPT `oai-authenticated-user-*` headers while `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK=ENABLED`.
+App-owned **Google OAuth only** for allowlisted owner emails (session cookie). ChatGPT Sites + OAI dual-read is **retired** (Ops Web M36): `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` defaults to **DISABLED** when unset and is honored only when explicitly set to `ENABLED`.
 
-Do not revive ChatGPT Sites Sign-in-with-ChatGPT as the primary owner gate. After soak proof on staging, disable the OAI fallback.
+Do not revive ChatGPT Sites Sign-in-with-ChatGPT as an owner gate.
 
-Details: `README-STAGING.md`, `lib/owner-google-session.ts`, `lib/owner-allowlist.ts`.
+Details: `README-STAGING.md`, `lib/owner-google-session.ts`, `lib/owner-allowlist.ts`, `lib/owner-auth-request.ts`.
 
 ## Diagnostic Commands
 

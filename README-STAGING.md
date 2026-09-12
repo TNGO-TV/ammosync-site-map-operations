@@ -26,7 +26,7 @@ Do not re-introduce D1/R2 into a second config file. Workers Builds merges confi
 - `GOOGLE_CLIENT_SECRET`
 - `AUTH_SECRET`
 - `AMMOSYNC_OWNER_EMAILS` (use `zenas.capetown@gmail.com`)
-- `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` (`ENABLED` during soak)
+- `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` (default **DISABLED** / unset; ChatGPT Sites + OAI dual-read retired — only honor explicit `ENABLED`)
 
 Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and box-secrets card keys `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AMMOSYNC_AUTH_SECRET`). Never paste secrets into chat.
 
@@ -44,6 +44,8 @@ Keep existing (do not remove):
 - `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
 - `https://ammosync.co.za/auth/callback`
 - any already-added `https://ammosync.com/auth/callback` / `https://www.ammosync.com/auth/callback`
+
+**M36:** Owner auth is Google OAuth only; ChatGPT Sites + OAI dual-read retired (`AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` defaults DISABLED). `.openai/hosting.json` remains abandoned binding-name metadata only.
 
 **Portal host map (code):** `clients.ammosync.com` → `/app`; `dealers.ammosync.com` → `/dealer` (wire); `operations.ammosync.com` → `/operations` (wire). Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
 
