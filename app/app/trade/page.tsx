@@ -68,9 +68,9 @@ export default async function ConsumerTradePage() {
           cta: "Open Buyback",
         },
         {
-          label: "Nearby paths",
-          title: "Other consumer offers",
-          body: "Deliver and Store remain nearby offer stubs from your home. Open them for orientation only—do not expect deeper workflows yet.",
+          label: "Nearby",
+          title: "Deliver",
+          body: "Route purchases and exits through compliant custody and FFL handoff paths. Deliver is also a first-path orientation page.",
           href: "/app/deliver",
           cta: "Open Deliver",
         },

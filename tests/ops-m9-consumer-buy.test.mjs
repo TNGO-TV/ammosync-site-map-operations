@@ -22,7 +22,7 @@ test("consumer buy page exists, gates CONSUMER, is real first-path not stub", as
 });
 
 test("other offer stubs stay stubs; buy, group-buy, trade, and buyback may be real", async () => {
-  const stubSlugs = ["deliver", "store"];
+  const stubSlugs = ["store"];
   for (const slug of stubSlugs) {
     const page = await readFile(new URL(`app/app/${slug}/page.tsx`, root), "utf8");
     assert.match(page, /requireAudienceAccess\("CONSUMER"/);
