@@ -33,7 +33,7 @@ Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and
 Google OAuth redirect for soak: `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
 (also keep `https://ammosync.co.za/auth/callback` for later apex — no DNS cut until Jonathan OK).
 
-### M29/M30/M31/M32/M33/M34 portal hosts — Authorized redirect URIs to ADD (keep existing)
+### M29/M30/M31/M32/M33/M34/M35 portal hosts — Authorized redirect URIs to ADD (keep existing)
 
 When portal Custom Domains are attached to Worker `ammosync-site-staging`, add these Google OAuth redirect URIs (callback path `/auth/callback`, origin-derived in `lib/owner-google-oauth.ts`):
 
@@ -47,7 +47,7 @@ Keep existing (do not remove):
 - `https://ammosync.co.za/auth/callback`
 - any already-added `https://ammosync.com/auth/callback` / `https://www.ammosync.com/auth/callback`
 
-**Portal host map (code):** `clients.ammosync.com` → `/app` (M30 member desk when signed in); `dealers.ammosync.com` → `/dealer` (M31 dealer desk when signed in); `operations.ammosync.com` → `/operations` (M32 operations desk when signed in). **M33:** host-aware nav — on portal hosts, “Marketing site” uses absolute `https://ammosync.com` (relative `/` is not marketing). Marketing CTAs use absolute client/dealer portal origins. **M34:** marketing home type-scale/CTA polish + join/dealers flow clarity; portal-host mappings unchanged. Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
+**Portal host map (code):** `clients.ammosync.com` → `/app` (M30 member desk when signed in); `dealers.ammosync.com` → `/dealer` (M31 dealer desk when signed in); `operations.ammosync.com` → `/operations` (M32 operations desk when signed in). **M33:** host-aware nav — on portal hosts, “Marketing site” uses absolute `https://ammosync.com` (relative `/` is not marketing). Marketing CTAs use absolute client/dealer portal origins. **M34:** marketing home type-scale/CTA polish + join/dealers flow clarity; portal-host mappings unchanged. **M35:** Inter font loads via Google Fonts in `app/layout.tsx`; Worker cron `* * * * *` declared in `wrangler.jsonc` `triggers` (keeps live CF schedule across deploys). OAuth portal redirect URI confirm/ADD still needed; portal-host mappings unchanged. Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
 
 ## Public surface on staging
 Anonymous `/` on `ammosync-site-staging.zenas-capetown.workers.dev` is treated as isolated public preview (same rule as `ammosync.co.za`) and serves the marketing landing. Allowlisted Google owners still get the private Working Model after `/auth/sign-in`.

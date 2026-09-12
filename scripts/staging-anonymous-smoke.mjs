@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M34 site experience; builds on Ops Web M33 nav/workflow + M32/M31/M30/M29/M23).
+ * Anonymous staging smoke matrix (Ops Web M35 M34 follow-ups; builds on Ops Web M34 site experience + Ops Web M33 nav/workflow + M32/M31/M30/M29/M23).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.
  *
- * M34/M33 portal notes (manual / separate BASE):
+ * M35/M34/M33 portal notes (manual / separate BASE):
  * - clients.ammosync.com `/` → 307 `/app`; `/app` anonymous → 307 sign-in on clients host.
  * - dealers.ammosync.com `/` → 307 `/dealer`; `/dealer` anonymous → 307 sign-in on dealers host.
  * - operations.ammosync.com `/` → 307 `/operations`; `/operations` anonymous → 307 sign-in on ops host.

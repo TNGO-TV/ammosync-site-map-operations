@@ -80,7 +80,7 @@ test("SITE-IA documents M34 site experience; smoke labeled", async () => {
   assert.match(ia, /portal-host mappings unchanged|mappings unchanged/i);
 
   assert.match(staging, /M34/);
-  assert.match(smoke, /Ops Web M34/);
+  assert.match(smoke, /Ops Web M35|Ops Web M34/);
   for (const path of ["/", "/dealers", "/app", "/dealer", "/operations", "/join"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
