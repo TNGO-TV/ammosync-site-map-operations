@@ -10,8 +10,8 @@ test("SITE-IA mentions M16 / shell freeze / Live now / Coming next", async () =>
     "utf8",
   );
 
-  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17/i);
-  assert.match(ia, /shell freeze|M16→M17|stock-request/i);
+  assert.match(ia, /Ops Web M16|M16 shell freeze|Ops Web M17|Ops Web M18/i);
+  assert.match(ia, /shell freeze|M16→M17|M17→M18|stock-request|questionnaire/i);
   assert.match(ia, /Live now/);
   assert.match(ia, /Coming next/);
   assert.match(ia, /no new product pages|exactly one new dealer first-path/i);
@@ -51,6 +51,7 @@ test("smoke script exists and lists key routes", async () => {
     "/app/store",
     "/dealer",
     "/dealer/tiers",
+    "/dealer/questionnaire",
     "/dealer/group-buy",
     "/dealer/requests",
     "/dealer-map/claim",

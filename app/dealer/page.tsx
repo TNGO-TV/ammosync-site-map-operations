@@ -24,7 +24,7 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open Group Buy orientation for network/community volume buys, open Stock request orientation for partner fulfillment signals, and track claim status beside the existing green joined / grey claimable map."
+      lede="Network entry for dealers—open the directory, claim an unjoined location, review the participation tiers ladder, open the questionnaire / tier-gate orientation, open Group Buy orientation for network/community volume buys, open Stock request orientation for partner fulfillment signals, and track claim status beside the existing green joined / grey claimable map."
       cards={[
         {
           label: "Network",
@@ -53,6 +53,13 @@ export default async function DealerPortalShellPage() {
           body: "Read-only overview of Verified → Buying Group → Connected → Performance → Strategic unlocks. Default entry label is Verified (no stored dealer tier field yet).",
           href: "/dealer/tiers",
           cta: "Open dealer tiers",
+        },
+        {
+          label: "Questionnaire",
+          title: "Tier-gate questionnaire",
+          body: "Dealer-side first-path orientation for the questionnaire that later gates higher tier benefits. Scoring, answer persistence unlocks, POS, and payments are not live here.",
+          href: "/dealer/questionnaire",
+          cta: "Open Questionnaire",
         },
         {
           label: "Group Buy",

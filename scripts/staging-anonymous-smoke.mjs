@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M17).
+ * Anonymous staging smoke matrix (Ops Web M18).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.
@@ -27,6 +27,7 @@ const CASES = [
   { path: "/app/store", expect: "307-sign-in" },
   { path: "/dealer", expect: "307-sign-in" },
   { path: "/dealer/tiers", expect: "307-sign-in" },
+  { path: "/dealer/questionnaire", expect: "307-sign-in" },
   { path: "/dealer/group-buy", expect: "307-sign-in" },
   { path: "/dealer/requests", expect: "307-sign-in" },
   { path: "/dealer-map/claim", expect: "307-sign-in" },

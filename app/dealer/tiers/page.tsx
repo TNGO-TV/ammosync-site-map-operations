@@ -29,7 +29,7 @@ export default async function DealerTiersOverviewPage() {
             : null
       }
       title="Dealer tiers"
-      lede="Read-only ladder of five dealer participation levels and what each unlocks. Engines, questionnaires, POS, and bank connections are out of scope here. Membership stores CONSUMER|DEALER only—no stored dealer tier—so Verified is shown as the default entry “you are here” label, not a computed rank."
+      lede="Read-only ladder of five dealer participation levels and what each unlocks. Scoring engines, POS, and bank connections stay out of scope here. Membership stores CONSUMER|DEALER only—no stored dealer tier—so Verified is shown as the default entry “you are here” label, not a computed rank. Open the questionnaire path for tier-gate orientation."
       cards={[
         {
           label: "Entry · You are here (default)",
@@ -49,7 +49,7 @@ export default async function DealerTiersOverviewPage() {
         {
           label: "Ladder 4 · Future unlock",
           title: "Performance",
-          body: "Contribution: sales/inventory/accounting/bank connection. Unlock: Tervory Advisor / business-performance analysis (described only—questionnaire, POS, and bank wiring stay out of scope).",
+          body: "Contribution: sales/inventory/accounting/bank connection. Unlock: Tervory Advisor / business-performance analysis (described only—scoring, POS, and bank wiring stay out of scope on this ladder page).",
         },
         {
           label: "Ladder 5",
@@ -57,9 +57,16 @@ export default async function DealerTiersOverviewPage() {
           body: "Contribution: full live-data participation + programme engagement. Unlock: forecasting, early opportunities, strategic programmes.",
         },
         {
+          label: "Tier-gate",
+          title: "Questionnaire orientation",
+          body: "First-path explanation of the questionnaire that later gates higher tier benefits. Scoring and unlock persistence are not live there yet.",
+          href: "/dealer/questionnaire",
+          cta: "Open Questionnaire",
+        },
+        {
           label: "Network",
           title: "Back to dealer portal",
-          body: "Return to the dealer network entry—map, claim, directory, and this tiers overview.",
+          body: "Return to the dealer network entry—map, claim, directory, questionnaire, and this tiers overview.",
           href: "/dealer",
           cta: "Back to /dealer",
         },
