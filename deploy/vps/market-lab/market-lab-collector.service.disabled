@@ -1,0 +1,24 @@
+[Unit]
+Description=Market Lab real Drive collector; NOT COMMISSIONED
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=@MARKET_LAB_DATA@/collector.activation-approved
+
+[Service]
+Type=simple
+User=ammosync
+UMask=0077
+WorkingDirectory=@MARKET_LAB_RELEASE@
+ExecStart=/usr/local/bin/node @MARKET_LAB_RELEASE@/scripts/market-lab-cloud.mjs serve --data-dir @MARKET_LAB_DATA@
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@MARKET_LAB_DATA@ @PRIVATE_GOOGLE_IDENTITY_DIRECTORY@
+
+# Intentionally no Install section. The adopted configuration is staging and
+# serve refuses it. Commission renewable ADC and validate the exact source and
+# writer handoff before separately reviewing activation/config rebinding.

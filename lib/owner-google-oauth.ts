@@ -1,0 +1,211 @@
+import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
+import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
+import {
+  buildOwnerSessionClearCookie,
+  buildOwnerSessionSetCookie,
+  signOAuthState,
+  signOwnerSessionToken,
+  verifyOAuthState,
+} from "@/lib/owner-google-session";
+
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
+
+export type GoogleOAuthConfig = {
+  clientId: string;
+  clientSecret: string;
+};
+
+export function readGoogleOAuthConfig(
+  environment: Record<string, unknown>,
+): GoogleOAuthConfig | null {
+  const clientId = environment.GOOGLE_CLIENT_ID;
+  const clientSecret = environment.GOOGLE_CLIENT_SECRET;
+  if (typeof clientId !== "string" || typeof clientSecret !== "string") return null;
+  const id = clientId.trim();
+  const secret = clientSecret.trim();
+  if (id.length < 8 || id.length > 256) return null;
+  if (secret.length < 8 || secret.length > 256) return null;
+  return { clientId: id, clientSecret: secret };
+}
+
+export function oauthCallbackUrl(requestUrl: string): string {
+  const url = new URL(requestUrl);
+  return `${url.origin}/auth/callback`;
+}
+
+export async function beginGoogleOwnerSignIn(input: {
+  request: Request;
+  environment: Record<string, unknown>;
+  returnTo: string;
+}): Promise<Response> {
+  const config = readGoogleOAuthConfig(input.environment);
+  if (!config || typeof input.environment.AUTH_SECRET !== "string") {
+    return Response.json(
+      {
+        code: "OWNER_AUTH_NOT_CONFIGURED",
+        message: "Owner Google OAuth is not configured yet (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET).",
+      },
+      { status: 503, headers: { "cache-control": "private, no-store" } },
+    );
+  }
+
+  const returnTo = safeRelativeReturnPath(input.returnTo);
+  const nonce = crypto.randomUUID();
+  const state = await signOAuthState(
+    { returnTo, nonce, iat: Math.floor(Date.now() / 1000) },
+    input.environment,
+  );
+  if (!state) {
+    return Response.json(
+      { code: "OWNER_AUTH_NOT_CONFIGURED", message: "AUTH_SECRET is missing or invalid." },
+      { status: 503, headers: { "cache-control": "private, no-store" } },
+    );
+  }
+
+  const authUrl = new URL(GOOGLE_AUTH_URL);
+  authUrl.searchParams.set("client_id", config.clientId);
+  authUrl.searchParams.set("redirect_uri", oauthCallbackUrl(input.request.url));
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", "openid email profile");
+  authUrl.searchParams.set("state", state);
+  authUrl.searchParams.set("access_type", "online");
+  authUrl.searchParams.set("prompt", "select_account");
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: authUrl.toString(),
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
+export async function completeGoogleOwnerSignIn(input: {
+  request: Request;
+  environment: Record<string, unknown>;
+}): Promise<Response> {
+  const url = new URL(input.request.url);
+  const error = url.searchParams.get("error");
+  if (error) {
+    return htmlStatus(
+      403,
+      "Google sign-in was denied or cancelled.",
+      "OWNER_AUTH_DENIED",
+    );
+  }
+
+  const config = readGoogleOAuthConfig(input.environment);
+  if (!config || typeof input.environment.AUTH_SECRET !== "string") {
+    return htmlStatus(
+      503,
+      "Owner Google OAuth is not configured yet.",
+      "OWNER_AUTH_NOT_CONFIGURED",
+    );
+  }
+
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const verifiedState = await verifyOAuthState(state, input.environment);
+  if (!code || !verifiedState) {
+    return htmlStatus(400, "Invalid or expired OAuth state.", "OWNER_AUTH_STATE_INVALID");
+  }
+
+  const tokenResponse = await fetch(GOOGLE_TOKEN_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: config.clientId,
+      client_secret: config.clientSecret,
+      redirect_uri: oauthCallbackUrl(input.request.url),
+      grant_type: "authorization_code",
+    }),
+  });
+  if (!tokenResponse.ok) {
+    return htmlStatus(502, "Google token exchange failed.", "OWNER_AUTH_TOKEN_EXCHANGE_FAILED");
+  }
+  const tokenJson = await tokenResponse.json() as { access_token?: unknown };
+  if (typeof tokenJson.access_token !== "string" || !tokenJson.access_token) {
+    return htmlStatus(502, "Google token response was incomplete.", "OWNER_AUTH_TOKEN_INVALID");
+  }
+
+  const userinfoResponse = await fetch(GOOGLE_USERINFO_URL, {
+    headers: { authorization: `Bearer ${tokenJson.access_token}` },
+    cache: "no-store",
+  });
+  if (!userinfoResponse.ok) {
+    return htmlStatus(502, "Google userinfo request failed.", "OWNER_AUTH_USERINFO_FAILED");
+  }
+  const profile = await userinfoResponse.json() as {
+    sub?: unknown;
+    email?: unknown;
+    email_verified?: unknown;
+    name?: unknown;
+  };
+
+  const sub = typeof profile.sub === "string" ? profile.sub.trim() : "";
+  const email = typeof profile.email === "string" ? profile.email.trim().toLowerCase() : "";
+  const emailVerified = profile.email_verified === true || profile.email_verified === "true";
+  const name = typeof profile.name === "string" ? profile.name.trim() : email;
+
+  if (!sub || !email || !emailVerified) {
+    return htmlStatus(403, "Google account email is missing or unverified.", "OWNER_AUTH_EMAIL_UNVERIFIED");
+  }
+  if (!isOwnerAllowlistedEmail(email, input.environment)) {
+    return htmlStatus(
+      403,
+      "This Google account is not on the AmmoSync owner allowlist.",
+      "OWNER_AUTH_NOT_ALLOWLISTED",
+    );
+  }
+
+  const sessionToken = await signOwnerSessionToken(
+    { sub, email, name: name || email },
+    input.environment,
+  );
+  if (!sessionToken) {
+    return htmlStatus(503, "AUTH_SECRET is missing or invalid.", "OWNER_AUTH_NOT_CONFIGURED");
+  }
+
+  const returnTo = safeRelativeReturnPath(verifiedState.returnTo);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: returnTo,
+      "set-cookie": buildOwnerSessionSetCookie(sessionToken),
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
+export function ownerSignOutResponse(returnTo: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: safeRelativeReturnPath(returnTo),
+      "set-cookie": buildOwnerSessionClearCookie(),
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
+function htmlStatus(status: number, message: string, code: string): Response {
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>${escapeHtml(code)}</title></head><body><h1>${status}</h1><p>${escapeHtml(message)}</p><p><code>${escapeHtml(code)}</code></p><p><a href="/auth/sign-in">Try again</a></p></body></html>`;
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}

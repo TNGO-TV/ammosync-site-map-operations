@@ -1,0 +1,33 @@
+import { getOwnerUser } from "@/lib/owner-user";
+import { getD1 } from "@/db";
+import { addressKey } from "@/lib/dealer-map/contracts";
+import { mapBody, resolveMapLocation } from "@/lib/dealer-map/mutations";
+export async function POST(request: Request) {
+  const user = await getOwnerUser();
+  if (!user?.email) return Response.json({ message: "Sign in before claiming a profile." }, { status: 401 });
+  try {
+    const input = await mapBody(request);
+    if (input.authorized !== true) throw new Error("Confirm that you are authorized to represent this location.");
+    for (const key of ["contactName", "businessRole", "note"]) {
+      if (typeof input[key] !== "string" || input[key].trim().length < 2 || input[key].length > (key === "note" ? 1000 : 120)) throw new Error("Complete your name, business role and verification details.");
+    }
+    const location = await resolveMapLocation(input), db = getD1();
+    // One request per identity/location; retries do not duplicate claims. An atomic account cap
+    // prevents a signed-in client creating unlimited requests. No participation state changes here.
+    await db.prepare(`INSERT INTO dealer_map_claims (id,license_id,address_key,claimant_id,claimant_email,contact_name,business_role,note,created_at,license_number,state_code,business_name) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM dealer_map_claims WHERE claimant_id=?) < 10 ON CONFLICT(license_id,claimant_id) DO NOTHING`).bind(crypto.randomUUID(),location.licenseId,addressKey(location),user.userId,user.email,String(input.contactName).trim(),String(input.businessRole).trim(),String(input.note).trim(),new Date().toISOString(),location.licenseNumber,location.premiseState,location.businessName || location.licenseName,user.userId).run();
+    const saved = await db.prepare("SELECT id,status FROM dealer_map_claims WHERE license_id=? AND claimant_id=?").bind(location.licenseId,user.userId).first<{ id: string; status: string }>();
+    if (!saved) return Response.json({ message: "You have reached the limit of ten profile claims." }, { status: 429 });
+    return Response.json({ reference: saved.id, status: saved.status }, { headers: { "cache-control": "no-store" } });
+  } catch (e) { return Response.json({ message: e instanceof Error && !/SQL|D1|constraint|Registry/i.test(e.message) ? e.message : "Your claim could not be saved. Please try again." }, { status: 400 }); }
+}
+
+export async function GET(request: Request) {
+  const user = await getOwnerUser();
+  if (!user) return Response.json({message:"Sign in to view your claim."},{status:401});
+  const licenseId = new URL(request.url).searchParams.get("id") || "";
+  if (!licenseId || licenseId.length > 180) return Response.json({message:"Select a location."},{status:400});
+  try {
+    const claim = await getD1().prepare("SELECT id,status,created_at,reviewed_at FROM dealer_map_claims WHERE license_id=? AND claimant_id=?").bind(licenseId,user.userId).first();
+    return Response.json({claim},{headers:{"cache-control":"private, no-store"}});
+  } catch {return Response.json({message:"Claim status is temporarily unavailable."},{status:503});}
+}

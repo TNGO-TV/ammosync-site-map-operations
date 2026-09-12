@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "provider": "FirearmDistributors.com",
+  "endpoint": "/api/v1/status",
+  "acquiredAt": "2026-09-11T15:55:04.976207+00:00",
+  "httpStatus": 200,
+  "responseHash": "4366fd0c249535ea654b5bb5209f83eece1db17a4491b0f946dc114982dcf6a9",
+  "payload": {
+    "api_version": "v1",
+    "distributors": [
+      {
+        "distributor_code": "2ndamendment",
+        "last_synced": "2026-09-11 11:25:58",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "amchar",
+        "last_synced": "2026-09-11 11:25:36",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "billhicks",
+        "last_synced": "2026-09-11 11:24:52",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "camfour",
+        "last_synced": "2026-09-11 11:21:38",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "cssi",
+        "last_synced": "2026-09-11 07:56:40",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "davidsons",
+        "last_synced": "2026-09-11 11:21:20",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "gas",
+        "last_synced": "2026-09-11 11:26:12",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "gunarama",
+        "last_synced": "2026-09-11 11:29:32",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "hicksinc",
+        "last_synced": "2026-09-11 11:25:27",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "ironvalley",
+        "last_synced": "2026-09-11 11:23:12",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "kinseys",
+        "last_synced": "2026-09-11 11:23:00",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "mge",
+        "last_synced": "2026-09-11 11:23:08",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "msr",
+        "last_synced": "2026-09-11 11:28:40",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "orion",
+        "last_synced": "2026-09-11 11:26:00",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "rsr",
+        "last_synced": "2026-09-11 11:22:10",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "sportssouth",
+        "last_synced": "2026-09-10 04:49:55",
+        "source": "reference"
+      },
+      {
+        "distributor_code": "zanders",
+        "last_synced": "2026-09-11 11:22:34",
+        "source": "reference"
+      }
+    ],
+    "quotas": {
+      "dump": {
+        "limit": 1,
+        "used": 0,
+        "remaining": 1
+      },
+      "products": {
+        "limit": 2,
+        "used": 0,
+        "remaining": 2
+      },
+      "updates": {
+        "limit": 20,
+        "used": 0,
+        "remaining": 20
+      },
+      "item": {
+        "limit": 200,
+        "used": 0,
+        "remaining": 200
+      },
+      "images": {
+        "limit": 1,
+        "used": 0,
+        "remaining": 1
+      },
+      "status": {
+        "limit": 48,
+        "used": 3,
+        "remaining": 45
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "first-key",
+      "label": "Initial trial key",
+      "acquiredAt": "2026-09-11T10:37:42.206942+00:00",
+      "completedAt": null,
+      "httpStatus": 401,
+      "expectedStatus": 200,
+      "responseHash": "686bd5eac2e20a60c5340b57af4b5e32feae57ad14a090ff80717376531b6805",
+      "attempts": 1,
+      "productRequests": 0
+    },
+    {
+      "id": "earlier-key",
+      "label": "Earlier demo key",
+      "acquiredAt": "2026-09-11T11:31:07.678512+00:00",
+      "completedAt": null,
+      "httpStatus": 401,
+      "expectedStatus": 200,
+      "responseHash": "686bd5eac2e20a60c5340b57af4b5e32feae57ad14a090ff80717376531b6805",
+      "attempts": 1,
+      "productRequests": 0
+    },
+    {
+      "id": "replacement-key",
+      "label": "Replacement key",
+      "acquiredAt": "2026-09-11T15:55:04.976207+00:00",
+      "completedAt": "2026-09-11T15:55:06.675914+00:00",
+      "httpStatus": 200,
+      "expectedStatus": 200,
+      "responseHash": "4366fd0c249535ea654b5bb5209f83eece1db17a4491b0f946dc114982dcf6a9",
+      "attempts": 1,
+      "productRequests": 0
+    },
+    {
+      "id": "missing-auth",
+      "label": "No credentials \u00b7 negative test",
+      "acquiredAt": "2026-09-11T16:31:37.323003+00:00",
+      "completedAt": "2026-09-11T16:31:38.247889+00:00",
+      "httpStatus": 401,
+      "expectedStatus": 401,
+      "responseHash": "71f87f3510fc9a9c0b088b127d3638daadfebd2cdd1eab68a7665121af86c534",
+      "attempts": 1,
+      "productRequests": 0
+    }
+  ]
+}

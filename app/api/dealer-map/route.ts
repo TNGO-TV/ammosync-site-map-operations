@@ -1,0 +1,19 @@
+import { getD1 } from "@/db";
+import { mapQuery, projectLocation, type MapProfile } from "@/lib/dealer-map/contracts";
+import { readMapRegistry } from "@/lib/dealer-map/registry";
+import { NEVADA_PILOT, pilotProfile } from "@/lib/dealer-map/pilot";
+export async function GET(request: Request) {
+  let query;
+  try { query = mapQuery(new URL(request.url).searchParams); } catch (e) { return Response.json({ message: (e as Error).message }, { status: 400 }); }
+  try {
+    const scope = new URL(request.url).searchParams.get("scope");
+    if (scope && scope !== "pilot") return Response.json({message:"Invalid map scope."},{status:400});
+    if (scope === "pilot" && query.state !== "NV") return Response.json({message:"The pilot covers Nevada."},{status:400});
+    const pilot = scope === "pilot" ? await Promise.all(NEVADA_PILOT.map(p=>readMapRegistry("NV",p.license))) : null;
+    const data = pilot ? {snapshot:pilot[0].snapshot,records:pilot.flatMap((d,i)=>d.records.filter(r=>r.licenseId===NEVADA_PILOT[i].id)).filter(r=>!query.query || [r.businessName,r.licenseName,r.premiseCity,r.premiseZip,r.licenseNumber].join(" ").toLowerCase().includes(query.query.toLowerCase()))} : await readMapRegistry(query.state, query.query);
+    const ids = data.records.map(r => r.licenseId);
+    const profiles = ids.length ? (await getD1().prepare(`SELECT * FROM dealer_map_profiles WHERE license_id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<MapProfile>()).results : [];
+    const byId = new Map(profiles.map(p => [p.license_id, p]));
+    return Response.json({ locations: data.records.map(r => projectLocation(r, pilotProfile(r, byId.get(r.licenseId)))), sourcePeriod: data.snapshot?.sourcePeriod ?? null, stateRecordCount: data.snapshot?.recordCount ?? 0, limit: 100, fetchedAt: new Date().toISOString() }, { headers: { "cache-control": "public, max-age=30", "x-content-type-options": "nosniff" } });
+  } catch { return Response.json({ message: "The dealer directory is temporarily unavailable. Please try again." }, { status: 503, headers: { "cache-control": "no-store" } }); }
+}

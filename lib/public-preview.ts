@@ -1,0 +1,134 @@
+import { isOwnerAllowlistedEmail } from "./owner-allowlist.ts";
+export const PUBLIC_PREVIEW_MODE = "ISOLATED_DEMO";
+export const PUBLIC_PREVIEW_OWNER_EMAIL = "zenas.capetown@gmail.com";
+
+const AUTHENTICATED_EMAIL_HEADER = "oai-authenticated-user-email";
+const OWNER_CAPTURE_BRIDGE_LEASE_PATH = "/api/operations/research-captures/bridge/lease";
+const OWNER_CAPTURE_BRIDGE_ACK_PATH = "/api/operations/research-captures/bridge/ack";
+const OWNER_CAPTURE_BRIDGE_CIPHERTEXT_PATH = /^\/api\/operations\/research-captures\/bridge\/submissions\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/ciphertext$/u;
+
+export type PublicPreviewEnvironment = Record<string, unknown> & {
+  AMMOSYNC_PUBLIC_PREVIEW_MODE?: unknown;
+};
+
+export type PublicPreviewRestriction = {
+  code: "PUBLIC_PREVIEW_ISOLATED";
+  message: string;
+  status: 403;
+};
+
+export function isPublicPreviewEnabled(
+  environment: PublicPreviewEnvironment,
+  hostname?: string | null,
+): boolean {
+  const configuredMode = String(environment.AMMOSYNC_PUBLIC_PREVIEW_MODE ?? "")
+    .trim()
+    .toUpperCase();
+  if (configuredMode === PUBLIC_PREVIEW_MODE) return true;
+
+  // The canonical public hostname must fail closed even if a deployment loses
+  // the explicit environment binding. The owner identity still receives the
+  // private working model through the separate visitor check below.
+  const normalizedHostname = hostname?.trim().toLowerCase().replace(/\.$/, "");
+  return normalizedHostname === "ammosync.co.za" || normalizedHostname === "www.ammosync.co.za";
+}
+
+export function isPublicPreviewOwnerEmail(
+  email: string | null | undefined,
+  environment: PublicPreviewEnvironment = {},
+): boolean {
+  if (email?.trim().toLowerCase() === PUBLIC_PREVIEW_OWNER_EMAIL) return true;
+  return isOwnerAllowlistedEmail(email, environment);
+}
+
+export function isPublicPreviewVisitor(
+  environment: PublicPreviewEnvironment,
+  email: string | null | undefined,
+  hostname?: string | null,
+): boolean {
+  return isPublicPreviewEnabled(environment, hostname) && !isPublicPreviewOwnerEmail(email, environment);
+}
+
+export function authenticatedEmailFromRequest(request: Request): string | null {
+  return request.headers.get(AUTHENTICATED_EMAIL_HEADER);
+}
+
+export function isOwnerCaptureBridgeRequest(request: Request): boolean {
+  const url = new URL(request.url);
+  if (url.search) return false;
+  if (request.method === "POST") {
+    return url.pathname === OWNER_CAPTURE_BRIDGE_LEASE_PATH
+      || url.pathname === OWNER_CAPTURE_BRIDGE_ACK_PATH;
+  }
+  return request.method === "GET" && OWNER_CAPTURE_BRIDGE_CIPHERTEXT_PATH.test(url.pathname);
+}
+
+export function publicPreviewRestrictionForRequest(
+  request: Request,
+  environment: PublicPreviewEnvironment,
+  authenticatedEmail?: string | null,
+): PublicPreviewRestriction | null {
+  const url = new URL(request.url);
+  const email = authenticatedEmail !== undefined
+    ? authenticatedEmail
+    : authenticatedEmailFromRequest(request);
+  if (!isPublicPreviewVisitor(
+    environment,
+    email,
+    url.hostname,
+  )) {
+    return null;
+  }
+
+  // Owner-approved public dealer directory. Exact method/path matches only;
+  // the claim handler still enforces sign-in, same-origin JSON and validation.
+  // Management and all existing transaction/research APIs remain isolated.
+  if ((request.method === "GET" && url.pathname === "/api/dealer-map")
+    || ((request.method === "POST" || request.method === "GET") && url.pathname === "/api/dealer-map/claim")) return null;
+
+  const isApiPath = isReservedApiPath(url.pathname);
+  const isSafePageMethod = request.method === "GET" || request.method === "HEAD";
+  if (!isApiPath && isSafePageMethod) return null;
+
+  return {
+    code: "PUBLIC_PREVIEW_ISOLATED",
+    message:
+      "The public AmmoSync experience is an isolated browser-only demonstration. Server data and transactions are unavailable.",
+    status: 403,
+  };
+}
+
+function isReservedApiPath(pathname: string): boolean {
+  let candidate = pathname;
+  for (let pass = 0; pass < 8; pass += 1) {
+    const normalized = candidate.replaceAll("\\", "/").toLowerCase();
+    if (normalized === "/api" || normalized.startsWith("/api/")) return true;
+    try {
+      const decoded = decodeURIComponent(candidate);
+      if (decoded === candidate) return false;
+      candidate = decoded;
+    } catch {
+      return true;
+    }
+  }
+  const normalized = candidate.replaceAll("\\", "/").toLowerCase();
+  if (normalized === "/api" || normalized.startsWith("/api/")) return true;
+  // Excessive recursive encoding is not a valid public page path. Treat it as
+  // reserved so routing layers cannot decode it further into a private API.
+  return true;
+}
+
+export function publicPreviewBlockedResponse(
+  restriction: PublicPreviewRestriction,
+): Response {
+  return Response.json(
+    restriction,
+    {
+      status: restriction.status,
+      headers: {
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff",
+      },
+    },
+  );
+}

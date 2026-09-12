@@ -1,0 +1,29 @@
+{
+  "pilot": [
+    {
+      "licenseNumber": "9-88-003-01-7E-06975",
+      "source": "https://stores.basspro.com/us/nv/las-vegas/8200-dean-martin-dr.html",
+      "coordinateField": "yextDisplayCoordinate",
+      "latitude": 36.0407624,
+      "longitude": -115.1824129,
+      "evidenceFile": "basspro.html",
+      "sha256": "6169d864c8bc6f3a99fd5320e174800f77cefc3131b26ed039bbb14e09def133",
+      "reviewDate": "2026-09-08",
+      "participation": "UNJOINED",
+      "method": "Store-published address and coordinate matched to existing Nevada registry identity. No paid search or geocoding."
+    },
+    {
+      "licenseNumber": "9-88-003-01-7B-02486",
+      "source": "https://stores.sportsmans.com/sportsmans-warehouse/us/nv/las-vegas/5647-centennial-center-blvd",
+      "coordinateField": "yextDisplayCoordinate",
+      "latitude": 36.2637393,
+      "longitude": -115.2593536,
+      "evidenceFile": "sportsmans.html",
+      "sha256": "00272c83f0df16b26d5521906b921e496de51939ae363003a71b79119d9092a3",
+      "reviewDate": "2026-09-08",
+      "participation": "UNJOINED",
+      "method": "Store-published address and coordinate matched to existing Nevada registry identity. No paid search or geocoding."
+    }
+  ],
+  "privateEvidenceDirectory": "/srv/ammosync/private-data/ammosync-map-pilot-20260908"
+}

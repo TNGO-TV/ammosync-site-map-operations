@@ -1,0 +1,25 @@
+[Unit]
+Description=Market Lab private preserved-state observer; collector disabled
+After=local-fs.target
+
+[Service]
+Type=simple
+User=ammosync
+UMask=0077
+Environment=MARKET_LAB_REPO=@MARKET_LAB_RELEASE@
+Environment=MARKET_LAB_DATA=@MARKET_LAB_DATA@
+Environment=MARKET_LAB_HEALTH_PORT=8792
+ExecStart=/usr/local/bin/node @PACKAGE_ROOT@/market-lab-observer.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=@MARKET_LAB_DATA@
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

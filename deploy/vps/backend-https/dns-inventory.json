@@ -1,0 +1,228 @@
+{
+  "observed_at": "2026-09-08T17:28:52.439636+00:00",
+  "resolver": "https://cloudflare-dns.com/dns-query",
+  "local_hosts_bypassed": true,
+  "queries": [
+    {
+      "name": "ammosync.co.za",
+      "type": "NS",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "ammosync.co.za",
+          "type": 2,
+          "TTL": 43200,
+          "data": "ns3.tld-ns.net."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 2,
+          "TTL": 43200,
+          "data": "ns2.tld-ns.com."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 2,
+          "TTL": 43200,
+          "data": "ns4.tld-ns.com."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 2,
+          "TTL": 43200,
+          "data": "ns1.tld-ns.net."
+        }
+      ],
+      "Authority": []
+    },
+    {
+      "name": "tervory-api.ammosync.co.za",
+      "type": "A",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "tervory-api.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "162.159.143.30"
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "172.66.3.26"
+        }
+      ],
+      "Authority": []
+    },
+    {
+      "name": "tervory-api.ammosync.co.za",
+      "type": "AAAA",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "tervory-api.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        }
+      ],
+      "Authority": [
+        {
+          "name": "ammosync.co.za",
+          "type": 6,
+          "TTL": 7200,
+          "data": "ns1.tld-ns.net. dns-admin.domains.co.za. 2026082714 86400 1800 1209600 7200"
+        }
+      ]
+    },
+    {
+      "name": "engine.ammosync.co.za",
+      "type": "A",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "engine.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "162.159.143.30"
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "172.66.3.26"
+        }
+      ],
+      "Authority": []
+    },
+    {
+      "name": "engine.ammosync.co.za",
+      "type": "AAAA",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "engine.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        }
+      ],
+      "Authority": [
+        {
+          "name": "ammosync.co.za",
+          "type": 6,
+          "TTL": 7200,
+          "data": "ns1.tld-ns.net. dns-admin.domains.co.za. 2026082714 86400 1800 1209600 7200"
+        }
+      ]
+    },
+    {
+      "name": "tervory.ammosync.co.za",
+      "type": "A",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "tervory.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "162.159.143.30"
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "172.66.3.26"
+        }
+      ],
+      "Authority": []
+    },
+    {
+      "name": "tervory.ammosync.co.za",
+      "type": "AAAA",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "tervory.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        }
+      ],
+      "Authority": [
+        {
+          "name": "ammosync.co.za",
+          "type": 6,
+          "TTL": 7200,
+          "data": "ns1.tld-ns.net. dns-admin.domains.co.za. 2026082714 86400 1800 1209600 7200"
+        }
+      ]
+    },
+    {
+      "name": "dev.ammosync.co.za",
+      "type": "A",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "dev.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "162.159.143.30"
+        },
+        {
+          "name": "ammosync.co.za",
+          "type": 1,
+          "TTL": 600,
+          "data": "172.66.3.26"
+        }
+      ],
+      "Authority": []
+    },
+    {
+      "name": "dev.ammosync.co.za",
+      "type": "AAAA",
+      "Status": 0,
+      "Answer": [
+        {
+          "name": "dev.ammosync.co.za",
+          "type": 5,
+          "TTL": 120,
+          "data": "ammosync.co.za."
+        }
+      ],
+      "Authority": [
+        {
+          "name": "ammosync.co.za",
+          "type": 6,
+          "TTL": 7200,
+          "data": "ns1.tld-ns.net. dns-admin.domains.co.za. 2026082714 86400 1800 1209600 7200"
+        }
+      ]
+    }
+  ],
+  "mutations": false
+}

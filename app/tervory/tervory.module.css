@@ -1,0 +1,268 @@
+.shell {
+  min-height: 100vh;
+  padding: 36px clamp(18px, 4vw, 64px) 56px;
+  color: #17231d;
+  background:
+    radial-gradient(circle at 85% 3%, rgba(208, 151, 67, 0.2), transparent 24rem),
+    linear-gradient(180deg, #f7f4eb 0%, #eef1e9 48%, #f7f4eb 100%);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: end;
+  max-width: 1440px;
+  margin: 0 auto 24px;
+}
+
+.header h1 {
+  margin: 4px 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.4rem, 8vw, 7.5rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+}
+
+.backLink,
+.queue a,
+.tableWrap a {
+  color: #335e49;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.eyebrow,
+.kicker {
+  margin: 0;
+  color: #8b5b20;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lede {
+  max-width: 780px;
+  margin: 0;
+  color: #56635c;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.controlRule {
+  min-width: 230px;
+  padding: 20px;
+  border: 1px solid rgba(23, 35, 29, 0.18);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.54);
+  box-shadow: 0 16px 40px rgba(38, 45, 40, 0.08);
+}
+
+.controlRule span,
+.controlRule small,
+.tableWrap small,
+.registryRow small,
+.registryRow span,
+.queueRow span {
+  display: block;
+  color: #6b746f;
+}
+
+.controlRule strong { display: block; margin: 5px 0; font-size: 1.25rem; }
+
+.phaseStrip,
+.stateGrid,
+.workGrid,
+.panel {
+  max-width: 1440px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.phaseStrip {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #18382a;
+}
+
+.phaseStrip span {
+  flex: 1 0 auto;
+  padding: 8px 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.13);
+  color: #eef6f0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.notice {
+  max-width: 1440px;
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.success { color: #174c34; background: #dcecdf; }
+.warning { color: #704516; background: #f5e6c8; }
+.error { color: #7d2725; background: #f4d9d6; }
+
+.stateGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stateCard {
+  padding: 16px;
+  border: 1px solid rgba(23, 35, 29, 0.16);
+  border-radius: 15px;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.63);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stateCard:hover,
+.stateCardActive { border-color: #b7792d; box-shadow: inset 0 0 0 1px #b7792d; }
+.stateCard span { color: #a26822; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.15em; }
+.stateCard strong,
+.stateCard small { display: block; margin-top: 5px; }
+.stateCard small { color: #6d7771; font-size: 0.72rem; }
+
+.workGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.panel {
+  margin-top: 18px;
+  padding: clamp(18px, 2vw, 28px);
+  overflow: hidden;
+  border: 1px solid rgba(23, 35, 29, 0.14);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.73);
+  box-shadow: 0 20px 50px rgba(49, 57, 52, 0.07);
+}
+
+.workGrid .panel { margin-top: 0; }
+.panelHeading,
+.registryHeading {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.panel h2,
+.registryHeading h2 { margin: 3px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.45rem, 3vw, 2.1rem); font-weight: 500; }
+.panelCopy,
+.registryHeading p { max-width: 760px; margin: 8px 0 0; color: #69736d; line-height: 1.5; }
+.step,
+.count { padding: 7px 11px; border-radius: 999px; color: #315a46; background: #e5eee8; font-size: 0.74rem; font-weight: 800; white-space: nowrap; }
+
+.form,
+.enrichmentForm { display: grid; gap: 14px; }
+.enrichmentForm { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; }
+.form label,
+.enrichmentForm label { display: grid; gap: 6px; color: #4f5d56; font-size: 0.76rem; font-weight: 800; }
+.form input,
+.form select,
+.enrichmentForm input,
+.enrichmentForm select,
+.searchForm input,
+.queueRow input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #c9d0ca;
+  border-radius: 10px;
+  color: #17231d;
+  background: #fff;
+  font: inherit;
+}
+
+.primaryButton,
+.smallButton,
+.rejectButton,
+.textButton {
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.primaryButton { min-height: 44px; padding: 10px 16px; color: #fff; background: #1b4b37; }
+.smallButton { min-height: 36px; padding: 8px 12px; color: #fff; background: #315a46; white-space: nowrap; }
+.rejectButton { min-height: 36px; padding: 8px 12px; color: #7d2725; background: #f4d9d6; }
+.textButton { padding: 8px 0; color: #335e49; background: transparent; }
+button:disabled { cursor: wait; opacity: 0.55; }
+
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tableWrap th,
+.tableWrap td { padding: 13px 10px; border-top: 1px solid #dde1dd; text-align: left; vertical-align: top; }
+.tableWrap th { color: #747d78; font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase; }
+.tableWrap td strong { display: block; }
+
+.status { display: inline-block; margin-bottom: 4px; padding: 4px 7px; border-radius: 999px; color: #52625a; background: #e8ece9; font-size: 0.65rem; font-weight: 900; letter-spacing: 0.08em; }
+.status.clean { color: #174c34; background: #dcecdf; }
+.status.blocked { color: #7d2725; background: #f4d9d6; }
+.reconciliationGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.reconciliationCard { padding: 16px; border: 1px solid #d9ddd8; border-radius: 14px; background: #fbfcf9; }
+.reconciliationCard > div { display: flex; justify-content: space-between; gap: 12px; }
+.reconciliationCard p { margin: 18px 0 4px; font-size: 1.1rem; }
+.reconciliationCard small { display: block; min-height: 2.5em; color: #6f7973; line-height: 1.4; }
+.reconciliationCard code { display: block; margin-top: 14px; color: #80602f; font-size: 0.75rem; }
+
+.registryHeading { align-items: end; }
+.searchForm { display: grid; grid-template-columns: minmax(210px, 1fr) 72px auto; gap: 8px; min-width: min(100%, 420px); }
+.registryList,
+.queue { display: grid; gap: 8px; }
+.registryRow { display: grid; grid-template-columns: minmax(210px, 1.35fr) minmax(190px, 1fr) minmax(180px, 1fr) auto; gap: 18px; align-items: center; padding: 14px 0; border-top: 1px solid #dde1dd; font-size: 0.83rem; }
+.registryIdentity strong,
+.registryIdentity span { display: block; }
+.registryIdentity span { color: #757e79; }
+
+.queueRow { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(220px, 1fr) auto; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid #dde1dd; font-size: 0.82rem; }
+.queueRow strong,
+.queueRow a { display: block; }
+.queueActions { display: flex; gap: 7px; }
+.verifiedHeading { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #d4d9d4; }
+.verifiedHeading h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: 500; }
+.verifiedHeading span { color: #717b75; font-size: 0.75rem; }
+.empty { padding: 22px 0; color: #78817c; text-align: center; }
+.footer { max-width: 1440px; margin: 22px auto 0; color: #707a74; font-size: 0.72rem; text-align: center; }
+
+@media (max-width: 980px) {
+  .stateGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workGrid,
+  .reconciliationGrid { grid-template-columns: 1fr; }
+  .enrichmentForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .registryRow { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .shell { padding: 24px 13px 40px; }
+  .header { grid-template-columns: 1fr; }
+  .controlRule { min-width: 0; }
+  .stateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .registryHeading,
+  .panelHeading { display: grid; }
+  .searchForm,
+  .enrichmentForm,
+  .registryRow,
+  .queueRow { grid-template-columns: 1fr; min-width: 0; }
+  .queueActions { justify-content: stretch; }
+  .queueActions button { flex: 1; }
+}

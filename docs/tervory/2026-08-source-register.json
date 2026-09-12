@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "sourcePeriod": "2026-08",
+  "authority": "ATF",
+  "officialSourcePage": "https://www.atf.gov/firearms/tools-and-services-firearms-industry/federal-firearms-listings",
+  "verificationDate": "2026-09-05",
+  "verificationRule": "Each state file must exactly equal the same-state records selected from the national file by licence identity, canonical normalized fields, total rows, and licence-type totals.",
+  "nationalSource": {
+    "filename": "0826-ffl-list.csv",
+    "sha256": "0b32d70e918cfb87062cccafc5aeebd3e0b50eacb97ed378b057d9660b3f1dcf",
+    "byteSize": 11043331,
+    "recordCount": 77150,
+    "acceptedRecords": 77150,
+    "rejectedRecords": 0,
+    "duplicateRecords": 0
+  },
+  "stateControls": [
+    {
+      "stateCode": "AZ",
+      "filename": "0826-ffl-list-arizona.csv",
+      "sha256": "d8981d9542bed95f0b4cfd6b9cc5a9462f7a26c623b714a45f612467f179fdd4",
+      "byteSize": 397286,
+      "recordCount": 2580,
+      "status": "CLEAN",
+      "matchedRecords": 2580,
+      "typeTotals": { "01": 1113, "02": 140, "06": 57, "07": 1142, "08": 71, "09": 8, "10": 29, "11": 20 }
+    },
+    {
+      "stateCode": "NV",
+      "filename": "0826-ffl-list-nevada.csv",
+      "sha256": "ff94f9076e129fae107cf0f63b3efa3f265373598bc420b8699604c06544b967",
+      "byteSize": 132290,
+      "recordCount": 859,
+      "status": "CLEAN",
+      "matchedRecords": 859,
+      "typeTotals": { "01": 351, "02": 60, "06": 10, "07": 342, "08": 62, "09": 6, "10": 17, "11": 11 }
+    },
+    {
+      "stateCode": "TX",
+      "filename": "0826-ffl-list-texas.csv",
+      "sha256": "8fec548070a6d1ad7b6ffbc9fa498380daa771d38151a037a9f5a9da0919eda9",
+      "byteSize": 1247492,
+      "recordCount": 8343,
+      "status": "CLEAN",
+      "matchedRecords": 8343,
+      "typeTotals": { "01": 4202, "02": 980, "06": 169, "07": 2712, "08": 198, "09": 9, "10": 50, "11": 23 }
+    },
+    {
+      "stateCode": "GA",
+      "filename": "0826-ffl-list-georgia.csv",
+      "sha256": "d6129d875368fad268c0b843e4a8d9f2d35c603b367713713737ef4c7bb1a26d",
+      "byteSize": 364860,
+      "recordCount": 2425,
+      "status": "CLEAN",
+      "matchedRecords": 2425,
+      "typeTotals": { "01": 1192, "02": 396, "06": 63, "07": 685, "08": 57, "09": 3, "10": 18, "11": 11 }
+    },
+    {
+      "stateCode": "FL",
+      "filename": "0826-ffl-list-florida.csv",
+      "sha256": "183e9ca2cd79e9954b79c5280f254c6e64bfe916cc98bf531426c4356cf54e7e",
+      "byteSize": 699267,
+      "recordCount": 4558,
+      "status": "CLEAN",
+      "matchedRecords": 4558,
+      "typeTotals": { "01": 2094, "02": 536, "06": 91, "07": 1495, "08": 226, "09": 15, "10": 53, "11": 48 }
+    },
+    {
+      "stateCode": "CA",
+      "filename": "0826-ffl-list-california (1).csv",
+      "sha256": "65c298a384a3260aeb975633c6baa844c2d73d5dc344393e04d7866e462a1c71",
+      "byteSize": 311429,
+      "recordCount": 2030,
+      "status": "CLEAN",
+      "matchedRecords": 2030,
+      "typeTotals": { "01": 1209, "02": 65, "06": 52, "07": 585, "08": 75, "09": 11, "10": 22, "11": 11 }
+    }
+  ],
+  "historicalEvidence": [
+    {
+      "sourcePeriod": "2026-01",
+      "stateCode": "AZ",
+      "filename": "0126-ffl-list-arizona.csv",
+      "sha256": "4601cee88dc177b78086e2f5a1ee5dffd9765e4db1cc7a61b9ee78df3167a3ba",
+      "byteSize": 402396,
+      "recordCount": 2612,
+      "note": "Preserved as a separate historical source; it is not used as the August control."
+    }
+  ]
+}

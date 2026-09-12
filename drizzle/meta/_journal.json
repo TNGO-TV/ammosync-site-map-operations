@@ -1,0 +1,216 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1787354519523,
+      "tag": "0000_dashing_moira_mactaggert",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1787357906200,
+      "tag": "0001_spicy_flatman",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1787521200000,
+      "tag": "0002_norma_evidence_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1787533200000,
+      "tag": "0003_buyback_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1787536800000,
+      "tag": "0004_norma_commerce_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1787848800000,
+      "tag": "0005_vault_exchange",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1787859507855,
+      "tag": "0006_aromatic_beast",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1787862339704,
+      "tag": "0007_careful_scream",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1787863340072,
+      "tag": "0008_elite_wrecker",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1787863401743,
+      "tag": "0009_cloudy_madame_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1787867602417,
+      "tag": "0010_icy_jubilee",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1787869753226,
+      "tag": "0011_chilly_giant_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1787872317354,
+      "tag": "0012_shiny_shiva",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1787886633334,
+      "tag": "0013_v18_durable_workflows_market_ingestion",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1787921222841,
+      "tag": "0014_v19_shadow_market_lab",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1787923068382,
+      "tag": "0015_v19_shadow_integrity_gates",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1788220753919,
+      "tag": "0016_v21_private_exchange_sandbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1788222528237,
+      "tag": "0017_v21_automatic_exception_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1788292486119,
+      "tag": "0018_naive_lord_tyger",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1788293206662,
+      "tag": "0019_jazzy_strong_guy",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1788509206270,
+      "tag": "0020_reflective_dakota_north",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1788509573709,
+      "tag": "0021_orange_silver_sable",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1788553936110,
+      "tag": "0022_v23_group_buy_conversion",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1788554277487,
+      "tag": "0023_v23_schema_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1788554277488,
+      "tag": "0024_v23_group_buy_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1788621486891,
+      "tag": "0025_v37_runtime_scale",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1788623176277,
+      "tag": "0026_yellow_jimmy_woo",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1788738941466,
+      "tag": "0027_tervory_cloud_ingestion",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1788901906781,
+      "tag": "0028_dealer_map_participation",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1788904847752,
+      "tag": "0029_dealer_claims_inbox",
+      "breakpoints": true
+    }
+  ]
+}

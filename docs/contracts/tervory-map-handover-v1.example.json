@@ -1,0 +1,36 @@
+{
+  "contractVersion": 1,
+  "batchId": "fictional-contract-example",
+  "exportedAt": "2026-09-09T09:00:00Z",
+  "snapshotId": "fictional-snapshot",
+  "sourcePeriod": "2026-08",
+  "records": [
+    {
+      "licenseId": "fictional-license",
+      "licenseNumber": "FICTIONAL-NOT-A-LICENCE",
+      "identity": {
+        "licenseName": "FICTIONAL EXAMPLE",
+        "premiseStreet": "FICTIONAL ADDRESS",
+        "premiseCity": "EXAMPLE",
+        "premiseState": "AZ",
+        "premiseZip": "00000"
+      },
+      "fields": [
+        {
+          "field": "website",
+          "value": "https://example.org/",
+          "source": {
+            "url": "https://example.org/",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "observedAt": "2026-09-09T08:00:00Z"
+          },
+          "review": {
+            "status": "CANDIDATE",
+            "publicEligible": false,
+            "locationConfirmed": false
+          }
+        }
+      ]
+    }
+  ]
+}

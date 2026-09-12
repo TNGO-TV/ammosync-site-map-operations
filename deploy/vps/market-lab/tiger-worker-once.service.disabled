@@ -1,0 +1,25 @@
+[Unit]
+Description=Tiger real one-shot capture; NOT COMMISSIONED
+After=network-online.target
+ConditionPathExists=@TIGER_PROVIDER_MODULE@
+ConditionPathExists=@TIGER_DATA@/provider.activation-approved
+
+[Service]
+Type=oneshot
+User=ammosync
+UMask=0077
+WorkingDirectory=@TIGER_RELEASE@
+Environment=TIGER_REPO=@TIGER_RELEASE@
+Environment=TIGER_DB=@TIGER_DATA@/tiger.sqlite
+Environment=TIGER_EVIDENCE_ROOT=@TIGER_DATA@/evidence
+Environment=TIGER_PROVIDER_MODULE=@TIGER_PROVIDER_MODULE@
+ExecStart=/bin/sh @PACKAGE_ROOT@/tiger-worker-once.sh
+TimeoutStartSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@TIGER_DATA@
+
+# No timer or Install section. This requires an actual approved browser module;
+# no fixture provider is substituted and no downstream transport is enabled.

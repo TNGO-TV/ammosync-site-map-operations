@@ -1,0 +1,21 @@
+[Unit]
+Description=AmmoSync Tervory authenticated HTTPS backend
+After=network-online.target
+ConditionPathExists=/srv/ammosync/runtime/migration-20260908/backend-https/BACKEND_DNS_VERIFIED
+
+[Service]
+Type=simple
+UMask=0077
+WorkingDirectory=/srv/ammosync/runtime/migration-20260908/backend-https
+Environment=XDG_DATA_HOME=/srv/ammosync/runtime/migration-20260908/backend-https/state/data
+Environment=XDG_CONFIG_HOME=/srv/ammosync/runtime/migration-20260908/backend-https/state/config
+ExecStartPre=/usr/local/libexec/ammosync-caddy validate --config /srv/ammosync/runtime/migration-20260908/backend-https/config/Caddyfile.auto-https --adapter caddyfile
+ExecStart=/usr/local/libexec/ammosync-caddy run --config /srv/ammosync/runtime/migration-20260908/backend-https/config/Caddyfile.auto-https --adapter caddyfile
+ExecReload=/usr/local/libexec/ammosync-caddy reload --address unix//srv/ammosync/runtime/migration-20260908/backend-https/state/admin.sock --config /srv/ammosync/runtime/migration-20260908/backend-https/config/Caddyfile.auto-https --adapter caddyfile --force
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+LimitNOFILE=8192
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,21 @@
+{
+  "name": "ammosync-site-staging",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ammosync-site-staging",
+      "database_id": "9367c43f-35fd-43bd-8f2a-60f70178237d"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "RESEARCH_EVIDENCE",
+      "bucket_name": "ammosync-site-staging-evidence"
+    }
+  ]
+}

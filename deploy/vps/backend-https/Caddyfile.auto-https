@@ -1,0 +1,41 @@
+{
+	admin unix//srv/ammosync/runtime/migration-20260908/backend-https/state/admin.sock
+	persist_config off
+	auto_https disable_redirects
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 125s
+			write 130s
+			idle 60s
+		}
+	}
+	log default {
+		level ERROR
+	}
+}
+
+https://tervory-api.ammosync.co.za {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	header -Server
+	route {
+		@browser header Origin *
+		respond @browser "Browser requests are not supported" 403
+		@api path /v1 /v1/*
+		reverse_proxy @api 127.0.0.1:8808 {
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 125s
+			}
+		}
+		respond "Not found" 404
+	}
+}
