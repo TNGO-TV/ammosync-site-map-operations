@@ -24,7 +24,7 @@ export default async function ConsumerAppHomePage() {
       accessVia={access.accessVia}
       membershipLabel={membershipNote}
       title="Your AmmoSync home"
-      lede="Account summary and offer entry points for members—open Buy, Trade, Group Buy, Buyback, Deliver, or Store. Buy, Trade, Group Buy, Buyback, Deliver, and Store are first-path orientation pages."
+      lede="Member home for consumers—open Buy, Group Buy, Trade, Buyback, Deliver, or Store. These are first-path orientation pages."
       cards={[
         {
           label: "BUY",
@@ -34,18 +34,18 @@ export default async function ConsumerAppHomePage() {
           cta: "Open Buy",
         },
         {
-          label: "TRADE",
-          title: "Trade",
-          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties.",
-          href: "/app/trade",
-          cta: "Open Trade",
-        },
-        {
           label: "GROUP BUY",
           title: "Group Buy",
           body: "Commit boxes together on community buys—volume commitments, not headcount quotas.",
           href: "/app/group-buy",
           cta: "Open Group Buy",
+        },
+        {
+          label: "TRADE",
+          title: "Trade",
+          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties.",
+          href: "/app/trade",
+          cta: "Open Trade",
         },
         {
           label: "BUYBACK",
