@@ -24,47 +24,47 @@ export default async function ConsumerAppHomePage() {
       accessVia={access.accessVia}
       membershipLabel={membershipNote}
       title="Your AmmoSync home"
-      lede="Member home for consumers—open Buy, Group Buy, Trade, Buyback, Deliver, or Store. These are first-path orientation pages."
+      lede="Six real paths for members—Buy, Group Buy, Trade, Buyback, Deliver, and Store. Open any card to learn the path; checkout, pooling, and engines stay Coming next on the VPS."
       cards={[
         {
           label: "BUY",
           title: "Buy",
-          body: "Compare clear price signals across verified supply—not ad-weighted listings.",
+          body: "Compare clear price signals across verified supply—not ad-weighted listings—so you know when an offer is actually strong.",
           href: "/app/buy",
           cta: "Open Buy",
         },
         {
           label: "GROUP BUY",
           title: "Group Buy",
-          body: "Commit boxes together on community buys—volume commitments, not headcount quotas.",
+          body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
           href: "/app/group-buy",
           cta: "Open Group Buy",
         },
         {
           label: "TRADE",
           title: "Trade",
-          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties.",
+          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties—no meetups, no exchanging personal details.",
           href: "/app/trade",
           cta: "Open Trade",
         },
         {
           label: "BUYBACK",
           title: "Buyback",
-          body: "Request an illustrated exit price with inspection and settlement when you need out.",
+          body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
           href: "/app/buyback",
           cta: "Open Buyback",
         },
         {
           label: "DELIVER",
           title: "Deliver",
-          body: "Route purchases and exits through compliant custody and FFL handoff paths.",
+          body: "Route purchases and exits through compliant custody and FFL handoff—not fragile peer-to-peer shipping.",
           href: "/app/deliver",
           cta: "Open Deliver",
         },
         {
           label: "STORE",
           title: "Store",
-          body: "Keep sealed inventory in verified vault positions with intact lot identity.",
+          body: "Keep sealed inventory in verified vault positions so cost basis, lot identity, and availability stay intact.",
           href: "/app/store",
           cta: "Open Store",
         },

@@ -31,8 +31,8 @@ export function DealersMapTeaser() {
         />
       </div>
       <p className={styles.teaserNote}>
-        Demo pins only — green markers are joined AmmoSync dealers; grey markers are not yet
-        joined and remain claimable on the full map.
+        Preview only — green pins are joined AmmoSync dealers; grey pins are not yet joined
+        and stay claimable on the full map. Open the directory when you are ready to claim.
       </p>
     </div>
   );

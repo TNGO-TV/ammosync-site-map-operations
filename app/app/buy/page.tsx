@@ -29,12 +29,12 @@ export default async function ConsumerBuyPage() {
             : null
       }
       title="Buy"
-      lede="First-path orientation for comparing clear price signals across verified supply—not ad-weighted listings. This page explains what Buy is and what comes next; checkout, cart, payments, and live inventory are not live here."
+      lede="Buy is where members compare clear price signals across verified supply—not ad-weighted listings. This path explains the surface; checkout, cart, payments, and live inventory are Coming next on the VPS—not live on this Worker."
       cards={[
         {
           label: "What Buy is",
           title: "Price clarity on verified supply",
-          body: "Buy is where members will compare clear price signals across verified supply—not sponsored or ad-weighted listings. No live prices are shown on this page yet; the path is reserved for that comparison surface.",
+          body: "Buy is the comparison surface for clear price signals across verified supply—not sponsored or ad-weighted listings. Live prices and checkout are Coming next; this page keeps the path clear until those signals ship.",
         },
         {
           label: "How AmmoSync helps later",

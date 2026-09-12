@@ -73,7 +73,7 @@ export default async function DealerTiersOverviewPage() {
         {
           label: "Network",
           title: "Back to dealer portal",
-          body: "Return to the dealer network entry—map, claim, directory, questionnaire, POS, and this tiers overview.",
+          body: "Return to the dealer dashboard—map, claim, questionnaire, POS, Group Buy, stock request, and this tiers overview.",
           href: "/dealer",
           cta: "Back to /dealer",
         },
