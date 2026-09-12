@@ -1,5 +1,11 @@
 /**
- * Minimal HMAC-signed httpOnly owner session cookie.
+ * Minimal HMAC-signed httpOnly **Google identity** session cookie.
+ *
+ * Cookie name `ammosync_owner_session` is historical: the token is a verified
+ * Google identity (sub/email/name), not an owner-privilege grant. Owner
+ * allowlist is enforced by getOwnerUser / requireOwnerUser; audience
+ * membership by requireAudienceAccess.
+ *
  * Chosen instead of Auth.js v5 because vinext/Workers lacks a clean Auth.js
  * adapter surface in this repo (no next-auth; Cloudflare Workers env via
  * cloudflare:workers). Web Crypto HMAC matches existing bridge-auth patterns.

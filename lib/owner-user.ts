@@ -16,17 +16,25 @@ import {
   OWNER_SESSION_COOKIE,
   readOwnerSessionFromCookieHeader,
   verifyOwnerSessionToken,
+  type OwnerGoogleSessionClaims,
 } from "@/lib/owner-google-session";
 
 export type OwnerAuthProvider = "google" | "oai-headers";
 
-export type OwnerUser = {
+/**
+ * Verified Google identity (or OAI-shaped owner soak identity).
+ * Holding this does NOT imply owner privilege or audience membership.
+ */
+export type GoogleIdentity = {
   userId: string;
   displayName: string;
   email: string;
   fullName: string | null;
   authProvider: OwnerAuthProvider;
 };
+
+/** Allowlisted owner (Google session or OAI fallback). */
+export type OwnerUser = GoogleIdentity;
 
 export {
   isOwnerAuthOaiFallbackEnabled,
@@ -36,38 +44,7 @@ export {
   safeRelativeReturnPath,
 };
 
-/**
- * Dual-read soak: prefer app Google session cookie; when
- * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is not DISABLED (default ENABLED), also
- * accept existing oai-authenticated-user-* headers from chatgpt-auth.
- */
-export async function getOwnerUserFromGoogleSession(
-  environment: Record<string, unknown> = getServerEnvironment(),
-): Promise<OwnerUser | null> {
-  let token: string | undefined;
-  try {
-    const jar = await cookies();
-    token = jar.get(OWNER_SESSION_COOKIE)?.value;
-  } catch {
-    const requestHeaders = await headers();
-    const claims = await readOwnerSessionFromCookieHeader(
-      requestHeaders.get("cookie"),
-      environment,
-    );
-    if (!claims) return null;
-    if (!isOwnerAllowlistedEmail(claims.email, environment)) return null;
-    return {
-      userId: `google:${claims.sub}`,
-      displayName: claims.name || claims.email,
-      email: claims.email,
-      fullName: claims.name || null,
-      authProvider: "google",
-    };
-  }
-
-  const claims = await verifyOwnerSessionToken(token, environment);
-  if (!claims) return null;
-  if (!isOwnerAllowlistedEmail(claims.email, environment)) return null;
+function identityFromGoogleClaims(claims: OwnerGoogleSessionClaims): GoogleIdentity {
   return {
     userId: `google:${claims.sub}`,
     displayName: claims.name || claims.email,
@@ -75,6 +52,49 @@ export async function getOwnerUserFromGoogleSession(
     fullName: claims.name || null,
     authProvider: "google",
   };
+}
+
+async function readGoogleSessionClaims(
+  environment: Record<string, unknown>,
+): Promise<OwnerGoogleSessionClaims | null> {
+  let token: string | undefined;
+  try {
+    const jar = await cookies();
+    token = jar.get(OWNER_SESSION_COOKIE)?.value;
+  } catch {
+    const requestHeaders = await headers();
+    return readOwnerSessionFromCookieHeader(
+      requestHeaders.get("cookie"),
+      environment,
+    );
+  }
+  return verifyOwnerSessionToken(token, environment);
+}
+
+/**
+ * Any verified Google identity session (cookie), without owner allowlist.
+ * Does not include OAI header fallback — that remains owner-soak only.
+ */
+export async function getGoogleIdentity(
+  environment: Record<string, unknown> = getServerEnvironment(),
+): Promise<GoogleIdentity | null> {
+  const claims = await readGoogleSessionClaims(environment);
+  if (!claims) return null;
+  return identityFromGoogleClaims(claims);
+}
+
+/**
+ * Dual-read soak: prefer Google session cookie **and** owner allowlist; when
+ * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is not DISABLED (default ENABLED), also
+ * accept existing oai-authenticated-user-* headers from chatgpt-auth.
+ */
+export async function getOwnerUserFromGoogleSession(
+  environment: Record<string, unknown> = getServerEnvironment(),
+): Promise<OwnerUser | null> {
+  const identity = await getGoogleIdentity(environment);
+  if (!identity) return null;
+  if (!isOwnerAllowlistedEmail(identity.email, environment)) return null;
+  return identity;
 }
 
 export async function getOwnerUser(): Promise<OwnerUser | null> {

@@ -1,6 +1,4 @@
-import { redirect } from "next/navigation";
-import { ownerSignInPath } from "@/lib/owner-auth-paths";
-import { getOwnerUser } from "@/lib/owner-user";
+import { requireAudienceAccess } from "@/lib/audience-access";
 import { AudienceShell } from "../audience-shell";
 
 export const dynamic = "force-dynamic";
@@ -11,15 +9,20 @@ export const metadata = {
 };
 
 export default async function DealerPortalShellPage() {
-  const user = await getOwnerUser();
-  if (!user) {
-    redirect(ownerSignInPath("/dealer"));
-  }
+  const access = await requireAudienceAccess("DEALER", "/dealer");
 
   return (
     <AudienceShell
       audience="dealer"
-      user={user}
+      user={access.identity}
+      accessVia={access.accessVia}
+      membershipLabel={
+        access.membership
+          ? `${access.membership.accountType} membership`
+          : access.accessVia === "owner"
+            ? "Owner privilege"
+            : null
+      }
       title="Dealer dashboard"
       lede="Placeholder shell for dealer operations—demand intake, claim status, map presence, and fulfillment handoffs will land here."
       cards={[
