@@ -22,7 +22,8 @@
     "check:release": "npm run check:pr && npm run test:artifact",
     "verify:release": "npm run check:release",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate"
+    "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate",
+    "smoke:staging": "node scripts/staging-anonymous-smoke.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
