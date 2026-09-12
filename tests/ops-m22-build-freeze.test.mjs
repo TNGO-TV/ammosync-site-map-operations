@@ -35,7 +35,7 @@ test("smoke script header labels M22; matrix still 21 routes", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M22|Ops Web M23|Ops Web M30/);
+  assert.match(smoke, /Ops Web M22|Ops Web M23|Ops Web M30|Ops Web M31/);
   // Spot-check route list still present (unchanged matrix)
   for (const path of ["/", "/app", "/dealer", "/dealer/pos", "/join"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));

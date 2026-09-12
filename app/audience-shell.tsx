@@ -37,8 +37,8 @@ export type AudienceShellProps = {
   cards: AudienceShellCard[];
   children?: ReactNode;
   /**
-   * Optional member-desk chrome (Ops Web M30). Used by consumer `/app` only.
-   * Dealer / operations hubs omit these and keep the thin orientation shell.
+   * Optional member-desk chrome (Ops Web M30+). Used by consumer `/app` and
+   * dealer `/dealer`. Operations hub omits these and keeps the thin shell.
    */
   roleLabelOverride?: string;
   statusChips?: AudienceShellStatusChip[];

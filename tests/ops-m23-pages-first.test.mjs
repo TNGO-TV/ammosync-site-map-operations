@@ -61,8 +61,8 @@ test("consumer hub keeps six paths with stronger path language", async () => {
 test("dealer hub keeps shipped paths with stronger desk language", async () => {
   const page = await readFile(new URL("app/dealer/page.tsx", root), "utf8");
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.match(page, /title="Dealer dashboard"/);
-  assert.match(page, /Network desk for shops/i);
+  assert.match(page, /title="Dealer desk"|title="Dealer dashboard"/);
+  assert.match(page, /dealer desk|Network desk for shops/i);
   for (const href of [
     "/dealer-map",
     "/dealer-map/claim",
@@ -98,7 +98,7 @@ test("smoke script header labels M23; matrix still covers hubs", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M30|Ops Web M23/);
+  assert.match(smoke, /Ops Web M31|Ops Web M30|Ops Web M23/);
   for (const path of ["/", "/dealers", "/app", "/dealer"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }

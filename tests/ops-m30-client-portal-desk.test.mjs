@@ -54,12 +54,13 @@ test("consumer /app is CONSUMER-gated member desk with status + next actions", a
   assert.match(css, /\.cardCta/);
 });
 
-test("dealer hub does not opt into deskMode (M30 consumer-only)", async () => {
+test("dealer /dealer later opts into deskMode (M31); M30 kept consumer desk", async () => {
   const dealer = await readFile(new URL("app/dealer/page.tsx", root), "utf8");
   assert.match(dealer, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.doesNotMatch(dealer, /deskMode/);
-  assert.doesNotMatch(dealer, /statusChips/);
-  assert.doesNotMatch(dealer, /nextActions/);
+  // M31 reuses AudienceShell desk props on /dealer; consumer desk assertions above remain the M30 contract.
+  assert.match(dealer, /deskMode/);
+  assert.match(dealer, /statusChips/);
+  assert.match(dealer, /nextActions/);
 });
 
 test("portal host mappings unchanged; SITE-IA documents M30 desk", async () => {
@@ -95,7 +96,7 @@ test("smoke script labels M30 and still covers hubs + gates", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M30/);
+  assert.match(smoke, /Ops Web M31|Ops Web M30/);
   assert.match(smoke, /clients\.ammosync\.com/);
   for (const path of ["/", "/dealers", "/app", "/dealer", "/operations"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));

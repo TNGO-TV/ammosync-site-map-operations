@@ -22,7 +22,7 @@ test("dealer hub is DEALER-gated AudienceShell and lists all shipped first-paths
   assert.match(page, /requireAudienceAccess\("DEALER"/);
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
   assert.match(page, /AudienceShell/);
-  assert.match(page, /title="Dealer dashboard"/);
+  assert.match(page, /title="Dealer desk"|title="Dealer dashboard"/);
   assert.doesNotMatch(page, /Stub — workflow wires later/i);
 
   for (const href of SHIPPED_HREFS) {
@@ -41,7 +41,8 @@ test("dealer hub is DEALER-gated AudienceShell and lists all shipped first-paths
   // One Network/map card — no leftover Directory card also pointing at /dealer-map
   assert.doesNotMatch(page, /label: "Directory"/);
   const mapHrefs = page.match(/href: "\/dealer-map"/g) || [];
-  assert.equal(mapHrefs.length, 1);
+  // M31: Network card + next-action may both link /dealer-map
+  assert.ok(mapHrefs.length >= 1 && mapHrefs.length <= 2);
 });
 
 test("SITE-IA documents M20 hub consolidation and cites M19", async () => {
