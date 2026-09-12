@@ -42,8 +42,8 @@ test("public /dealers keeps join CTA and strengthens network story", async () =>
 test("consumer hub keeps six paths with stronger path language", async () => {
   const page = await readFile(new URL("app/app/page.tsx", root), "utf8");
   assert.match(page, /requireAudienceAccess\("CONSUMER", "\/app"\)/);
-  assert.match(page, /title="Your AmmoSync home"/);
-  assert.match(page, /Six real paths/i);
+  assert.match(page, /title="Member desk"/);
+  assert.match(page, /member desk|Six real paths/i);
   for (const href of [
     "/app/buy",
     "/app/group-buy",
@@ -98,7 +98,7 @@ test("smoke script header labels M23; matrix still covers hubs", async () => {
     new URL("scripts/staging-anonymous-smoke.mjs", root),
     "utf8",
   );
-  assert.match(smoke, /Ops Web M23/);
+  assert.match(smoke, /Ops Web M30|Ops Web M23/);
   for (const path of ["/", "/dealers", "/app", "/dealer"]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }

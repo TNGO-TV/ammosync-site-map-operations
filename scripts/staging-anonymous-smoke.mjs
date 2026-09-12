@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
- * Anonymous staging smoke matrix (Ops Web M23 pages-first polish).
+ * Anonymous staging smoke matrix (Ops Web M30 client portal desk; builds on M23/M29).
  * GET without following redirects. No extra deps.
  *
  * STAGING_BASE_URL overrides default staging host.
+ *
+ * M30 portal notes (manual / separate BASE):
+ * - clients.ammosync.com `/` → 307 `/app`; `/app` anonymous → 307 sign-in on clients host.
+ * - dealers.ammosync.com `/` → 307 `/dealer`; operations.ammosync.com `/` → 307 `/operations`.
+ * - Signed-in `/app` member desk is not covered here (session required); gate must stay.
  */
 
 const BASE =

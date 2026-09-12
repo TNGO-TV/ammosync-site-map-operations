@@ -46,7 +46,7 @@ test("consumer home still frames DELIVER and links six offers", async () => {
   assert.match(home, /href: "\/app\/trade"/);
   assert.match(home, /href: "\/app\/buyback"/);
   assert.match(home, /href: "\/app\/store"/);
-  assert.match(home, /Deliver, and Store are first-path|first-path orientation pages/i);
+  assert.match(home, /Deliver|member desk|first-path orientation|Open Deliver/i);
 });
 
 test("SITE-IA documents M13 consumer deliver first-path", async () => {

@@ -10,6 +10,21 @@ export type AudienceShellCard = {
   body: string;
   href?: string;
   cta?: string;
+  /** Optional status line under the body (e.g. orientation vs Coming next). */
+  meta?: string;
+};
+
+export type AudienceShellStatusChip = {
+  label: string;
+  value: string;
+};
+
+export type AudienceShellNextAction = {
+  label: string;
+  body: string;
+  href?: string;
+  cta?: string;
+  badge?: string;
 };
 
 export type AudienceShellProps = {
@@ -21,6 +36,15 @@ export type AudienceShellProps = {
   lede: string;
   cards: AudienceShellCard[];
   children?: ReactNode;
+  /**
+   * Optional member-desk chrome (Ops Web M30). Used by consumer `/app` only.
+   * Dealer / operations hubs omit these and keep the thin orientation shell.
+   */
+  roleLabelOverride?: string;
+  statusChips?: AudienceShellStatusChip[];
+  nextActions?: AudienceShellNextAction[];
+  nextActionsTitle?: string;
+  deskMode?: boolean;
 };
 
 export function AudienceShell({
@@ -32,14 +56,22 @@ export function AudienceShell({
   lede,
   cards,
   children,
+  roleLabelOverride,
+  statusChips,
+  nextActions,
+  nextActionsTitle = "Next actions",
+  deskMode = false,
 }: AudienceShellProps) {
-  const roleLabel = audience === "consumer" ? "Consumer app" : "Dealer portal";
+  const roleLabel =
+    roleLabelOverride
+    ?? (audience === "consumer" ? "Consumer app" : "Dealer portal");
   const homeHref = audience === "consumer" ? "/app" : "/dealer";
   const roleNote = membershipLabel
     ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
+  const showDesk = deskMode || Boolean(statusChips?.length) || Boolean(nextActions?.length);
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell}${showDesk ? ` ${styles.desk}` : ""}`}>
       <header className={styles.header}>
         <div>
           <p className={styles.role}>{roleLabel}</p>
@@ -58,26 +90,75 @@ export function AudienceShell({
       <main className={styles.main}>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.lede}>{lede}</p>
-        <p className={styles.note}>
-          Signed in as <strong>{user.email}</strong> via {user.authProvider}.
-          {" "}
-          Access: <strong>{roleNote}</strong>
-          {accessVia === "owner" ? " (owner allowlist)" : " (purchasing membership)"}.
-          {" "}
-          Owner tools live in{" "}
-          <Link href="/operations">/operations</Link>
-          ; the Working Model remains on{" "}
-          <Link href="/">/</Link>
-          {" "}for allowlisted owners.
-        </p>
+
+        {statusChips && statusChips.length > 0 ? (
+          <section className={styles.statusStrip} aria-label="Membership status">
+            {statusChips.map((chip) => (
+              <div key={`${chip.label}:${chip.value}`} className={styles.statusChip}>
+                <small>{chip.label}</small>
+                <strong>{chip.value}</strong>
+              </div>
+            ))}
+          </section>
+        ) : (
+          <p className={styles.note}>
+            Signed in as <strong>{user.email}</strong> via {user.authProvider}.
+            {" "}
+            Access: <strong>{roleNote}</strong>
+            {accessVia === "owner" ? " (owner allowlist)" : " (purchasing membership)"}.
+            {" "}
+            Owner tools live in{" "}
+            <Link href="/operations">/operations</Link>
+            ; the Working Model remains on{" "}
+            <Link href="/">/</Link>
+            {" "}for allowlisted owners.
+          </p>
+        )}
+
+        {nextActions && nextActions.length > 0 ? (
+          <section className={styles.nextActions} aria-label={nextActionsTitle}>
+            <div className={styles.nextActionsHeader}>
+              <h2>{nextActionsTitle}</h2>
+              <span>Orientation-honest · engines on VPS</span>
+            </div>
+            <ol className={styles.nextActionList}>
+              {nextActions.map((action, index) => (
+                <li key={action.label} className={styles.nextAction}>
+                  <span className={styles.nextActionIndex} aria-hidden>
+                    {index + 1}
+                  </span>
+                  <div className={styles.nextActionBody}>
+                    <div className={styles.nextActionTitleRow}>
+                      <strong>{action.label}</strong>
+                      {action.badge ? (
+                        <em className={styles.nextActionBadge}>{action.badge}</em>
+                      ) : null}
+                    </div>
+                    <p>{action.body}</p>
+                    {action.href ? (
+                      <Link href={action.href} className={styles.nextActionLink}>
+                        {action.cta || "Open"}
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
         <div className={styles.chrome}>
           {cards.map((card) => (
             <article key={card.title} className={styles.card}>
               <small>{card.label}</small>
               <strong>{card.title}</strong>
               <p>{card.body}</p>
+              {card.meta ? <span className={styles.cardMeta}>{card.meta}</span> : null}
               {card.href ? (
-                <Link href={card.href} className={styles.cardLink}>
+                <Link
+                  href={card.href}
+                  className={showDesk ? styles.cardCta : styles.cardLink}
+                >
                   {card.cta || "Open"}
                 </Link>
               ) : null}

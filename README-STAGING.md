@@ -33,11 +33,13 @@ Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and
 Google OAuth redirect for soak: `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
 (also keep `https://ammosync.co.za/auth/callback` for later apex — no DNS cut until Jonathan OK).
 
-### M29 portal hosts — Authorized redirect URI to ADD (keep existing)
+### M29/M30 portal hosts — Authorized redirect URIs to ADD (keep existing)
 
-When Custom Domain `clients.ammosync.com` is attached to Worker `ammosync-site-staging`, add this Google OAuth redirect URI (callback path `/auth/callback`, origin-derived in `lib/owner-google-oauth.ts`):
+When portal Custom Domains are attached to Worker `ammosync-site-staging`, add these Google OAuth redirect URIs (callback path `/auth/callback`, origin-derived in `lib/owner-google-oauth.ts`):
 
-- `https://clients.ammosync.com/auth/callback` *(ADD — clients portal first)*
+- `https://clients.ammosync.com/auth/callback` *(ADD — client portal)*
+- `https://dealers.ammosync.com/auth/callback` *(ADD — dealer portal host)*
+- `https://operations.ammosync.com/auth/callback` *(ADD — operations portal host)*
 
 Keep existing (do not remove):
 
@@ -45,7 +47,7 @@ Keep existing (do not remove):
 - `https://ammosync.co.za/auth/callback`
 - any already-added `https://ammosync.com/auth/callback` / `https://www.ammosync.com/auth/callback`
 
-**Portal host map (code):** `clients.ammosync.com` → `/app`; `dealers.ammosync.com` → `/dealer` (wire); `operations.ammosync.com` → `/operations` (wire). Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
+**Portal host map (code):** `clients.ammosync.com` → `/app` (M30 member desk when signed in); `dealers.ammosync.com` → `/dealer` (wire); `operations.ammosync.com` → `/operations` (wire). Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
 
 ## Public surface on staging
 Anonymous `/` on `ammosync-site-staging.zenas-capetown.workers.dev` is treated as isolated public preview (same rule as `ammosync.co.za`) and serves the marketing landing. Allowlisted Google owners still get the private Working Model after `/auth/sign-in`.

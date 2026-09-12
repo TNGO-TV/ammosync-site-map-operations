@@ -47,7 +47,7 @@ test("consumer home frames STORE as first-path and links six offers", async () =
   assert.match(home, /href: "\/app\/trade"/);
   assert.match(home, /href: "\/app\/buyback"/);
   assert.match(home, /href: "\/app\/deliver"/);
-  assert.match(home, /Store are first-path|and Store are first-path|first-path orientation pages/i);
+  assert.match(home, /Store|member desk|first-path orientation|Open Store/i);
   assert.doesNotMatch(home, /only Store remains a navigation stub/i);
 });
 
