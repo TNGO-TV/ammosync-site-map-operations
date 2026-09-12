@@ -10,7 +10,7 @@ export const metadata = {
 
 /**
  * Dealer STOCK REQUEST first-path (Ops Web M17).
- * Orientation only — no payments, POS, matching engine, or commission calc.
+ * Orientation only — no payments, POS, matching engine, or commission engines.
  * Network differentiator: partner fulfillment / stock-request story (product truth;
  * engines stay on VPS).
  */
@@ -30,7 +30,7 @@ export default async function DealerStockRequestPage() {
             : null
       }
       title="Stock request"
-      lede="Dealer-side first-path for network stock requests—signal what you need, and partner FFLs can fulfill across the network. This page explains the path at a high level. Payments, POS, matching engines, and commission calc are not live here."
+      lede="Dealer-side first-path for network stock requests—signal what you need, and partner FFLs can fulfill across the network. This page explains the path at a high level. Payments, POS, matching, and commission engines are not live here."
       cards={[
         {
           label: "What a stock request is",
@@ -57,7 +57,7 @@ export default async function DealerStockRequestPage() {
         {
           label: "Live now vs coming next",
           title: "Orientation first-path",
-          body: "Live now: this DEALER-gated stock-request explanation and navigation back to the dealer portal. Coming next: payments, POS, matching engine, and commission calc—none of those workflows are wired on this page.",
+          body: "Live now: this DEALER-gated stock-request explanation and navigation back to the dealer portal. Coming next: payments, POS, matching engine, and commission engines—none of those workflows are wired on this page.",
         },
         {
           label: "Nearby",
