@@ -57,6 +57,13 @@ export default async function DealerQuestionnairePage() {
         },
         {
           label: "Nearby",
+          title: "POS",
+          body: "Dealer-side orientation for later read-only POS / sales & inventory feed connection—feeds the Connected/Performance live-data story.",
+          href: "/dealer/pos",
+          cta: "Open POS",
+        },
+        {
+          label: "Nearby",
           title: "Stock request",
           body: "Dealer-side orientation for network stock requests and partner FFL fulfillment.",
           href: "/dealer/requests",
@@ -86,7 +93,7 @@ export default async function DealerQuestionnairePage() {
         {
           label: "Home",
           title: "Back to dealer portal",
-          body: "Return to the dealer network entry—map, claim, directory, tiers, Group Buy, Stock request, and this questionnaire path.",
+          body: "Return to the dealer network entry—map, claim, directory, tiers, Group Buy, Stock request, POS, and this questionnaire path.",
           href: "/dealer",
           cta: "Back to /dealer",
         },
