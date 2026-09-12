@@ -5,8 +5,8 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 const OFFER_SLUGS = ["buy", "trade", "group-buy", "buyback", "deliver", "store"];
-/** Non-buy offers must remain stubs; buy may be a real first-path (M9). */
-const STUB_OFFER_SLUGS = ["trade", "group-buy", "buyback", "deliver", "store"];
+/** Remaining offer stubs; buy (M9) and group-buy (M10) may be real first-paths. */
+const STUB_OFFER_SLUGS = ["trade", "buyback", "deliver", "store"];
 
 test("consumer home gates CONSUMER and exposes six offer hrefs", async () => {
   const page = await readFile(new URL("app/app/page.tsx", root), "utf8");
@@ -27,7 +27,7 @@ test("consumer home gates CONSUMER and exposes six offer hrefs", async () => {
   assert.match(page, /label: "STORE"/);
 });
 
-test("offer pages exist and gate CONSUMER with back link to /app; non-buy stay stubs", async () => {
+test("offer pages exist and gate CONSUMER with back link to /app; remaining stubs stay stubs", async () => {
   for (const slug of OFFER_SLUGS) {
     const rel = `app/app/${slug}/page.tsx`;
     await access(new URL(rel, root));

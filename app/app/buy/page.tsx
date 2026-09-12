@@ -49,14 +49,14 @@ export default async function ConsumerBuyPage() {
         {
           label: "Nearby paths",
           title: "Other consumer offers",
-          body: "Deliver, Group Buy, and Store remain nearby offer stubs from your home. Open them from here for orientation only—do not expect deeper workflows yet.",
+          body: "Deliver and Store remain nearby offer stubs from your home. Group Buy is also a first-path orientation page. Open stubs for orientation only—do not expect deeper workflows yet.",
           href: "/app/deliver",
           cta: "Open Deliver",
         },
         {
           label: "Nearby",
           title: "Group Buy",
-          body: "Commit boxes together on community buys—volume commitments, not headcount quotas. Still a stub path.",
+          body: "Commit boxes together on community buys—volume commitments, not headcount quotas. Group Buy is also a first-path orientation page.",
           href: "/app/group-buy",
           cta: "Open Group Buy",
         },
