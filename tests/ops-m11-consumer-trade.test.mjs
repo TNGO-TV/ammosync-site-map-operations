@@ -23,13 +23,13 @@ test("consumer trade page exists, gates CONSUMER, is real first-path not stub", 
   assert.doesNotMatch(page, /drizzle|ALTER TABLE|wrangler\.jsonc/i);
 });
 
-test("remaining offer stub stays stub; prior first-paths may be real", async () => {
-  const stubSlugs = ["store"];
-  for (const slug of stubSlugs) {
+test("no remaining offer stubs; prior first-paths and store are real", async () => {
+  const slugs = ["buy", "group-buy", "trade", "buyback", "deliver", "store"];
+  for (const slug of slugs) {
     const page = await readFile(new URL(`app/app/${slug}/page.tsx`, root), "utf8");
     assert.match(page, /requireAudienceAccess\("CONSUMER"/);
-    assert.match(page, /Stub|workflow wires later/i);
     assert.match(page, /href: "\/app"/);
+    assert.doesNotMatch(page, /Stub — workflow wires later/i);
   }
 });
 

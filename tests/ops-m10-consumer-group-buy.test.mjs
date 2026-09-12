@@ -24,13 +24,13 @@ test("consumer group-buy page exists, gates CONSUMER, is real first-path not stu
   assert.doesNotMatch(page, /drizzle|ALTER TABLE|wrangler\.jsonc/i);
 });
 
-test("other offer stubs stay stubs; buy, group-buy, trade, and buyback may be real", async () => {
-  const stubSlugs = ["store"];
-  for (const slug of stubSlugs) {
+test("no remaining offer stubs; buy, group-buy, trade, buyback, deliver, and store are real", async () => {
+  const slugs = ["buy", "group-buy", "trade", "buyback", "deliver", "store"];
+  for (const slug of slugs) {
     const page = await readFile(new URL(`app/app/${slug}/page.tsx`, root), "utf8");
     assert.match(page, /requireAudienceAccess\("CONSUMER"/);
-    assert.match(page, /Stub|workflow wires later/i);
     assert.match(page, /href: "\/app"/);
+    assert.doesNotMatch(page, /Stub — workflow wires later/i);
   }
 });
 
