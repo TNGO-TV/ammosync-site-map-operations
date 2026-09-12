@@ -2,18 +2,33 @@
 
 Worker name: `ammosync-site-staging`
 Build: `npm ci && npm run build`
-Deploy (Workers Builds / Import Git): use repo root.
+Deploy: Cloudflare Workers Builds on GitHub `main` (this repo).
 
-## Bindings (single source: `wrangler.jsonc`)
+## Ownership (single source of truth)
+
+| Concern | Owner |
+| --- | --- |
+| Worker name, account, D1, R2, `workers_dev` | `wrangler.jsonc` only |
+| Cloudflare Vite plugin config | `vite.config.ts` → `configPath: "./wrangler.jsonc"` |
+| Google owner auth routes / session | `app/auth/*`, `lib/owner-*` |
+| Engine runtimes (Tervory / Market Lab / Tiger) | Linux VPS — not this Worker |
+| ChatGPT Sites / `.openai/hosting.json` project | **Abandoned** — binding names kept for docs only; no Sites deploy |
+
+Do not re-introduce D1/R2 into a second config file. Workers Builds merges configs and fails on duplicate binding names.
+
+## Staging resources
 - D1 `DB` → `ammosync-site-staging` (`9367c43f-35fd-43bd-8f2a-60f70178237d`)
 - R2 `RESEARCH_EVIDENCE` → `ammosync-site-staging-evidence`
-- `vite.config.ts` uses `configPath: "./wrangler.jsonc"` so vinext does not emit a second copy of these bindings at deploy.
+- Staging URL (when workers.dev enabled): `https://ammosync-site-staging.zenas-capetown.workers.dev`
 
-## Secrets to set in Cloudflare Worker settings (names only)
-- GOOGLE_CLIENT_ID
-- GOOGLE_CLIENT_SECRET
-- AUTH_SECRET
-- AMMOSYNC_OWNER_EMAILS (optional; default zenas.capetown@gmail.com)
-- AMMOSYNC_OWNER_AUTH_OAI_FALLBACK (optional; use ENABLED during soak)
+## Secrets (Worker settings — names only)
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `AUTH_SECRET`
+- `AMMOSYNC_OWNER_EMAILS` (use `zenas.capetown@gmail.com`)
+- `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` (`ENABLED` during soak)
 
-Google OAuth redirect: https://ammosync.co.za/auth/callback (and staging workers.dev URL /auth/callback during soak)
+Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and box-secrets card keys `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AMMOSYNC_AUTH_SECRET`). Never paste secrets into chat.
+
+Google OAuth redirect for soak: `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
+(also keep `https://ammosync.co.za/auth/callback` for later apex — no DNS cut until Jonathan OK).
