@@ -8,38 +8,65 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ConsumerAppShellPage() {
+export default async function ConsumerAppHomePage() {
   const access = await requireAudienceAccess("CONSUMER", "/app");
+
+  const membershipNote = access.membership
+    ? `${access.membership.accountType} membership`
+    : access.accessVia === "owner"
+      ? "Owner privilege"
+      : null;
 
   return (
     <AudienceShell
       audience="consumer"
       user={access.identity}
       accessVia={access.accessVia}
-      membershipLabel={
-        access.membership
-          ? `${access.membership.accountType} membership`
-          : access.accessVia === "owner"
-            ? "Owner privilege"
-            : null
-      }
-      title="Consumer dashboard"
-      lede="Placeholder shell for the AmmoSync consumer experience—offers, vault positions, group buys, and eligible exits will land here."
+      membershipLabel={membershipNote}
+      title="Your AmmoSync home"
+      lede="Account summary and offer entry points for members—open Buy, Trade, Group Buy, Buyback, Deliver, or Store. Workflow engines wire later; these paths are navigation stubs for the consumer loop."
       cards={[
         {
-          label: "Offers",
-          title: "Buy signals",
-          body: "Ranked price signals and comparable options will appear in this pane.",
+          label: "BUY",
+          title: "Buy",
+          body: "Compare clear price signals across verified supply—not ad-weighted listings.",
+          href: "/app/buy",
+          cta: "Open Buy",
         },
         {
-          label: "Vault",
-          title: "Stored lots",
-          body: "Verified custody balances and cost basis will surface once membership opens.",
+          label: "TRADE",
+          title: "Trade",
+          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties.",
+          href: "/app/trade",
+          cta: "Open Trade",
         },
         {
-          label: "Exits",
-          title: "Trade & buyback",
-          body: "Private eligible listings and buyback requests will share this workspace.",
+          label: "GROUP BUY",
+          title: "Group Buy",
+          body: "Commit boxes together on community buys—volume commitments, not headcount quotas.",
+          href: "/app/group-buy",
+          cta: "Open Group Buy",
+        },
+        {
+          label: "BUYBACK",
+          title: "Buyback",
+          body: "Request an illustrated exit price with inspection and settlement when you need out.",
+          href: "/app/buyback",
+          cta: "Open Buyback",
+        },
+        {
+          label: "DELIVER",
+          title: "Deliver",
+          body: "Route purchases and exits through compliant custody and FFL handoff paths.",
+          href: "/app/deliver",
+          cta: "Open Deliver",
+        },
+        {
+          label: "STORE",
+          title: "Store",
+          body: "Keep sealed inventory in verified vault positions with intact lot identity.",
+          href: "/app/store",
+          cta: "Open Store",
         },
       ]}
     />

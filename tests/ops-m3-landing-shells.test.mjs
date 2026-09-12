@@ -35,7 +35,7 @@ test("consumer and dealer shells use audience access and link to operations", as
   const shell = await readFile(new URL("app/audience-shell.tsx", root), "utf8");
 
   assert.match(consumer, /requireAudienceAccess\("CONSUMER"/);
-  assert.match(consumer, /Consumer dashboard/);
+  assert.match(consumer, /Your AmmoSync home|Consumer dashboard/);
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
   assert.match(dealer, /Dealer dashboard/);
