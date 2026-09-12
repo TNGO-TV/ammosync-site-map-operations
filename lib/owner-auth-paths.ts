@@ -1,6 +1,7 @@
 const SIGN_IN_PATH = "/auth/sign-in";
 const SIGN_OUT_PATH = "/auth/sign-out";
 const CALLBACK_PATH = "/auth/callback";
+const JOIN_PATH = "/join";
 
 export function ownerSignInPath(returnTo: string): string {
   const safeReturnTo = safeRelativeReturnPath(returnTo);
@@ -10,6 +11,18 @@ export function ownerSignInPath(returnTo: string): string {
 export function ownerSignOutPath(returnTo = "/"): string {
   const safeReturnTo = safeRelativeReturnPath(returnTo);
   return `${SIGN_OUT_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
+}
+
+export function audienceJoinPath(
+  audience: "CONSUMER" | "DEALER",
+  returnTo: string,
+): string {
+  const safeReturnTo = safeRelativeReturnPath(returnTo);
+  const params = new URLSearchParams({
+    audience,
+    return_to: safeReturnTo,
+  });
+  return `${JOIN_PATH}?${params.toString()}`;
 }
 
 export function safeRelativeReturnPath(value: string): string {
@@ -26,6 +39,7 @@ export function safeRelativeReturnPath(value: string): string {
 }
 
 function isReservedOwnerAuthPath(pathname: string): boolean {
+  // Keep /join allowed as return_to so sign-in can resume the membership flow.
   return (
     pathname === SIGN_IN_PATH
     || pathname === SIGN_OUT_PATH

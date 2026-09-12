@@ -1,0 +1,104 @@
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 184, 0, 0.06), transparent 24rem),
+    var(--ink);
+  color: var(--bone);
+  display: grid;
+  place-items: start center;
+  padding: 2rem clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.card {
+  width: min(32rem, 100%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 1.35rem 1.4rem 1.5rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--amber);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0;
+  color: #a9bbd0;
+  line-height: 1.5;
+}
+
+.identity {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid #3c382d;
+  background: #12181c;
+  color: #c9d7ea;
+  line-height: 1.4;
+}
+
+.choices {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.choice {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: #0f1418;
+  color: var(--bone);
+  cursor: pointer;
+  font: inherit;
+}
+
+.choice:hover {
+  border-color: var(--amber);
+}
+
+.choice strong {
+  font-size: 1.02rem;
+}
+
+.choice span {
+  color: #9aa6ac;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.choicePrimary {
+  border-color: rgba(255, 184, 0, 0.55);
+  background: rgba(255, 184, 0, 0.08);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.25rem;
+}
+
+.links a {
+  color: var(--amber);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}

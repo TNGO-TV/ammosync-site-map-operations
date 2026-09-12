@@ -1,4 +1,3 @@
-import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 import {
   buildOwnerSessionClearCookie,
@@ -153,13 +152,9 @@ export async function completeGoogleOwnerSignIn(input: {
   if (!sub || !email || !emailVerified) {
     return htmlStatus(403, "Google account email is missing or unverified.", "OWNER_AUTH_EMAIL_UNVERIFIED");
   }
-  if (!isOwnerAllowlistedEmail(email, input.environment)) {
-    return htmlStatus(
-      403,
-      "This Google account is not on the AmmoSync owner allowlist.",
-      "OWNER_AUTH_NOT_ALLOWLISTED",
-    );
-  }
+  // Issue a Google identity session for every verified account.
+  // Owner privilege (allowlist) and audience membership are checked later by
+  // getOwnerUser / requireAudienceAccess — not at OAuth complete.
 
   const sessionToken = await signOwnerSessionToken(
     { sub, email, name: name || email },

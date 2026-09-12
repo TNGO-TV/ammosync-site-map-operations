@@ -29,21 +29,20 @@ test("anonymous home uses marketing landing; owners keep Working Model", async (
   assert.match(landing, /\/dealer-map/);
 });
 
-test("consumer and dealer shells redirect anonymous and link owners to operations", async () => {
+test("consumer and dealer shells use audience access and link to operations", async () => {
   const consumer = await readFile(new URL("app/app/page.tsx", root), "utf8");
   const dealer = await readFile(new URL("app/dealer/page.tsx", root), "utf8");
   const shell = await readFile(new URL("app/audience-shell.tsx", root), "utf8");
 
-  assert.match(consumer, /getOwnerUser/);
-  assert.match(consumer, /ownerSignInPath\("\/app"\)/);
+  assert.match(consumer, /requireAudienceAccess\("CONSUMER"/);
   assert.match(consumer, /Consumer dashboard/);
 
-  assert.match(dealer, /getOwnerUser/);
-  assert.match(dealer, /ownerSignInPath\("\/dealer"\)/);
+  assert.match(dealer, /requireAudienceAccess\("DEALER"/);
   assert.match(dealer, /Dealer dashboard/);
 
   assert.match(shell, /\/operations/);
-  assert.match(shell, /owner-allowlist/);
+  assert.match(shell, /membership|Owner privilege/);
+  assert.doesNotMatch(shell, /owner-allowlist gated today/);
 });
 
 test("assets page lists current public files", async () => {
@@ -62,9 +61,10 @@ test("assets page lists current public files", async () => {
   }
 });
 
-test("SITE-IA documents auth allowlist limitation and CF vs VPS boundary", async () => {
+test("SITE-IA documents auth layers and CF vs VPS boundary", async () => {
   const ia = await readFile(new URL("docs/coordination/SITE-IA-20260912.md", root), "utf8");
   assert.match(ia, /allowlist/);
+  assert.match(ia, /Google identity|getGoogleIdentity/);
   assert.match(ia, /Cloudflare Worker/);
   assert.match(ia, /VPS/);
   assert.match(ia, /\/app/);

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ownerSignOutPath } from "@/lib/owner-auth-paths";
-import type { OwnerUser } from "@/lib/owner-user";
+import type { GoogleIdentity } from "@/lib/owner-user";
 import styles from "./audience-shell.module.css";
 
 export type AudienceShellProps = {
   audience: "consumer" | "dealer";
-  user: OwnerUser;
+  user: GoogleIdentity;
+  accessVia: "owner" | "membership";
+  membershipLabel?: string | null;
   title: string;
   lede: string;
   cards: Array<{ label: string; title: string; body: string }>;
@@ -16,6 +18,8 @@ export type AudienceShellProps = {
 export function AudienceShell({
   audience,
   user,
+  accessVia,
+  membershipLabel,
   title,
   lede,
   cards,
@@ -23,6 +27,8 @@ export function AudienceShell({
 }: AudienceShellProps) {
   const roleLabel = audience === "consumer" ? "Consumer app" : "Dealer portal";
   const homeHref = audience === "consumer" ? "/app" : "/dealer";
+  const roleNote = membershipLabel
+    ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
 
   return (
     <div className={styles.shell}>
@@ -47,8 +53,10 @@ export function AudienceShell({
         <p className={styles.note}>
           Signed in as <strong>{user.email}</strong> via {user.authProvider}.
           {" "}
-          Google sessions are owner-allowlist gated today—consumer/dealer membership is not
-          separate yet. Owner tools live in{" "}
+          Access: <strong>{roleNote}</strong>
+          {accessVia === "owner" ? " (owner allowlist)" : " (purchasing membership)"}.
+          {" "}
+          Owner tools live in{" "}
           <Link href="/operations">/operations</Link>
           ; the Working Model remains on{" "}
           <Link href="/">/</Link>

@@ -1,4 +1,4 @@
-import { getOwnerUser, type OwnerUser } from "@/lib/owner-user";
+import { getGoogleIdentity, getOwnerUser, type GoogleIdentity, type OwnerUser } from "@/lib/owner-user";
 import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import { getD1 } from "@/db";
 import { activeMemberNeedsSync } from "@/lib/active-member-sync";
@@ -19,8 +19,11 @@ export type ActiveMember = { id: string; platformUserId: string; displayName: st
 /** Defaults for owner/ops; also mirrored by lib/owner-allowlist.ts (+ AMMOSYNC_OWNER_EMAILS). */
 export const PERMANENT_OPERATIONS_EMAILS = new Set(["zenas.capetown@gmail.com"]);
 
-export async function requireActiveMember(authenticatedUser?: OwnerUser): Promise<ActiveMember> {
-  const user = authenticatedUser ?? await getOwnerUser();
+export async function requireActiveMember(
+  authenticatedUser?: OwnerUser | GoogleIdentity,
+): Promise<ActiveMember> {
+  // Prefer explicit caller identity; else owner (allowlist/OAI); else any Google session.
+  const user = authenticatedUser ?? await getOwnerUser() ?? await getGoogleIdentity();
   const environment = getServerEnvironment();
   if (isPublicPreviewVisitor(environment, user?.email)) {
     throw new ReviewHttpError(
