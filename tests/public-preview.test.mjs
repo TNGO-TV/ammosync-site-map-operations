@@ -15,6 +15,9 @@ test("public preview is explicit and preserves the owner bypass", () => {
   assert.equal(isPublicPreviewEnabled({}), false);
   assert.equal(isPublicPreviewEnabled({}, "ammosync.co.za"), true);
   assert.equal(isPublicPreviewEnabled({}, "www.ammosync.co.za"), true);
+  assert.equal(isPublicPreviewEnabled({}, "ammosync.com"), true);
+  assert.equal(isPublicPreviewEnabled({}, "www.ammosync.com"), true);
+  assert.equal(isPublicPreviewEnabled({}, "AMMOSYNC.COM."), true);
   assert.equal(isPublicPreviewEnabled({}, "localhost"), false);
   assert.equal(
     isPublicPreviewEnabled({}, "ammosync-site-staging.zenas-capetown.workers.dev"),
@@ -123,4 +126,13 @@ test("staging workers.dev is public-preview without env binding", () => {
   assert.equal(publicPreviewRestrictionForRequest(page, {}), null);
   const api = new Request("https://ammosync-site-staging.zenas-capetown.workers.dev/api/model", { method: "GET" });
   assert.equal(publicPreviewRestrictionForRequest(api, {})?.code, "PUBLIC_PREVIEW_ISOLATED");
+});
+
+test("ammosync.com apex and www are public-preview without env binding", () => {
+  for (const host of ["ammosync.com", "www.ammosync.com"]) {
+    const page = new Request(`https://${host}/`, { method: "GET" });
+    assert.equal(publicPreviewRestrictionForRequest(page, {}), null);
+    const api = new Request(`https://${host}/api/model`, { method: "GET" });
+    assert.equal(publicPreviewRestrictionForRequest(api, {})?.code, "PUBLIC_PREVIEW_ISOLATED");
+  }
 });
