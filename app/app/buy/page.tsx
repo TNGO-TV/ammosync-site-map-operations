@@ -47,18 +47,18 @@ export default async function ConsumerBuyPage() {
           body: "Live now: this CONSUMER-gated Buy explanation and navigation back to your home. Coming next: live price signals, checkout, cart, and inventory—none of those workflows are wired on this page.",
         },
         {
-          label: "Nearby paths",
-          title: "Other consumer offers",
-          body: "Deliver and Store remain nearby offer stubs from your home. Group Buy is also a first-path orientation page. Open stubs for orientation only—do not expect deeper workflows yet.",
-          href: "/app/deliver",
-          cta: "Open Deliver",
-        },
-        {
           label: "Nearby",
           title: "Group Buy",
           body: "Commit boxes together on community buys—volume commitments, not headcount quotas. Group Buy is also a first-path orientation page.",
           href: "/app/group-buy",
           cta: "Open Group Buy",
+        },
+        {
+          label: "Nearby",
+          title: "Deliver",
+          body: "Route purchases and exits through compliant custody and FFL handoff paths. Deliver is also a first-path orientation page.",
+          href: "/app/deliver",
+          cta: "Open Deliver",
         },
         {
           label: "Nearby",

@@ -24,7 +24,7 @@ export default async function ConsumerAppHomePage() {
       accessVia={access.accessVia}
       membershipLabel={membershipNote}
       title="Your AmmoSync home"
-      lede="Account summary and offer entry points for members—open Buy, Trade, Group Buy, Buyback, Deliver, or Store. Buy, Trade, Group Buy, and Buyback are first-path orientation pages; remaining paths stay navigation stubs until workflow engines wire later."
+      lede="Account summary and offer entry points for members—open Buy, Trade, Group Buy, Buyback, Deliver, or Store. Buy, Trade, Group Buy, Buyback, and Deliver are first-path orientation pages; only Store remains a navigation stub until workflow engines wire later."
       cards={[
         {
           label: "BUY",
