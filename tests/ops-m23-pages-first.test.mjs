@@ -12,8 +12,8 @@ test("marketing landing tells dual audience story (consumers + dealers)", async 
   assert.match(landing, /Dual audience|dual audience|#audiences/i);
   assert.match(landing, /CONSUMERS|Buyers & collectors/);
   assert.match(landing, /DEALERS|FFLs & shops/);
-  assert.match(landing, /href="\/app"/);
-  assert.match(landing, /href="\/dealer"/);
+  assert.match(landing, /CLIENT_PORTAL_ORIGIN|href="\/app"/);
+  assert.match(landing, /DEALER_PORTAL_ORIGIN|href="\/dealer"/);
   assert.match(landing, /href="\/dealers"/);
   assert.match(landing, /BUY/);
   assert.match(landing, /GROUP BUY/);

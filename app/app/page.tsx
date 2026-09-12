@@ -86,6 +86,7 @@ export default async function ConsumerAppHomePage() {
           badge: "Coming next · VPS",
         },
       ]}
+      workflowNote="What happens next: open a Live orientation path from Next actions or the cards below. Checkout, payments, pooling, and matching stay Coming next on the VPS—this desk orients; it does not run commerce engines."
       cards={[
         {
           label: "BUY",

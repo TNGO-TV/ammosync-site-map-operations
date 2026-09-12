@@ -24,8 +24,8 @@ test("anonymous home uses marketing landing; owners keep Working Model", async (
   assert.match(landing, /STORE/);
   assert.match(landing, /GROUP BUY/);
   assert.match(landing, /BUYBACK/);
-  assert.match(landing, /href="\/app"/);
-  assert.match(landing, /href="\/dealer"/);
+  assert.match(landing, /CLIENT_PORTAL_ORIGIN|href="\/app"/);
+  assert.match(landing, /DEALER_PORTAL_ORIGIN|href="\/dealer"/);
   assert.match(landing, /\/dealer-map/);
 });
 

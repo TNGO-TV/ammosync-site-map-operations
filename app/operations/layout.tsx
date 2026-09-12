@@ -1,5 +1,11 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import {
+  CLIENT_PORTAL_ORIGIN,
+  DEALER_PORTAL_ORIGIN,
+  marketingHomeHref,
+} from "@/lib/cross-portal-nav";
 import styles from "./operations-shell.module.css";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +19,13 @@ const OWNER_NAV = [
   { href: "/auth/sign-out", label: "Sign out" },
 ] as const;
 
-export default function OperationsLayout({ children }: { children: ReactNode }) {
+export default async function OperationsLayout({ children }: { children: ReactNode }) {
+  const requestHeaders = await headers();
+  const requestHost = (requestHeaders.get("host") ?? requestHeaders.get("x-forwarded-host") ?? "")
+    .split(",", 1)[0]
+    .trim();
+  const marketingHref = marketingHomeHref(requestHost);
+
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -24,6 +36,15 @@ export default function OperationsLayout({ children }: { children: ReactNode }) 
               {item.label}
             </Link>
           ))}
+          <Link href={marketingHref} className={styles.navLink}>
+            Marketing site
+          </Link>
+          <Link href={CLIENT_PORTAL_ORIGIN} className={styles.navLink}>
+            Client portal
+          </Link>
+          <Link href={DEALER_PORTAL_ORIGIN} className={styles.navLink}>
+            Dealer portal
+          </Link>
         </nav>
       </header>
       <main className={styles.main}>{children}</main>

@@ -93,6 +93,7 @@ export default async function DealerPortalShellPage() {
           badge: "Coming next · VPS",
         },
       ]}
+      workflowNote="What happens next: open map/claim or a Live dealer path from Next actions or the cards below. POS connectors, scoring, pooling, and commission stay Coming next on the VPS—this desk orients; it does not run dealer engines."
       cards={[
         {
           label: "Network",

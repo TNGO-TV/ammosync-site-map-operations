@@ -1,5 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import {
+  marketingHomeHref,
+  operationsEntryHref,
+} from "@/lib/cross-portal-nav";
 import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import type { GoogleIdentity } from "@/lib/owner-user";
 import styles from "./audience-shell.module.css";
@@ -46,9 +51,11 @@ export type AudienceShellProps = {
   nextActions?: AudienceShellNextAction[];
   nextActionsTitle?: string;
   deskMode?: boolean;
+  /** Optional workflow strip under next actions (Ops Web M33). */
+  workflowNote?: string;
 };
 
-export function AudienceShell({
+export async function AudienceShell({
   audience,
   user,
   accessVia,
@@ -62,6 +69,7 @@ export function AudienceShell({
   nextActions,
   nextActionsTitle = "Next actions",
   deskMode = false,
+  workflowNote,
 }: AudienceShellProps) {
   const roleLabel =
     roleLabelOverride
@@ -70,6 +78,14 @@ export function AudienceShell({
   const roleNote = membershipLabel
     ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
   const showDesk = deskMode || Boolean(statusChips?.length) || Boolean(nextActions?.length);
+
+  const requestHeaders = await headers();
+  const requestHost = (requestHeaders.get("host") ?? requestHeaders.get("x-forwarded-host") ?? "")
+    .split(",", 1)[0]
+    .trim();
+  const marketingHref = marketingHomeHref(requestHost);
+  const operationsHref = operationsEntryHref(requestHost);
+  const showOwnerOpsLink = accessVia === "owner";
 
   return (
     <div className={`${styles.shell}${showDesk ? ` ${styles.desk}` : ""}`}>
@@ -82,9 +98,11 @@ export function AudienceShell({
           </Link>
         </div>
         <nav className={styles.nav} aria-label={`${roleLabel} navigation`}>
-          <Link href="/">Marketing</Link>
+          <Link href={marketingHref}>Marketing site</Link>
           <Link href="/dealer-map">Dealer map</Link>
-          <Link href="/operations">Operations</Link>
+          {showOwnerOpsLink ? (
+            <Link href={operationsHref}>Operations</Link>
+          ) : null}
           <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
         </nav>
       </header>
@@ -108,11 +126,19 @@ export function AudienceShell({
             Access: <strong>{roleNote}</strong>
             {accessVia === "owner" ? " (owner allowlist)" : " (purchasing membership)"}.
             {" "}
-            Owner tools live in{" "}
-            <Link href="/operations">/operations</Link>
-            ; the Working Model remains on{" "}
-            <Link href="/">/</Link>
-            {" "}for allowlisted owners.
+            {showOwnerOpsLink ? (
+              <>
+                Owner tools live in{" "}
+                <Link href={operationsHref}>/operations</Link>
+                {" "}(owner allowlist).
+                {" "}
+              </>
+            ) : (
+              <>Operations is owner-gated—not part of this membership desk. </>
+            )}
+            Public story stays on the{" "}
+            <Link href={marketingHref}>marketing site</Link>
+            {" "}(absolute on portal hosts so `/` does not loop into this portal).
           </p>
         )}
 
@@ -146,6 +172,12 @@ export function AudienceShell({
               ))}
             </ol>
           </section>
+        ) : null}
+
+        {workflowNote ? (
+          <p className={styles.workflowNote} data-testid="workflow-orientation">
+            {workflowNote}
+          </p>
         ) : null}
 
         <div className={styles.chrome}>

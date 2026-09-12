@@ -344,3 +344,14 @@
   filter: brightness(1.05);
   text-decoration: none;
 }
+
+.workflowNote {
+  margin: 0;
+  padding: 0.85rem 1.05rem;
+  border: 1px dashed #3c382d;
+  border-radius: 12px;
+  background: #0f1418;
+  color: #a9bbd0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}

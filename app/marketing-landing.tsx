@@ -1,4 +1,9 @@
 import Link from "next/link";
+import {
+  CLIENT_PORTAL_ORIGIN,
+  DEALER_PORTAL_ORIGIN,
+  OPERATIONS_PORTAL_ORIGIN,
+} from "@/lib/cross-portal-nav";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
 import styles from "./marketing-landing.module.css";
 
@@ -68,11 +73,11 @@ export function MarketingLanding() {
             on one operating model—not another ad-weighted marketplace.
           </p>
           <div className={styles.ctaRow}>
-            <Link href="/app" className={styles.ctaPrimary}>
+            <Link href={CLIENT_PORTAL_ORIGIN} className={styles.ctaPrimary}>
               Consumer app
               <span aria-hidden>→</span>
             </Link>
-            <Link href="/dealer" className={styles.ctaSecondary}>
+            <Link href={DEALER_PORTAL_ORIGIN} className={styles.ctaSecondary}>
               Dealer portal
               <span aria-hidden>→</span>
             </Link>
@@ -114,7 +119,8 @@ export function MarketingLanding() {
         </h2>
         <p className={styles.sectionLede}>
           Start where you belong—member app for shooters and collectors, dealer portal for shops
-          that want network demand and a claimable map presence.
+          that want network demand and a claimable map presence. Owner operations stay
+          allowlist-gated (not a public third door).
         </p>
         <div className={styles.audienceGrid}>
           <article className={styles.audienceCard}>
@@ -124,7 +130,7 @@ export function MarketingLanding() {
               Clear price signals, community volume buys, private eligible trade, illustrated
               buyback, FFL handoff, and vault storage—six paths that stay exact-lot and policy-aware.
             </p>
-            <Link href="/app" className={styles.ctaPrimary}>
+            <Link href={CLIENT_PORTAL_ORIGIN} className={styles.ctaPrimary}>
               Open consumer app
               <span aria-hidden>→</span>
             </Link>
@@ -137,12 +143,17 @@ export function MarketingLanding() {
               group buys, signal stock needs, and connect later POS visibility—without losing
               compliance control.
             </p>
-            <Link href="/dealer" className={styles.ctaSecondary}>
+            <Link href={DEALER_PORTAL_ORIGIN} className={styles.ctaSecondary}>
               Open dealer portal
               <span aria-hidden>→</span>
             </Link>
           </article>
         </div>
+        <p className={styles.sectionLede} style={{ marginTop: "1rem" }}>
+          Owners: allowlisted Google sign-in opens the Working Model on this marketing host, or the{" "}
+          <Link href={OPERATIONS_PORTAL_ORIGIN}>operations portal</Link>
+          {" "}desk—membership alone does not unlock operations.
+        </p>
       </section>
 
       <section id="offers" className={styles.offers} aria-labelledby="offers-title">
@@ -196,6 +207,10 @@ export function MarketingLanding() {
           <Link href="/assets">Brand assets</Link>
           {" · "}
           <Link href="/auth/sign-in?return_to=%2Fapp">Sign in</Link>
+          {" · "}
+          <Link href={CLIENT_PORTAL_ORIGIN}>Client portal</Link>
+          {" · "}
+          <Link href={DEALER_PORTAL_ORIGIN}>Dealer portal</Link>
         </span>
       </footer>
     </div>

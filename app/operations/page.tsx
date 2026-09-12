@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { requireOwnerUser } from "@/lib/owner-user";
+import { marketingHomeHref } from "@/lib/cross-portal-nav";
 import { portalMappingForHost } from "@/lib/portal-hosts";
 import styles from "./operations-hub.module.css";
 
@@ -36,6 +37,7 @@ export default async function OperationsHubPage() {
     .trim();
   const portal = portalMappingForHost(requestHost);
   const onOpsPortalHost = portal?.kind === "operations";
+  const marketingHref = marketingHomeHref(requestHost);
 
   const statusChips = [
     { label: "Signed in", value: user.email },
@@ -83,7 +85,7 @@ export default async function OperationsHubPage() {
       : {
           label: "Open Working Model",
           body: "Allowlisted owners get the Working Model and deferred ops console / Market Lab panes on marketing hosts and workers.dev.",
-          href: "/",
+          href: marketingHref,
           cta: "Go to Working Model",
           badge: "Owner Live",
         },
@@ -138,7 +140,7 @@ export default async function OperationsHubPage() {
           label: "Console",
           title: "Working Model",
           body: "Signed-in Working Model for allowlisted owners on marketing hosts—commerce model plus deferred ops console and Market Lab panes. Not a public marketing page when you are allowlisted.",
-          href: "/",
+          href: marketingHref,
           cta: "Open Working Model",
           meta: "Owner Live · Market Lab / Tiger engines Coming next on VPS",
         },
@@ -154,6 +156,10 @@ export default async function OperationsHubPage() {
         {onOpsPortalHost
           ? "Signed-in home on the operations portal—status, next actions, and owner tools. Open any card for a real surface; Tervory learning, Market Lab, and Tiger stay Coming next on the VPS."
           : "Your signed-in owner desk—status, next actions, and real owner tools (research capture, provider tests, Tervory, dealer claim, Working Model). Engines stay Coming next on the VPS."}
+      </p>
+
+      <p className={styles.workflowNote} data-testid="workflow-orientation">
+        What happens next: open a Live owner tool from Next actions or the cards below. Tervory learning, Market Lab / Tiger, and heavy ingest stay Coming next on the VPS—this desk orients; it does not run engines. Marketing site links use an absolute URL on portal hosts so relative `/` does not loop back here.
       </p>
 
       <section className={styles.statusStrip} aria-label="Owner status">
