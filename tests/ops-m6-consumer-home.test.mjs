@@ -5,8 +5,8 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 const OFFER_SLUGS = ["buy", "trade", "group-buy", "buyback", "deliver", "store"];
-/** Remaining offer stubs; buy (M9) and group-buy (M10) may be real first-paths. */
-const STUB_OFFER_SLUGS = ["trade", "buyback", "deliver", "store"];
+/** Remaining offer stubs; buy (M9), group-buy (M10), and trade (M11) may be real first-paths. */
+const STUB_OFFER_SLUGS = ["buyback", "deliver", "store"];
 
 test("consumer home gates CONSUMER and exposes six offer hrefs", async () => {
   const page = await readFile(new URL("app/app/page.tsx", root), "utf8");
