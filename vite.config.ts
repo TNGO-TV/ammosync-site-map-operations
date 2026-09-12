@@ -1,18 +1,9 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
-
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
-
-// Deploy bindings live only in wrangler.jsonc (DB + RESEARCH_EVIDENCE).
-// Do not also inject D1/R2 here — CF Workers Builds merges both and fails on duplicates.
-const localBindingConfig = {
-  main: "./worker/index.ts",
-  compatibility_flags: ["nodejs_compat"],
-};
 
 export default defineConfig(async () => {
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
@@ -38,7 +29,10 @@ export default defineConfig(async () => {
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
-        config: localBindingConfig,
+        // Single source of truth for Worker name + D1/R2 (see wrangler.jsonc).
+        // Avoids duplicate DB / RESEARCH_EVIDENCE when wrangler merges
+        // dist/server/wrangler.json with the user config at deploy time.
+        configPath: "./wrangler.jsonc",
       }),
     ],
   };
