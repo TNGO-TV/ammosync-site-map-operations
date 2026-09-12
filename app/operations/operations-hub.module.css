@@ -1,0 +1,56 @@
+.panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.lede {
+  margin: 0;
+  color: #a9bbd0;
+  max-width: 42rem;
+  line-height: 1.45;
+}
+
+.grid {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.card {
+  border: 1px solid #2a3a4f;
+  border-radius: 0.75rem;
+  background: #121a24;
+}
+
+.cardLink {
+  display: block;
+  padding: 1rem 1.1rem;
+  color: inherit;
+  text-decoration: none;
+  height: 100%;
+}
+
+.cardLink h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.cardLink p {
+  margin: 0;
+  color: #9eb2c9;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.cardLink:hover {
+  background: #182231;
+  border-radius: 0.75rem;
+}

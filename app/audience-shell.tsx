@@ -1,0 +1,70 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ownerSignOutPath } from "@/lib/owner-auth-paths";
+import type { OwnerUser } from "@/lib/owner-user";
+import styles from "./audience-shell.module.css";
+
+export type AudienceShellProps = {
+  audience: "consumer" | "dealer";
+  user: OwnerUser;
+  title: string;
+  lede: string;
+  cards: Array<{ label: string; title: string; body: string }>;
+  children?: ReactNode;
+};
+
+export function AudienceShell({
+  audience,
+  user,
+  title,
+  lede,
+  cards,
+  children,
+}: AudienceShellProps) {
+  const roleLabel = audience === "consumer" ? "Consumer app" : "Dealer portal";
+  const homeHref = audience === "consumer" ? "/app" : "/dealer";
+
+  return (
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.role}>{roleLabel}</p>
+          <Link href={homeHref} className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden />
+            AmmoSync
+          </Link>
+        </div>
+        <nav className={styles.nav} aria-label={`${roleLabel} navigation`}>
+          <Link href="/">Marketing</Link>
+          <Link href="/dealer-map">Dealer map</Link>
+          <Link href="/operations">Operations</Link>
+          <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
+        </nav>
+      </header>
+      <main className={styles.main}>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.lede}>{lede}</p>
+        <p className={styles.note}>
+          Signed in as <strong>{user.email}</strong> via {user.authProvider}.
+          {" "}
+          Google sessions are owner-allowlist gated today—consumer/dealer membership is not
+          separate yet. Owner tools live in{" "}
+          <Link href="/operations">/operations</Link>
+          ; the Working Model remains on{" "}
+          <Link href="/">/</Link>
+          {" "}for allowlisted owners.
+        </p>
+        <div className={styles.chrome}>
+          {cards.map((card) => (
+            <article key={card.title} className={styles.card}>
+              <small>{card.label}</small>
+              <strong>{card.title}</strong>
+              <p>{card.body}</p>
+            </article>
+          ))}
+        </div>
+        {children}
+      </main>
+    </div>
+  );
+}
