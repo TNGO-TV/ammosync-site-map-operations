@@ -34,6 +34,8 @@ export function isPublicPreviewEnabled(
   return (
     normalizedHostname === "ammosync.co.za"
     || normalizedHostname === "www.ammosync.co.za"
+    || normalizedHostname === "ammosync.com"
+    || normalizedHostname === "www.ammosync.com"
     || normalizedHostname === "ammosync-site-staging.zenas-capetown.workers.dev"
   );
 }
