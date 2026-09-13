@@ -85,6 +85,7 @@ test("OAuth state HMAC and return_to safety", async () => {
   assert.equal(safeRelativeReturnPath("https://evil.example/"), "/");
   assert.equal(safeRelativeReturnPath("//evil.example"), "/");
   assert.equal(safeRelativeReturnPath("/auth/sign-in"), "/");
+  assert.equal(safeRelativeReturnPath("/auth/sign-in/google"), "/");
   assert.equal(safeRelativeReturnPath("/signin-with-chatgpt"), "/signin-with-chatgpt");
 });
 

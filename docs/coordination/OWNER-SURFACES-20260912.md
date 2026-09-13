@@ -15,7 +15,7 @@
 | `/operations/provider-tests` | Provider diagnostics |
 | `/tervory`, `/tervory/map` | Owner Tervory UI (engines on VPS) |
 | `/dealer-map/claim` | Claim flow |
-| `/auth/sign-in|callback|sign-out` | Google OAuth |
+| `/auth/sign-in` (branded) → `/auth/sign-in/google` → `callback` / `sign-out` | Google OAuth |
 
 ## Boundaries
 - Cloudflare Worker + D1/R2: site edge only (`wrangler.jsonc` sole bindings owner).

@@ -59,6 +59,7 @@ test("smoke script exists and lists key routes", async () => {
     "/dealer-map/claim",
     "/operations",
     "/auth/sign-in",
+    "/auth/sign-in/google",
     "/join",
   ]) {
     assert.match(smoke, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));

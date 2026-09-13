@@ -47,6 +47,8 @@ Keep existing (do not remove):
 
 **M36:** Owner auth is Google OAuth only; ChatGPT Sites + OAI dual-read retired (`AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` defaults DISABLED). `.openai/hosting.json` remains abandoned binding-name metadata only.
 
+**M37:** `/auth/sign-in` is an AmmoSync-branded 200 page; Continue with Google hits `/auth/sign-in/google` (same OAuth start as before).
+
 **Portal host map (code):** `clients.ammosync.com` → `/app`; `dealers.ammosync.com` → `/dealer` (wire); `operations.ammosync.com` → `/operations` (wire). Marketing hosts unchanged. Anonymous `/` on a portal host redirects into the gated shell (not MarketingLanding).
 
 ## Public surface on staging

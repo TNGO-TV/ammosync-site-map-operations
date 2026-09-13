@@ -87,7 +87,7 @@ Scripts that need writable project-scoped home, npm, XDG, and temporary paths us
 ## Included Shape
 
 - edit site code under `app/`
-- Owner Google OAuth: `/auth/sign-in`, `/auth/callback`, `/auth/sign-out` (allowlisted emails)
+- Owner Google OAuth: branded `/auth/sign-in` → `/auth/sign-in/google` → `/auth/callback`; `/auth/sign-out` (allowlisted emails)
 - `app/chatgpt-auth.ts` is a retired stub — ChatGPT Sites + OAI dual-read is not a live owner path
 - `.openai/hosting.json` is abandoned Sites metadata (binding *names* only; no project_id / Sites deploy)
 - `vite.config.ts` uses `wrangler.jsonc` as the Cloudflare config source
