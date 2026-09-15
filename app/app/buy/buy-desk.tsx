@@ -144,11 +144,13 @@ export function BuyDesk({
     try {
       const payload = await readJson("/api/model?audience=CONSUMER");
       setModel(payload as Model);
-      setNotice(
-        payload.purchasingAccount?.canTransact
-          ? "Offers loaded. Add boxes to the cart, then place the order."
-          : "Account loaded. Transaction gate is closed on this account.",
-      );
+      if (!payload.purchasingAccount?.accountId) {
+        setNotice("Account loaded without a purchasing book. Refresh once, then place the order.");
+      } else if (!payload.purchasingAccount?.canTransact) {
+        setNotice("Account loaded. This book cannot transact yet.");
+      } else {
+        setNotice("Offers loaded. Add boxes, keep Store in vault, then Place order.");
+      }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load offers.");
     }
@@ -200,14 +202,16 @@ export function BuyDesk({
 
   async function placeOrder() {
     if (!model?.purchasingAccount.accountId) {
-      setNotice("No purchasing account on this member yet. Finish join, then retry.");
+      setNotice("Place order needs a purchasing account. Refresh this page once, then try again.");
+      await load();
       return;
     }
     if (cartRows.length === 0) {
-      setNotice("Cart is empty.");
+      setNotice("Cart is empty. Add a SKU first.");
       return;
     }
     setBusy(true);
+    setNotice("Placing vault order…");
     try {
       const placed: string[] = [];
       for (const row of cartRows) {
@@ -223,6 +227,7 @@ export function BuyDesk({
           }),
         });
         const quote = quoteBody.quote as { id: string };
+        if (!quote?.id) throw new Error("Quote did not return an id.");
         const orderBody = await readJson("/api/orders/authorize", {
           method: "POST",
           body: JSON.stringify({
@@ -238,7 +243,7 @@ export function BuyDesk({
       }
       persist([]);
       await load();
-      setNotice(`Order placed: ${placed.join("; ")}`);
+      setNotice(`Order placed: ${placed.join("; ")}. Open Store to see vault boxes.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
     } finally {
@@ -258,8 +263,8 @@ export function BuyDesk({
         </div>
         <nav className={styles.nav}>
           <Link href="/app">Home</Link>
-          <Link href="/app/trade">Trade</Link>
-          <Link href="/app/buyback">Buyback</Link>
+          <Link href="/app/store">Store</Link>
+          <Link href="/app/account">Account</Link>
           <Link href={ownerSignOutPath("/app/buy")}>Sign out</Link>
         </nav>
       </header>
