@@ -2,6 +2,8 @@ import { getD1 } from "@/db";
 import { isProductId, isUuid, MERCHANT_ID, normalizeFulfillment, QUOTE_TTL_SECONDS } from "@/lib/commerce";
 import { getProductForQuote } from "@/lib/commerce-store";
 import { requirePurchasingAccount, type CommerceAudience } from "@/lib/commerce-audience";
+import { BUY_SHELF_SEED } from "@/lib/commerce-locker";
+import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { custodyAccountId, getLotBackedAvailableBoxes } from "@/lib/custody-ledger";
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
 import { resolveRuntimeMode, type RuntimeMode } from "@/lib/integrations/readiness";
@@ -28,10 +30,36 @@ type StoredQuote = {
   createdAt: string;
 };
 
+type QuoteProduct = {
+  offerId: string;
+  offerPriceCents: number;
+  availableBoxes: number;
+  warehouseCode: string;
+  manufacturer: string;
+  mpn: string;
+  marketReferenceCents: number;
+};
+
+function seededProduct(productId: string, offerId: string, quantity: number): QuoteProduct | null {
+  const product = BUY_SHELF_SEED.find((item) => item.id === productId && item.offer.id === offerId);
+  if (!product) return null;
+  if (quantity < product.offer.minimumBoxes || quantity > product.offer.maximumBoxes) return null;
+  return {
+    offerId: product.offer.id,
+    offerPriceCents: product.offerPriceCents,
+    availableBoxes: product.inventoryBoxes,
+    warehouseCode: product.warehouseCode,
+    manufacturer: product.manufacturer,
+    mpn: product.mpn,
+    marketReferenceCents: product.offerPriceCents,
+  };
+}
+
 export async function POST(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     requireSameOriginJson(request);
+    await ensurePlaceOrderLocker();
     const member = await requireActiveMember();
     const environment = getServerEnvironment();
     const runtimeMode = resolveRuntimeMode(environment);
@@ -75,15 +103,40 @@ export async function POST(request: Request) {
       runtimeMode,
     }, requestId);
 
-    const product = await getProductForQuote(productId, runtimeMode, account, Number(quantity));
-    if (!product || product.offerId !== offerId) {
+    let product: QuoteProduct | null = null;
+    try {
+      const lookedUp = await getProductForQuote(productId, runtimeMode, account, Number(quantity));
+      if (lookedUp && lookedUp.offerId === offerId) {
+        product = {
+          offerId: lookedUp.offerId,
+          offerPriceCents: Number(lookedUp.offerPriceCents),
+          availableBoxes: Number(lookedUp.availableBoxes),
+          warehouseCode: lookedUp.warehouseCode,
+          manufacturer: lookedUp.manufacturer,
+          mpn: lookedUp.mpn,
+          marketReferenceCents: Number(lookedUp.marketReferenceCents),
+        };
+      }
+    } catch {
+      product = null;
+    }
+    if (!product && runtimeMode === "DEMO") {
+      product = seededProduct(String(productId), String(offerId), Number(quantity));
+    }
+    if (!product) {
       throw new ReviewHttpError(404, "OFFER_NOT_FOUND", "The selected offer is unavailable for this account and quantity.");
     }
-    const lotBackedBoxes = await getLotBackedAvailableBoxes({
-      db,
-      accountId: custodyAccountId.merchantAvailable(MERCHANT_ID, product.warehouseCode),
-      productId,
-    });
+
+    let lotBackedBoxes = Number(product.availableBoxes);
+    try {
+      lotBackedBoxes = await getLotBackedAvailableBoxes({
+        db,
+        accountId: custodyAccountId.merchantAvailable(MERCHANT_ID, product.warehouseCode),
+        productId: String(productId),
+      });
+    } catch {
+      if (runtimeMode !== "DEMO") throw new ReviewHttpError(503, "LOT_LEDGER_UNAVAILABLE", "Exact-lot inventory is unavailable.");
+    }
     if (Math.min(Number(product.availableBoxes), lotBackedBoxes) < Number(quantity)) {
       throw new ReviewHttpError(409, "INSUFFICIENT_LOT_BACKED_INVENTORY", "The requested quantity is not currently backed by eligible exact-lot inventory.");
     }
@@ -92,7 +145,7 @@ export async function POST(request: Request) {
     const authorization = await requireCommerceAuthorization({
       member,
       capabilities: fulfillment === "PICKUP" ? ["PURCHASE", "TAKE_POSSESSION"] : ["PURCHASE"],
-      productId,
+      productId: String(productId),
       entityType: "quote",
       entityId: id,
       requestId,
@@ -110,8 +163,8 @@ export async function POST(request: Request) {
         memberId: member.id,
         purchasingAccountId: accountId,
         audience: account.accountType,
-        offerId,
-        productId,
+        offerId: String(offerId),
+        productId: String(productId),
         merchantId: MERCHANT_ID,
         quantity: Number(quantity),
         fulfillment,
@@ -169,8 +222,8 @@ export async function POST(request: Request) {
       if (raced) return replayOrConflict(raced, {
         purchasingAccountId: accountId,
         audience: account.accountType,
-        offerId,
-        productId,
+        offerId: String(offerId),
+        productId: String(productId),
         quantity: Number(quantity),
         fulfillment,
         runtimeMode,
@@ -194,15 +247,19 @@ export async function POST(request: Request) {
 }
 
 async function findQuote(db: D1Database, memberId: string, clientRequestId: string): Promise<StoredQuote | null> {
-  return await db.prepare(`
-    SELECT id, client_request_id AS clientRequestId,
-      purchasing_account_id AS purchasingAccountId, audience, offer_id AS offerId,
-      product_id AS productId, merchant_id AS merchantId,
-      quantity, fulfillment, unit_price_cents AS unitPriceCents, subtotal_cents AS subtotalCents,
-      market_reference_cents AS marketReferenceCents, status, expires_at AS expiresAt,
-      runtime_mode AS runtimeMode, created_at AS createdAt
-    FROM commerce_quotes WHERE member_id = ? AND client_request_id = ? LIMIT 1
-  `).bind(memberId, clientRequestId).first<StoredQuote>();
+  try {
+    return await db.prepare(`
+      SELECT id, client_request_id AS clientRequestId,
+        purchasing_account_id AS purchasingAccountId, audience, offer_id AS offerId,
+        product_id AS productId, merchant_id AS merchantId,
+        quantity, fulfillment, unit_price_cents AS unitPriceCents, subtotal_cents AS subtotalCents,
+        market_reference_cents AS marketReferenceCents, status, expires_at AS expiresAt,
+        runtime_mode AS runtimeMode, created_at AS createdAt
+      FROM commerce_quotes WHERE member_id = ? AND client_request_id = ? LIMIT 1
+    `).bind(memberId, clientRequestId).first<StoredQuote>();
+  } catch {
+    return null;
+  }
 }
 
 function replayOrConflict(existing: StoredQuote, input: {
