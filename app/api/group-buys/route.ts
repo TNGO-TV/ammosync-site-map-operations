@@ -1,5 +1,5 @@
 import { normalizeCommerceAudience, resolvePurchasingContext } from "@/lib/commerce-audience";
-import { ensureConsumerGroupBuyCampaign } from "@/lib/group-buy-seed";
+import { listDeskGroupBuys } from "@/lib/group-buy-seed";
 import { listGroupBuyCampaigns } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -9,7 +9,6 @@ export async function GET(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     const member = await requireActiveMember();
-    await ensureConsumerGroupBuyCampaign();
     const requested = new URL(request.url).searchParams.get("audience");
     const requestedAudience = requested ? normalizeCommerceAudience(requested) : null;
     if (requested && !requestedAudience) {
@@ -17,6 +16,19 @@ export async function GET(request: Request) {
     }
     const account = await resolvePurchasingContext(member, requestedAudience);
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const campaigns = await listDeskGroupBuys(account.accountId);
+      return jsonResponse({
+        account: {
+          id: account.accountId,
+          type: account.accountType,
+          displayName: account.accountDisplayName,
+          canTransact: account.canTransact,
+          operationsPreview: account.operationsPreview,
+        },
+        campaigns,
+      }, { headers: { "x-request-id": requestId } });
+    }
     let campaigns: Awaited<ReturnType<typeof listGroupBuyCampaigns>> = [];
     try {
       campaigns = await listGroupBuyCampaigns({ account, runtimeMode });
