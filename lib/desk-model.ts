@@ -1,6 +1,10 @@
 import { getD1 } from "@/db";
 import type { PurchasingContext } from "@/lib/commerce-audience";
-import { seedBuyShelf } from "@/lib/commerce-locker";
+import { BUY_SHELF_SEED, seedBuyShelf } from "@/lib/commerce-locker";
+
+function shelfMeta(productId: string) {
+  return BUY_SHELF_SEED.find((item) => item.id === productId);
+}
 
 export async function getDeskModel(memberId: string, purchasingAccount: PurchasingContext) {
   const db = getD1();
@@ -32,53 +36,48 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     cashPendingCents: 0,
     cashAvailableCents: 0,
   };
+  let buybacks: Array<Record<string, unknown>> = [];
 
   try {
     const rows = await db.prepare(`
-      SELECT cp.product_id AS productId, cp.sealed_boxes AS sealedBoxes,
-        cp.total_cost_cents AS totalCostCents, cp.status,
-        COALESCE(p.manufacturer, '') AS manufacturer,
-        COALESCE(p.product_name, cp.product_id) AS productName,
-        COALESCE(p.mpn, cp.product_id) AS mpn
-      FROM custody_positions cp
-      LEFT JOIN products p ON p.id = cp.product_id
-      WHERE cp.member_id = ? AND cp.sealed_boxes > 0
-      ORDER BY cp.updated_at DESC
+      SELECT product_id AS productId, sealed_boxes AS sealedBoxes,
+        total_cost_cents AS totalCostCents, status
+      FROM custody_positions
+      WHERE member_id = ? AND sealed_boxes > 0
+      ORDER BY updated_at DESC
     `).bind(memberId).all<{
       productId: string;
       sealedBoxes: number;
       totalCostCents: number;
       status: string;
-      manufacturer: string;
-      productName: string;
-      mpn: string;
     }>();
-    positions = (rows.results ?? []).map((row) => ({
-      productId: row.productId,
-      sealedBoxes: Number(row.sealedBoxes),
-      totalCostCents: Number(row.totalCostCents),
-      status: row.status,
-      manufacturer: row.manufacturer,
-      productName: row.productName,
-      mpn: row.mpn,
-      availableForBuybackBoxes: Number(row.sealedBoxes),
-      buybackReservedBoxes: 0,
-      exchangeReservedBoxes: 0,
-    }));
+    positions = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      const sealedBoxes = Number(row.sealedBoxes);
+      return {
+        productId: row.productId,
+        sealedBoxes,
+        totalCostCents: Number(row.totalCostCents),
+        status: row.status,
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        productName: meta?.productName ?? row.productId,
+        mpn: meta?.mpn ?? row.productId,
+        availableForBuybackBoxes: sealedBoxes,
+        buybackReservedBoxes: 0,
+        exchangeReservedBoxes: 0,
+      };
+    });
   } catch {
     positions = [];
   }
 
   try {
     const rows = await db.prepare(`
-      SELECT o.id, o.product_id AS productId, o.quantity,
-        o.amount_cents AS amountCents, o.status, o.fulfillment,
-        COALESCE(p.manufacturer, '') AS manufacturer,
-        COALESCE(p.mpn, o.product_id) AS mpn
-      FROM commerce_orders o
-      LEFT JOIN products p ON p.id = o.product_id
-      WHERE o.member_id = ?
-      ORDER BY o.created_at DESC
+      SELECT id, product_id AS productId, quantity,
+        amount_cents AS amountCents, status, fulfillment
+      FROM commerce_orders
+      WHERE member_id = ?
+      ORDER BY created_at DESC
       LIMIT 8
     `).bind(memberId).all<{
       id: string;
@@ -87,14 +86,20 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       amountCents: number;
       status: string;
       fulfillment: string;
-      manufacturer: string;
-      mpn: string;
     }>();
-    recentOrders = (rows.results ?? []).map((row) => ({
-      ...row,
-      quantity: Number(row.quantity),
-      amountCents: Number(row.amountCents),
-    }));
+    recentOrders = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      return {
+        id: row.id,
+        productId: row.productId,
+        quantity: Number(row.quantity),
+        amountCents: Number(row.amountCents),
+        status: row.status,
+        fulfillment: row.fulfillment,
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        mpn: meta?.mpn ?? row.productId,
+      };
+    });
   } catch {
     recentOrders = [];
   }
@@ -116,9 +121,49 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
         cashPendingCents: Number(row.cashPendingCents),
         cashAvailableCents: Number(row.cashAvailableCents),
       };
+    } else {
+      await db.prepare(`
+        INSERT OR IGNORE INTO member_balances (
+          member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+        ) VALUES (?, 0, 0, 0)
+      `).bind(memberId).run();
     }
   } catch {
     // Zero buckets until the account book row exists.
+  }
+
+  try {
+    const rows = await db.prepare(`
+      SELECT id, product_id AS productId, quantity, status,
+        indicative_total_cents AS indicativeTotalCents,
+        settlement_method AS settlementMethod
+      FROM buyback_requests
+      WHERE member_id = ?
+      ORDER BY created_at DESC
+      LIMIT 12
+    `).bind(memberId).all<{
+      id: string;
+      productId: string;
+      quantity: number;
+      status: string;
+      indicativeTotalCents: number | null;
+      settlementMethod: string | null;
+    }>();
+    buybacks = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      return {
+        id: row.id,
+        productId: row.productId,
+        quantity: Number(row.quantity),
+        status: row.status,
+        indicativeTotalCents: Number(row.indicativeTotalCents ?? 0),
+        settlementMethod: row.settlementMethod,
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        mpn: meta?.mpn ?? row.productId,
+      };
+    });
+  } catch {
+    buybacks = [];
   }
 
   return {
@@ -127,6 +172,9 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     positions,
     recentOrders,
     balances,
-    buybacks: [] as Array<unknown>,
+    buybacks,
+    listings: [] as Array<unknown>,
+    trades: [] as Array<unknown>,
+    groupBuys: [] as Array<unknown>,
   };
 }
