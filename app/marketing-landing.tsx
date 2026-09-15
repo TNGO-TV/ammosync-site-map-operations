@@ -7,31 +7,37 @@ const OFFERS = [
     key: "BUY",
     title: "Buy",
     body: "Compare clear price signals across verified supply—not ad-weighted listings—so you know when an offer is actually strong.",
+    href: "/app/buy",
   },
   {
     key: "GROUP BUY",
     title: "Group Buy",
     body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
+    href: "/app/group-buy",
   },
   {
     key: "TRADE",
     title: "Trade",
     body: "Move eligible sealed lots privately through AmmoSync-verified counterparties without meetups or exchanging personal details.",
+    href: "/app/trade",
   },
   {
     key: "BUYBACK",
     title: "Buyback",
     body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
+    href: "/app/buyback",
   },
   {
     key: "DELIVER",
     title: "Deliver",
     body: "Route purchases and exits through compliant custody and FFL handoff paths instead of fragile peer-to-peer shipping.",
+    href: "/app/deliver",
   },
   {
     key: "STORE",
     title: "Store",
     body: "Keep sealed inventory in verified vault positions so your cost basis, lot identity, and availability stay intact.",
+    href: "/app/store",
   },
 ] as const;
 
@@ -45,7 +51,7 @@ export function MarketingLanding() {
           <span>Sync</span>
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
-          <Link href="#offers">Offers</Link>
+          <Link href="/offers">Offers</Link>
           <Link href="#audiences">Who it is for</Link>
           <Link href="/dealers">Dealers</Link>
           <Link href="/dealer-map">Dealer map</Link>
@@ -161,9 +167,21 @@ export function MarketingLanding() {
               <small>{offer.key}</small>
               <h3>{offer.title}</h3>
               <p>{offer.body}</p>
+              <p style={{ marginTop: 14 }}>
+                <Link href={offer.href} className={styles.ctaSecondary}>
+                  Open {offer.title}
+                  <span aria-hidden>→</span>
+                </Link>
+              </p>
             </li>
           ))}
         </ul>
+        <div className={styles.ctaRow}>
+          <Link href="/offers" className={styles.ctaPrimary}>
+            Open Offers board
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
       </section>
 
       <section className={styles.network} aria-labelledby="network-title">
@@ -194,6 +212,8 @@ export function MarketingLanding() {
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
           <Link href="/assets">Brand assets</Link>
+          {" · "}
+          <Link href="/offers">Offers</Link>
           {" · "}
           <Link href="/auth/sign-in?return_to=%2Fapp">Sign in</Link>
         </span>
