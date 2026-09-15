@@ -149,8 +149,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, quantity, status,
-        indicative_total_cents AS indicativeTotalCents,
-        settlement_method AS settlementMethod
+        indicative_total_cents AS indicativeTotalCents
       FROM buyback_requests
       WHERE member_id = ?
       ORDER BY created_at DESC
@@ -161,7 +160,6 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       quantity: number;
       status: string;
       indicativeTotalCents: number | null;
-      settlementMethod: string | null;
     }>();
     buybacks = (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
@@ -171,7 +169,6 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
         quantity: Number(row.quantity),
         status: row.status,
         indicativeTotalCents: Number(row.indicativeTotalCents ?? 0),
-        settlementMethod: row.settlementMethod,
         manufacturer: meta?.manufacturer ?? "AmmoSync",
         mpn: meta?.mpn ?? row.productId,
       };
