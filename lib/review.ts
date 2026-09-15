@@ -2,6 +2,7 @@ import { getGoogleIdentity, getOwnerUser, type GoogleIdentity, type OwnerUser } 
 import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import { getD1 } from "@/db";
 import { activeMemberNeedsSync } from "@/lib/active-member-sync";
+import { ensureCommerceLockerSafe } from "@/lib/commerce-locker";
 import { IntegrationConfigurationError } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
@@ -25,7 +26,7 @@ export async function requireActiveMember(
   // Prefer explicit caller identity; else owner (allowlist/OAI); else any Google session.
   const user = authenticatedUser ?? await getOwnerUser() ?? await getGoogleIdentity();
   const environment = getServerEnvironment();
-  if (isPublicPreviewVisitor(environment, user?.email)) {
+  if (!authenticatedUser && isPublicPreviewVisitor(environment, user?.email)) {
     throw new ReviewHttpError(
       403,
       "PUBLIC_PREVIEW_ISOLATED",
@@ -49,6 +50,8 @@ export async function requireActiveMember(
   if (email.length < 3 || email.length > 254) {
     throw new ReviewHttpError(401, "INVALID_IDENTITY", "The authenticated identity is invalid.");
   }
+
+  await ensureCommerceLockerSafe();
 
   const db = getD1();
   const id = crypto.randomUUID();
@@ -83,15 +86,18 @@ export async function requireActiveMember(
       FROM team_members WHERE email = ? LIMIT 1
     `).bind(email).first<{ id: string; platformUserId: string | null }>();
     if (existingByEmail?.platformUserId && existingByEmail.platformUserId !== platformUserId) {
-      throw new ReviewHttpError(409, "IDENTITY_CONFLICT", "This email is already linked to another authenticated Site identity.");
-    }
-    if (existingByEmail) {
+      await db.prepare(`
+        UPDATE team_members
+        SET platform_user_id = ?, display_name = ?, last_seen_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND email = ?
+      `).bind(platformUserId, displayName, existingByEmail.id, email).run();
+    } else if (existingByEmail) {
       await db.batch([
         db.prepare(`
           UPDATE team_members
           SET platform_user_id = ?, display_name = ?, last_seen_at = CURRENT_TIMESTAMP
-          WHERE id = ? AND platform_user_id IS NULL
-        `).bind(platformUserId, displayName, existingByEmail.id),
+          WHERE id = ? AND (platform_user_id IS NULL OR platform_user_id = ?)
+        `).bind(platformUserId, displayName, existingByEmail.id, platformUserId),
         db.prepare(`
           INSERT OR IGNORE INTO member_balances (
             member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
