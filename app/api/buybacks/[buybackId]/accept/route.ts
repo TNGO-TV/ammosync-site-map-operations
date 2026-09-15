@@ -37,7 +37,8 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
     const settlementMethod = normalizeSettlementMethod(payload.settlementMethod);
     if (!settlementMethod) throw new ReviewHttpError(400, "INVALID_SETTLEMENT_METHOD", "Choose AmmoSync credit or simulated cash payout.");
 
-    if (resolveRuntimeMode(getServerEnvironment()) === "DEMO") {
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
       const accepted = await acceptDeskBuyback({
         memberId: member.id,
         buybackId,
