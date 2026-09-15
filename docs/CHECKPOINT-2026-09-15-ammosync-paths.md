@@ -1,28 +1,34 @@
-# AmmoSync checkpoint — 15 Sep 2026
+# AmmoSync checkpoint — 15 Sep 2026 (full pack save)
 
-Paste this into a new thread if history gets heavy.
+Paste this file into a new thread.
 
-## Who / rules
+## Rules
 Jonathan. Plain language. One pack at a time. No Custom Nation. No Grok Bots unless asked. No RELEASE.
-Repo: `zenascapetown-code/ammosync-site-map-operations`. Cloudflare on `main`.
-Tervory Florida harvest is a different project.
+Repo: `zenascapetown-code/ammosync-site-map-operations` on `main`. Cloudflare Workers Builds.
+Tervory Florida harvest is a different project. Do not touch it from this pack.
 
-## Paths
-1. Buy — shelf → cart → quote → order → vault or pickup. `/app/buy`
-2. Group Buy — designated roster, all confirm. `/app/group-buy`
-3. Trade — offer → accept → pay → confirm → custody move. `/app/trade`
-4. Buyback — sell to AmmoSync. `/app/buyback`
-5. Deliver — handoff board. `/app/deliver`
-6. Store — vault lots. `/app/store`
-7. Account — lots + credit + cash on 14-day hold + withdrawable cash. `/app/account`
+## Consumer (`/app`)
+- `/app/buy` cart → quote → order
+- `/app/group-buy` roster commit + confirm share
+- `/app/trade` offer → accept/pay → stepper to custody move
+- `/app/buyback` request + accept credit/cash + cancel
+- `/app/deliver` handoff board
+- `/app/store` vault lots
+- `/app/account` lots + credit + 14-day hold + withdrawable cash
+- `/offers` public board
 
-## Latest commits
-- `bc934a5` Buy desk
-- `d6041bc` first desks
-- `693210f` Group Buy roster + Trade stepper
-- this commit: Account desk
+## Dealer (`/dealer`)
+- `/dealer/buy` pickup wholesale order
+- `/dealer/group-buy` Dealer Pool roster + confirm
+- `/dealer/consign` vault intake
+- `/dealer-map` + claim (existing)
 
 ## Still later
-- PaymentCo live cards / real withdraw rail
-- Dealer map live pins
-- Dealer app desks
+- PaymentCo live cards / bank withdraw rail
+- Live dealer-map pins if directory connection is down
+- Tiers / questionnaire / POS connectors
+
+## Test order
+Sign in consumer: Buy storage → Store → Account → Buy pickup → Deliver → Trade → Buyback → Group Buy.
+Sign in dealer: Buy → Pool → Consign → Map.
+Write what errors. Amend that path.
