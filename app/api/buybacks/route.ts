@@ -1,10 +1,13 @@
 import { getD1 } from "@/db";
 import { calculateBuybackUnitCents, isProductId, isUuid, MERCHANT_ID, WAREHOUSE_CODE } from "@/lib/commerce";
+import { requireAudienceAccount } from "@/lib/commerce-audience";
 import { custodyAccountId, custodyAccountStatement, prepareLotTransferStatements } from "@/lib/custody-ledger";
 import { expireDueBuybackOffers } from "@/lib/buyback-expiry";
+import { insertDeskBuyback } from "@/lib/demo-desk-writes";
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { assertOnlyKeys, errorResponse, jsonResponse, readJsonObject, requireActiveMember, requireSameOriginJson, ReviewHttpError } from "@/lib/review";
-import { requireAudienceAccount } from "@/lib/commerce-audience";
 
 type StoredBuyback = {
   id: string;
@@ -35,6 +38,24 @@ export async function POST(request: Request) {
     const existing = await findBuyback(db, member.id, payload.clientRequestId);
     if (existing) return replayOrConflict(existing, { productId: payload.productId, quantity: Number(payload.quantity) }, requestId);
 
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const created = await insertDeskBuyback({
+        memberId: member.id,
+        productId: String(payload.productId),
+        quantity: Number(payload.quantity),
+        clientRequestId: String(payload.clientRequestId),
+      });
+      return jsonResponse({
+        buyback: created,
+        merchantId: MERCHANT_ID,
+        indicativeOnly: true,
+        simulation: true,
+        reservation: { quantity: Number(payload.quantity), active: true, custodyMoved: false },
+        conditions: "DEMO firm test offer. No cash payout created.",
+      }, { status: 201, headers: { "x-request-id": requestId } });
+    }
+
     const now = Math.floor(Date.now() / 1000);
     await expireDueBuybackOffers(db, { memberId: member.id, now });
     const position = await db.prepare(`
@@ -62,7 +83,14 @@ export async function POST(request: Request) {
       )
       WHERE cp.member_id = ? AND cp.product_id = ? AND cp.status = 'AVAILABLE'
       LIMIT 1
-    `).bind(now, member.id, payload.productId).first<{ sealedBoxes: number; buybackReservedBoxes: number; exchangeReservedBoxes: number; manufacturer: string; mpn: string; indexPriceCents: number }>();
+    `).bind(now, member.id, payload.productId).first<{
+      sealedBoxes: number;
+      buybackReservedBoxes: number;
+      exchangeReservedBoxes: number;
+      manufacturer: string;
+      mpn: string;
+      indexPriceCents: number;
+    }>();
     if (!position) throw new ReviewHttpError(404, "POSITION_NOT_FOUND", "The stored position was not found.");
     if (Number(position.sealedBoxes) - Number(position.buybackReservedBoxes) - Number(position.exchangeReservedBoxes) < Number(payload.quantity)) {
       throw new ReviewHttpError(409, "INSUFFICIENT_UNRESERVED_POSITION", "The request exceeds the sealed quantity that is not already reserved by an active buyback or Exchange listing.");
