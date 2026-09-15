@@ -31,7 +31,7 @@ export default async function ConsumerAppHomePage() {
         { label: "TRADE", title: "Trade", body: "Offer, accept, pay, confirm, custody moves.", href: "/app/trade", cta: "Open Trade" },
         { label: "BUYBACK", title: "Buyback", body: "Sell sealed vault boxes to AmmoSync.", href: "/app/buyback", cta: "Open Buyback" },
         { label: "DELIVER", title: "Deliver", body: "Vault hold or warehouse pickup handoff.", href: "/app/deliver", cta: "Open Deliver" },
-        { label: "STORE", title: "Store", body: "Physical lots in vault.", href: "/app/store", cta: "Open Store" },
+        { label: "VAULT", title: "Vault", body: "Physical lots in your vault.", href: "/app/vault", cta: "Open Vault" },
         { label: "ACCOUNT", title: "Account", body: "Lots plus money. Credit, 14-day hold, withdrawable cash.", href: "/app/account", cta: "Open Account" },
       ]}
     />

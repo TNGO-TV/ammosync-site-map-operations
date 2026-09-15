@@ -9,7 +9,7 @@ const LINKS = [
   ["/app/trade", "Trade"],
   ["/app/buyback", "Buyback"],
   ["/app/deliver", "Deliver"],
-  ["/app/store", "Store"],
+  ["/app/vault", "Vault"],
   ["/app/account", "Account"],
 ] as const;
 
