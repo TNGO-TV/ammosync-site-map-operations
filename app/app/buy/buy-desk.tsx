@@ -149,7 +149,7 @@ export function BuyDesk({
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This book cannot transact yet.");
       } else {
-        setNotice("Offers loaded. Add boxes, keep Store in vault, then Place order.");
+        setNotice("Offers loaded. Add boxes, keep fulfillment on vault, then Place order.");
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load offers.");
@@ -243,7 +243,7 @@ export function BuyDesk({
       }
       persist([]);
       await load();
-      setNotice(`Order placed: ${placed.join("; ")}. Open Store to see vault boxes.`);
+      setNotice(`Order placed: ${placed.join("; ")}. Open Vault to see the lots.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
     } finally {
@@ -263,7 +263,7 @@ export function BuyDesk({
         </div>
         <nav className={styles.nav}>
           <Link href="/app">Home</Link>
-          <Link href="/app/store">Store</Link>
+          <Link href="/app/vault">Vault</Link>
           <Link href="/app/account">Account</Link>
           <Link href={ownerSignOutPath("/app/buy")}>Sign out</Link>
         </nav>
@@ -335,7 +335,7 @@ export function BuyDesk({
                     <input
                       type="number"
                       min={row.product.offer.minimumBoxes}
-                      max={Math.min(row.product.offer.maximumBoxes, row.product.inventoryBoxes, 50)}
+                      max={Math.min(row.product.offer.maximumBoxes, row.inventoryBoxes, 50)}
                       step={row.product.offer.quantityIncrementBoxes}
                       value={row.line.quantity}
                       onChange={(event) => setLineQty(row.product.id, Number(event.target.value))}
@@ -348,7 +348,7 @@ export function BuyDesk({
             <label className={styles.fulfill}>
               Fulfillment
               <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "STORAGE" | "PICKUP")}>
-                <option value="STORAGE">Store in vault</option>
+                <option value="STORAGE">Keep in vault</option>
                 <option value="PICKUP">Warehouse pickup</option>
               </select>
             </label>
