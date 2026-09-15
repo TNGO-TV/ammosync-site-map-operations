@@ -42,11 +42,23 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
 
   try {
     const rows = await db.prepare(`
-      SELECT product_id AS productId, sealed_boxes AS sealedBoxes,
-        total_cost_cents AS totalCostCents, status
-      FROM custody_positions
-      WHERE member_id = ? AND sealed_boxes > 0
-      ORDER BY product_id ASC
+      SELECT cp.product_id AS productId,
+        MAX(0,
+          COALESCE(cp.sealed_boxes, 0) - COALESCE((
+            SELECT SUM(movement.quantity_delta)
+            FROM custody_movements movement
+            WHERE movement.member_id = cp.member_id
+              AND movement.product_id = cp.product_id
+              AND movement.movement_type = 'OPENING_BALANCE'
+          ), 0)
+        ) AS sealedBoxes,
+        cp.total_cost_cents AS totalCostCents,
+        cp.status
+      FROM custody_positions cp
+      WHERE cp.member_id = ?
+      GROUP BY cp.product_id, cp.total_cost_cents, cp.status
+      HAVING sealedBoxes > 0
+      ORDER BY cp.product_id ASC
     `).bind(memberId).all<{
       productId: string;
       sealedBoxes: number;
@@ -175,10 +187,10 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
         quantity_available AS quantityAvailable, ask_unit_price_cents AS askUnitPriceCents,
         status
       FROM exchange_listings
-      WHERE status = 'ACTIVE'
+      WHERE (seller_member_id = ? OR seller_member_id IS NULL) AND status = 'ACTIVE'
       ORDER BY created_at DESC
       LIMIT 20
-    `).all<{
+    `).bind(memberId).all<{
       id: string;
       sellerMemberId: string | null;
       sellerLabel: string;
