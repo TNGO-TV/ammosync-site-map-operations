@@ -9,8 +9,11 @@ import {
 } from "@/lib/commerce";
 import { custodyAccountId, custodyAccountStatement, prepareLotTransferStatements } from "@/lib/custody-ledger";
 import { expireDueBuybackOffers } from "@/lib/buyback-expiry";
+import { insertDeskListing } from "@/lib/demo-desk-writes";
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -61,6 +64,23 @@ export async function POST(request: Request) {
     const db = getD1();
     const existing = await findListing(db, member.id, payload.clientRequestId);
     if (existing) return replayOrConflict(existing, payload, requestId);
+
+    if (resolveRuntimeMode(getServerEnvironment()) === "DEMO") {
+      const listing = await insertDeskListing({
+        memberId: member.id,
+        productId: String(payload.productId),
+        quantity: Number(payload.quantity),
+        askUnitPriceCents: Number(payload.askUnitPriceCents),
+        clientRequestId: String(payload.clientRequestId),
+      });
+      return jsonResponse({
+        listing,
+        feePolicy: { commissionBps: EXCHANGE_COMMISSION_BPS, basis: "MERCHANDISE_SUBTOTAL_ONLY" },
+        custody: "Vault Verified inventory remains at Four Peaks; no direct handoff is permitted.",
+        simulation: true,
+      }, { status: 201, headers: { "x-request-id": requestId } });
+    }
+
     await expireDueBuybackOffers(db, { memberId: member.id });
 
     const id = crypto.randomUUID();
