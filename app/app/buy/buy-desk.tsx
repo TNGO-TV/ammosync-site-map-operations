@@ -273,7 +273,7 @@ export function BuyDesk({
         <div>
           <h1>Buy</h1>
           <p className={styles.lede}>
-            Live shelf for this account. Add sealed boxes to the cart, set storage or pickup,
+            Live shelf for this account. Add sealed boxes to the cart, set vault or pickup,
             then place the order. Signed in as <strong>{email}</strong>
             {membershipLabel ? ` · ${membershipLabel}` : ""}
             {accessVia === "owner" ? " · owner allowlist" : ""}.
@@ -335,7 +335,7 @@ export function BuyDesk({
                     <input
                       type="number"
                       min={row.product.offer.minimumBoxes}
-                      max={Math.min(row.product.offer.maximumBoxes, row.inventoryBoxes, 50)}
+                      max={Math.min(row.product.offer.maximumBoxes, row.product.inventoryBoxes, 50)}
                       step={row.product.offer.quantityIncrementBoxes}
                       value={row.line.quantity}
                       onChange={(event) => setLineQty(row.product.id, Number(event.target.value))}
