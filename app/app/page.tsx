@@ -24,50 +24,15 @@ export default async function ConsumerAppHomePage() {
       accessVia={access.accessVia}
       membershipLabel={membershipNote}
       title="Your AmmoSync home"
-      lede="Six real paths for members—Buy, Group Buy, Trade, Buyback, Deliver, and Store. Open any card to learn the path; checkout, pooling, and engines stay Coming next on the VPS."
+      lede="Member paths plus your account: vault lots, credit, cash on the 14-day hold, and cash free to withdraw."
       cards={[
-        {
-          label: "BUY",
-          title: "Buy",
-          body: "Compare clear price signals across verified supply—not ad-weighted listings—so you know when an offer is actually strong.",
-          href: "/app/buy",
-          cta: "Open Buy",
-        },
-        {
-          label: "GROUP BUY",
-          title: "Group Buy",
-          body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
-          href: "/app/group-buy",
-          cta: "Open Group Buy",
-        },
-        {
-          label: "TRADE",
-          title: "Trade",
-          body: "Move eligible sealed lots privately through AmmoSync-verified counterparties—no meetups, no exchanging personal details.",
-          href: "/app/trade",
-          cta: "Open Trade",
-        },
-        {
-          label: "BUYBACK",
-          title: "Buyback",
-          body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
-          href: "/app/buyback",
-          cta: "Open Buyback",
-        },
-        {
-          label: "DELIVER",
-          title: "Deliver",
-          body: "Route purchases and exits through compliant custody and FFL handoff—not fragile peer-to-peer shipping.",
-          href: "/app/deliver",
-          cta: "Open Deliver",
-        },
-        {
-          label: "STORE",
-          title: "Store",
-          body: "Keep sealed inventory in verified vault positions so cost basis, lot identity, and availability stay intact.",
-          href: "/app/store",
-          cta: "Open Store",
-        },
+        { label: "BUY", title: "Buy", body: "Shelf, cart, quote, place order.", href: "/app/buy", cta: "Open Buy" },
+        { label: "GROUP BUY", title: "Group Buy", body: "Roster commits. All confirm. Then the buy proceeds.", href: "/app/group-buy", cta: "Open Group Buy" },
+        { label: "TRADE", title: "Trade", body: "Offer, accept, pay, confirm, custody moves.", href: "/app/trade", cta: "Open Trade" },
+        { label: "BUYBACK", title: "Buyback", body: "Sell sealed vault boxes to AmmoSync.", href: "/app/buyback", cta: "Open Buyback" },
+        { label: "DELIVER", title: "Deliver", body: "Vault hold or warehouse pickup handoff.", href: "/app/deliver", cta: "Open Deliver" },
+        { label: "STORE", title: "Store", body: "Physical lots in vault.", href: "/app/store", cta: "Open Store" },
+        { label: "ACCOUNT", title: "Account", body: "Lots plus money. Credit, 14-day hold, withdrawable cash.", href: "/app/account", cta: "Open Account" },
       ]}
     />
   );

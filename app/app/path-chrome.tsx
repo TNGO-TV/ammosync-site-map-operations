@@ -10,6 +10,7 @@ const LINKS = [
   ["/app/buyback", "Buyback"],
   ["/app/deliver", "Deliver"],
   ["/app/store", "Store"],
+  ["/app/account", "Account"],
 ] as const;
 
 export function PathChrome({
