@@ -54,6 +54,15 @@ function deskUnavailablePath(returnTo: string, error: unknown): string {
   return `/app/unavailable?${params.toString()}`;
 }
 
+function ownerSessionMember(identity: GoogleIdentity): ActiveMember {
+  return {
+    id: `owner-session:${identity.email.trim().toLowerCase()}`,
+    platformUserId: identity.userId,
+    displayName: identity.displayName || identity.email,
+    role: "OPERATIONS",
+  };
+}
+
 export async function requireAudienceAccess(
   audience: CommerceAudience,
   returnTo: string,
@@ -75,17 +84,27 @@ export async function requireAudienceAccess(
     if (error instanceof ReviewHttpError && error.status === 401) {
       redirect(ownerSignInPath(safeReturnTo));
     }
-    redirect(deskUnavailablePath(safeReturnTo, error));
+    if (owner) {
+      member = ownerSessionMember(identity);
+    } else {
+      redirect(deskUnavailablePath(safeReturnTo, error));
+    }
   }
 
   try {
     if (owner) {
+      let membership: PurchasingContext | null = null;
+      try {
+        membership = await findActiveAudienceMembership(member.id, audience);
+      } catch {
+        membership = null;
+      }
       return {
         identity,
         owner,
         member,
         audience,
-        membership: await findActiveAudienceMembership(member.id, audience),
+        membership,
         accessVia: "owner",
       };
     }
@@ -105,6 +124,16 @@ export async function requireAudienceAccess(
     };
   } catch (error) {
     if (isNextControlFlow(error)) throw error;
+    if (owner) {
+      return {
+        identity,
+        owner,
+        member,
+        audience,
+        membership: null,
+        accessVia: "owner",
+      };
+    }
     redirect(deskUnavailablePath(safeReturnTo, error));
   }
 }
