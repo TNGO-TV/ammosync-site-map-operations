@@ -1,10 +1,8 @@
-import { requireAudienceAccess } from "@/lib/audience-access";
-import { StoreDesk } from "./store-desk";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vault · Consumer · AmmoSync", robots: { index: false, follow: false } };
 
-export default async function Page() {
-  const access = await requireAudienceAccess("CONSUMER", "/app/store");
-  return <StoreDesk email={access.identity.email} />;
+export default function Page() {
+  redirect("/app/vault");
 }
