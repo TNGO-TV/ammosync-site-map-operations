@@ -1,5 +1,5 @@
 import { normalizeCommerceAudience, resolvePurchasingContext } from "@/lib/commerce-audience";
-import { listDeskGroupBuys } from "@/lib/group-buy-seed";
+import { ensureConsumerGroupBuyCampaign, listDeskGroupBuys } from "@/lib/group-buy-seed";
 import { listGroupBuyCampaigns } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     const member = await requireActiveMember();
+    await ensureConsumerGroupBuyCampaign();
     const requested = new URL(request.url).searchParams.get("audience");
     const requestedAudience = requested ? normalizeCommerceAudience(requested) : null;
     if (requested && !requestedAudience) {
