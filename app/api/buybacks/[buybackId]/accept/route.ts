@@ -37,32 +37,23 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
     const settlementMethod = normalizeSettlementMethod(payload.settlementMethod);
     if (!settlementMethod) throw new ReviewHttpError(400, "INVALID_SETTLEMENT_METHOD", "Choose AmmoSync credit or simulated cash payout.");
 
-    const db = getD1();
-    const buyback = await getBuybackForMember(db, buybackId, member.id);
-    if (!buyback) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
-
-    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
-    if (runtimeMode === "DEMO") {
-      if (buyback.status === "INSPECTION_PENDING") {
-        return jsonResponse({
-          buyback,
-          simulation: true,
-          reservation: { quantity: buyback.quantity, active: true, custodyMoved: true },
-          nextAction: "Operations inspection approval",
-        }, { headers: { "idempotent-replayed": "true", "x-request-id": requestId } });
-      }
-      if (buyback.status !== "OFFERED") {
-        throw new ReviewHttpError(409, "BUYBACK_NOT_ACCEPTABLE", "This buyback does not have an active firm offer.");
-      }
-      await acceptDeskBuyback({ memberId: member.id, buybackId });
-      const accepted = await getBuybackForMember(db, buybackId, member.id);
+    if (resolveRuntimeMode(getServerEnvironment()) === "DEMO") {
+      const accepted = await acceptDeskBuyback({
+        memberId: member.id,
+        buybackId,
+        settlementMethod,
+      });
       return jsonResponse({
-        buyback: accepted ?? { ...buyback, status: "INSPECTION_PENDING" },
+        buyback: accepted,
         simulation: true,
-        reservation: { quantity: buyback.quantity, active: true, custodyMoved: true },
+        reservation: { quantity: accepted.quantity, active: true, custodyMoved: false },
         nextAction: "Operations inspection approval",
       }, { headers: { "x-request-id": requestId } });
     }
+
+    const db = getD1();
+    const buyback = await getBuybackForMember(db, buybackId, member.id);
+    if (!buyback) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
 
     const fingerprint = JSON.stringify({ action: "ACCEPT", buybackId, settlementMethod });
     const expected = { buybackId, actionType: "ACCEPT" as const, payloadFingerprint: fingerprint };
