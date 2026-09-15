@@ -8,6 +8,9 @@ import {
 import { isUuid, WAREHOUSE_CODE } from "@/lib/commerce";
 import { custodyAccountId, custodyAccountStatement, prepareLotTransferStatements } from "@/lib/custody-ledger";
 import { requireAudienceAccount } from "@/lib/commerce-audience";
+import { cancelDeskBuyback } from "@/lib/demo-desk-writes";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -31,12 +34,20 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
     await requireAudienceAccount(member, payload.accountId, "CONSUMER");
     if (!isUuid(payload.clientRequestId)) throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
 
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const cancelled = await cancelDeskBuyback({ memberId: member.id, buybackId });
+      return jsonResponse({
+        buyback: cancelled,
+        simulation: true,
+        reservation: { quantity: cancelled.quantity, active: false, custodyMoved: true },
+      }, { headers: { "x-request-id": requestId } });
+    }
+
     const fingerprint = JSON.stringify({ action: "CANCEL", buybackId });
     const expected = { buybackId, actionType: "CANCEL" as const, payloadFingerprint: fingerprint };
     const db = getD1();
 
-    // Establish ownership before looking up a buyback-scoped action so callers
-    // cannot use replay behavior to probe another member's request.
     const buyback = await getBuybackForMember(db, buybackId, member.id);
     if (!buyback) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
 
