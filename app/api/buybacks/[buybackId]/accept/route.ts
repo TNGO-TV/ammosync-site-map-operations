@@ -7,8 +7,11 @@ import {
 } from "@/lib/buyback-store";
 import { expireBuybackOffer } from "@/lib/buyback-expiry";
 import { isUuid, normalizeSettlementMethod } from "@/lib/commerce";
+import { acceptDeskBuyback } from "@/lib/demo-desk-writes";
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
 import { requireAudienceAccount } from "@/lib/commerce-audience";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -34,14 +37,35 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
     const settlementMethod = normalizeSettlementMethod(payload.settlementMethod);
     if (!settlementMethod) throw new ReviewHttpError(400, "INVALID_SETTLEMENT_METHOD", "Choose AmmoSync credit or simulated cash payout.");
 
-    const fingerprint = JSON.stringify({ action: "ACCEPT", buybackId, settlementMethod });
-    const expected = { buybackId, actionType: "ACCEPT" as const, payloadFingerprint: fingerprint };
     const db = getD1();
-
-    // Establish ownership before any buyback-wide action lookup so replay
-    // behavior cannot reveal another member's request state.
     const buyback = await getBuybackForMember(db, buybackId, member.id);
     if (!buyback) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
+
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      if (buyback.status === "INSPECTION_PENDING") {
+        return jsonResponse({
+          buyback,
+          simulation: true,
+          reservation: { quantity: buyback.quantity, active: true, custodyMoved: true },
+          nextAction: "Operations inspection approval",
+        }, { headers: { "idempotent-replayed": "true", "x-request-id": requestId } });
+      }
+      if (buyback.status !== "OFFERED") {
+        throw new ReviewHttpError(409, "BUYBACK_NOT_ACCEPTABLE", "This buyback does not have an active firm offer.");
+      }
+      await acceptDeskBuyback({ memberId: member.id, buybackId });
+      const accepted = await getBuybackForMember(db, buybackId, member.id);
+      return jsonResponse({
+        buyback: accepted ?? { ...buyback, status: "INSPECTION_PENDING" },
+        simulation: true,
+        reservation: { quantity: buyback.quantity, active: true, custodyMoved: true },
+        nextAction: "Operations inspection approval",
+      }, { headers: { "x-request-id": requestId } });
+    }
+
+    const fingerprint = JSON.stringify({ action: "ACCEPT", buybackId, settlementMethod });
+    const expected = { buybackId, actionType: "ACCEPT" as const, payloadFingerprint: fingerprint };
 
     const byRequest = await findActionByClientRequest(db, member.id, payload.clientRequestId);
     if (byRequest) {
