@@ -1,4 +1,5 @@
 import {
+  ensureAudienceMembership,
   ensureDefaultConsumerAccount,
   normalizeCommerceAudience,
   resolvePurchasingContext,
@@ -15,6 +16,9 @@ export async function GET(request: Request) {
     const requestedAudience = normalizeCommerceAudience(requestedAudienceValue);
     if (requestedAudienceValue && !requestedAudience) {
       throw new ReviewHttpError(400, "INVALID_MARKET", "Select the consumer or dealer market.");
+    }
+    if (requestedAudience) {
+      await ensureAudienceMembership(member, requestedAudience);
     }
     const purchasingAccount = await resolvePurchasingContext(member, requestedAudience);
     const model = await getDeskModel(member.id, purchasingAccount);
