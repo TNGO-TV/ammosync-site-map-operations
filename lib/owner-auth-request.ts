@@ -3,9 +3,10 @@ import { readOwnerSessionFromCookieHeader } from "./owner-google-session.ts";
 
 /**
  * Authenticated email for Worker / Request gates (no next/headers).
- * Prefer verified Google owner session cookie. OAI header dual-read is
- * retired by default — only honored when AMMOSYNC_OWNER_AUTH_OAI_FALLBACK
- * is explicitly ENABLED.
+ * Prefer any verified Google session cookie. Owner allowlist is for owner
+ * surfaces only — signed-in consumers must still clear the public-preview API wall.
+ * OAI header dual-read is retired by default — only honored when
+ * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is explicitly ENABLED.
  */
 export function isOwnerAuthOaiFallbackEnabled(
   environment: Record<string, unknown>,
@@ -24,9 +25,13 @@ export async function resolveAuthenticatedEmailFromRequest(
     request.headers.get("cookie"),
     environment,
   );
-  if (claims && isOwnerAllowlistedEmail(claims.email, environment)) {
+  if (claims?.email) {
     return claims.email;
   }
   if (!isOwnerAuthOaiFallbackEnabled(environment)) return null;
-  return request.headers.get("oai-authenticated-user-email");
+  const fallback = request.headers.get("oai-authenticated-user-email");
+  if (fallback && isOwnerAllowlistedEmail(fallback, environment)) {
+    return fallback;
+  }
+  return fallback;
 }

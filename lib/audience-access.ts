@@ -39,6 +39,21 @@ export function parseAudienceParam(value: unknown): CommerceAudience | null {
   return normalizeCommerceAudience(value);
 }
 
+function isNextControlFlow(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const digest = "digest" in error ? String((error as { digest?: unknown }).digest ?? "") : "";
+  return digest.startsWith("NEXT_REDIRECT") || digest.startsWith("NEXT_NOT_FOUND");
+}
+
+function deskUnavailablePath(returnTo: string, error: unknown): string {
+  const code = error instanceof ReviewHttpError ? error.code : "APP_UNAVAILABLE";
+  const params = new URLSearchParams({
+    code,
+    return_to: returnTo,
+  });
+  return `/app/unavailable?${params.toString()}`;
+}
+
 export async function requireAudienceAccess(
   audience: CommerceAudience,
   returnTo: string,
@@ -52,32 +67,46 @@ export async function requireAudienceAccess(
     redirect(ownerSignInPath(safeReturnTo));
   }
 
-  const member = await requireActiveMember(identity);
+  let member: ActiveMember;
+  try {
+    member = await requireActiveMember(identity);
+  } catch (error) {
+    if (isNextControlFlow(error)) throw error;
+    if (error instanceof ReviewHttpError && error.status === 401) {
+      redirect(ownerSignInPath(safeReturnTo));
+    }
+    redirect(deskUnavailablePath(safeReturnTo, error));
+  }
 
-  if (owner) {
+  try {
+    if (owner) {
+      return {
+        identity,
+        owner,
+        member,
+        audience,
+        membership: await findActiveAudienceMembership(member.id, audience),
+        accessVia: "owner",
+      };
+    }
+
+    const membership = await findActiveAudienceMembership(member.id, audience);
+    if (!membership) {
+      redirect(audienceJoinPath(audience, safeReturnTo));
+    }
+
     return {
       identity,
-      owner,
+      owner: null,
       member,
       audience,
-      membership: await findActiveAudienceMembership(member.id, audience),
-      accessVia: "owner",
+      membership,
+      accessVia: "membership",
     };
+  } catch (error) {
+    if (isNextControlFlow(error)) throw error;
+    redirect(deskUnavailablePath(safeReturnTo, error));
   }
-
-  const membership = await findActiveAudienceMembership(member.id, audience);
-  if (!membership) {
-    redirect(audienceJoinPath(audience, safeReturnTo));
-  }
-
-  return {
-    identity,
-    owner: null,
-    member,
-    audience,
-    membership,
-    accessVia: "membership",
-  };
 }
 
 /**

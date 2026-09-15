@@ -59,7 +59,10 @@ export function isPublicPreviewVisitor(
   email: string | null | undefined,
   hostname?: string | null,
 ): boolean {
-  return isPublicPreviewEnabled(environment, hostname) && !isPublicPreviewOwnerEmail(email, environment);
+  // A verified session email (Google cookie or owner allowlist) is a member,
+  // not the anonymous marketing preview. Unsigned traffic stays isolated.
+  if (email && email.trim().length > 0) return false;
+  return isPublicPreviewEnabled(environment, hostname);
 }
 
 export function authenticatedEmailFromRequest(request: Request): string | null {
