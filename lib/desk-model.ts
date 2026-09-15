@@ -37,6 +37,8 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     cashAvailableCents: 0,
   };
   let buybacks: Array<Record<string, unknown>> = [];
+  let listings: Array<Record<string, unknown>> = [];
+  let trades: Array<Record<string, unknown>> = [];
 
   try {
     const rows = await db.prepare(`
@@ -44,7 +46,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
         total_cost_cents AS totalCostCents, status
       FROM custody_positions
       WHERE member_id = ? AND sealed_boxes > 0
-      ORDER BY updated_at DESC
+      ORDER BY product_id ASC
     `).bind(memberId).all<{
       productId: string;
       sealedBoxes: number;
@@ -166,6 +168,73 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     buybacks = [];
   }
 
+  try {
+    const rows = await db.prepare(`
+      SELECT id, seller_member_id AS sellerMemberId, seller_label AS sellerLabel,
+        product_id AS productId, quantity_listed AS quantityListed,
+        quantity_available AS quantityAvailable, ask_unit_price_cents AS askUnitPriceCents,
+        status
+      FROM exchange_listings
+      WHERE status = 'ACTIVE'
+      ORDER BY created_at DESC
+      LIMIT 20
+    `).all<{
+      id: string;
+      sellerMemberId: string | null;
+      sellerLabel: string;
+      productId: string;
+      quantityListed: number;
+      quantityAvailable: number;
+      askUnitPriceCents: number;
+      status: string;
+    }>();
+    listings = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      return {
+        id: row.id,
+        sellerMemberId: row.sellerMemberId,
+        sellerLabel: row.sellerLabel || `${meta?.manufacturer ?? "AmmoSync"} ${meta?.mpn ?? row.productId}`,
+        productId: row.productId,
+        quantityListed: Number(row.quantityListed),
+        quantityAvailable: Number(row.quantityAvailable),
+        askUnitPriceCents: Number(row.askUnitPriceCents),
+        status: row.status,
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        mpn: meta?.mpn ?? row.productId,
+      };
+    });
+  } catch {
+    listings = [];
+  }
+
+  try {
+    const rows = await db.prepare(`
+      SELECT id, product_id AS productId, status, quantity
+      FROM exchange_trades
+      WHERE buyer_member_id = ? OR seller_member_id = ?
+      ORDER BY created_at DESC
+      LIMIT 12
+    `).bind(memberId, memberId).all<{
+      id: string;
+      productId: string;
+      status: string;
+      quantity: number;
+    }>();
+    trades = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      return {
+        id: row.id,
+        productId: row.productId,
+        status: row.status,
+        quantity: Number(row.quantity),
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        mpn: meta?.mpn ?? row.productId,
+      };
+    });
+  } catch {
+    trades = [];
+  }
+
   return {
     purchasingAccount,
     products,
@@ -173,8 +242,9 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     recentOrders,
     balances,
     buybacks,
-    listings: [] as Array<unknown>,
-    trades: [] as Array<unknown>,
+    listings,
+    trades,
+    exchange: { listings, trades },
     groupBuys: [] as Array<unknown>,
   };
 }
