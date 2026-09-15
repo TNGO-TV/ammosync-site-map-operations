@@ -5,6 +5,17 @@ import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
 
+const STEPS = ["Offer", "Accept", "Pay", "Payment confirmed", "Custody moved"];
+
+function stepIndex(status: string) {
+  const value = (status || "").toUpperCase();
+  if (value.includes("SETTLED") || value.includes("COMPLETED") || value.includes("CUSTODY")) return 4;
+  if (value.includes("CAPTURE") || value.includes("CONFIRMED") || value.includes("AUTHORIZED")) return 3;
+  if (value.includes("PAYMENT") || value.includes("PROCESSING")) return 2;
+  if (value.includes("ACCEPTED") || value.includes("RESERVED")) return 1;
+  return 0;
+}
+
 export function TradeDesk({ email }: { email: string }) {
   const [model, setModel] = useState<any>(null);
   const [notice, setNotice] = useState("Loading Exchange…");
@@ -14,16 +25,13 @@ export function TradeDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=CONSUMER"));
-      setNotice("List your sealed boxes, or take a Vault Verified listing.");
+      setNotice("Offer a listing, or take one. Then watch accept → pay → confirm → custody move.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
-
   const accountId = model?.purchasingAccount?.accountId;
-  const listings = model?.exchange?.listings ?? [];
-  const positions = model?.positions ?? [];
 
   async function listBox(productId: string) {
     if (!accountId) return;
@@ -41,7 +49,7 @@ export function TradeDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("Listing posted.");
+      setNotice("Offer listed. Waiting for a buyer to accept.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "List failed.");
     } finally {
@@ -65,7 +73,7 @@ export function TradeDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("Trade submitted.");
+      setNotice("Accepted and payment sent. Confirm and custody move follow on the stepper.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Trade failed.");
     } finally {
@@ -73,10 +81,14 @@ export function TradeDesk({ email }: { email: string }) {
     }
   }
 
+  const listings = model?.exchange?.listings ?? [];
+  const trades = model?.exchange?.trades ?? [];
+  const positions = model?.positions ?? [];
+
   return (
     <PathChrome title="Trade" email={email}>
       <h1>Trade</h1>
-      <p className={styles.lede}>Sell from your vault or take a Vault Verified listing. Arizona pilot listings only.</p>
+      <p className={styles.lede}>Member-to-member through the vault. Offer → accept → pay → payment confirmed → custody moves. No hand-to-hand.</p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
         <label>Boxes <input type="number" min={1} max={25} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
@@ -85,25 +97,34 @@ export function TradeDesk({ email }: { email: string }) {
       <section className={styles.layout}>
         {positions.map((position: any) => (
           <article key={position.productId} className={styles.card}>
-            <small>Your vault</small>
+            <small>Offer from vault</small>
             <strong>{position.manufacturer} {position.mpn}</strong>
-            <p>{position.availableForBuybackBoxes ?? position.sealedBoxes} boxes free to list</p>
+            <p>{position.availableForBuybackBoxes ?? position.sealedBoxes} boxes free</p>
             <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void listBox(position.productId)}>List for trade</button>
+              <button type="button" disabled={busy} onClick={() => void listBox(position.productId)}>Post offer</button>
             </div>
           </article>
         ))}
         {listings.map((listing: any) => (
           <article key={listing.id} className={styles.card}>
-            <small>{listing.status} listing</small>
-            <strong>{listing.sellerLabel || listing.id}</strong>
-            <p>{listing.quantityAvailable ?? listing.quantity} boxes · {(listing.askUnitPriceCents / 100).toFixed(2)} / box</p>
+            <small>Open offer · {listing.status}</small>
+            <strong>{listing.sellerLabel || listing.productId}</strong>
+            <p>{listing.quantityAvailable ?? listing.quantityListed} boxes · {((listing.askUnitPriceCents ?? 0) / 100).toFixed(2)} / box</p>
             <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Take listing</button>
+              <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Accept and pay</button>
             </div>
           </article>
         ))}
-        {positions.length === 0 && listings.length === 0 ? <p className={styles.empty}>No vault boxes or listings yet.</p> : null}
+        {trades.map((trade: any) => {
+          const active = stepIndex(trade.status);
+          return (
+            <article key={trade.id} className={styles.card}>
+              <small>Trade · {trade.status}</small>
+              <strong>{trade.productId || trade.id}</strong>
+              <p>{STEPS.map((label, index) => `${index <= active ? "●" : "○"} ${label}`).join("  ")}</p>
+            </article>
+          );
+        })}
       </section>
     </PathChrome>
   );

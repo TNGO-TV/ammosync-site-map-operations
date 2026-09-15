@@ -8,60 +8,97 @@ import styles from "../path-desk.module.css";
 export function GroupBuyDesk({ email }: { email: string }) {
   const [data, setData] = useState<any>(null);
   const [notice, setNotice] = useState("Loading campaigns…");
-  const [busy, setBusy] = useState(false);
-  const [qty, setQty] = useState(4);
+  const [busy, setBusy] = useState("");
   const load = useCallback(async () => {
     try {
       setData(await readJson("/api/group-buys?audience=CONSUMER"));
-      setNotice("Commit boxes to an open campaign.");
+      setNotice("Commit first. The buy only proceeds when the designated roster has all confirmed.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  const accountId = data?.account?.id;
 
-  async function commit(campaignId: string) {
-    const accountId = data?.account?.id;
+  async function commit(campaign: any) {
     if (!accountId) return;
-    setBusy(true);
+    setBusy(campaign.id);
     try {
-      await readJson(`/api/group-buys/${campaignId}/commitments`, {
+      await readJson(`/api/group-buys/${campaign.id}/commitments`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
           clientRequestId: crypto.randomUUID(),
-          quantityBoxes: qty,
+          quantityBoxes: campaign.minimumCommitmentBoxes ?? 4,
         }),
       });
       await load();
-      setNotice("Commitment recorded.");
+      setNotice("Your commitment is on the roster.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Commit failed.");
     } finally {
-      setBusy(false);
+      setBusy("");
+    }
+  }
+
+  async function confirm(campaign: any) {
+    if (!accountId) return;
+    setBusy(campaign.id);
+    try {
+      await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
+        method: "POST",
+        body: JSON.stringify({
+          accountId,
+          clientRequestId: crypto.randomUUID(),
+          decision: "ACCEPT",
+          acceptedQuantityBoxes: campaign.myCommitment?.quantityBoxes ?? campaign.minimumCommitmentBoxes,
+          fulfillment: "STORAGE",
+          paymentMethod: "PAYMENTCO",
+          paymentInputRef: "sim-vault-group-buy",
+        }),
+      });
+      await load();
+      setNotice("You confirmed. Waiting on the rest of the roster if anyone is still pending.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Confirm failed.");
+    } finally {
+      setBusy("");
     }
   }
 
   return (
     <PathChrome title="Group Buy" email={email}>
       <h1>Group Buy</h1>
-      <p className={styles.lede}>Volume commitments on a campaign. Not a solo cart buy.</p>
+      <p className={styles.lede}>
+        Designated roster. Commit demand. Everyone confirms. Conversion starts only when the threshold is met and pending confirms are clear.
+      </p>
       <p className={styles.notice}>{notice}</p>
-      <div className={styles.row}>
-        <label>Boxes <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
-      </div>
       <section className={styles.layout}>
-        {(data?.campaigns ?? []).map((campaign: any) => (
-          <article key={campaign.id} className={styles.card}>
-            <small>{campaign.status}</small>
-            <strong>{campaign.title || campaign.productLabel || campaign.id}</strong>
-            <p>{campaign.summary || campaign.commitmentSummary || "Open campaign"}</p>
-            <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void commit(campaign.id)}>Commit boxes</button>
-            </div>
-          </article>
-        ))}
-        {(data?.campaigns ?? []).length === 0 ? <p className={styles.empty}>No open campaigns.</p> : null}
+        {(data?.campaigns ?? []).map((campaign: any) => {
+          const needed = campaign.openingThresholdBoxes ?? 0;
+          const have = campaign.committedBoxes ?? 0;
+          const people = campaign.participantCount ?? 0;
+          const pending = campaign.conversion?.pendingParticipantCount ?? 0;
+          return (
+            <article key={campaign.id} className={styles.card}>
+              <small>{campaign.status} · {campaign.experienceLabel || "Community Buy"}</small>
+              <strong>{campaign.title}</strong>
+              <p>{campaign.product?.manufacturer} {campaign.product?.mpn}</p>
+              <p>Roster {people} people · {have}/{needed} boxes committed{campaign.thresholdReached ? " · threshold met" : ""}</p>
+              <p>Your commitment: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} boxes · ${campaign.myCommitment.status}` : "none"}</p>
+              <p>Confirmations pending: {pending}</p>
+              <div className={styles.row}>
+                {campaign.status === "OPEN" ? (
+                  <button type="button" disabled={busy === campaign.id} onClick={() => void commit(campaign)}>Commit to roster</button>
+                ) : null}
+                {campaign.conversion && campaign.myAcceptance?.status === "PENDING" ? (
+                  <button type="button" disabled={busy === campaign.id} onClick={() => void confirm(campaign)}>Confirm my share</button>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+        {(data?.campaigns ?? []).length === 0 ? <p className={styles.empty}>No campaigns on this account.</p> : null}
       </section>
     </PathChrome>
   );
