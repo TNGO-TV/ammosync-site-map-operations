@@ -2,6 +2,20 @@ import { getD1 } from "@/db";
 import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { ReviewHttpError } from "@/lib/review";
 
+async function ensureDeskWriteSchema() {
+  const db = getD1();
+  for (const sql of [
+    "ALTER TABLE buyback_requests ADD COLUMN settlement_method TEXT",
+    "ALTER TABLE buyback_requests ADD COLUMN accepted_at TEXT",
+  ]) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists on this locker.
+    }
+  }
+}
+
 async function purchasedBoxes(db: D1Database, memberId: string, productId: string) {
   const row = await db.prepare(`
     SELECT
@@ -39,6 +53,31 @@ async function purchasedBoxes(db: D1Database, memberId: string, productId: strin
   };
 }
 
+async function getDeskBuyback(db: D1Database, buybackId: string, memberId: string) {
+  return await db.prepare(`
+    SELECT id, member_id AS memberId, product_id AS productId, quantity, status,
+      indicative_unit_price_cents AS indicativeUnitPriceCents,
+      indicative_total_cents AS indicativeTotalCents,
+      offer_expires_at AS offerExpiresAt,
+      client_request_id AS clientRequestId,
+      created_at AS createdAt
+    FROM buyback_requests
+    WHERE id = ? AND member_id = ?
+    LIMIT 1
+  `).bind(buybackId, memberId).first<{
+    id: string;
+    memberId: string;
+    productId: string;
+    quantity: number;
+    status: string;
+    indicativeUnitPriceCents: number;
+    indicativeTotalCents: number;
+    offerExpiresAt: number | null;
+    clientRequestId: string;
+    createdAt: string;
+  }>();
+}
+
 export async function insertDeskBuyback(input: {
   memberId: string;
   productId: string;
@@ -46,6 +85,7 @@ export async function insertDeskBuyback(input: {
   clientRequestId: string;
 }) {
   await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
   const db = getD1();
   const existing = await db.prepare(`
     SELECT id, product_id AS productId, quantity, status,
@@ -119,27 +159,67 @@ export async function insertDeskBuyback(input: {
 export async function acceptDeskBuyback(input: {
   memberId: string;
   buybackId: string;
+  settlementMethod?: string;
 }) {
+  await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
   const db = getD1();
+  const existing = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!existing) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
+  if (existing.status === "INSPECTION_PENDING") return existing;
+  if (existing.status !== "OFFERED") {
+    throw new ReviewHttpError(409, "BUYBACK_NOT_ACCEPTABLE", "This buyback does not have an active firm offer.");
+  }
   const now = Math.floor(Date.now() / 1000);
-  await db.prepare(`
-    UPDATE buyback_requests
-    SET status = 'INSPECTION_PENDING', updated_at = CURRENT_TIMESTAMP
-    WHERE id = ? AND member_id = ? AND status = 'OFFERED'
-      AND (offer_expires_at IS NULL OR offer_expires_at > ?)
-  `).bind(input.buybackId, input.memberId, now).run();
+  if (existing.offerExpiresAt != null && Number(existing.offerExpiresAt) <= now) {
+    throw new ReviewHttpError(410, "BUYBACK_OFFER_EXPIRED", "This firm test offer has expired. Create a new buyback request for a fresh review.");
+  }
+  try {
+    await db.prepare(`
+      UPDATE buyback_requests
+      SET status = 'INSPECTION_PENDING',
+        settlement_method = COALESCE(?, settlement_method),
+        accepted_at = CURRENT_TIMESTAMP,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND member_id = ? AND status = 'OFFERED'
+    `).bind(input.settlementMethod ?? null, input.buybackId, input.memberId).run();
+  } catch {
+    await db.prepare(`
+      UPDATE buyback_requests
+      SET status = 'INSPECTION_PENDING', updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND member_id = ? AND status = 'OFFERED'
+    `).bind(input.buybackId, input.memberId).run();
+  }
+  const accepted = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!accepted || accepted.status !== "INSPECTION_PENDING") {
+    throw new ReviewHttpError(409, "BUYBACK_OFFER_CHANGED", "The firm offer changed before it could be accepted.");
+  }
+  return accepted;
 }
 
 export async function cancelDeskBuyback(input: {
   memberId: string;
   buybackId: string;
 }) {
+  await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
   const db = getD1();
+  const existing = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!existing) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
+  if (existing.status === "CANCELLED") return existing;
+  if (!["REVIEW_PENDING", "OFFERED"].includes(existing.status)) {
+    throw new ReviewHttpError(409, "BUYBACK_NOT_CANCELLABLE", "Only a pending review or unaccepted firm offer can be cancelled.");
+  }
   await db.prepare(`
     UPDATE buyback_requests
     SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP
     WHERE id = ? AND member_id = ? AND status IN ('REVIEW_PENDING', 'OFFERED')
   `).bind(input.buybackId, input.memberId).run();
+  const cancelled = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!cancelled || cancelled.status !== "CANCELLED") {
+    throw new ReviewHttpError(409, "BUYBACK_CANCEL_CHANGED", "The buyback state changed before cancellation was saved.");
+  }
+  return cancelled;
 }
 
 export async function insertDeskListing(input: {
