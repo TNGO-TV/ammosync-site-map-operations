@@ -1,8 +1,48 @@
 import { getD1 } from "@/db";
+import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
+import { ReviewHttpError } from "@/lib/review";
 
-const CAMPAIGN_ID = "gbc-consumer-federal-ae9ap";
+export const CONSUMER_GROUP_BUY_CAMPAIGN_ID = "gbc-consumer-federal-ae9ap";
+
+type DeskCampaign = {
+  id: string;
+  audience: "CONSUMER";
+  experienceLabel: "Community Buy";
+  title: string;
+  status: "OPEN";
+  product: {
+    id: string;
+    manufacturer: string;
+    productName: string;
+    caliber: string;
+    specification: string;
+    packSize: number;
+    mpn: string;
+  };
+  openingThresholdBoxes: number;
+  committedBoxes: number;
+  boxesRemaining: number;
+  participantCount: number;
+  thresholdReached: boolean;
+  minimumCommitmentBoxes: number;
+  commitmentIncrementBoxes: number;
+  maximumCommitmentBoxes: number;
+  opensAt: number;
+  closesAt: number;
+  offerPricePerBoxCents: number;
+  tiers: Array<{ sequence: number; thresholdBoxes: number; pricePerBoxCents: number; unlocked: boolean }>;
+  myCommitment: null | { id: string; quantityBoxes: number; status: "ACTIVE"; version: number; updatedAt: number };
+  conversion: null;
+  myAcceptance: null;
+  demoControls: null;
+  commitmentOnly: true;
+  fundsCaptured: false;
+  stockReserved: false;
+  orderCreated: false;
+};
 
 export async function ensureConsumerGroupBuyCampaign(): Promise<void> {
+  await ensurePlaceOrderLocker();
   const db = getD1();
   const now = Math.floor(Date.now() / 1000);
   try {
@@ -14,7 +54,7 @@ export async function ensureConsumerGroupBuyCampaign(): Promise<void> {
           opens_at, closes_at, runtime_mode, offer_id, product_id, merchant_id
         ) VALUES (?, 'CONSUMER', ?, 'OPEN', 8, 4, 4, 40, ?, ?, 'DEMO', ?, ?, 'mrc_0001')
       `).bind(
-        CAMPAIGN_ID,
+        CONSUMER_GROUP_BUY_CAMPAIGN_ID,
         "Federal AE9AP community buy",
         now - 60,
         now + 14 * 24 * 60 * 60,
@@ -25,9 +65,143 @@ export async function ensureConsumerGroupBuyCampaign(): Promise<void> {
         INSERT OR IGNORE INTO group_buy_tiers (
           campaign_id, sequence, threshold_boxes, price_per_box_cents
         ) VALUES (?, 1, 8, 1380)
-      `).bind(CAMPAIGN_ID),
+      `).bind(CONSUMER_GROUP_BUY_CAMPAIGN_ID),
     ]);
   } catch {
     // First signed-in write still applying campaign tables.
   }
+}
+
+async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null> {
+  const db = getD1();
+  const campaign = await db.prepare(`
+    SELECT id, title, status, opening_threshold_boxes AS openingThresholdBoxes,
+      minimum_commitment_boxes AS minimumCommitmentBoxes,
+      commitment_increment_boxes AS commitmentIncrementBoxes,
+      maximum_commitment_boxes AS maximumCommitmentBoxes,
+      opens_at AS opensAt, closes_at AS closesAt, product_id AS productId
+    FROM group_buy_campaigns
+    WHERE id = ? AND audience = 'CONSUMER' AND status = 'OPEN'
+    LIMIT 1
+  `).bind(CONSUMER_GROUP_BUY_CAMPAIGN_ID).first<{
+    id: string;
+    title: string;
+    status: string;
+    openingThresholdBoxes: number;
+    minimumCommitmentBoxes: number;
+    commitmentIncrementBoxes: number;
+    maximumCommitmentBoxes: number;
+    opensAt: number;
+    closesAt: number;
+    productId: string;
+  }>();
+  if (!campaign) return null;
+
+  const totals = await db.prepare(`
+    SELECT COALESCE(SUM(quantity_boxes), 0) AS committedBoxes,
+      COUNT(*) AS participantCount
+    FROM group_buy_commitments
+    WHERE campaign_id = ? AND status = 'ACTIVE'
+  `).bind(campaign.id).first<{ committedBoxes: number; participantCount: number }>();
+  const mine = await db.prepare(`
+    SELECT id, quantity_boxes AS quantityBoxes, status, version, updated_at AS updatedAt
+    FROM group_buy_commitments
+    WHERE campaign_id = ? AND account_id = ? AND status = 'ACTIVE'
+    LIMIT 1
+  `).bind(campaign.id, accountId).first<{
+    id: string;
+    quantityBoxes: number;
+    status: "ACTIVE";
+    version: number;
+    updatedAt: number;
+  }>();
+  const committedBoxes = Number(totals?.committedBoxes ?? 0);
+  const openingThresholdBoxes = Number(campaign.openingThresholdBoxes);
+  return {
+    id: campaign.id,
+    audience: "CONSUMER",
+    experienceLabel: "Community Buy",
+    title: campaign.title,
+    status: "OPEN",
+    product: {
+      id: campaign.productId,
+      manufacturer: "Federal",
+      productName: "American Eagle 9mm 115gr",
+      caliber: "9mm",
+      specification: "115gr FMJ",
+      packSize: 50,
+      mpn: "AE9AP",
+    },
+    openingThresholdBoxes,
+    committedBoxes,
+    boxesRemaining: Math.max(0, openingThresholdBoxes - committedBoxes),
+    participantCount: Number(totals?.participantCount ?? 0),
+    thresholdReached: committedBoxes >= openingThresholdBoxes,
+    minimumCommitmentBoxes: Number(campaign.minimumCommitmentBoxes),
+    commitmentIncrementBoxes: Number(campaign.commitmentIncrementBoxes),
+    maximumCommitmentBoxes: Number(campaign.maximumCommitmentBoxes),
+    opensAt: Number(campaign.opensAt),
+    closesAt: Number(campaign.closesAt),
+    offerPricePerBoxCents: 1380,
+    tiers: [{ sequence: 1, thresholdBoxes: 8, pricePerBoxCents: 1380, unlocked: committedBoxes >= 8 }],
+    myCommitment: mine
+      ? {
+          id: mine.id,
+          quantityBoxes: Number(mine.quantityBoxes),
+          status: "ACTIVE",
+          version: Number(mine.version),
+          updatedAt: Number(mine.updatedAt),
+        }
+      : null,
+    conversion: null,
+    myAcceptance: null,
+    demoControls: null,
+    commitmentOnly: true,
+    fundsCaptured: false,
+    stockReserved: false,
+    orderCreated: false,
+  };
+}
+
+export async function listDeskGroupBuys(accountId: string): Promise<DeskCampaign[]> {
+  await ensureConsumerGroupBuyCampaign();
+  const campaign = await loadDeskCampaign(accountId);
+  return campaign ? [campaign] : [];
+}
+
+export async function commitDeskGroupBuy(input: {
+  accountId: string;
+  campaignId: string;
+  quantityBoxes: number;
+}): Promise<{ campaign: DeskCampaign; replayed: boolean }> {
+  await ensureConsumerGroupBuyCampaign();
+  const db = getD1();
+  if (input.campaignId !== CONSUMER_GROUP_BUY_CAMPAIGN_ID) {
+    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+  }
+  if (!Number.isInteger(input.quantityBoxes) || input.quantityBoxes < 4 || input.quantityBoxes > 40 || input.quantityBoxes % 4 !== 0) {
+    throw new ReviewHttpError(400, "INVALID_QUANTITY", "Commit 4 to 40 boxes in steps of 4.");
+  }
+
+  const existing = await db.prepare(`
+    SELECT id FROM group_buy_commitments
+    WHERE campaign_id = ? AND account_id = ? AND status = 'ACTIVE'
+    LIMIT 1
+  `).bind(input.campaignId, input.accountId).first<{ id: string }>();
+  if (existing) {
+    const campaign = await loadDeskCampaign(input.accountId);
+    if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+    return { campaign, replayed: true };
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  await db.prepare(`
+    INSERT INTO group_buy_commitments (
+      id, campaign_id, account_id, audience, quantity_boxes, status, version, created_at, updated_at
+    ) VALUES (?, ?, ?, 'CONSUMER', ?, 'ACTIVE', 1, ?, ?)
+  `).bind(crypto.randomUUID(), input.campaignId, input.accountId, input.quantityBoxes, now, now).run();
+
+  const campaign = await loadDeskCampaign(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+  return { campaign, replayed: false };
 }
