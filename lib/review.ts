@@ -3,6 +3,7 @@ import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import { getD1 } from "@/db";
 import { activeMemberNeedsSync } from "@/lib/active-member-sync";
 import { ensureCommerceLockerSafe } from "@/lib/commerce-locker";
+import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { IntegrationConfigurationError } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
@@ -20,10 +21,21 @@ export type ActiveMember = { id: string; platformUserId: string; displayName: st
 /** Defaults for owner/ops; also mirrored by lib/owner-allowlist.ts (+ AMMOSYNC_OWNER_EMAILS). */
 export const PERMANENT_OPERATIONS_EMAILS = new Set(["zenas.capetown@gmail.com"]);
 
+function asBookError(error: unknown): ReviewHttpError | null {
+  const text = error instanceof Error ? error.message : String(error ?? "");
+  if (/no such table|no such column|SQLITE_ERROR/i.test(text)) {
+    return new ReviewHttpError(
+      503,
+      "ACCOUNT_BOOK_BUILDING",
+      text.slice(0, 180),
+    );
+  }
+  return null;
+}
+
 export async function requireActiveMember(
   authenticatedUser?: OwnerUser | GoogleIdentity,
 ): Promise<ActiveMember> {
-  // Prefer explicit caller identity; else owner (allowlist/OAI); else any Google session.
   const user = authenticatedUser ?? await getOwnerUser() ?? await getGoogleIdentity();
   const environment = getServerEnvironment();
   if (!authenticatedUser && isPublicPreviewVisitor(environment, user?.email)) {
@@ -52,6 +64,7 @@ export async function requireActiveMember(
   }
 
   await ensureCommerceLockerSafe();
+  await ensurePlaceOrderLocker();
 
   const db = getD1();
   const id = crypto.randomUUID();
@@ -248,13 +261,18 @@ export function assertOnlyKeys(value: Record<string, unknown>, allowed: readonly
 }
 
 export function errorResponse(error: unknown, requestId: string): Response {
+  const bookError = asBookError(error);
   const known = error instanceof ReviewHttpError
     || error instanceof IntegrationConfigurationError
-    || error instanceof OwnerCaptureHttpError;
-  const status = known ? error.status : 503;
+    || error instanceof OwnerCaptureHttpError
+    || bookError !== null;
+  const resolved = error instanceof ReviewHttpError || error instanceof IntegrationConfigurationError || error instanceof OwnerCaptureHttpError
+    ? error
+    : bookError;
+  const status = known && resolved ? resolved.status : 503;
   return Response.json({
-    code: known ? error.code : "REVIEW_SERVICE_UNAVAILABLE",
-    message: known ? error.message : "The review workspace is temporarily unavailable.",
+    code: known && resolved ? resolved.code : "REVIEW_SERVICE_UNAVAILABLE",
+    message: known && resolved ? resolved.message : "The review workspace is temporarily unavailable.",
     requestId,
   }, { status, headers: { "cache-control": "private, no-store", "x-request-id": requestId } });
 }
