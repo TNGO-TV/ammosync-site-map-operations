@@ -1,5 +1,6 @@
 import { isOwnerAllowlistedEmail } from "./owner-allowlist.ts";
 import { isPortalHost } from "./portal-hosts.ts";
+import { OWNER_SESSION_COOKIE, readCookieValue } from "./owner-google-session.ts";
 export const PUBLIC_PREVIEW_MODE = "ISOLATED_DEMO";
 export const PUBLIC_PREVIEW_OWNER_EMAIL = "zenas.capetown@gmail.com";
 
@@ -66,7 +67,13 @@ export function isPublicPreviewVisitor(
 }
 
 export function authenticatedEmailFromRequest(request: Request): string | null {
-  return request.headers.get(AUTHENTICATED_EMAIL_HEADER);
+  const headerEmail = request.headers.get(AUTHENTICATED_EMAIL_HEADER);
+  if (headerEmail && headerEmail.trim()) return headerEmail.trim();
+  // Signed-in consumer desks use the Google session cookie, not OAI headers.
+  // Presence of that cookie means this is not the anonymous marketing preview.
+  // requireActiveMember still verifies the HMAC before any write lands.
+  const sessionCookie = readCookieValue(request.headers.get("cookie"), OWNER_SESSION_COOKIE);
+  return sessionCookie ? "google-session" : null;
 }
 
 export function isOwnerCaptureBridgeRequest(request: Request): boolean {
