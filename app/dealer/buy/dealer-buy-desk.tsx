@@ -22,7 +22,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  async function buy(product: any) {
+  async function buy(product: any, paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     const accountId = model?.purchasingAccount?.accountId;
     if (!accountId) return;
     setBusy(true);
@@ -44,12 +44,16 @@ export function DealerBuyDesk({ email }: { email: string }) {
           accountId,
           clientRequestId: crypto.randomUUID(),
           quoteId: quoteBody.quote.id,
-          paymentMethod: "PAYMENTCO",
-          paymentInputRef: "sim-vault-dealer-buy",
+          paymentMethod,
+          paymentInputRef: paymentMethod === "AMMOSYNC_CREDIT" ? "sim-credit-dealer-buy" : "sim-vault-dealer-buy",
         }),
       });
       await load();
-      setNotice(`Pickup order placed for ${product.mpn}. Open Deliver.`);
+      setNotice(
+        paymentMethod === "AMMOSYNC_CREDIT"
+          ? `Credit pickup order placed for ${product.mpn}. Open Deliver.`
+          : `Pickup order placed for ${product.mpn}. Open Deliver.`,
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Order failed.");
     } finally {
@@ -73,6 +77,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
             <p>{money.format((product.offerPriceCents ?? 0) / 100)} / box · {product.inventoryBoxes} on hand</p>
             <div className={styles.row}>
               <button type="button" disabled={busy} onClick={() => void buy(product)}>Place pickup order</button>
+              <button type="button" disabled={busy} onClick={() => void buy(product, "AMMOSYNC_CREDIT")}>Place pickup with credit</button>
             </div>
           </article>
         ))}

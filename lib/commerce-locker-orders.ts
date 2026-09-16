@@ -3,12 +3,16 @@ import { MERCHANT_ID, WAREHOUSE_CODE } from "@/lib/commerce";
 import { custodyAccountId } from "@/lib/custody-ledger";
 
 const FLAG = "commerce-locker-v2-orders";
+const DESK_FLAG = "commerce-locker-v3-desk-tables";
 
 export async function ensurePlaceOrderLocker(): Promise<void> {
   const db = getD1();
   try {
     const ready = await db.prepare("SELECT id FROM locker_bootstrap WHERE id = ?").bind(FLAG).first();
-    if (ready) return;
+    if (ready) {
+      await ensureDeskExtensionTables();
+      return;
+    }
   } catch {
     await db.prepare("CREATE TABLE IF NOT EXISTS locker_bootstrap (id TEXT PRIMARY KEY NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
   }
@@ -348,4 +352,73 @@ export async function ensurePlaceOrderLocker(): Promise<void> {
     }),
     db.prepare("INSERT OR IGNORE INTO locker_bootstrap (id) VALUES (?)").bind(FLAG),
   ]);
+  await ensureDeskExtensionTables();
+}
+
+async function ensureDeskExtensionTables(): Promise<void> {
+  const db = getD1();
+  try {
+    const ready = await db.prepare("SELECT id FROM locker_bootstrap WHERE id = ?").bind(DESK_FLAG).first();
+    if (ready) return;
+  } catch {
+    await db.prepare("CREATE TABLE IF NOT EXISTS locker_bootstrap (id TEXT PRIMARY KEY NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();
+  }
+  for (const sql of [
+    `CREATE TABLE IF NOT EXISTS member_balances (
+      member_id TEXT PRIMARY KEY NOT NULL,
+      store_credit_available_cents INTEGER NOT NULL DEFAULT 0,
+      cash_pending_cents INTEGER NOT NULL DEFAULT 0,
+      cash_available_cents INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS exchange_trades (
+      id TEXT PRIMARY KEY NOT NULL,
+      listing_id TEXT NOT NULL,
+      buyer_member_id TEXT NOT NULL,
+      seller_member_id TEXT,
+      client_request_id TEXT NOT NULL DEFAULT '',
+      product_id TEXT NOT NULL,
+      warehouse_code TEXT NOT NULL DEFAULT 'FP-AZ-01',
+      state_code TEXT NOT NULL DEFAULT 'AZ',
+      quantity INTEGER NOT NULL,
+      unit_price_cents INTEGER NOT NULL DEFAULT 0,
+      merchandise_subtotal_cents INTEGER NOT NULL DEFAULT 0,
+      commission_bps INTEGER NOT NULL DEFAULT 300,
+      commission_cents INTEGER NOT NULL DEFAULT 0,
+      payment_cost_cents INTEGER NOT NULL DEFAULT 0,
+      tax_cents INTEGER NOT NULL DEFAULT 0,
+      handling_cents INTEGER NOT NULL DEFAULT 0,
+      seller_proceeds_cents INTEGER NOT NULL DEFAULT 0,
+      total_cents INTEGER NOT NULL DEFAULT 0,
+      runtime_mode TEXT NOT NULL DEFAULT 'DEMO',
+      business_date TEXT NOT NULL DEFAULT (date('now')),
+      status TEXT NOT NULL DEFAULT 'ALLOCATED',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS dealer_map_claims (
+      id TEXT PRIMARY KEY NOT NULL,
+      license_id TEXT NOT NULL,
+      address_key TEXT NOT NULL,
+      claimant_id TEXT NOT NULL,
+      claimant_email TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      business_role TEXT NOT NULL,
+      note TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      version INTEGER NOT NULL DEFAULT 0,
+      license_number TEXT,
+      state_code TEXT,
+      business_name TEXT,
+      reviewed_at TEXT
+    )`,
+  ]) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Table already exists on this locker.
+    }
+  }
+  await db.prepare("INSERT OR IGNORE INTO locker_bootstrap (id) VALUES (?)").bind(DESK_FLAG).run();
 }
