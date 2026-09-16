@@ -25,6 +25,7 @@ import { prepareWorkflowCommand, sha256Hex, workflowEnqueueStatements } from "@/
 import { exchangeTradeForResponse } from "@/lib/exchange-trade-response";
 import { getLatestWorkflowStatus } from "@/lib/workflow-status";
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
+import { insertDeskTrade } from "@/lib/demo-desk-writes";
 import {
   matchesPrivateExchangeQaTarget,
   parsePrivateExchangeQaAuditEvidence,
@@ -122,6 +123,19 @@ export async function POST(request: Request) {
     }
     if (!isExchangeStateEnabled(payload.stateCode)) {
       throw new ReviewHttpError(403, "STATE_NOT_ENABLED", `The working Exchange is limited to the ${EXCHANGE_PILOT_STATE_CODE} pilot.`);
+    }
+    if (runtimeMode === "DEMO") {
+      const trade = await insertDeskTrade({
+        buyerMemberId: buyer.id,
+        listingId: String(payload.listingId),
+        quantity: Number(payload.quantity),
+        clientRequestId: String(payload.clientRequestId),
+      });
+      return jsonResponse({
+        trade,
+        simulation: true,
+        nextAction: "Payment confirmed. Custody moved seller vault → buyer vault.",
+      }, { status: 201, headers: { "x-request-id": requestId } });
     }
     if (payload.sandboxMode !== undefined && !isPrivateExchangeSandboxMode(payload.sandboxMode)) {
       throw new ReviewHttpError(400, "INVALID_SANDBOX_MODE", "Select the supported private transaction sandbox.");

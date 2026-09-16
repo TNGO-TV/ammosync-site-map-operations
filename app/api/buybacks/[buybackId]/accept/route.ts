@@ -7,7 +7,7 @@ import {
 } from "@/lib/buyback-store";
 import { expireBuybackOffer } from "@/lib/buyback-expiry";
 import { isUuid, normalizeSettlementMethod } from "@/lib/commerce";
-import { acceptDeskBuyback } from "@/lib/demo-desk-writes";
+import { acceptDeskBuyback, settleDeskBuyback } from "@/lib/demo-desk-writes";
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
 import { requireAudienceAccount } from "@/lib/commerce-audience";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
@@ -39,16 +39,22 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
 
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
-      const accepted = await acceptDeskBuyback({
+      await acceptDeskBuyback({
         memberId: member.id,
         buybackId,
         settlementMethod,
       });
+      const settled = await settleDeskBuyback({
+        memberId: member.id,
+        buybackId,
+      });
       return jsonResponse({
-        buyback: accepted,
+        buyback: settled,
         simulation: true,
-        reservation: { quantity: accepted.quantity, active: true, custodyMoved: false },
-        nextAction: "Operations inspection approval",
+        reservation: { quantity: settled.quantity, active: false, custodyMoved: true },
+        nextAction: settled.status === "PAYOUT_SCHEDULED"
+          ? "Cash is on the 14-day hold. Open Account to complete the hold."
+          : "Credit is on Account. Spend it on Buy.",
       }, { headers: { "x-request-id": requestId } });
     }
 

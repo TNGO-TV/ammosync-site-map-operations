@@ -1,5 +1,6 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
 import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
+import { confirmDeskGroupBuy } from "@/lib/group-buy-seed";
 import { respondToGroupBuy } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -54,11 +55,16 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     }
     const account = await requirePurchasingAccount(member, payload.accountId);
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
-    if (runtimeMode === "DEMO" && campaignId === DEALER_POOL_CAMPAIGN_ID) {
-      const result = await confirmDeskDealerPool({
-        accountId: account.accountId ?? "",
-        campaignId,
-      });
+    if (runtimeMode === "DEMO") {
+      const result = campaignId === DEALER_POOL_CAMPAIGN_ID
+        ? await confirmDeskDealerPool({
+          accountId: account.accountId ?? "",
+          campaignId,
+        })
+        : await confirmDeskGroupBuy({
+          accountId: account.accountId ?? "",
+          campaignId,
+        });
       return jsonResponse({
         campaign: result.campaign,
         simulation: true,

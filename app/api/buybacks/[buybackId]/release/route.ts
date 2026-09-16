@@ -8,14 +8,16 @@ import {
 } from "@/lib/buyback-store";
 import { isUuid } from "@/lib/commerce";
 import { requireAuthorizedEntityOperation } from "@/lib/eligibility";
-import { assertSimulatedMoneyMovementAllowed } from "@/lib/integrations/readiness";
+import { assertSimulatedMoneyMovementAllowed, resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { requireAudienceAccount } from "@/lib/commerce-audience";
+import { releaseDeskBuybackHold } from "@/lib/demo-desk-writes";
 import {
   assertOnlyKeys,
   errorResponse,
   jsonResponse,
   readJsonObject,
+  requireActiveMember,
   requireOperationsMember,
   requireSameOriginJson,
   ReviewHttpError,
@@ -25,15 +27,31 @@ export async function POST(request: Request, context: { params: Promise<{ buybac
   const requestId = crypto.randomUUID();
   try {
     requireSameOriginJson(request);
-    const operator = await requireOperationsMember();
-    assertSimulatedMoneyMovementAllowed(getServerEnvironment());
     const { buybackId } = await context.params;
     if (!isUuid(buybackId)) throw new ReviewHttpError(400, "INVALID_BUYBACK", "Select a valid buyback request.");
 
     const payload = await readJsonObject(request);
     assertOnlyKeys(payload, ["accountId", "clientRequestId"]);
-    await requireAudienceAccount(operator, payload.accountId, "CONSUMER");
     if (!isUuid(payload.clientRequestId)) throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
+
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const member = await requireActiveMember();
+      await requireAudienceAccount(member, payload.accountId, "CONSUMER");
+      const released = await releaseDeskBuybackHold({
+        memberId: member.id,
+        buybackId,
+      });
+      return jsonResponse({
+        buyback: released,
+        simulation: true,
+        nextAction: "Cash is available to withdraw on Account.",
+      }, { headers: { "x-request-id": requestId } });
+    }
+
+    const operator = await requireOperationsMember();
+    assertSimulatedMoneyMovementAllowed(getServerEnvironment());
+    await requireAudienceAccount(operator, payload.accountId, "CONSUMER");
     const fingerprint = JSON.stringify({ action: "CASH_RELEASE", buybackId, simulation: true });
     const expected = { buybackId, actionType: "CASH_RELEASE" as const, payloadFingerprint: fingerprint };
 

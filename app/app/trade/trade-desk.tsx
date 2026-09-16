@@ -9,7 +9,7 @@ const STEPS = ["Offer", "Accept", "Pay", "Payment confirmed", "Custody moved"];
 
 function stepIndex(status: string) {
   const value = (status || "").toUpperCase();
-  if (value.includes("SETTLED") || value.includes("COMPLETED") || value.includes("CUSTODY")) return 4;
+  if (value.includes("SETTLED") || value.includes("COMPLETED") || value.includes("CUSTODY") || value.includes("ALLOCATED")) return 4;
   if (value.includes("CAPTURE") || value.includes("CONFIRMED") || value.includes("AUTHORIZED")) return 3;
   if (value.includes("PAYMENT") || value.includes("PROCESSING")) return 2;
   if (value.includes("ACCEPTED") || value.includes("RESERVED")) return 1;

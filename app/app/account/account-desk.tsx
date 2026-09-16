@@ -12,6 +12,7 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 export function AccountDesk({ email, name }: { email: string; name: string }) {
   const [model, setModel] = useState<any>(null);
   const [notice, setNotice] = useState("Loading account…");
+  const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=CONSUMER"));
@@ -21,6 +22,30 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  const accountId = model?.purchasingAccount?.accountId;
+
+  async function completeHold(buybackId: string) {
+    if (!accountId) {
+      setNotice("Account needs the purchasing book. Refresh once, then try again.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await readJson(`/api/buybacks/${buybackId}/release`, {
+        method: "POST",
+        body: JSON.stringify({
+          accountId,
+          clientRequestId: crypto.randomUUID(),
+        }),
+      });
+      await load();
+      setNotice("14-day hold completed. Cash moved to available.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Hold release failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const credit = Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0);
   const pending = Number(model?.balances?.cashPendingCents ?? 0);
@@ -75,6 +100,13 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
             <small>{item.status}{item.settlementStatus ? ` · ${item.settlementStatus}` : ""}</small>
             <strong>{item.manufacturer} {item.mpn}</strong>
             <p>{item.quantity} boxes · hold {item.cashDelayDays ?? HOLD_DAYS} days · {item.settlementMethod || "not settled"}</p>
+            {item.status === "PAYOUT_SCHEDULED" ? (
+              <div className={styles.row}>
+                <button type="button" disabled={busy} onClick={() => void completeHold(item.id)}>
+                  Complete 14-day hold
+                </button>
+              </div>
+            ) : null}
           </article>
         ))}
         {buybacksOnHold.length === 0 && (model?.buybacks ?? []).length === 0 ? <p className={styles.empty}>No buyback settlements yet.</p> : null}

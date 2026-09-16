@@ -32,8 +32,8 @@ type DeskCampaign = {
   offerPricePerBoxCents: number;
   tiers: Array<{ sequence: number; thresholdBoxes: number; pricePerBoxCents: number; unlocked: boolean }>;
   myCommitment: null | { id: string; quantityBoxes: number; status: "ACTIVE"; version: number; updatedAt: number };
-  conversion: null;
-  myAcceptance: null;
+  conversion: null | { pendingParticipantCount: number };
+  myAcceptance: null | { status: "PENDING" | "ACCEPTED" };
   demoControls: null;
   commitmentOnly: true;
   fundsCaptured: false;
@@ -115,8 +115,19 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
     version: number;
     updatedAt: number;
   }>();
+  const accepted = mine
+    ? await db.prepare(`
+        SELECT status FROM group_buy_participant_acceptances
+        WHERE campaign_id = ? AND account_id = ?
+        LIMIT 1
+      `).bind(campaign.id, accountId).first<{ status: string }>()
+    : null;
   const committedBoxes = Number(totals?.committedBoxes ?? 0);
   const openingThresholdBoxes = Number(campaign.openingThresholdBoxes);
+  const thresholdReached = committedBoxes >= openingThresholdBoxes;
+  let myAcceptance: DeskCampaign["myAcceptance"] = null;
+  if (accepted?.status === "ACCEPTED") myAcceptance = { status: "ACCEPTED" };
+  else if (mine && thresholdReached) myAcceptance = { status: "PENDING" };
   return {
     id: campaign.id,
     audience: "CONSUMER",
@@ -136,14 +147,14 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
     committedBoxes,
     boxesRemaining: Math.max(0, openingThresholdBoxes - committedBoxes),
     participantCount: Number(totals?.participantCount ?? 0),
-    thresholdReached: committedBoxes >= openingThresholdBoxes,
+    thresholdReached,
     minimumCommitmentBoxes: Number(campaign.minimumCommitmentBoxes),
     commitmentIncrementBoxes: Number(campaign.commitmentIncrementBoxes),
     maximumCommitmentBoxes: Number(campaign.maximumCommitmentBoxes),
     opensAt: Number(campaign.opensAt),
     closesAt: Number(campaign.closesAt),
     offerPricePerBoxCents: 1380,
-    tiers: [{ sequence: 1, thresholdBoxes: 8, pricePerBoxCents: 1380, unlocked: committedBoxes >= 8 }],
+    tiers: [{ sequence: 1, thresholdBoxes: openingThresholdBoxes, pricePerBoxCents: 1380, unlocked: thresholdReached }],
     myCommitment: mine
       ? {
           id: mine.id,
@@ -153,8 +164,8 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
           updatedAt: Number(mine.updatedAt),
         }
       : null,
-    conversion: null,
-    myAcceptance: null,
+    conversion: thresholdReached ? { pendingParticipantCount: myAcceptance?.status === "PENDING" ? 1 : 0 } : null,
+    myAcceptance,
     demoControls: null,
     commitmentOnly: true,
     fundsCaptured: false,
@@ -204,4 +215,43 @@ export async function commitDeskGroupBuy(input: {
   const campaign = await loadDeskCampaign(input.accountId);
   if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
   return { campaign, replayed: false };
+}
+
+export async function confirmDeskGroupBuy(input: {
+  accountId: string;
+  campaignId: string;
+}): Promise<{ campaign: DeskCampaign; replayed: boolean }> {
+  await ensureConsumerGroupBuyCampaign();
+  if (input.campaignId !== CONSUMER_GROUP_BUY_CAMPAIGN_ID) {
+    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+  }
+  const campaign = await loadDeskCampaign(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+  if (!campaign.myCommitment) {
+    throw new ReviewHttpError(409, "COMMITMENT_REQUIRED", "Commit to the roster before confirming your share.");
+  }
+  if (!campaign.thresholdReached) {
+    throw new ReviewHttpError(409, "ROSTER_NOT_FULL", "The buy confirms only after the roster is full.");
+  }
+  if (campaign.myAcceptance?.status === "ACCEPTED") {
+    return { campaign, replayed: true };
+  }
+  const db = getD1();
+  await db.prepare(`
+    INSERT INTO group_buy_participant_acceptances (
+      id, snapshot_id, campaign_id, account_id, audience, status,
+      committed_quantity_boxes, accepted_quantity_boxes, fulfillment, payment_method, commitment_id
+    ) VALUES (?, ?, ?, ?, 'CONSUMER', 'ACCEPTED', ?, ?, 'STORAGE', 'PAYMENTCO', ?)
+  `).bind(
+    crypto.randomUUID(),
+    `demo-snap:${input.campaignId}`,
+    input.campaignId,
+    input.accountId,
+    campaign.myCommitment.quantityBoxes,
+    campaign.myCommitment.quantityBoxes,
+    campaign.myCommitment.id,
+  ).run();
+  const confirmed = await loadDeskCampaign(input.accountId);
+  if (!confirmed) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
+  return { campaign: confirmed, replayed: false };
 }

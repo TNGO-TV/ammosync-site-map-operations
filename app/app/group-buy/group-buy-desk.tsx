@@ -29,7 +29,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
         body: JSON.stringify({
           accountId,
           clientRequestId: crypto.randomUUID(),
-          quantityBoxes: campaign.minimumCommitmentBoxes ?? 4,
+          quantityBoxes: campaign.openingThresholdBoxes ?? campaign.minimumCommitmentBoxes ?? 4,
         }),
       });
       await load();

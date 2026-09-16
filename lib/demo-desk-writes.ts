@@ -8,6 +8,32 @@ async function ensureDeskWriteSchema() {
   for (const sql of [
     "ALTER TABLE buyback_requests ADD COLUMN settlement_method TEXT",
     "ALTER TABLE buyback_requests ADD COLUMN accepted_at TEXT",
+    "ALTER TABLE exchange_trades ADD COLUMN seller_member_id TEXT",
+    `CREATE TABLE IF NOT EXISTS exchange_trades (
+      id TEXT PRIMARY KEY NOT NULL,
+      listing_id TEXT NOT NULL,
+      buyer_member_id TEXT NOT NULL,
+      seller_member_id TEXT,
+      client_request_id TEXT NOT NULL DEFAULT '',
+      product_id TEXT NOT NULL,
+      warehouse_code TEXT NOT NULL DEFAULT 'FP-AZ-01',
+      state_code TEXT NOT NULL DEFAULT 'AZ',
+      quantity INTEGER NOT NULL,
+      unit_price_cents INTEGER NOT NULL DEFAULT 0,
+      merchandise_subtotal_cents INTEGER NOT NULL DEFAULT 0,
+      commission_bps INTEGER NOT NULL DEFAULT 300,
+      commission_cents INTEGER NOT NULL DEFAULT 0,
+      payment_cost_cents INTEGER NOT NULL DEFAULT 0,
+      tax_cents INTEGER NOT NULL DEFAULT 0,
+      handling_cents INTEGER NOT NULL DEFAULT 0,
+      seller_proceeds_cents INTEGER NOT NULL DEFAULT 0,
+      total_cents INTEGER NOT NULL DEFAULT 0,
+      runtime_mode TEXT NOT NULL DEFAULT 'DEMO',
+      business_date TEXT NOT NULL DEFAULT (date('now')),
+      status TEXT NOT NULL DEFAULT 'ALLOCATED',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`,
   ]) {
     try {
       await db.prepare(sql).run();
@@ -423,4 +449,280 @@ export async function handoffDeskOrder(input: {
     throw new ReviewHttpError(409, "HANDOFF_CHANGED", "The order changed before the handoff could be confirmed.");
   }
   return ready;
+}
+
+export async function insertDeskTrade(input: {
+  buyerMemberId: string;
+  listingId: string;
+  quantity: number;
+  clientRequestId: string;
+}) {
+  await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
+  const db = getD1();
+  const existing = await db.prepare(`
+    SELECT id, listing_id AS listingId, product_id AS productId, quantity, status,
+      client_request_id AS clientRequestId
+    FROM exchange_trades
+    WHERE buyer_member_id = ? AND client_request_id = ?
+    LIMIT 1
+  `).bind(input.buyerMemberId, input.clientRequestId).first<{
+    id: string;
+    listingId: string;
+    productId: string;
+    quantity: number;
+    status: string;
+    clientRequestId: string;
+  }>();
+  if (existing) return existing;
+
+  const listing = await db.prepare(`
+    SELECT id, seller_member_id AS sellerMemberId, product_id AS productId,
+      quantity_available AS quantityAvailable, ask_unit_price_cents AS askUnitPriceCents, status
+    FROM exchange_listings
+    WHERE id = ? AND status = 'ACTIVE'
+    LIMIT 1
+  `).bind(input.listingId).first<{
+    id: string;
+    sellerMemberId: string | null;
+    productId: string;
+    quantityAvailable: number;
+    askUnitPriceCents: number;
+    status: string;
+  }>();
+  if (!listing) throw new ReviewHttpError(404, "LISTING_NOT_FOUND", "That offer is no longer open.");
+  if (Number(listing.quantityAvailable) < input.quantity) {
+    throw new ReviewHttpError(409, "INSUFFICIENT_LISTING_QUANTITY", "That offer does not have enough boxes left.");
+  }
+
+  const unitPriceCents = Number(listing.askUnitPriceCents);
+  const merchandiseSubtotalCents = unitPriceCents * input.quantity;
+  const commissionCents = Math.floor((merchandiseSubtotalCents * 300 + 5000) / 10000);
+  const sellerProceedsCents = merchandiseSubtotalCents - commissionCents;
+  const id = crypto.randomUUID();
+  const remaining = Number(listing.quantityAvailable) - input.quantity;
+
+  const statements = [
+    db.prepare(`
+      UPDATE exchange_listings
+      SET quantity_available = ?,
+        status = CASE WHEN ? = 0 THEN 'SOLD_OUT' ELSE status END,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND status = 'ACTIVE' AND quantity_available >= ?
+    `).bind(remaining, remaining, listing.id, input.quantity),
+    db.prepare(`
+      INSERT INTO exchange_trades (
+        id, listing_id, buyer_member_id, seller_member_id, client_request_id, product_id,
+        warehouse_code, state_code, quantity, unit_price_cents, merchandise_subtotal_cents,
+        commission_bps, commission_cents, payment_cost_cents, tax_cents, handling_cents,
+        seller_proceeds_cents, total_cents, runtime_mode, business_date, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'AZ', ?, ?, ?, 300, ?, 0, 0, 0, ?, ?, 'DEMO', date('now'), 'ALLOCATED')
+    `).bind(
+      id,
+      listing.id,
+      input.buyerMemberId,
+      listing.sellerMemberId,
+      input.clientRequestId,
+      listing.productId,
+      WAREHOUSE_CODE,
+      input.quantity,
+      unitPriceCents,
+      merchandiseSubtotalCents,
+      commissionCents,
+      sellerProceedsCents,
+      merchandiseSubtotalCents,
+    ),
+  ];
+
+  if (listing.sellerMemberId && listing.sellerMemberId !== input.buyerMemberId) {
+    statements.push(
+      db.prepare(`
+        UPDATE custody_positions
+        SET sealed_boxes = sealed_boxes - ?, updated_at = CURRENT_TIMESTAMP
+        WHERE member_id = ? AND product_id = ? AND status = 'AVAILABLE' AND sealed_boxes >= ?
+      `).bind(input.quantity, listing.sellerMemberId, listing.productId, input.quantity),
+      db.prepare(`
+        INSERT OR IGNORE INTO custody_positions (
+          member_id, product_id, sealed_boxes, total_cost_cents, status
+        ) VALUES (?, ?, 0, 0, 'AVAILABLE')
+      `).bind(input.buyerMemberId, listing.productId),
+      db.prepare(`
+        UPDATE custody_positions
+        SET sealed_boxes = sealed_boxes + ?, updated_at = CURRENT_TIMESTAMP
+        WHERE member_id = ? AND product_id = ? AND status = 'AVAILABLE'
+      `).bind(input.quantity, input.buyerMemberId, listing.productId),
+      db.prepare(`
+        INSERT INTO custody_movements (id, member_id, product_id, order_id, movement_type, quantity_delta, warehouse_code)
+        VALUES (?, ?, ?, NULL, 'EXCHANGE_IN', ?, ?)
+      `).bind(crypto.randomUUID(), input.buyerMemberId, listing.productId, input.quantity, WAREHOUSE_CODE),
+    );
+  }
+
+  statements.push(
+    db.prepare(`
+      INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+      VALUES (?, ?, ?, 'EXCHANGE', ?, 'ALLOCATED', 'exchange_trade', ?)
+    `).bind(
+      crypto.randomUUID(),
+      input.buyerMemberId,
+      `exchange-trade:${id}`,
+      `${input.quantity} boxes accepted, paid, and moved in vault`,
+      id,
+    ),
+  );
+
+  try {
+    await db.batch(statements);
+  } catch {
+    await db.batch([
+      statements[0],
+      db.prepare(`
+        INSERT INTO exchange_trades (
+          id, listing_id, buyer_member_id, client_request_id, product_id,
+          warehouse_code, state_code, quantity, unit_price_cents, merchandise_subtotal_cents,
+          commission_bps, commission_cents, payment_cost_cents, tax_cents, handling_cents,
+          seller_proceeds_cents, total_cents, runtime_mode, business_date, status
+        ) VALUES (?, ?, ?, ?, ?, ?, 'AZ', ?, ?, ?, 300, ?, 0, 0, 0, ?, ?, 'DEMO', date('now'), 'ALLOCATED')
+      `).bind(
+        id,
+        listing.id,
+        input.buyerMemberId,
+        input.clientRequestId,
+        listing.productId,
+        WAREHOUSE_CODE,
+        input.quantity,
+        unitPriceCents,
+        merchandiseSubtotalCents,
+        commissionCents,
+        sellerProceedsCents,
+        merchandiseSubtotalCents,
+      ),
+      statements[statements.length - 1],
+    ]);
+  }
+
+  return {
+    id,
+    listingId: listing.id,
+    productId: listing.productId,
+    quantity: input.quantity,
+    status: "ALLOCATED",
+    clientRequestId: input.clientRequestId,
+  };
+}
+
+export async function settleDeskBuyback(input: {
+  memberId: string;
+  buybackId: string;
+}) {
+  await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
+  const db = getD1();
+  const existing = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!existing) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
+  if (existing.status === "SETTLED" || existing.status === "PAYOUT_SCHEDULED") return existing;
+  if (existing.status !== "INSPECTION_PENDING") {
+    throw new ReviewHttpError(409, "BUYBACK_NOT_SETTLEABLE", "Accept the firm offer before settlement.");
+  }
+
+  let settlementMethod = "AMMOSYNC_CREDIT";
+  try {
+    const methodRow = await db.prepare(`
+      SELECT settlement_method AS settlementMethod FROM buyback_requests WHERE id = ? AND member_id = ? LIMIT 1
+    `).bind(input.buybackId, input.memberId).first<{ settlementMethod: string | null }>();
+    if (methodRow?.settlementMethod === "CASH_PAYOUT") settlementMethod = "CASH_PAYOUT";
+  } catch {
+    settlementMethod = "AMMOSYNC_CREDIT";
+  }
+  const amountCents = Number(existing.indicativeTotalCents);
+  const nextStatus = settlementMethod === "AMMOSYNC_CREDIT" ? "SETTLED" : "PAYOUT_SCHEDULED";
+
+  await db.prepare(`
+    INSERT OR IGNORE INTO member_balances (
+      member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+    ) VALUES (?, 0, 0, 0)
+  `).bind(input.memberId).run();
+
+  await db.batch([
+    db.prepare(`
+      UPDATE buyback_requests
+      SET status = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND member_id = ? AND status = 'INSPECTION_PENDING'
+    `).bind(nextStatus, input.buybackId, input.memberId),
+    db.prepare(`
+      UPDATE member_balances
+      SET store_credit_available_cents = store_credit_available_cents + ?,
+        cash_pending_cents = cash_pending_cents + ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE member_id = ?
+    `).bind(
+      settlementMethod === "AMMOSYNC_CREDIT" ? amountCents : 0,
+      settlementMethod === "CASH_PAYOUT" ? amountCents : 0,
+      input.memberId,
+    ),
+    db.prepare(`
+      UPDATE custody_positions
+      SET sealed_boxes = sealed_boxes - ?, updated_at = CURRENT_TIMESTAMP
+      WHERE member_id = ? AND product_id = ? AND status = 'AVAILABLE' AND sealed_boxes >= ?
+    `).bind(Number(existing.quantity), input.memberId, existing.productId, Number(existing.quantity)),
+    db.prepare(`
+      INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+      VALUES (?, ?, ?, 'BUYBACK', ?, ?, 'buyback', ?)
+    `).bind(
+      crypto.randomUUID(),
+      input.memberId,
+      `buyback-settle:${existing.id}`,
+      settlementMethod === "AMMOSYNC_CREDIT"
+        ? `${existing.quantity} boxes settled as AmmoSync credit`
+        : `${existing.quantity} boxes settled as cash on 14-day hold`,
+      nextStatus,
+      existing.id,
+    ),
+  ]);
+
+  const settled = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!settled || (settled.status !== "SETTLED" && settled.status !== "PAYOUT_SCHEDULED")) {
+    throw new ReviewHttpError(409, "BUYBACK_SETTLE_CHANGED", "The buyback changed before it could settle.");
+  }
+  return settled;
+}
+
+export async function releaseDeskBuybackHold(input: {
+  memberId: string;
+  buybackId: string;
+}) {
+  await ensurePlaceOrderLocker();
+  await ensureDeskWriteSchema();
+  const db = getD1();
+  const existing = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!existing) throw new ReviewHttpError(404, "BUYBACK_NOT_FOUND", "The buyback request was not found.");
+  if (existing.status === "SETTLED") return existing;
+  if (existing.status !== "PAYOUT_SCHEDULED") {
+    throw new ReviewHttpError(409, "PAYOUT_NOT_RELEASABLE", "This buyback does not have cash on the 14-day hold.");
+  }
+  const amountCents = Number(existing.indicativeTotalCents);
+  await db.prepare(`
+    INSERT OR IGNORE INTO member_balances (
+      member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+    ) VALUES (?, 0, 0, 0)
+  `).bind(input.memberId).run();
+  await db.batch([
+    db.prepare(`
+      UPDATE member_balances
+      SET cash_pending_cents = cash_pending_cents - ?,
+        cash_available_cents = cash_available_cents + ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE member_id = ? AND cash_pending_cents >= ?
+    `).bind(amountCents, amountCents, input.memberId, amountCents),
+    db.prepare(`
+      UPDATE buyback_requests
+      SET status = 'SETTLED', updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND member_id = ? AND status = 'PAYOUT_SCHEDULED'
+    `).bind(input.buybackId, input.memberId),
+  ]);
+  const released = await getDeskBuyback(db, input.buybackId, input.memberId);
+  if (!released || released.status !== "SETTLED") {
+    throw new ReviewHttpError(409, "PAYOUT_RELEASE_CHANGED", "The hold changed before cash could be released.");
+  }
+  return released;
 }
