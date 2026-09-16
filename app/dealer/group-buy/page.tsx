@@ -1,10 +1,8 @@
-import { requireAudienceAccess } from "@/lib/audience-access";
-import { DealerPoolDesk } from "./dealer-pool-desk";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Bulk Batch · Dealer · AmmoSync", robots: { index: false, follow: false } };
 
-export default async function Page() {
-  const access = await requireAudienceAccess("DEALER", "/dealer/group-buy");
-  return <DealerPoolDesk email={access.identity.email} />;
+export default function Page() {
+  redirect("/dealer/bulk-batch");
 }

@@ -27,7 +27,7 @@ export default async function DealerPortalShellPage() {
       cards={[
         { label: "SIGNALS", title: "Buy signals", body: "Consumer demand and shop needs. Take a fill.", href: "/dealer/requests", cta: "Open signals" },
         { label: "BUY", title: "Dealer buy", body: "Wholesale shelf. Warehouse pickup orders.", href: "/dealer/buy", cta: "Open Buy" },
-        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit, then all confirm. Consumers cannot join.", href: "/dealer/group-buy", cta: "Open Bulk Batch" },
+        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit, then all confirm. Consumers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
         { label: "CONSIGN", title: "Consign", body: "Submit sealed lots for vault inspection and listing.", href: "/dealer/consign", cta: "Open Consign" },
         { label: "MAP", title: "Dealer map", body: "Joined and claimable locations.", href: "/dealer-map", cta: "Open map" },
         { label: "CLAIM", title: "Claim a location", body: "Take an unjoined listing.", href: "/dealer-map/claim", cta: "Open claim" },
