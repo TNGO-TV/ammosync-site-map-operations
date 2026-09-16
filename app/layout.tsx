@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const siteUrl = "https://ammosync.co.za";
+const siteUrl = "https://ammosync.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -56,6 +56,11 @@ interface ScheduledController {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const host = url.hostname.toLowerCase();
+    if (host === "ammosync.co.za" || host === "www.ammosync.co.za") {
+      url.hostname = "ammosync.com";
+      return Response.redirect(url.toString(), 301);
+    }
     // Portal hosts: "/" → gated shell entry (clients → /app, dealers → /dealer, ops → /operations).
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") {
       const portalEntry = portalEntryPathForHost(url.hostname);
