@@ -80,6 +80,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
             <strong>{campaign.title}</strong>
             <p>{campaign.participantCount ?? 0} shops · {campaign.committedBoxes}/{campaign.openingThresholdBoxes} boxes</p>
             <p>Yours: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} · ${campaign.myCommitment.status}` : "none"}</p>
+            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Pickup order is on this dealer account. Open Deliver.</p> : null}
             <div className={styles.row}>
               {campaign.status === "OPEN" ? <button type="button" disabled={busy === campaign.id} onClick={() => void commit(campaign)}>Commit</button> : null}
               {campaign.myAcceptance?.status === "PENDING" ? <button type="button" disabled={busy === campaign.id} onClick={() => void confirm(campaign)}>Confirm share</button> : null}

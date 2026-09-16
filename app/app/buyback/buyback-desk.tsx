@@ -47,7 +47,7 @@ export function BuybackDesk({ email }: { email: string }) {
     if (!accountId) return;
     setBusy(true);
     try {
-      await readJson(`/api/buybacks/${id}/accept`, {
+      const body = await readJson(`/api/buybacks/${id}/accept`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
@@ -56,7 +56,12 @@ export function BuybackDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice(settlementMethod === "AMMOSYNC_CREDIT" ? "Accepted as credit." : "Accepted as cash. 14-day hold starts after settlement.");
+      const status = (body as { buyback?: { status?: string } })?.buyback?.status;
+      setNotice(
+        settlementMethod === "AMMOSYNC_CREDIT"
+          ? `Accepted as credit${status ? ` · ${status}` : ""}. Open Account.`
+          : `Accepted as cash on the 14-day hold${status ? ` · ${status}` : ""}. Open Account to complete the hold.`,
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Accept failed.");
     } finally {
