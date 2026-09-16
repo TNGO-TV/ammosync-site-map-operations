@@ -13,6 +13,8 @@ export type HubBalance = {
   source: "CATALOG_DISPLAY";
 };
 
+type ShelfProduct = (typeof BUY_SHELF_SEED)[number];
+
 export async function ensureHubInventory(): Promise<void> {
   await ensureWarehouseNetwork();
   const db = getD1();
@@ -56,13 +58,17 @@ export async function listHubInventory(): Promise<{
     ORDER BY product_id, warehouse_code
   `).all<{ productId: string; warehouseCode: string; boxes: number }>();
 
-  const catalogById = new Map(BUY_SHELF_SEED.map((product) => [product.id, product]));
-  const warehouseByCode = new Map(NETWORK_WAREHOUSES.map((site) => [site.code, site]));
+  const catalogById = new Map<string, ShelfProduct>(
+    BUY_SHELF_SEED.map((product) => [product.id, product]),
+  );
+  const warehouseByCode = new Map<string, (typeof NETWORK_WAREHOUSES)[number]>(
+    NETWORK_WAREHOUSES.map((site) => [site.code, site]),
+  );
   const hubBalances: HubBalance[] = (rows.results ?? []).map((row) => ({
     productId: row.productId,
     mpn: catalogById.get(row.productId)?.mpn ?? row.productId,
     warehouseCode: row.warehouseCode,
-    state: warehouseByCode.get(row.warehouseCode as typeof NETWORK_WAREHOUSES[number]["code"])?.stateCode ?? "",
+    state: warehouseByCode.get(row.warehouseCode)?.stateCode ?? "",
     boxes: Number(row.boxes),
     source: "CATALOG_DISPLAY",
   }));
