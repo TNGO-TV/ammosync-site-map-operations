@@ -164,7 +164,7 @@ export function BuyDesk({
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This book cannot transact yet.");
       } else {
-        setNotice("Offers loaded. Hub map is catalog display. Place order still allocates from Four Peaks Arizona.");
+        setNotice("Offers loaded. If a hub has no stock, release a Signal. That is not a purchase.");
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load offers.");
@@ -245,6 +245,28 @@ export function BuyDesk({
 
   function removeLine(productId: string) {
     persist(cart.filter((line) => line.productId !== productId));
+  }
+
+  async function releaseSignal(product: Product) {
+    if (busy) return;
+    const quantity = Math.max(1, qtyDraft[product.id] ?? product.offer.minimumBoxes);
+    setBusy(true);
+    setNotice(`Releasing a signal for ${product.mpn}…`);
+    try {
+      await readJson("/api/signals", {
+        method: "POST",
+        body: JSON.stringify({
+          productId: product.id,
+          boxes: quantity,
+          warehouseCode: selectedHub,
+        }),
+      });
+      setNotice(`Signal released for ${product.manufacturer} ${product.mpn}. Not a purchase. We will match a networked shop with stock. Delivery is quoted later.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not release the signal.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function placeOrder(paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
@@ -337,8 +359,8 @@ export function BuyDesk({
       await load();
       setNotice(
         fulfillment === "PICKUP"
-          ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup. Add a Stripe sk_test_ key on Cloudflare to use card checkout.`
-          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots. Add a Stripe sk_test_ key on Cloudflare to use card checkout.`,
+          ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
+          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
@@ -369,8 +391,9 @@ export function BuyDesk({
         <div>
           <h1>Buy</h1>
           <p className={styles.lede}>
-            Live shelf for this account. Pick a hub to see catalog stock. Add sealed boxes to the cart,
-            set vault or pickup, then place the order. Signed in as <strong>{email}</strong>
+            Live shelf. If this hub has the boxes, add them to the cart.
+            If it does not, release a Signal. That is not a purchase. Delivery is quoted later.
+            Signed in as <strong>{email}</strong>
             {membershipLabel ? ` · ${membershipLabel}` : ""}
             {accessVia === "owner" ? " · owner allowlist" : ""}.
           </p>
@@ -383,7 +406,7 @@ export function BuyDesk({
               ))}
             </select>
           </label>
-          <p className={styles.meta}>Showing {selectedHubName}. Catalog display only. Place order still allocates from Four Peaks Arizona.</p>
+          <p className={styles.meta}>Showing {selectedHubName}. Place order still allocates from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>
@@ -393,6 +416,7 @@ export function BuyDesk({
               const qty = qtyDraft[product.id] ?? product.offer.minimumBoxes;
               const unit = priceFor(product, qty);
               const hubBoxes = boxesAtHub(product.id);
+              const out = hubBoxes < product.offer.minimumBoxes;
               return (
                 <article key={product.id} className={styles.card}>
                   <small>{product.caliber} · {product.packSize}-rd</small>
@@ -402,14 +426,14 @@ export function BuyDesk({
                     {formatMoney(unit)} / box
                     <span>{hubBoxes} boxes at {selectedHubName}</span>
                   </p>
-                  <p className={styles.meta}>{product.offer.fulfillmentSummary}</p>
+                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Signal." : product.offer.fulfillmentSummary}</p>
                   <div className={styles.row}>
                     <label>
                       Qty
                       <input
                         type="number"
                         min={product.offer.minimumBoxes}
-                        max={Math.min(product.offer.maximumBoxes, product.inventoryBoxes, 50)}
+                        max={Math.min(product.offer.maximumBoxes, Math.max(product.inventoryBoxes, 1), 50)}
                         step={product.offer.quantityIncrementBoxes}
                         value={qty}
                         onChange={(event) => setQtyDraft({
@@ -418,9 +442,15 @@ export function BuyDesk({
                         })}
                       />
                     </label>
-                    <button type="button" onClick={() => addProduct(product)} disabled={busy || hubBoxes < product.offer.minimumBoxes}>
-                      Add to cart
-                    </button>
+                    {out ? (
+                      <button type="button" onClick={() => void releaseSignal(product)} disabled={busy}>
+                        {busy ? "Releasing…" : "Release a signal"}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => addProduct(product)} disabled={busy}>
+                        Add to cart
+                      </button>
+                    )}
                   </div>
                 </article>
               );
