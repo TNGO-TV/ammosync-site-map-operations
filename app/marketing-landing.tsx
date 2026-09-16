@@ -12,7 +12,13 @@ const PATHS = [
   { key: "STORE", title: "Store", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
-export function MarketingLanding() {
+export function MarketingLanding({
+  query = "",
+  caliber = "All",
+}: {
+  query?: string;
+  caliber?: string;
+}) {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -55,7 +61,7 @@ export function MarketingLanding() {
       </section>
 
       <div className={styles.offers}>
-        <PublicShelf />
+        <PublicShelf query={query} caliber={caliber} action="/" />
       </div>
 
       <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">

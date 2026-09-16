@@ -1,52 +1,56 @@
-"use client";
-
 import Link from "next/link";
-import { useMemo, useState } from "react";
 import { BUY_SHELF_SEED } from "@/lib/buy-shelf-catalog";
 import styles from "./public-shelf.module.css";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
 const CALIBERS = ["All", ...Array.from(new Set(BUY_SHELF_SEED.map((row) => row.caliber)))];
 
-export function PublicShelf() {
-  const [query, setQuery] = useState("");
-  const [caliber, setCaliber] = useState("All");
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return BUY_SHELF_SEED.filter((row) => {
-      if (caliber !== "All" && row.caliber !== caliber) return false;
-      if (!needle) return true;
-      return [row.caliber, row.manufacturer, row.productName, row.mpn, row.warehouseCode]
-        .join(" ")
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [caliber, query]);
+export function PublicShelf({
+  query = "",
+  caliber = "All",
+  action = "/offers",
+}: {
+  query?: string;
+  caliber?: string;
+  action?: string;
+}) {
+  const needle = query.trim().toLowerCase();
+  const rows = BUY_SHELF_SEED.filter((row) => {
+    if (caliber !== "All" && row.caliber !== caliber) return false;
+    if (!needle) return true;
+    return [row.caliber, row.manufacturer, row.productName, row.mpn, row.warehouseCode]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  });
 
   return (
     <section className={styles.board} aria-label="Live shelf">
-      <form className={styles.seek} onSubmit={(event) => event.preventDefault()}>
+      <form className={styles.seek} method="GET" action={action}>
         <label>
           Find ammo
           <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            name="q"
+            defaultValue={query}
             placeholder="9mm, 5.56, AE9AP, Federal…"
             autoComplete="off"
           />
         </label>
+        <button type="submit">Find</button>
+        <input type="hidden" name="caliber" value={caliber} />
         <div className={styles.calibers} role="group" aria-label="Caliber">
-          {CALIBERS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={item === caliber ? styles.caliberOn : styles.caliber}
-              onClick={() => setCaliber(item)}
-            >
-              {item}
-            </button>
-          ))}
+          {CALIBERS.map((item) => {
+            const href = item === "All" ? action : `${action}?caliber=${encodeURIComponent(item)}`;
+            return (
+              <Link
+                key={item}
+                href={href}
+                className={item === caliber ? styles.caliberOn : styles.caliber}
+              >
+                {item}
+              </Link>
+            );
+          })}
         </div>
       </form>
 

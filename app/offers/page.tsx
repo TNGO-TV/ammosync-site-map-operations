@@ -12,7 +12,14 @@ export const metadata = {
 
 const SIGN_IN_HREF = ownerSignInPath("/app/buy");
 
-export default function OffersPage() {
+export default async function OffersPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const query = typeof params.q === "string" ? params.q : "";
+  const caliber = typeof params.caliber === "string" ? params.caliber : "All";
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -40,7 +47,7 @@ export default function OffersPage() {
           Sealed boxes on Four Peaks warehouses. Price is the box price. Buy opens the
           signed-in desk for vault or pickup.
         </p>
-        <PublicShelf />
+        <PublicShelf query={query} caliber={caliber} action="/offers" />
       </main>
 
       <footer className={styles.footer}>
