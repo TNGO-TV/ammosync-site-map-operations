@@ -1,4 +1,5 @@
 import { getD1 } from "@/db";
+import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { ReviewHttpError } from "@/lib/review";
 
@@ -76,6 +77,30 @@ async function getDeskBuyback(db: D1Database, buybackId: string, memberId: strin
     clientRequestId: string;
     createdAt: string;
   }>();
+}
+
+type DeskOrder = {
+  id: string;
+  memberId: string;
+  productId: string;
+  quantity: number;
+  fulfillment: "STORAGE" | "PICKUP";
+  amountCents: number;
+  status: string;
+  warehouseHoldRef: string | null;
+  clientRequestId: string;
+};
+
+async function getDeskOrder(db: D1Database, orderId: string, memberId: string) {
+  return await db.prepare(`
+    SELECT id, member_id AS memberId, product_id AS productId, quantity,
+      fulfillment, amount_cents AS amountCents, status,
+      warehouse_hold_ref AS warehouseHoldRef,
+      client_request_id AS clientRequestId
+    FROM commerce_orders
+    WHERE id = ? AND member_id = ?
+    LIMIT 1
+  `).bind(orderId, memberId).first<DeskOrder>();
 }
 
 export async function insertDeskBuyback(input: {
@@ -271,4 +296,131 @@ export async function insertDeskListing(input: {
     status: "ACTIVE",
     clientRequestId: input.clientRequestId,
   };
+}
+
+export async function handoffDeskOrder(input: {
+  memberId: string;
+  orderId: string;
+  action: "RESERVE" | "CONFIRM";
+}) {
+  await ensurePlaceOrderLocker();
+  const db = getD1();
+  const existing = await getDeskOrder(db, input.orderId, input.memberId);
+  if (!existing) throw new ReviewHttpError(404, "ORDER_NOT_FOUND", "The order was not found.");
+
+  if (input.action === "RESERVE") {
+    if (existing.status === "PICKUP_RESERVED" || existing.status === "READY_FOR_HANDOFF") return existing;
+    if (existing.status !== "ALLOCATED" || existing.fulfillment !== "STORAGE") {
+      throw new ReviewHttpError(
+        409,
+        "HANDOFF_NOT_AVAILABLE",
+        "Only a vault-held order can request warehouse pickup.",
+      );
+    }
+    const position = await purchasedBoxes(db, input.memberId, existing.productId);
+    if (position.freeBoxes < Number(existing.quantity)) {
+      throw new ReviewHttpError(
+        409,
+        "INSUFFICIENT_UNRESERVED_POSITION",
+        "Those boxes are reserved on buyback or trade. Free them first, then request pickup.",
+      );
+    }
+    const holdRef = existing.warehouseHoldRef || `hold:${existing.id}`;
+    await db.batch([
+      db.prepare(`
+        UPDATE commerce_orders
+        SET fulfillment = 'PICKUP',
+          status = 'PICKUP_RESERVED',
+          warehouse_hold_ref = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND member_id = ? AND status = 'ALLOCATED' AND fulfillment = 'STORAGE'
+      `).bind(holdRef, existing.id, input.memberId),
+      db.prepare(`
+        INSERT INTO custody_movements (id, member_id, product_id, order_id, movement_type, quantity_delta, warehouse_code)
+        VALUES (?, ?, ?, ?, 'PICKUP_RESERVE', ?, ?)
+      `).bind(
+        crypto.randomUUID(),
+        input.memberId,
+        existing.productId,
+        existing.id,
+        Number(existing.quantity),
+        WAREHOUSE_CODE,
+      ),
+      db.prepare(`
+        INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+        VALUES (?, ?, ?, 'ORDER', ?, 'PICKUP_RESERVED', 'order', ?)
+      `).bind(
+        crypto.randomUUID(),
+        input.memberId,
+        `handoff:${existing.id}:PICKUP_RESERVED`,
+        `${existing.quantity} boxes reserved for warehouse pickup`,
+        existing.id,
+      ),
+    ]);
+    const reserved = await getDeskOrder(db, existing.id, input.memberId);
+    if (!reserved || reserved.status !== "PICKUP_RESERVED") {
+      throw new ReviewHttpError(409, "HANDOFF_CHANGED", "The order changed before pickup could be reserved.");
+    }
+    return reserved;
+  }
+
+  if (existing.status === "READY_FOR_HANDOFF") return existing;
+  if (existing.status !== "PICKUP_RESERVED") {
+    throw new ReviewHttpError(
+      409,
+      "HANDOFF_NOT_AVAILABLE",
+      "Confirm handoff after the order is reserved for warehouse pickup.",
+    );
+  }
+  const position = await db.prepare(`
+    SELECT sealed_boxes AS sealedBoxes
+    FROM custody_positions
+    WHERE member_id = ? AND product_id = ? AND status = 'AVAILABLE'
+    LIMIT 1
+  `).bind(input.memberId, existing.productId).first<{ sealedBoxes: number }>();
+  if (!position || Number(position.sealedBoxes) < Number(existing.quantity)) {
+    throw new ReviewHttpError(409, "INSUFFICIENT_POSITION", "The vault no longer holds enough sealed boxes for this handoff.");
+  }
+  const holdRef = existing.warehouseHoldRef || `hold:${existing.id}`;
+  await db.batch([
+    db.prepare(`
+      UPDATE commerce_orders
+      SET status = 'READY_FOR_HANDOFF',
+        warehouse_hold_ref = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND member_id = ? AND status = 'PICKUP_RESERVED'
+    `).bind(holdRef, existing.id, input.memberId),
+    db.prepare(`
+      UPDATE custody_positions
+      SET sealed_boxes = sealed_boxes - ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE member_id = ? AND product_id = ? AND status = 'AVAILABLE' AND sealed_boxes >= ?
+    `).bind(Number(existing.quantity), input.memberId, existing.productId, Number(existing.quantity)),
+    db.prepare(`
+      INSERT INTO custody_movements (id, member_id, product_id, order_id, movement_type, quantity_delta, warehouse_code)
+      VALUES (?, ?, ?, ?, 'PICKUP_OUT', ?, ?)
+    `).bind(
+      crypto.randomUUID(),
+      input.memberId,
+      existing.productId,
+      existing.id,
+      Number(existing.quantity),
+      WAREHOUSE_CODE,
+    ),
+    db.prepare(`
+      INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+      VALUES (?, ?, ?, 'ORDER', ?, 'READY_FOR_HANDOFF', 'order', ?)
+    `).bind(
+      crypto.randomUUID(),
+      input.memberId,
+      `handoff:${existing.id}:READY_FOR_HANDOFF`,
+      `${existing.quantity} boxes ready at warehouse for FFL pickup`,
+      existing.id,
+    ),
+  ]);
+  const ready = await getDeskOrder(db, existing.id, input.memberId);
+  if (!ready || ready.status !== "READY_FOR_HANDOFF") {
+    throw new ReviewHttpError(409, "HANDOFF_CHANGED", "The order changed before the handoff could be confirmed.");
+  }
+  return ready;
 }

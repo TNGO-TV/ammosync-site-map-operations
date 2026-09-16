@@ -28,6 +28,8 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     amountCents: number;
     status: string;
     fulfillment: string;
+    warehouseHoldRef: string | null;
+    paymentAuthorizationRef: string | null;
     manufacturer: string;
     mpn: string;
   }> = [];
@@ -88,7 +90,9 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, quantity,
-        amount_cents AS amountCents, status, fulfillment
+        amount_cents AS amountCents, status, fulfillment,
+        warehouse_hold_ref AS warehouseHoldRef,
+        payment_authorization_ref AS paymentAuthorizationRef
       FROM commerce_orders
       WHERE member_id = ?
       ORDER BY created_at DESC
@@ -100,6 +104,8 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       amountCents: number;
       status: string;
       fulfillment: string;
+      warehouseHoldRef: string | null;
+      paymentAuthorizationRef: string | null;
     }>();
     recentOrders = (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
@@ -110,6 +116,8 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
         amountCents: Number(row.amountCents),
         status: row.status,
         fulfillment: row.fulfillment,
+        warehouseHoldRef: row.warehouseHoldRef,
+        paymentAuthorizationRef: row.paymentAuthorizationRef,
         manufacturer: meta?.manufacturer ?? "AmmoSync",
         mpn: meta?.mpn ?? row.productId,
       };

@@ -10,7 +10,7 @@ export const EXCHANGE_PILOT_STATE_CODE = "AZ";
 
 export type Fulfillment = "STORAGE" | "PICKUP";
 export type QuoteStatus = "ACTIVE" | "USED" | "EXPIRED" | "CANCELLED";
-export type OrderStatus = "AUTHORIZED" | "ALLOCATED" | "PICKUP_RESERVED" | "DECLINED" | "CANCELLED";
+export type OrderStatus = "AUTHORIZED" | "ALLOCATED" | "PICKUP_RESERVED" | "READY_FOR_HANDOFF" | "DECLINED" | "CANCELLED";
 export type PaymentMethod = "PAYMENTCO" | "AMMOSYNC_CREDIT";
 export type SettlementMethod = "AMMOSYNC_CREDIT" | "CASH_PAYOUT";
 export type BuybackStatus = "REVIEW_PENDING" | "OFFERED" | "INSPECTION_PENDING" | "SETTLED" | "PAYOUT_SCHEDULED" | "DECLINED" | "CANCELLED" | "EXPIRED";
