@@ -85,7 +85,7 @@ export function PublicShelf({
                 </td>
                 <td>{money.format(row.offerPriceCents / 100 / row.packSize)}</td>
                 <td>
-                  {(row.warehouses ?? [{ code: row.warehouseCode, state: row.warehouseCode, boxes: row.inventoryBoxes }]).map((site) => (
+                  {row.warehouses.map((site) => (
                     <span key={site.code}>{site.state} {site.boxes}</span>
                   ))}
                 </td>

@@ -40,6 +40,9 @@ export const BUY_SHELF_SEED = [
     offerPriceCents: 1084,
     inventoryBoxes: 172,
     warehouseCode: "FP-AZ-01",
+    warehouses: [
+      { code: "FP-AZ-01", state: "AZ", boxes: 172 },
+    ],
     offer: {
       id: "offer-consumer-winchester-q3131a",
       minimumBoxes: 1,
@@ -62,6 +65,9 @@ export const BUY_SHELF_SEED = [
     offerPriceCents: 2490,
     inventoryBoxes: 42,
     warehouseCode: "FP-AZ-01",
+    warehouses: [
+      { code: "FP-AZ-01", state: "AZ", boxes: 42 },
+    ],
     offer: {
       id: "offer-consumer-cci-0030",
       minimumBoxes: 1,

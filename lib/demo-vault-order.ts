@@ -1,5 +1,6 @@
 import { getD1 } from "@/db";
 import { recordBuySignal } from "@/lib/dealer-signals";
+import { ReviewHttpError, type ActiveMember } from "@/lib/review";
 
 export type DemoVaultOrder = {
   id: string;
