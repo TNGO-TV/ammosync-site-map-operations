@@ -12,7 +12,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("PICKUP");
   const load = useCallback(async () => {
     try {
-      setData(await readJson("/api/group-buys?audience=DEALER"));
+      setData(await readJson("/api/bulk-batch"));
       setNotice("Bulk Batch is FFL only. Confirm to vault or to warehouse pickup. Consumers cannot join this roster.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
@@ -26,7 +26,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
     setBusy(campaign.id);
     setNotice("Committing bulk batch…");
     try {
-      await readJson(`/api/group-buys/${campaign.id}/commitments`, {
+      await readJson(`/api/bulk-batch/${campaign.id}/commitments`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
@@ -50,7 +50,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
     setBusy(campaign.id);
     setNotice(chosen === "STORAGE" ? "Confirming to vault. Wait — do not press again." : "Confirming for pickup. Wait — do not press again.");
     try {
-      const body = await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
+      const body = await readJson(`/api/bulk-batch/${campaign.id}/acceptances`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
