@@ -1,11 +1,11 @@
 import { BUY_SHELF_SEED } from "@/lib/buy-shelf-catalog";
+import { requireDealerClaimActor } from "@/lib/audience-access";
 import { listDealerSignals, postDealerNeed, takeDealerSignal } from "@/lib/dealer-signals";
 import {
   assertOnlyKeys,
   errorResponse,
   jsonResponse,
   readJsonObject,
-  requireActiveMember,
   requireSameOriginJson,
   ReviewHttpError,
 } from "@/lib/review";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const requestId = crypto.randomUUID();
   try {
-    await requireActiveMember();
+    await requireDealerClaimActor();
     const signals = await listDealerSignals();
     return jsonResponse({ signals, catalog: BUY_SHELF_SEED.map((row) => ({
       id: row.id,
@@ -32,14 +32,14 @@ export async function POST(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     requireSameOriginJson(request);
-    const member = await requireActiveMember();
+    const actor = await requireDealerClaimActor();
     const payload = await readJsonObject(request);
     assertOnlyKeys(payload, ["productId", "boxes", "signalId", "action"]);
     if (payload.action === "TAKE") {
       if (typeof payload.signalId !== "string") {
         throw new ReviewHttpError(400, "INVALID_REQUEST", "A signal id is required.");
       }
-      const signal = await takeDealerSignal(payload.signalId, member.id);
+      const signal = await takeDealerSignal(payload.signalId, actor.member.id);
       return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
     }
     const product = BUY_SHELF_SEED.find((row) => row.id === payload.productId);
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
     }
     const signal = await postDealerNeed({
-      memberId: member.id,
+      memberId: actor.member.id,
       productId: product.id,
       mpn: product.mpn,
       manufacturer: product.manufacturer,

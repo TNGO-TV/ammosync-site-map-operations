@@ -18,7 +18,7 @@ export function SignalsDesk({ email }: { email: string }) {
       const body = await readJson("/api/dealer/signals");
       setData(body);
       const open = (body.signals ?? []).filter((row: any) => row.status === "OPEN").length;
-      setNotice(`${open} open fills. Consumer orders land here. Take a fill or post what your shop needs.`);
+      setNotice(`${open} open fills. Consumer demand is visible to shops. A consumer account cannot take a fill.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -27,6 +27,7 @@ export function SignalsDesk({ email }: { email: string }) {
 
   async function take(id: string) {
     setBusy(id);
+    setNotice("Taking this fill…");
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
@@ -43,6 +44,7 @@ export function SignalsDesk({ email }: { email: string }) {
 
   async function postNeed() {
     setBusy("need");
+    setNotice("Posting shop need…");
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
@@ -61,8 +63,8 @@ export function SignalsDesk({ email }: { email: string }) {
     <DealerChrome title="Signals" email={email}>
       <h1>Buy signals</h1>
       <p className={styles.lede}>
-        This is the dealer money board. Consumer buys and shop needs show as open fills.
-        Take a fill to grow the shop. AmmoSync makes money when you then buy, pool, or consign on the same SKU.
+        Dealer board only. Consumer purchases show as demand so an FFL shop can take the fill.
+        A shopper never sees this page. They cannot take a fill. They cannot join Bulk Batch.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -83,17 +85,19 @@ export function SignalsDesk({ email }: { email: string }) {
       <section className={styles.layout}>
         {(data?.signals ?? []).map((row: any) => (
           <article key={row.id} className={styles.card}>
-            <small>{row.source === "CONSUMER_ORDER" ? "Consumer buy" : "Dealer need"} · {row.status}</small>
+            <small>{row.source === "CONSUMER_ORDER" ? "Consumer demand" : "Shop need"} · {row.status}</small>
             <strong>{row.manufacturer} {row.mpn}</strong>
             <p>{row.caliber || "—"} · {row.boxes} boxes{row.amountCents ? ` · ${money.format(row.amountCents / 100)}` : ""} · {row.warehouseCode}</p>
             {row.status === "OPEN" ? (
               <div className={styles.row}>
-                <button type="button" disabled={busy === row.id} onClick={() => void take(row.id)}>Take this fill</button>
+                <button type="button" disabled={busy === row.id} onClick={() => void take(row.id)}>
+                  {busy === row.id ? "Taking…" : "Take this fill"}
+                </button>
               </div>
             ) : <p>Taken.</p>}
           </article>
         ))}
-        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>No signals yet. A consumer Buy on AE9AP will land here.</p> : null}
+        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>No signals yet. A consumer Buy on AE9AP will land here as demand, not as a shopper sitting in the dealer portal.</p> : null}
       </section>
     </DealerChrome>
   );
