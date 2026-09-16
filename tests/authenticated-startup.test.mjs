@@ -4,17 +4,15 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 
-test("authenticated startup is server-preloaded without weakening public isolation", () => {
+test("authenticated home sends members to /app instead of preloading the old workspace", () => {
   const page = readFileSync(new URL("app/page.tsx", root), "utf8");
-  const publicDecision = page.indexOf("isPublicPreviewVisitor");
-  const memberLoad = page.indexOf("await requireActiveMember");
 
-  assert.ok(publicDecision >= 0 && memberLoad > publicDecision);
   assert.match(page, /requestHeaders\.get\("host"\) \?\? requestHeaders\.get\("x-forwarded-host"\)/);
-  assert.match(page, /await getCommerceModel\(member\.id, purchasingAccount\)/);
-  assert.match(page, /let initialModel: WorkingModelData \| null = null/);
-  assert.match(page, /catch \(error\)[\s\S]*initial commerce model preload failed/);
-  assert.match(page, /initialModel=\{initialModel\}/);
+  assert.match(page, /await getOwnerUser\(\)/);
+  assert.match(page, /redirect\("\/app"\)/);
+  assert.match(page, /MarketingLanding/);
+  assert.doesNotMatch(page, /getCommerceModel/);
+  assert.doesNotMatch(page, /WorkingModel/);
 });
 
 test("the client uses preloaded data and retains the API fallback", () => {

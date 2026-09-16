@@ -41,11 +41,11 @@ test("dealer hub lists live desks", async () => {
   await assertDealerHubDesks();
 });
 
-test("home still isolates Working Model for owners; no new product routes invented", async () => {
+test("home keeps marketing for the public and sends members to /app", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   assert.match(page, /MarketingLanding/);
-  assert.match(page, /WorkingModel/);
-  assert.match(page, /isPublicPreviewVisitor/);
+  assert.match(page, /redirect\("\/app"\)/);
+  assert.doesNotMatch(page, /WorkingModel/);
   await access(new URL("app/app/page.tsx", root));
   await access(new URL("app/dealer/page.tsx", root));
   await access(new URL("app/dealers/page.tsx", root));

@@ -4,19 +4,15 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 
-test("anonymous home uses marketing landing; owners keep Working Model", async () => {
+test("anonymous home uses marketing landing; signed-in members go to /app", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
 
-  assert.match(page, /isPublicPreviewVisitor/);
   assert.match(page, /getOwnerUser/);
   assert.match(page, /MarketingLanding/);
+  assert.match(page, /redirect\("\/app"\)/);
   assert.doesNotMatch(page, /PublicDemoExperience/);
-  assert.ok(
-    page.indexOf("if (isPublicPreviewVisitor") <
-      page.indexOf("signedInUser ?? await requireOwnerUser"),
-  );
-  assert.match(page, /WorkingModel/);
+  assert.doesNotMatch(page, /WorkingModel/);
 
   assert.match(landing, /BUY/);
   assert.match(landing, /TRADE/);
