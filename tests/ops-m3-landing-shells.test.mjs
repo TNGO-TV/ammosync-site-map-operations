@@ -20,7 +20,7 @@ test("anonymous home uses marketing landing; signed-in members go to /app", asyn
   assert.match(landing, /STORE/);
   assert.match(landing, /GROUP BUY/);
   assert.match(landing, /BUYBACK/);
-  assert.match(landing, /href="\/app"/);
+  assert.match(landing, /href="\/app\/buy"/);
   assert.match(landing, /href="\/dealer"/);
   assert.match(landing, /\/dealer-map/);
 });

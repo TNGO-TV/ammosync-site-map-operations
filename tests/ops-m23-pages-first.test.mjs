@@ -5,22 +5,17 @@ import { assertConsumerHomeDesks, assertDealerHubDesks } from "./ops-desk-pages.
 
 const root = new URL("../", import.meta.url);
 
-test("marketing landing tells dual audience story (consumers + dealers)", async () => {
+test("marketing landing is a live shelf, not a brochure", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
-  const css = await readFile(new URL("app/marketing-landing.module.css", root), "utf8");
-  assert.match(landing, /One network for shooters/);
-  assert.match(landing, /Dual audience|dual audience|#audiences/i);
-  assert.match(landing, /CONSUMERS|Buyers & collectors/);
-  assert.match(landing, /DEALERS|FFLs & shops/);
-  assert.match(landing, /href="\/app"/);
+  assert.match(landing, /If it exists/);
+  assert.match(landing, /PublicShelf/);
+  assert.match(landing, /href="\/app\/buy"/);
   assert.match(landing, /href="\/dealer"/);
-  assert.match(landing, /href="\/dealers"/);
   assert.match(landing, /BUY/);
   assert.match(landing, /GROUP BUY/);
   assert.match(landing, /TRADE/);
   assert.match(landing, /BUYBACK/);
   assert.match(landing, /DELIVER/);
-  assert.match(css, /\.audiences|\.audienceCard/);
 });
 
 test("public /dealers keeps join CTA", async () => {

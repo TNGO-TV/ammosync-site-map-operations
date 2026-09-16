@@ -1,17 +1,16 @@
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
-import { OffersBoard } from "./offers-board";
+import { PublicShelf } from "../public-shelf";
 import styles from "./offers.module.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Offers · AmmoSync",
-  description:
-    "Six AmmoSync consumer paths—Buy, Group Buy, Trade, Buyback, Deliver, Store—ready for signed-in live tests. No money movement from this page.",
+  title: "Live shelf · AmmoSync",
+  description: "Find in-stock ammunition on AmmoSync. Vault or warehouse pickup.",
 };
 
-const SIGN_IN_HREF = ownerSignInPath("/app");
+const SIGN_IN_HREF = ownerSignInPath("/app/buy");
 
 export default function OffersPage() {
   return (
@@ -24,7 +23,7 @@ export default function OffersPage() {
         </Link>
         <nav className={styles.headerNav} aria-label="Offers">
           <Link href="/">Home</Link>
-          <Link href="/dealers">Dealers</Link>
+          <Link href="/app/buy">Buy</Link>
           <Link href="/dealer-map">Dealer map</Link>
           <Link href={SIGN_IN_HREF} className={styles.headerCta}>
             Sign in
@@ -33,35 +32,23 @@ export default function OffersPage() {
       </header>
 
       <main className={styles.main}>
-        <p className={styles.eyebrow}>Consumer offers</p>
+        <p className={styles.eyebrow}>Live shelf</p>
         <h1>
-          Six paths. One loop.
-          <em> Ready for live tests.</em>
+          If it exists we will find it.
         </h1>
         <p className={styles.lede}>
-          This is the public Offers board. Each card opens the real signed-in consumer
-          path. Checkout, pooling, Exchange matching, and payouts stay fail-closed.
-          No national write. No money movement from this page.
+          Sealed boxes on Four Peaks warehouses. Price is the box price. Buy opens the
+          signed-in desk for vault or pickup.
         </p>
-        <div className={styles.ctaRow}>
-          <Link href="/app" className={styles.ctaPrimary}>
-            Consumer app
-            <span aria-hidden>→</span>
-          </Link>
-          <Link href="/api/offers" className={styles.ctaSecondary}>
-            Catalog API
-          </Link>
-        </div>
-
-        <OffersBoard />
+        <PublicShelf />
       </main>
 
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
-          <Link href="/">Marketing home</Link>
+          <Link href="/">Home</Link>
           {" · "}
-          <Link href="/dealer-map">Dealer map</Link>
+          <Link href="/app/group-buy">Group Buy</Link>
           {" · "}
           <Link href={SIGN_IN_HREF}>Sign in</Link>
         </span>

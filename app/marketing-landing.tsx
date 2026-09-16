@@ -1,44 +1,15 @@
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
+import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
-const OFFERS = [
-  {
-    key: "BUY",
-    title: "Buy",
-    body: "Compare clear price signals across verified supply—not ad-weighted listings—so you know when an offer is actually strong.",
-    href: "/app/buy",
-  },
-  {
-    key: "GROUP BUY",
-    title: "Group Buy",
-    body: "Commit boxes together on community buys—volume commitments, not headcount quotas—when collective demand unlocks better supply.",
-    href: "/app/group-buy",
-  },
-  {
-    key: "TRADE",
-    title: "Trade",
-    body: "Move eligible sealed lots privately through AmmoSync-verified counterparties without meetups or exchanging personal details.",
-    href: "/app/trade",
-  },
-  {
-    key: "BUYBACK",
-    title: "Buyback",
-    body: "Request an illustrated exit price with inspection and settlement when you need a transparent path out of a position.",
-    href: "/app/buyback",
-  },
-  {
-    key: "DELIVER",
-    title: "Deliver",
-    body: "Route purchases and exits through compliant custody and FFL handoff paths instead of fragile peer-to-peer shipping.",
-    href: "/app/deliver",
-  },
-  {
-    key: "STORE",
-    title: "Store",
-    body: "Keep sealed inventory in verified vault positions so your cost basis, lot identity, and availability stay intact.",
-    href: "/app/store",
-  },
+const PATHS = [
+  { key: "BUY", title: "Buy", href: "/app/buy", body: "Live shelf. Vault or warehouse pickup." },
+  { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
+  { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
+  { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
+  { key: "DELIVER", title: "Deliver", href: "/app/deliver", body: "Vault hold or warehouse pickup across Five Four Peaks sites." },
+  { key: "STORE", title: "Store", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
 export function MarketingLanding() {
@@ -51,11 +22,11 @@ export function MarketingLanding() {
           <span>Sync</span>
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
-          <Link href="/offers">Offers</Link>
-          <Link href="#audiences">Who it is for</Link>
-          <Link href="/dealers">Dealers</Link>
+          <Link href="/offers">Live shelf</Link>
+          <Link href="/app/group-buy">Group Buy</Link>
+          <Link href="/app/trade">Trade</Link>
           <Link href="/dealer-map">Dealer map</Link>
-          <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
+          <Link href={ownerSignInPath("/app/buy")} className={styles.headerCta}>
             Sign in
           </Link>
         </nav>
@@ -63,159 +34,60 @@ export function MarketingLanding() {
 
       <section className={styles.hero} aria-labelledby="landing-hero-title">
         <div>
-          <p className={styles.eyebrow}>Ammunition commerce · U.S. buyers & dealers</p>
+          <p className={styles.eyebrow}>U.S. ammunition · Four Peaks warehouses</p>
           <h1 id="landing-hero-title">
-            One network for shooters <em>and</em> shops.
+            If it exists <em>we will find it.</em>
           </h1>
           <p className={styles.lede}>
-            AmmoSync connects consumer offerings—Buy, Group Buy, Trade, Buyback, Deliver,
-            Store—with a dealer network that claims locations, hosts volume, and fulfills
-            through compliant FFL paths. Fair price signals, vault custody, and eligible exit
-            on one operating model—not another ad-weighted marketplace.
+            Live prices on sealed boxes. Buy into vault or pickup. Group buy, trade, and
+            buyback run on the same lots — not another ad-weighted search page.
           </p>
           <div className={styles.ctaRow}>
-            <Link href="/app" className={styles.ctaPrimary}>
-              Consumer app
+            <Link href="/app/buy" className={styles.ctaPrimary}>
+              Open Buy
               <span aria-hidden>→</span>
             </Link>
-            <Link href="/dealer" className={styles.ctaSecondary}>
-              Dealer portal
-              <span aria-hidden>→</span>
+            <Link href="/app/group-buy" className={styles.ctaSecondary}>
+              Group Buy
             </Link>
           </div>
         </div>
-
-        <aside className={styles.heroPanel} aria-label="Platform positioning">
-          <p className={styles.heroPanelLabel}>Dual audience</p>
-          <strong>Price, custody, and eligible exit—shared by buyers and dealers.</strong>
-          <p>
-            Consumers get ranked offers and vault-backed workflows. Dealers plug into demand,
-            claims, and map discovery without surrendering compliance control.
-          </p>
-          <div className={styles.heroStats}>
-            <span>
-              <small>Buyers</small>
-              <b>Six offer paths</b>
-            </span>
-            <span>
-              <small>Dealers</small>
-              <b>Claim · fulfill</b>
-            </span>
-            <span>
-              <small>Custody</small>
-              <b>Verified lots</b>
-            </span>
-            <span>
-              <small>Network</small>
-              <b>Dealer map</b>
-            </span>
-          </div>
-        </aside>
       </section>
 
-      <section id="audiences" className={styles.audiences} aria-labelledby="audiences-title">
-        <p className={styles.sectionEyebrow}>Who AmmoSync is for</p>
-        <h2 id="audiences-title" className={styles.sectionTitle}>
-          Two doors. One commerce loop.
-        </h2>
-        <p className={styles.sectionLede}>
-          Start where you belong—member app for shooters and collectors, dealer portal for shops
-          that want network demand and a claimable map presence.
-        </p>
-        <div className={styles.audienceGrid}>
-          <article className={styles.audienceCard}>
-            <small>CONSUMERS</small>
-            <h3>Buyers & collectors</h3>
-            <p>
-              Clear price signals, community volume buys, private eligible trade, illustrated
-              buyback, FFL handoff, and vault storage—six paths that stay exact-lot and policy-aware.
-            </p>
-            <Link href="/app" className={styles.ctaPrimary}>
-              Open consumer app
-              <span aria-hidden>→</span>
-            </Link>
-          </article>
-          <article className={styles.audienceCard}>
-            <small>DEALERS</small>
-            <h3>FFLs & shops</h3>
-            <p>
-              Join the map (green joined, grey claimable), climb the participation ladder, host
-              group buys, signal stock needs, and connect later POS visibility—without losing
-              compliance control.
-            </p>
-            <Link href="/dealer" className={styles.ctaSecondary}>
-              Open dealer portal
-              <span aria-hidden>→</span>
-            </Link>
-          </article>
-        </div>
-      </section>
+      <div className={styles.offers}>
+        <PublicShelf />
+      </div>
 
-      <section id="offers" className={styles.offers} aria-labelledby="offers-title">
-        <p className={styles.sectionEyebrow}>What AmmoSync offers</p>
-        <h2 id="offers-title" className={styles.sectionTitle}>
-          Six consumer surfaces. One commerce loop.
+      <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">
+        <p className={styles.sectionEyebrow}>What AmmoSync does that a cart does not</p>
+        <h2 id="paths-title" className={styles.sectionTitle}>
+          BUY · GROUP BUY · TRADE · DELIVER · STORE · BUYBACK
         </h2>
-        <p className={styles.sectionLede}>
-          From first purchase through vault storage and exit, each offer is designed to stay
-          exact-lot, policy-aware, and readable—whether you are buying boxes or running a shop
-          that fulfills them.
-        </p>
         <ul className={styles.offerGrid}>
-          {OFFERS.map((offer) => (
-            <li key={offer.key} className={styles.offerCard}>
-              <small>{offer.key}</small>
-              <h3>{offer.title}</h3>
-              <p>{offer.body}</p>
+          {PATHS.map((path) => (
+            <li key={path.key} className={styles.offerCard}>
+              <small>{path.key}</small>
+              <h3>{path.title}</h3>
+              <p>{path.body}</p>
               <p style={{ marginTop: 14 }}>
-                <Link href={offer.href} className={styles.ctaSecondary}>
-                  Open {offer.title}
+                <Link href={path.href} className={styles.ctaSecondary}>
+                  Open {path.title}
                   <span aria-hidden>→</span>
                 </Link>
               </p>
             </li>
           ))}
         </ul>
-        <div className={styles.ctaRow}>
-          <Link href="/offers" className={styles.ctaPrimary}>
-            Open Offers board
-            <span aria-hidden>→</span>
-          </Link>
-        </div>
-      </section>
-
-      <section className={styles.network} aria-labelledby="network-title">
-        <div className={styles.networkCard}>
-          <div>
-            <p className={styles.sectionEyebrow}>Dealer network</p>
-            <h2 id="network-title">Dealers on one map—green joined, grey claimable</h2>
-            <p>
-              Shops share a public directory so buyers see who is already on AmmoSync and dealers
-              can claim an unjoined location. Read the network story, preview the anonymous map
-              teaser, then join or open the full directory when you are ready.
-            </p>
-          </div>
-          <div className={styles.ctaRow} style={{ marginTop: 0 }}>
-            <Link href="/dealers" className={styles.ctaPrimary}>
-              Dealer network
-              <span aria-hidden>→</span>
-            </Link>
-            <Link href="/dealer-map" className={styles.ctaSecondary}>
-              Full dealer map
-              <span aria-hidden>→</span>
-            </Link>
-          </div>
-        </div>
       </section>
 
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
-          <Link href="/assets">Brand assets</Link>
+          <Link href="/offers">Live shelf</Link>
           {" · "}
-          <Link href="/offers">Offers</Link>
+          <Link href="/dealer">Dealers</Link>
           {" · "}
-          <Link href="/auth/sign-in?return_to=%2Fapp">Sign in</Link>
+          <Link href="/auth/sign-in?return_to=%2Fapp%2Fbuy">Sign in</Link>
         </span>
       </footer>
     </div>

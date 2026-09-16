@@ -5,8 +5,8 @@ const siteUrl = "https://ammosync.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "AmmoSync | Buy Ammo Smarter. Trade It Easier.",
-  description: "Preview AmmoSync, a platform being built for fair ammunition pricing, verified supply, Community Buys, and private eligible trade.",
+  title: "AmmoSync | If it exists we will find it.",
+  description: "Live U.S. ammunition prices. Vault or pickup. Group buy, trade, and buyback on the same lots.",
   applicationName: "AmmoSync",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   openGraph: {

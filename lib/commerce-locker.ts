@@ -1,82 +1,9 @@
 import { getD1 } from "@/db";
+import { BUY_SHELF_SEED, seedBuyShelf } from "@/lib/buy-shelf-catalog";
 
 /** Minimum commerce locker so signed-in Buy can list SKUs. No Tervory tables. */
 
-export const BUY_SHELF_SEED = [
-  {
-    id: "federal-ae9ap",
-    manufacturer: "Federal",
-    productName: "American Eagle Handgun",
-    caliber: "9mm Luger",
-    specification: "124 GR · FMJ",
-    packSize: 50,
-    mpn: "AE9AP",
-    offerPriceCents: 1428,
-    inventoryBoxes: 284,
-    warehouseCode: "FP-AZ-01",
-    offer: {
-      id: "offer-consumer-federal-ae9ap",
-      minimumBoxes: 1,
-      quantityIncrementBoxes: 1,
-      maximumBoxes: 50,
-      displayUnit: "BOX",
-      fulfillmentSummary: "Store in vault or warehouse pickup.",
-      leadTimeSummary: "Same-desk allocation.",
-      tiers: [{ sequence: 1, minimumBoxes: 1, maximumBoxes: 50, quantityIncrementBoxes: 1, pricePerBoxCents: 1428 }],
-    },
-  },
-  {
-    id: "winchester-q3131a",
-    manufacturer: "Winchester",
-    productName: "USA White Box M193",
-    caliber: "5.56 NATO",
-    specification: "55 GR · FMJ",
-    packSize: 20,
-    mpn: "Q3131A",
-    offerPriceCents: 1084,
-    inventoryBoxes: 172,
-    warehouseCode: "FP-AZ-01",
-    offer: {
-      id: "offer-consumer-winchester-q3131a",
-      minimumBoxes: 1,
-      quantityIncrementBoxes: 1,
-      maximumBoxes: 50,
-      displayUnit: "BOX",
-      fulfillmentSummary: "Store in vault or warehouse pickup.",
-      leadTimeSummary: "Same-desk allocation.",
-      tiers: [{ sequence: 1, minimumBoxes: 1, maximumBoxes: 50, quantityIncrementBoxes: 1, pricePerBoxCents: 1084 }],
-    },
-  },
-  {
-    id: "cci-0030",
-    manufacturer: "CCI",
-    productName: "Blazer Brass",
-    caliber: ".45 Auto",
-    specification: "230 GR · FMJ",
-    packSize: 50,
-    mpn: "0030",
-    offerPriceCents: 2490,
-    inventoryBoxes: 42,
-    warehouseCode: "FP-AZ-01",
-    offer: {
-      id: "offer-consumer-cci-0030",
-      minimumBoxes: 1,
-      quantityIncrementBoxes: 1,
-      maximumBoxes: 42,
-      displayUnit: "BOX",
-      fulfillmentSummary: "Store in vault or warehouse pickup.",
-      leadTimeSummary: "Same-desk allocation.",
-      tiers: [{ sequence: 1, minimumBoxes: 1, maximumBoxes: 42, quantityIncrementBoxes: 1, pricePerBoxCents: 2490 }],
-    },
-  },
-] as const;
-
-export function seedBuyShelf() {
-  return BUY_SHELF_SEED.map((product) => ({
-    ...product,
-    offer: { ...product.offer, tiers: product.offer.tiers.map((tier) => ({ ...tier })) },
-  }));
-}
+export { BUY_SHELF_SEED, seedBuyShelf };
 
 function isMissingTable(error: unknown): boolean {
   const text = error instanceof Error ? error.message : String(error ?? "");
