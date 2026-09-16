@@ -26,7 +26,9 @@ test("consumer and dealer write helpers are wired, Buy/Deliver helpers still pre
   assert.match(dealer, /export async function commitDeskDealerPool/);
   assert.match(dealer, /export async function confirmDeskDealerPool/);
   assert.match(dealer, /export async function insertDeskDealerClaim/);
+  assert.match(dealer, /export async function approveDeskConsignment/);
   assert.match(groupBuy, /export async function commitDeskGroupBuy/);
+  assert.match(groupBuy, /export async function placeDeskGroupBuyOrder/);
   assert.match(groupBuy, /export async function confirmDeskGroupBuy/);
   assert.match(trades, /insertDeskTrade/);
   assert.match(acceptances, /confirmDeskGroupBuy/);

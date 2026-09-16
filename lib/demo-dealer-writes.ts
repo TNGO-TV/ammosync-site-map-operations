@@ -84,6 +84,98 @@ export async function insertDeskConsignment(input: {
   };
 }
 
+export async function approveDeskConsignment(input: {
+  memberId: string;
+  consignmentId: string;
+  clientRequestId: string;
+}) {
+  await ensurePlaceOrderLocker();
+  const db = getD1();
+  const existingListing = await db.prepare(`
+    SELECT id, source_consignment_id AS sourceConsignmentId, product_id AS productId,
+      quantity_listed AS quantityListed, status
+    FROM exchange_listings WHERE source_consignment_id = ? LIMIT 1
+  `).bind(input.consignmentId).first<{
+    id: string;
+    sourceConsignmentId: string;
+    productId: string;
+    quantityListed: number;
+    status: string;
+  }>();
+  if (existingListing) return { listing: existingListing, consignmentStatus: "LISTED", replayed: true };
+
+  const consignment = await db.prepare(`
+    SELECT id, submitted_by_member_id AS memberId, dealer_display_name AS dealerDisplayName,
+      product_id AS productId, quantity, ask_unit_price_cents AS askUnitPriceCents, status
+    FROM dealer_consignments
+    WHERE id = ? AND submitted_by_member_id = ?
+    LIMIT 1
+  `).bind(input.consignmentId, input.memberId).first<{
+    id: string;
+    memberId: string;
+    dealerDisplayName: string;
+    productId: string;
+    quantity: number;
+    askUnitPriceCents: number;
+    status: string;
+  }>();
+  if (!consignment) throw new ReviewHttpError(404, "CONSIGNMENT_NOT_FOUND", "The dealer consignment was not found.");
+  if (consignment.status === "LISTED") {
+    return { listing: existingListing, consignmentStatus: "LISTED", replayed: true };
+  }
+  if (consignment.status !== "SUBMITTED") {
+    throw new ReviewHttpError(409, "CONSIGNMENT_NOT_REVIEWABLE", "Only a submitted consignment can be approved.");
+  }
+
+  const listingId = crypto.randomUUID();
+  await db.batch([
+    db.prepare(`
+      UPDATE dealer_consignments
+      SET status = 'LISTED', updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND submitted_by_member_id = ? AND status = 'SUBMITTED'
+    `).bind(consignment.id, input.memberId),
+    db.prepare(`
+      INSERT INTO exchange_listings (
+        id, seller_member_id, client_request_id, source_consignment_id,
+        seller_kind, seller_label, product_id, warehouse_code, state_code,
+        quantity_listed, quantity_available, ask_unit_price_cents,
+        commission_bps, verification_status, status
+      ) VALUES (?, NULL, ?, ?, 'DEALER', ?, ?, ?, 'AZ', ?, ?, ?, 300, 'VAULT_VERIFIED', 'ACTIVE')
+    `).bind(
+      listingId,
+      input.clientRequestId,
+      consignment.id,
+      consignment.dealerDisplayName,
+      consignment.productId,
+      WAREHOUSE_CODE,
+      Number(consignment.quantity),
+      Number(consignment.quantity),
+      Number(consignment.askUnitPriceCents),
+    ),
+    db.prepare(`
+      INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+      VALUES (?, ?, ?, 'CUSTODY', ?, 'LISTED', 'dealer_consignment', ?)
+    `).bind(
+      crypto.randomUUID(),
+      input.memberId,
+      `dealer-consignment-list:${consignment.id}`,
+      `${consignment.quantity} sealed boxes listed as Vault Verified`,
+      consignment.id,
+    ),
+  ]);
+  return {
+    listing: {
+      id: listingId,
+      sourceConsignmentId: consignment.id,
+      productId: consignment.productId,
+      quantityListed: Number(consignment.quantity),
+      status: "ACTIVE",
+    },
+    consignmentStatus: "LISTED",
+    replayed: false,
+  };
+}
+
 export const DEALER_POOL_CAMPAIGN_ID = "gbc-dealer-federal-ae9ap";
 
 type DeskDealerPool = {

@@ -46,6 +46,29 @@ export function ConsignDesk({ email }: { email: string }) {
     }
   }
 
+  async function inspect(consignmentId: string) {
+    const accountId = model?.purchasingAccount?.accountId;
+    if (!accountId) return;
+    setBusy(true);
+    try {
+      await readJson(`/api/exchange/consignments/${consignmentId}/approve`, {
+        method: "POST",
+        body: JSON.stringify({
+          accountId,
+          clientRequestId: crypto.randomUUID(),
+          inspectionConfirmed: true,
+          note: "Factory-sealed inventory received and inspected.",
+        }),
+      });
+      await load();
+      setNotice("Inspection complete. Vault Verified listing is live.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Inspection failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const consignments = model?.exchange?.consignments ?? model?.exchange?.dealerConsignments ?? [];
 
   return (
@@ -72,6 +95,11 @@ export function ConsignDesk({ email }: { email: string }) {
             <small>{item.status}</small>
             <strong>{item.manufacturer ? `${item.manufacturer} ${item.mpn}` : item.productId}</strong>
             <p>{item.quantity} boxes · {((item.askUnitPriceCents ?? 0) / 100).toFixed(2)} ask</p>
+            {item.status === "SUBMITTED" ? (
+              <div className={styles.row}>
+                <button type="button" disabled={busy} onClick={() => void inspect(item.id)}>Inspection complete</button>
+              </div>
+            ) : null}
           </article>
         ))}
       </section>

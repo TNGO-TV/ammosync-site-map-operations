@@ -1,6 +1,6 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
 import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
-import { confirmDeskGroupBuy } from "@/lib/group-buy-seed";
+import { confirmDeskGroupBuy, placeDeskGroupBuyOrder } from "@/lib/group-buy-seed";
 import { respondToGroupBuy } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -56,17 +56,36 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     const account = await requirePurchasingAccount(member, payload.accountId);
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
-      const result = campaignId === DEALER_POOL_CAMPAIGN_ID
-        ? await confirmDeskDealerPool({
-          accountId: account.accountId ?? "",
-          campaignId,
-        })
-        : await confirmDeskGroupBuy({
+      if (campaignId === DEALER_POOL_CAMPAIGN_ID) {
+        const result = await confirmDeskDealerPool({
           accountId: account.accountId ?? "",
           campaignId,
         });
+        return jsonResponse({
+          campaign: result.campaign,
+          simulation: true,
+          conversionPending: false,
+          replayed: result.replayed,
+        }, {
+          status: result.replayed ? 200 : 201,
+          headers: {
+            ...(result.replayed ? { "idempotent-replayed": "true" } : {}),
+            "x-request-id": requestId,
+          },
+        });
+      }
+      const result = await confirmDeskGroupBuy({
+        accountId: account.accountId ?? "",
+        campaignId,
+      });
+      const order = await placeDeskGroupBuyOrder({
+        member,
+        accountId: account.accountId ?? "",
+        campaignId,
+      });
       return jsonResponse({
         campaign: result.campaign,
+        order,
         simulation: true,
         conversionPending: false,
         replayed: result.replayed,

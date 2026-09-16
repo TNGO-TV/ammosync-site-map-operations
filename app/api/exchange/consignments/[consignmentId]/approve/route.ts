@@ -7,6 +7,7 @@ import {
 } from "@/lib/custody-ledger";
 import { requireAuthorizedEntityOperation } from "@/lib/eligibility";
 import { requireAudienceAccount } from "@/lib/commerce-audience";
+import { approveDeskConsignment } from "@/lib/demo-dealer-writes";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
@@ -14,6 +15,7 @@ import {
   errorResponse,
   jsonResponse,
   readJsonObject,
+  requireActiveMember,
   requireOperationsMember,
   requireSameOriginJson,
   ReviewHttpError,
@@ -23,12 +25,10 @@ export async function POST(request: Request, context: { params: Promise<{ consig
   const requestId = crypto.randomUUID();
   try {
     requireSameOriginJson(request);
-    const operator = await requireOperationsMember();
     const { consignmentId } = await context.params;
     if (!isUuid(consignmentId)) throw new ReviewHttpError(400, "INVALID_CONSIGNMENT", "Select a valid dealer consignment.");
     const payload = await readJsonObject(request);
     assertOnlyKeys(payload, ["accountId", "clientRequestId", "inspectionConfirmed", "note"]);
-    await requireAudienceAccount(operator, payload.accountId, "DEALER");
     if (!isUuid(payload.clientRequestId)) throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
     if (payload.inspectionConfirmed !== true) {
       throw new ReviewHttpError(400, "INSPECTION_REQUIRED", "Confirm that Four Peaks received and inspected the factory-sealed inventory.");
@@ -36,8 +36,33 @@ export async function POST(request: Request, context: { params: Promise<{ consig
     const note = typeof payload.note === "string" ? payload.note.trim().slice(0, 500) : "Factory-sealed inventory received and inspected in the Four Peaks demo workflow.";
     if (note.length < 3) throw new ReviewHttpError(400, "INVALID_NOTE", "Record a short inspection note.");
 
-    const db = getD1();
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const member = await requireActiveMember();
+      await requireAudienceAccount(member, payload.accountId, "DEALER");
+      const approved = await approveDeskConsignment({
+        memberId: member.id,
+        consignmentId,
+        clientRequestId: String(payload.clientRequestId),
+      });
+      return jsonResponse({
+        listing: approved.listing,
+        consignmentStatus: approved.consignmentStatus,
+        simulation: true,
+        nextAction: "Vault Verified listing is live for Trade.",
+      }, {
+        status: approved.replayed ? 200 : 201,
+        headers: {
+          ...(approved.replayed ? { "idempotent-replayed": "true" } : {}),
+          "x-request-id": requestId,
+        },
+      });
+    }
+
+    const operator = await requireOperationsMember();
+    await requireAudienceAccount(operator, payload.accountId, "DEALER");
+
+    const db = getD1();
     const existingListing = await db.prepare(`
       SELECT id, source_consignment_id AS sourceConsignmentId, status
       FROM exchange_listings WHERE source_consignment_id = ? LIMIT 1
