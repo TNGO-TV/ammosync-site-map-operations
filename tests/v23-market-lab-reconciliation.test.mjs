@@ -110,7 +110,7 @@ test("the deployed owner-capture state upgrades through V23 without losing priva
     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
     ORDER BY name
   `).all().map((row) => row.name);
-  assert.equal(tableNames.filter((name) => !name.startsWith("tervory_")).length, 109);
+  assert.equal(tableNames.filter((name) => !name.startsWith("tervory_")).length, 113);
   assert.deepEqual(tableNames.filter((name) => name.startsWith("tervory_")), TERVORY_TABLES);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");

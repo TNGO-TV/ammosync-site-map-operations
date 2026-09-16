@@ -139,11 +139,11 @@ test("the reconciled journal retains private commerce, owner capture, and the Gr
   const latest = journal.entries.at(-1);
   assert.deepEqual(
     { idx: previous.idx, tag: previous.tag },
-    { idx: 26, tag: "0026_yellow_jimmy_woo" },
+    { idx: 28, tag: "0028_dealer_map_participation" },
   );
   assert.deepEqual(
     { idx: latest.idx, tag: latest.tag },
-    { idx: 27, tag: "0027_tervory_cloud_ingestion" },
+    { idx: 29, tag: "0029_dealer_claims_inbox" },
   );
 
   const marketLabMigration = readFileSync(

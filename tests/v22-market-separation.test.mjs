@@ -142,7 +142,7 @@ test("V23 migrations create strict, distinct consumer and dealer offer markets",
     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
     ORDER BY name
   `).all().map((row) => row.name);
-  assert.equal(tableNames.filter((name) => !name.startsWith("tervory_")).length, 109);
+  assert.equal(tableNames.filter((name) => !name.startsWith("tervory_")).length, 113);
   assert.deepEqual(tableNames.filter((name) => name.startsWith("tervory_")), TERVORY_TABLES);
   assert.deepEqual(
     db.prepare(`
