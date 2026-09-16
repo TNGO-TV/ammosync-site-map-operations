@@ -1,6 +1,6 @@
 import { BUY_SHELF_SEED } from "@/lib/buy-shelf-catalog";
 import { requireDealerClaimActor } from "@/lib/audience-access";
-import { listDealerSignals, postDealerNeed, takeDealerSignal } from "@/lib/dealer-signals";
+import { listDealerSignals, postDealerNeed, postDealerOffer, takeDealerSignal } from "@/lib/dealer-signals";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -46,6 +46,17 @@ export async function POST(request: Request) {
     if (!product) throw new ReviewHttpError(400, "UNKNOWN_SKU", "Choose a live SKU.");
     if (typeof payload.boxes !== "number") {
       throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
+    }
+    if (payload.action === "OFFER") {
+      const signal = await postDealerOffer({
+        memberId: actor.member.id,
+        productId: product.id,
+        mpn: product.mpn,
+        manufacturer: product.manufacturer,
+        caliber: product.caliber,
+        boxes: payload.boxes,
+      });
+      return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
     }
     const signal = await postDealerNeed({
       memberId: actor.member.id,
