@@ -4,7 +4,7 @@ import { ReviewHttpError } from "@/lib/review";
 
 export type DealerSignal = {
   id: string;
-  source: "CONSUMER_ORDER" | "DEALER_NEED";
+  source: "CONSUMER_ORDER" | "DEALER_NEED" | "CUSTOMER_SEARCH";
   productId: string;
   mpn: string;
   manufacturer: string;
@@ -44,7 +44,7 @@ async function ensureDealerSignals() {
 }
 
 export async function recordBuySignal(input: {
-  source: "CONSUMER_ORDER" | "DEALER_NEED";
+  source: "CONSUMER_ORDER" | "DEALER_NEED" | "CUSTOMER_SEARCH";
   productId: string;
   mpn: string;
   manufacturer: string;
@@ -161,6 +161,43 @@ export async function postDealerNeed(input: {
   return row;
 }
 
+export async function postCustomerSearchSignal(input: {
+  memberId: string;
+  productId: string;
+  mpn: string;
+  manufacturer: string;
+  caliber?: string;
+  boxes: number;
+  warehouseCode?: string;
+}): Promise<DealerSignal> {
+  await ensureDealerSignals();
+  if (input.boxes < 1 || input.boxes > 500) {
+    throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
+  }
+  const id = crypto.randomUUID();
+  await getD1().prepare(`
+    INSERT INTO dealer_buy_signals (
+      id, source, product_id, mpn, manufacturer, caliber, boxes, amount_cents, warehouse_code, status
+    ) VALUES (?, 'CUSTOMER_SEARCH', ?, ?, ?, ?, ?, 0, ?, 'OPEN')
+  `).bind(
+    id,
+    input.productId,
+    input.mpn,
+    input.manufacturer,
+    input.caliber ?? "",
+    input.boxes,
+    input.warehouseCode ?? WAREHOUSE_CODE,
+  ).run();
+  const row = await getD1().prepare(`
+    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
+      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
+      status, created_at AS createdAt, source_order_id AS sourceOrderId
+    FROM dealer_buy_signals WHERE id = ?
+  `).bind(id).first<DealerSignal>();
+  if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The signal was not saved.");
+  return row;
+}
+
 export async function takeDealerSignal(id: string, memberId: string): Promise<DealerSignal> {
   await ensureDealerSignals();
   const updated = await getD1().prepare(`
@@ -169,7 +206,7 @@ export async function takeDealerSignal(id: string, memberId: string): Promise<De
     WHERE id = ? AND status = 'OPEN'
   `).bind(memberId, id).run();
   if (!updated.meta.changes) {
-    throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That fill is already taken.");
+    throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That signal is already claimed.");
   }
   const row = await getD1().prepare(`
     SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
