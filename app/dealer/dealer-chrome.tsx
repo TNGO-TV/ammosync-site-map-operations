@@ -6,7 +6,7 @@ const LINKS = [
   ["/dealer", "Home"],
   ["/dealer/requests", "Signals"],
   ["/dealer/buy", "Buy"],
-  ["/dealer/group-buy", "Dealer Pool"],
+  ["/dealer/group-buy", "Licensed Buy"],
   ["/dealer/consign", "Consign"],
   ["/dealer-map", "Map"],
 ] as const;

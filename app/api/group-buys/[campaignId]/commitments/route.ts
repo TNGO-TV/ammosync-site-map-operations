@@ -14,6 +14,15 @@ import {
   ReviewHttpError,
 } from "@/lib/review";
 
+function assertRosterAudience(campaignId: string, accountType: string) {
+  if (campaignId === DEALER_POOL_CAMPAIGN_ID && accountType !== "DEALER") {
+    throw new ReviewHttpError(403, "LICENSED_BUY_REQUIRES_DEALER", "Licensed Buy is for verified dealers only.");
+  }
+  if (campaignId !== DEALER_POOL_CAMPAIGN_ID && accountType !== "CONSUMER") {
+    throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is the consumer roster.");
+  }
+}
+
 export async function POST(request: Request, context: { params: Promise<{ campaignId: string }> }) {
   const requestId = crypto.randomUUID();
   try {
@@ -29,6 +38,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
       throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
     }
     const account = await requirePurchasingAccount(member, payload.accountId);
+    assertRosterAudience(campaignId, account.accountType);
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
       const result = campaignId === DEALER_POOL_CAMPAIGN_ID

@@ -14,6 +14,15 @@ import {
   ReviewHttpError,
 } from "@/lib/review";
 
+function assertRosterAudience(campaignId: string, accountType: string) {
+  if (campaignId === DEALER_POOL_CAMPAIGN_ID && accountType !== "DEALER") {
+    throw new ReviewHttpError(403, "LICENSED_BUY_REQUIRES_DEALER", "Licensed Buy is for verified dealers only.");
+  }
+  if (campaignId !== DEALER_POOL_CAMPAIGN_ID && accountType !== "CONSUMER") {
+    throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is the consumer roster.");
+  }
+}
+
 export async function POST(request: Request, context: { params: Promise<{ campaignId: string }> }) {
   const requestId = crypto.randomUUID();
   try {
@@ -41,19 +50,20 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     }
     if (payload.decision === "ACCEPT") {
       if (typeof payload.acceptedQuantityBoxes !== "number" || !Number.isInteger(payload.acceptedQuantityBoxes)) {
-        throw new ReviewHttpError(400, "INVALID_ACCEPTED_QUANTITY", "Confirm the exact whole-box quantity from the locked Group Buy terms.");
+        throw new ReviewHttpError(400, "INVALID_ACCEPTED_QUANTITY", "Confirm the exact whole-box quantity.");
       }
       if (payload.fulfillment !== "STORAGE" && payload.fulfillment !== "PICKUP") {
         throw new ReviewHttpError(400, "FULFILLMENT_REQUIRED", "Choose storage or pickup for the confirmed quantity.");
       }
       if (payload.paymentMethod !== "PAYMENTCO") {
-        throw new ReviewHttpError(409, "GROUP_BUY_PAYMENT_RAIL_REQUIRED", "Confirmed Group Buy orders use the PaymentCo authorization rail.");
+        throw new ReviewHttpError(409, "GROUP_BUY_PAYMENT_RAIL_REQUIRED", "Confirmed orders use the PaymentCo authorization rail.");
       }
       if (payload.paymentInputRef !== undefined && typeof payload.paymentInputRef !== "string") {
         throw new ReviewHttpError(400, "PAYMENT_INPUT_REQUIRED", "paymentInputRef must be an opaque payment-vault reference.");
       }
     }
     const account = await requirePurchasingAccount(member, payload.accountId);
+    assertRosterAudience(campaignId, account.accountType);
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
       if (campaignId === DEALER_POOL_CAMPAIGN_ID) {
