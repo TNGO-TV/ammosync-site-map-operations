@@ -10,7 +10,14 @@ import {
 } from "../lib/public-preview";
 import { resolveAuthenticatedEmailFromRequest } from "../lib/owner-auth-request";
 import { runWorkflowMaintenance } from "../lib/workflow-runner";
-import { isCacheablePublicPage, isCacheableStaticPath, withCacheControl } from "../lib/edge-cache";
+import {
+  hasOwnerSessionCookie,
+  isCacheablePublicPage,
+  isCacheableStaticPath,
+  publicHtmlCacheControl,
+  publicPageCacheKey,
+  withCacheControl,
+} from "../lib/edge-cache";
 import { handleTervoryCloudRequest, TERVORY_CLOUD_PATH } from "../lib/tervory/cloud-worker";
 import { handleMigrationExport, migrationPaused, MIGRATION_PATH, type MigrationEnvironment } from "../lib/migration-export";
 import type { TervoryObjectStore } from "../lib/tervory/durable/ports";
@@ -47,12 +54,6 @@ interface ScheduledController {
   scheduledTime: number;
 }
 
-// Image security config. SVG sources with .svg extension auto-skip the
-// optimization endpoint on the client side (served directly, no proxy).
-// To route SVGs through the optimizer (with security headers), set
-// dangerouslyAllowSVG: true in next.config.js and uncomment below:
-// const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
-
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -61,7 +62,6 @@ const worker = {
       url.hostname = "ammosync.com";
       return Response.redirect(url.toString(), 301);
     }
-    // Portal hosts: "/" → gated shell entry (clients → /app, dealers → /dealer, ops → /operations).
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") {
       const portalEntry = portalEntryPathForHost(url.hostname);
       if (portalEntry) {
@@ -75,14 +75,11 @@ const worker = {
       }
     }
     if (url.pathname === MIGRATION_PATH) return handleMigrationExport(request, env);
-    // A bounded migration window drains every dynamic handler, including GETs
-    // that initialize member records. Static assets remain available.
     if (migrationPaused(env)) {
       return new Response("AmmoSync is briefly paused for a verified data backup. Please retry shortly.", {
         status: 503, headers: { "cache-control": "no-store", "retry-after": "60" },
       });
     }
-    // The Sites private gate still applies. This route also requires its own server secret.
     if (url.pathname === TERVORY_CLOUD_PATH) return handleTervoryCloudRequest(request, env);
     const ownerCaptureBridgeRequest = isOwnerCaptureBridgeRequest(request);
     const ownerCaptureSubmission = request.method === "POST"
@@ -102,10 +99,26 @@ const worker = {
       return withCacheControl(asset, "public, max-age=31536000, immutable");
     }
 
-    const authenticatedEmail = await resolveAuthenticatedEmailFromRequest(
-      request,
-      env as unknown as Record<string, unknown>,
-    );
+    if (isCacheablePublicPage(request)) {
+      const cacheKey = publicPageCacheKey(request);
+      const cached = await caches.default.match(cacheKey);
+      if (cached) {
+        const headers = new Headers(cached.headers);
+        headers.set("x-ammosync-cache", "hit");
+        return new Response(cached.body, { status: cached.status, headers });
+      }
+      const rendered = await handler.fetch(request, env, ctx);
+      if (rendered.ok) {
+        const storeable = withCacheControl(rendered, publicHtmlCacheControl());
+        ctx.waitUntil(caches.default.put(cacheKey, storeable.clone()));
+        return storeable;
+      }
+      return rendered;
+    }
+
+    const authenticatedEmail = hasOwnerSessionCookie(request)
+      ? await resolveAuthenticatedEmailFromRequest(request, env as unknown as Record<string, unknown>)
+      : null;
     const publicPreviewRestriction = publicPreviewRestrictionForRequest(
       request,
       env as unknown as Record<string, unknown>,
@@ -126,11 +139,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    const rendered = await handler.fetch(request, env, ctx);
-    if (isCacheablePublicPage(request) && rendered.ok) {
-      return withCacheControl(rendered, "public, max-age=30, s-maxage=60, stale-while-revalidate=120");
-    }
-    return rendered;
+    return handler.fetch(request, env, ctx);
   },
 
   scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): void {

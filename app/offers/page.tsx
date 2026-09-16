@@ -3,8 +3,6 @@ import { ownerSignInPath } from "@/lib/owner-auth-paths";
 import { PublicShelf } from "../public-shelf";
 import styles from "./offers.module.css";
 
-export const dynamic = "force-dynamic";
-
 export const metadata = {
   title: "Live shelf · AmmoSync",
   description: "Find in-stock ammunition on AmmoSync. Vault or warehouse pickup.",
