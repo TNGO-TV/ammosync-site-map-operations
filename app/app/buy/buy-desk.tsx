@@ -6,6 +6,7 @@ import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import styles from "./buy-desk.module.css";
 
 const CART_KEY = "ammosync.buyCart.v1";
+const DEFAULT_HUB = "FP-AZ-01";
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 type OfferTier = {
@@ -66,6 +67,8 @@ type CartLine = {
   offerId: string;
   quantity: number;
 };
+
+type HubSite = { code: string; name: string; stateCode: string };
 
 function formatMoney(cents: number) {
   return money.format(cents / 100);
@@ -133,6 +136,9 @@ export function BuyDesk({
   const [notice, setNotice] = useState("Loading live offers…");
   const [busy, setBusy] = useState(false);
   const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
+  const [hubs, setHubs] = useState<HubSite[]>([]);
+  const [hubBalances, setHubBalances] = useState<Array<{ productId: string; warehouseCode: string; boxes: number }>>([]);
+  const [selectedHub, setSelectedHub] = useState(DEFAULT_HUB);
 
   const persist = useCallback((next: CartLine[]) => {
     setCart(next);
@@ -146,14 +152,19 @@ export function BuyDesk({
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const payload = await readJson("/api/model?audience=CONSUMER");
+      const [payload, network] = await Promise.all([
+        readJson("/api/model?audience=CONSUMER"),
+        readJson("/api/warehouses").catch(() => ({ warehouses: [], hubBalances: [] })),
+      ]);
       setModel(payload as Model);
+      setHubs(Array.isArray(network.warehouses) ? network.warehouses : []);
+      setHubBalances(Array.isArray(network.hubBalances) ? network.hubBalances : []);
       if (!payload.purchasingAccount?.accountId) {
         setNotice("Account loaded without a purchasing book. Refresh once, then place the order.");
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This book cannot transact yet.");
       } else {
-        setNotice("Offers loaded. Add boxes, keep fulfillment on vault, then Place order.");
+        setNotice("Offers loaded. Hub map is catalog display. Place order still allocates from Four Peaks Arizona.");
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load offers.");
@@ -194,6 +205,11 @@ export function BuyDesk({
 
   const products = model?.products ?? [];
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
+  const boxesAtHub = useCallback((productId: string) => {
+    const row = hubBalances.find((item) => item.productId === productId && item.warehouseCode === selectedHub);
+    return row ? Number(row.boxes) : 0;
+  }, [hubBalances, selectedHub]);
+  const selectedHubName = hubs.find((site) => site.code === selectedHub)?.name ?? "Four Peaks Arizona";
 
   const cartRows = cart
     .map((line) => {
@@ -353,12 +369,21 @@ export function BuyDesk({
         <div>
           <h1>Buy</h1>
           <p className={styles.lede}>
-            Live shelf for this account. Add sealed boxes to the cart, set vault or pickup,
-            then place the order. Signed in as <strong>{email}</strong>
+            Live shelf for this account. Pick a hub to see catalog stock. Add sealed boxes to the cart,
+            set vault or pickup, then place the order. Signed in as <strong>{email}</strong>
             {membershipLabel ? ` · ${membershipLabel}` : ""}
             {accessVia === "owner" ? " · owner allowlist" : ""}.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
+          <label className={styles.fulfill}>
+            Hub
+            <select value={selectedHub} onChange={(event) => setSelectedHub(event.target.value)}>
+              {(hubs.length ? hubs : [{ code: DEFAULT_HUB, name: "Four Peaks Arizona", stateCode: "AZ" }]).map((site) => (
+                <option key={site.code} value={site.code}>{site.name} · {site.stateCode}</option>
+              ))}
+            </select>
+          </label>
+          <p className={styles.meta}>Showing {selectedHubName}. Catalog display only. Place order still allocates from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>
@@ -367,6 +392,7 @@ export function BuyDesk({
             {products.map((product) => {
               const qty = qtyDraft[product.id] ?? product.offer.minimumBoxes;
               const unit = priceFor(product, qty);
+              const hubBoxes = boxesAtHub(product.id);
               return (
                 <article key={product.id} className={styles.card}>
                   <small>{product.caliber} · {product.packSize}-rd</small>
@@ -374,7 +400,7 @@ export function BuyDesk({
                   <p>{product.specification} · {product.mpn}</p>
                   <p className={styles.price}>
                     {formatMoney(unit)} / box
-                    <span>{product.inventoryBoxes} boxes on hand · {product.warehouseCode}</span>
+                    <span>{hubBoxes} boxes at {selectedHubName}</span>
                   </p>
                   <p className={styles.meta}>{product.offer.fulfillmentSummary}</p>
                   <div className={styles.row}>
@@ -392,7 +418,7 @@ export function BuyDesk({
                         })}
                       />
                     </label>
-                    <button type="button" onClick={() => addProduct(product)} disabled={busy || product.inventoryBoxes < product.offer.minimumBoxes}>
+                    <button type="button" onClick={() => addProduct(product)} disabled={busy || hubBoxes < product.offer.minimumBoxes}>
                       Add to cart
                     </button>
                   </div>
