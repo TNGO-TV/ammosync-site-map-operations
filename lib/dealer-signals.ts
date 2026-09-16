@@ -2,9 +2,11 @@ import { getD1 } from "@/db";
 import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ReviewHttpError } from "@/lib/review";
 
+export type SignalSource = "CONSUMER_ORDER" | "DEALER_NEED" | "DEALER_OFFER" | "CUSTOMER_SEARCH";
+
 export type DealerSignal = {
   id: string;
-  source: "CONSUMER_ORDER" | "DEALER_NEED" | "CUSTOMER_SEARCH";
+  source: SignalSource;
   productId: string;
   mpn: string;
   manufacturer: string;
@@ -55,7 +57,7 @@ function selectSignal() {
 }
 
 export async function recordBuySignal(input: {
-  source: "CONSUMER_ORDER" | "DEALER_NEED" | "CUSTOMER_SEARCH";
+  source: SignalSource;
   productId: string;
   mpn: string;
   manufacturer: string;
@@ -129,8 +131,7 @@ export async function listDealerSignals(): Promise<DealerSignal[]> {
   return rows.results ?? [];
 }
 
-export async function postDealerNeed(input: {
-  memberId: string;
+async function insertShopRow(source: "DEALER_NEED" | "DEALER_OFFER", input: {
   productId: string;
   mpn: string;
   manufacturer: string;
@@ -145,9 +146,10 @@ export async function postDealerNeed(input: {
   await getD1().prepare(`
     INSERT INTO dealer_buy_signals (
       id, source, product_id, mpn, manufacturer, caliber, boxes, amount_cents, warehouse_code, status
-    ) VALUES (?, 'DEALER_NEED', ?, ?, ?, ?, ?, 0, ?, 'OPEN')
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 'OPEN')
   `).bind(
     id,
+    source,
     input.productId,
     input.mpn,
     input.manufacturer,
@@ -156,8 +158,30 @@ export async function postDealerNeed(input: {
     WAREHOUSE_CODE,
   ).run();
   const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
-  if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The need was not saved.");
+  if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The row was not saved.");
   return row;
+}
+
+export async function postDealerNeed(input: {
+  memberId: string;
+  productId: string;
+  mpn: string;
+  manufacturer: string;
+  caliber?: string;
+  boxes: number;
+}): Promise<DealerSignal> {
+  return insertShopRow("DEALER_NEED", input);
+}
+
+export async function postDealerOffer(input: {
+  memberId: string;
+  productId: string;
+  mpn: string;
+  manufacturer: string;
+  caliber?: string;
+  boxes: number;
+}): Promise<DealerSignal> {
+  return insertShopRow("DEALER_OFFER", input);
 }
 
 export async function postCustomerSearchSignal(input: {
