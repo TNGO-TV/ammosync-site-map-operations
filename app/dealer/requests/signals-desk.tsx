@@ -10,6 +10,7 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 function sourceLabel(source: string) {
   if (source === "CUSTOMER_SEARCH") return "Customer signal";
   if (source === "CONSUMER_ORDER") return "Sold from our vault";
+  if (source === "DEALER_OFFER") return "Listed for shops";
   return "Shop request";
 }
 
@@ -75,6 +76,23 @@ export function SignalsDesk({ email }: { email: string }) {
     }
   }
 
+  async function postOffer() {
+    setBusy("offer");
+    setNotice("Listing stock for shops…");
+    try {
+      await readJson("/api/dealer/signals", {
+        method: "POST",
+        body: JSON.stringify({ action: "OFFER", productId: sku, boxes }),
+      });
+      await load();
+      setNotice("Listed for shops. Other licensed shops can see this. Customers cannot.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not list that stock.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   return (
     <DealerChrome title="Signals" email={email}>
       <h1>Signals</h1>
@@ -82,11 +100,12 @@ export function SignalsDesk({ email }: { email: string }) {
         Licensed shops only. A customer Signal is ammo we do not hold. Claim it if you have that stock — including dead stock.
         Reserve means AmmoSync owns the lot at your counter. We have not paid you yet. The customer pays delivery later or walks.
         Nearest-shop routing is not live. A customer cannot see this page.
+        List stock for shops puts your on-hand on this board for other licensed shops. Customers never see it. This is not a sale to AmmoSync and not a sale on /app/buy. Payment is not live.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
         <label>
-          Shop needs
+          SKU
           <select value={sku} onChange={(event) => setSku(event.target.value)}>
             {(data?.catalog ?? []).map((row: any) => (
               <option key={row.id} value={row.id}>{row.manufacturer} {row.mpn} · {row.caliber}</option>
@@ -97,8 +116,11 @@ export function SignalsDesk({ email }: { email: string }) {
           Boxes
           <input type="number" min={1} max={500} value={boxes} onChange={(event) => setBoxes(Number(event.target.value))} />
         </label>
-        <button type="button" disabled={busy === "need"} onClick={() => void postNeed()}>
+        <button type="button" disabled={Boolean(busy)} onClick={() => void postNeed()}>
           {busy === "need" ? "Posting…" : "Post shop request"}
+        </button>
+        <button type="button" disabled={Boolean(busy)} onClick={() => void postOffer()}>
+          {busy === "offer" ? "Listing…" : "List stock for shops"}
         </button>
       </div>
       <section className={styles.layout}>
