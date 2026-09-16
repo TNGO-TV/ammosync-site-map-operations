@@ -33,6 +33,12 @@ async function ensureDeskWriteSchema() {
       status TEXT NOT NULL DEFAULT 'ALLOCATED',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    `CREATE TABLE IF NOT EXISTS member_balances (
+      member_id TEXT PRIMARY KEY NOT NULL,
+      store_credit_available_cents INTEGER NOT NULL DEFAULT 0,
+      cash_pending_cents INTEGER NOT NULL DEFAULT 0,
+      cash_available_cents INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )`,
   ]) {
     try {

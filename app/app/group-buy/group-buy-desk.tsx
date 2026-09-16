@@ -88,6 +88,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
               <p>Roster {people} people · {have}/{needed} boxes committed{campaign.thresholdReached ? " · threshold met" : ""}</p>
               <p>Your commitment: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} boxes · ${campaign.myCommitment.status}` : "none"}</p>
               <p>Confirmations pending: {pending}</p>
+              {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Your share is confirmed. Vault order is on this account.</p> : null}
               <div className={styles.row}>
                 {campaign.status === "OPEN" ? (
                   <button type="button" disabled={busy === campaign.id} onClick={() => void commit(campaign)}>Commit to roster</button>

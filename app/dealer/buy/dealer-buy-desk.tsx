@@ -49,7 +49,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice(`Order placed for ${product.mpn}.`);
+      setNotice(`Pickup order placed for ${product.mpn}. Open Deliver.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Order failed.");
     } finally {

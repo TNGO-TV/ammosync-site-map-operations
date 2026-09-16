@@ -107,7 +107,7 @@ export function TradeDesk({ email }: { email: string }) {
         ))}
         {listings.map((listing: any) => (
           <article key={listing.id} className={styles.card}>
-            <small>Open offer · {listing.status}</small>
+            <small>{listing.sellerMemberId ? "Member offer" : "Dealer vault offer"} · {listing.status}</small>
             <strong>{listing.sellerLabel || listing.productId}</strong>
             <p>{listing.quantityAvailable ?? listing.quantityListed} boxes · {((listing.askUnitPriceCents ?? 0) / 100).toFixed(2)} / box</p>
             <div className={styles.row}>
