@@ -27,7 +27,6 @@ export function GroupBuyDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setData(await readJson("/api/group-buys?audience=CONSUMER"));
-      setNotice("Commit first. The buy only proceeds when the designated roster has all confirmed.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -36,9 +35,10 @@ export function GroupBuyDesk({ email }: { email: string }) {
   const accountId = data?.account?.id;
 
   async function commit(campaign: any) {
-    if (!accountId) return;
+    if (!accountId || busy) return;
     const quantityBoxes = clampCommit(campaign, qtyByCampaign[campaign.id]);
-    setBusy(campaign.id);
+    setBusy(`commit:${campaign.id}`);
+    setNotice(`Committing ${quantityBoxes} boxes at ${money(campaign.offerPricePerBoxCents ?? 1380)}…`);
     try {
       await readJson(`/api/group-buys/${campaign.id}/commitments`, {
         method: "POST",
@@ -48,8 +48,8 @@ export function GroupBuyDesk({ email }: { email: string }) {
           quantityBoxes,
         }),
       });
-      await load();
       setNotice(`Your commitment is on the roster: ${quantityBoxes} boxes at ${money(campaign.offerPricePerBoxCents ?? 1380)}.`);
+      await load();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Commit failed.");
     } finally {
@@ -58,8 +58,9 @@ export function GroupBuyDesk({ email }: { email: string }) {
   }
 
   async function confirm(campaign: any) {
-    if (!accountId) return;
-    setBusy(campaign.id);
+    if (!accountId || busy) return;
+    setBusy(`confirm:${campaign.id}`);
+    setNotice("Confirming your share. Wait — do not press again.");
     try {
       const body = await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
         method: "POST",
@@ -73,9 +74,9 @@ export function GroupBuyDesk({ email }: { email: string }) {
           paymentInputRef: "sim-vault-group-buy",
         }),
       });
-      await load();
       const status = (body as { order?: { status?: string } })?.order?.status;
       setNotice(status ? `Confirmed. Vault order is ${status}. Open Vault.` : "You confirmed. Waiting on the rest of the roster if anyone is still pending.");
+      await load();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Confirm failed.");
     } finally {
@@ -107,6 +108,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
           const max = campaign.maximumCommitmentBoxes ?? 40;
           const step = campaign.commitmentIncrementBoxes ?? 4;
           for (let n = min; n <= max; n += step) options.push(n);
+          const working = busy.endsWith(`:${campaign.id}`);
           return (
             <article key={campaign.id} className={styles.card}>
               <small>{campaign.status} · {campaign.experienceLabel || "Community Buy"}</small>
@@ -123,23 +125,28 @@ export function GroupBuyDesk({ email }: { email: string }) {
                     <select
                       aria-label="Boxes to commit"
                       value={qty}
+                      disabled={Boolean(busy)}
                       onChange={(event) => setQtyByCampaign((current) => ({ ...current, [campaign.id]: Number(event.target.value) }))}
                     >
                       {options.map((n) => (
                         <option key={n} value={n}>{n} boxes{n === needed ? " · fills roster" : ""}</option>
                       ))}
                     </select>
-                    <button type="button" disabled={busy === campaign.id} onClick={() => void commit(campaign)}>Commit to roster</button>
+                    <button type="button" disabled={Boolean(busy)} onClick={() => void commit(campaign)}>
+                      {working && busy.startsWith("commit:") ? "Committing…" : "Commit to roster"}
+                    </button>
                   </>
                 ) : null}
                 {campaign.conversion && campaign.myAcceptance?.status === "PENDING" ? (
-                  <button type="button" disabled={busy === campaign.id} onClick={() => void confirm(campaign)}>Confirm my share</button>
+                  <button type="button" disabled={Boolean(busy)} onClick={() => void confirm(campaign)}>
+                    {working && busy.startsWith("confirm:") ? "Confirming…" : "Confirm my share"}
+                  </button>
                 ) : null}
               </div>
             </article>
           );
         })}
-        {(data?.campaigns ?? []).length === 0 ? <p className={styles.empty}>No campaigns on this account.</p> : null}
+        {(data?.campaigns ?? []).length === 0 && !busy ? <p className={styles.empty}>No campaigns on this account.</p> : null}
       </section>
     </PathChrome>
   );

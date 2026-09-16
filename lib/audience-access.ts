@@ -70,7 +70,6 @@ export async function requireAudienceAccess(
   const safeReturnTo = safeRelativeReturnPath(returnTo);
   const googleIdentity = await getGoogleIdentity();
   const owner = await getOwnerUser();
-  // OAI soak: owners may still arrive via oai-* headers without a Google cookie.
   const identity = googleIdentity ?? owner;
   if (!identity) {
     redirect(ownerSignInPath(safeReturnTo));
@@ -93,18 +92,12 @@ export async function requireAudienceAccess(
 
   try {
     if (owner) {
-      let membership: PurchasingContext | null = null;
-      try {
-        membership = await findActiveAudienceMembership(member.id, audience);
-      } catch {
-        membership = null;
-      }
       return {
         identity,
         owner,
         member,
         audience,
-        membership,
+        membership: null,
         accessVia: "owner",
       };
     }
@@ -138,10 +131,6 @@ export async function requireAudienceAccess(
   }
 }
 
-/**
- * Ensure the signed-in Google identity has an active purchasing membership
- * for the requested audience. Throws ReviewHttpError(401) when unsigned.
- */
 export async function completeAudienceJoin(input: {
   audience: CommerceAudience;
   returnTo: string;
@@ -163,11 +152,6 @@ export async function completeAudienceJoin(input: {
   };
 }
 
-/**
- * API gate for dealer profile claims: Google identity (or owner OAI soak)
- * plus owner privilege OR active DEALER purchasing membership.
- * Does not redirect — returns 401/403 ReviewHttpError for route handlers.
- */
 export type DealerClaimActor = {
   identity: GoogleIdentity;
   owner: OwnerUser | null;
@@ -178,7 +162,6 @@ export type DealerClaimActor = {
 export async function requireDealerClaimActor(): Promise<DealerClaimActor> {
   const googleIdentity = await getGoogleIdentity();
   const owner = await getOwnerUser();
-  // OAI soak: owners may still arrive via oai-* headers without a Google cookie.
   const identity = googleIdentity ?? owner;
   if (!identity?.email) {
     throw new ReviewHttpError(
