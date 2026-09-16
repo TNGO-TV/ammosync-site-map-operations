@@ -19,8 +19,8 @@ export function SignalsDesk({ email }: { email: string }) {
       setData(body);
       const open = (body.signals ?? []).filter((row: any) => row.status === "OPEN").length;
       setNotice(open === 1
-        ? "1 sold SKU is showing as restock demand."
-        : `${open} sold SKUs are showing as restock demand.`);
+        ? "1 row is open on tonight's board. Uber routing is not live yet."
+        : `${open} rows are open on tonight's board. Uber routing is not live yet.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -29,16 +29,16 @@ export function SignalsDesk({ email }: { email: string }) {
 
   async function take(id: string) {
     setBusy(id);
-    setNotice("Claiming this restock…");
+    setNotice("Claiming…");
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
         body: JSON.stringify({ action: "TAKE", signalId: id }),
       });
       await load();
-      setNotice("You claimed this restock. Put more of that SKU into our vault with Dealer Buy or Consign. The customer already has their boxes.");
+      setNotice("Claimed on tonight's board. This is not yet a reserve at your counter.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not claim that restock.");
+      setNotice(error instanceof Error ? error.message : "Could not claim that row.");
     } finally {
       setBusy("");
     }
@@ -53,7 +53,7 @@ export function SignalsDesk({ email }: { email: string }) {
         body: JSON.stringify({ productId: sku, boxes }),
       });
       await load();
-      setNotice("Your shop request is on the board. Other shops can help restock our vault.");
+      setNotice("Shop request posted. Dead-stock reserve is not live yet.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post the request.");
     } finally {
@@ -65,9 +65,10 @@ export function SignalsDesk({ email }: { email: string }) {
     <DealerChrome title="Signals" email={email}>
       <h1>Signals</h1>
       <p className={styles.lede}>
-        Licensed shops only. Every item sold on AmmoSync is already in our custody.
-        When a customer buys, their boxes stay in our vault. This board shows what sold so your shop can put more of that SKU into our vault.
-        Claim a restock, then use Dealer Buy or Consign. You are not delivering the customer’s boxes. A customer cannot see this page.
+        Licensed shops only. Signals is becoming an Uber lane for ammo we do not hold.
+        A customer who cannot find a SKU releases a Signal. It goes first to the nearest networked shop that has that stock — including dead stock you want to move.
+        AmmoSync buys it and reserves it at your counter. The lot is ours. The customer pays delivery at checkout, or they do not get the ammo. That delivery is the premium.
+        Tonight this board still lists what already sold from our vault. Nearest-shop reserve is not live. A customer cannot see this page.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -91,7 +92,7 @@ export function SignalsDesk({ email }: { email: string }) {
         {(data?.signals ?? []).map((row: any) => (
           <article key={row.id} className={styles.card}>
             <small>
-              {row.source === "CONSUMER_ORDER" ? "Sold — restock" : "Shop request"}
+              {row.source === "CONSUMER_ORDER" ? "Sold from our vault" : "Shop request"}
               {" · "}
               {row.status === "TAKEN" ? "Claimed" : "Open"}
             </small>
@@ -100,13 +101,13 @@ export function SignalsDesk({ email }: { email: string }) {
             {row.status === "OPEN" ? (
               <div className={styles.row}>
                 <button type="button" disabled={busy === row.id} onClick={() => void take(row.id)}>
-                  {busy === row.id ? "Claiming…" : "Claim this restock"}
+                  {busy === row.id ? "Claiming…" : "Claim"}
                 </button>
               </div>
-            ) : <p>Claimed. Put more of this SKU into our vault. The sold lot is already in custody.</p>}
+            ) : <p>Claimed on tonight's board. Reserve-at-counter is not live.</p>}
           </article>
         ))}
-        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>Nothing sold yet to restock. Customer purchases will show here as demand to refill the vault.</p> : null}
+        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>No rows yet.</p> : null}
       </section>
     </DealerChrome>
   );
