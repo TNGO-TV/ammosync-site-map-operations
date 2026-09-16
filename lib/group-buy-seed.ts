@@ -31,6 +31,7 @@ type DeskCampaign = {
   opensAt: number;
   closesAt: number;
   offerPricePerBoxCents: number;
+  boxPricePerBoxCents: number;
   tiers: Array<{ sequence: number; thresholdBoxes: number; pricePerBoxCents: number; unlocked: boolean }>;
   myCommitment: null | { id: string; quantityBoxes: number; status: "ACTIVE"; version: number; updatedAt: number };
   conversion: null | { pendingParticipantCount: number };
@@ -138,9 +139,9 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
     product: {
       id: campaign.productId,
       manufacturer: "Federal",
-      productName: "American Eagle 9mm 115gr",
-      caliber: "9mm",
-      specification: "115gr FMJ",
+      productName: "American Eagle Handgun",
+      caliber: "9mm Luger",
+      specification: "124 GR · FMJ",
       packSize: 50,
       mpn: "AE9AP",
     },
@@ -155,6 +156,7 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
     opensAt: Number(campaign.opensAt),
     closesAt: Number(campaign.closesAt),
     offerPricePerBoxCents: 1380,
+    boxPricePerBoxCents: 1428,
     tiers: [{ sequence: 1, thresholdBoxes: openingThresholdBoxes, pricePerBoxCents: 1380, unlocked: thresholdReached }],
     myCommitment: mine
       ? {
@@ -191,7 +193,7 @@ export async function commitDeskGroupBuy(input: {
   if (input.campaignId !== CONSUMER_GROUP_BUY_CAMPAIGN_ID) {
     throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The group buy campaign was not found.");
   }
-  if (!Number.isInteger(input.quantityBoxes) || input.quantityBoxes < 4 || input.quantityBoxes > 40 || input.quantityBoxes % 4 !== 0) {
+  if (!Number.isInteger(input.quantityBoxes) || input.quantityBoxes > 40 || input.quantityBoxes < 4 || input.quantityBoxes % 4 !== 0) {
     throw new ReviewHttpError(400, "INVALID_QUANTITY", "Commit 4 to 40 boxes in steps of 4.");
   }
 
