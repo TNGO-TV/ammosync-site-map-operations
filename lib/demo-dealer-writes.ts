@@ -3,7 +3,8 @@ import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { addressKey, projectLocation, type DealerLocation } from "@/lib/dealer-map/contracts";
 import { NEVADA_PILOT, pilotProfile } from "@/lib/dealer-map/pilot";
-import { ReviewHttpError } from "@/lib/review";
+import { completeDemoVaultOrder } from "@/lib/demo-vault-order";
+import { ReviewHttpError, type ActiveMember } from "@/lib/review";
 
 export async function insertDeskConsignment(input: {
   memberId: string;
@@ -389,6 +390,75 @@ export async function confirmDeskDealerPool(input: {
   const confirmed = await loadDealerPool(input.accountId);
   if (!confirmed) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
   return { campaign: confirmed, replayed: false };
+}
+
+export async function placeDeskDealerPoolOrder(input: {
+  member: ActiveMember;
+  accountId: string;
+  campaignId: string;
+}) {
+  await ensureDealerPoolCampaign();
+  const campaign = await loadDealerPool(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+  if (campaign.myAcceptance?.status !== "ACCEPTED" || !campaign.myCommitment) {
+    throw new ReviewHttpError(409, "CONFIRMATION_REQUIRED", "Confirm your pool share before the buy can convert.");
+  }
+  const db = getD1();
+  const prior = await db.prepare(`
+    SELECT entity_id AS orderId FROM activity_events
+    WHERE dedupe_key = ? LIMIT 1
+  `).bind(`dealer-pool-order:${input.campaignId}:${input.accountId}`).first<{ orderId: string }>();
+  if (prior?.orderId) {
+    const order = await db.prepare(`
+      SELECT id, quote_id AS quoteId, product_id AS productId, quantity, fulfillment,
+        amount_cents AS amountCents, status
+      FROM commerce_orders WHERE id = ? LIMIT 1
+    `).bind(prior.orderId).first();
+    if (order) return order;
+  }
+  const clientRequestId = crypto.randomUUID();
+  const quoteId = crypto.randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  const quantity = campaign.myCommitment.quantityBoxes;
+  const unitPriceCents = campaign.offerPricePerBoxCents;
+  await db.prepare(`
+    INSERT INTO commerce_quotes (
+      id, member_id, purchasing_account_id, audience, offer_id, product_id,
+      merchant_id, client_request_id, quantity, fulfillment,
+      unit_price_cents, subtotal_cents, market_reference_cents,
+      status, expires_at, runtime_mode
+    ) VALUES (?, ?, ?, 'DEALER', ?, ?, 'mrc_0001', ?, ?, 'PICKUP', ?, ?, ?, 'ACTIVE', ?, 'DEMO')
+  `).bind(
+    quoteId,
+    input.member.id,
+    input.accountId,
+    "offer-dealer-federal-ae9ap",
+    campaign.product.id,
+    clientRequestId,
+    quantity,
+    unitPriceCents,
+    unitPriceCents * quantity,
+    unitPriceCents * quantity,
+    now + 10 * 60,
+  ).run();
+  const order = await completeDemoVaultOrder({
+    member: input.member,
+    accountId: input.accountId,
+    quoteId,
+    clientRequestId,
+  });
+  await db.prepare(`
+    INSERT OR IGNORE INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+    VALUES (?, ?, ?, 'ORDER', ?, ?, 'order', ?)
+  `).bind(
+    crypto.randomUUID(),
+    input.member.id,
+    `dealer-pool-order:${input.campaignId}:${input.accountId}`,
+    `${quantity} boxes from dealer pool · warehouse pickup`,
+    order.status,
+    order.id,
+  ).run();
+  return order;
 }
 
 function nevadaPilotRecords() {

@@ -1,5 +1,5 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
-import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
+import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID, placeDeskDealerPoolOrder } from "@/lib/demo-dealer-writes";
 import { confirmDeskGroupBuy, placeDeskGroupBuyOrder } from "@/lib/group-buy-seed";
 import { respondToGroupBuy } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
@@ -61,8 +61,14 @@ export async function POST(request: Request, context: { params: Promise<{ campai
           accountId: account.accountId ?? "",
           campaignId,
         });
+        const order = await placeDeskDealerPoolOrder({
+          member,
+          accountId: account.accountId ?? "",
+          campaignId,
+        });
         return jsonResponse({
           campaign: result.campaign,
+          order,
           simulation: true,
           conversionPending: false,
           replayed: result.replayed,

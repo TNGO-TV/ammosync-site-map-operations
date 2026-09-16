@@ -726,3 +726,59 @@ export async function releaseDeskBuybackHold(input: {
   }
   return released;
 }
+
+export async function requireDeskCredit(input: {
+  memberId: string;
+  amountCents: number;
+}) {
+  await ensurePlaceOrderLocker();
+  const db = getD1();
+  await db.prepare(`
+    INSERT OR IGNORE INTO member_balances (
+      member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+    ) VALUES (?, 0, 0, 0)
+  `).bind(input.memberId).run();
+  const row = await db.prepare(`
+    SELECT store_credit_available_cents AS credit
+    FROM member_balances WHERE member_id = ? LIMIT 1
+  `).bind(input.memberId).first<{ credit: number }>();
+  if (Number(row?.credit ?? 0) < input.amountCents) {
+    throw new ReviewHttpError(409, "INSUFFICIENT_CREDIT", "Not enough AmmoSync credit on this account.");
+  }
+}
+
+export async function spendDeskCredit(input: {
+  memberId: string;
+  amountCents: number;
+  orderId: string;
+}) {
+  await ensurePlaceOrderLocker();
+  const db = getD1();
+  if (!Number.isInteger(input.amountCents) || input.amountCents < 1) {
+    throw new ReviewHttpError(400, "INVALID_AMOUNT", "Credit spend needs a positive amount.");
+  }
+  await db.prepare(`
+    INSERT OR IGNORE INTO member_balances (
+      member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+    ) VALUES (?, 0, 0, 0)
+  `).bind(input.memberId).run();
+  const updated = await db.prepare(`
+    UPDATE member_balances
+    SET store_credit_available_cents = store_credit_available_cents - ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE member_id = ? AND store_credit_available_cents >= ?
+  `).bind(input.amountCents, input.memberId, input.amountCents).run();
+  if (!updated.meta?.changes) {
+    throw new ReviewHttpError(409, "INSUFFICIENT_CREDIT", "Not enough AmmoSync credit on this account.");
+  }
+  await db.prepare(`
+    INSERT INTO activity_events (id, member_id, dedupe_key, category, detail, state, entity_type, entity_id)
+    VALUES (?, ?, ?, 'ACCOUNT', ?, 'DEBITED', 'order', ?)
+  `).bind(
+    crypto.randomUUID(),
+    input.memberId,
+    `credit-spend:${input.orderId}`,
+    `${input.amountCents} cents AmmoSync credit applied`,
+    input.orderId,
+  ).run();
+}

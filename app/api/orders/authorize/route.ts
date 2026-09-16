@@ -3,6 +3,7 @@ import { isUuid, normalizePaymentMethod } from "@/lib/commerce";
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
 import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
 import { completeDemoVaultOrder } from "@/lib/demo-vault-order";
+import { requireDeskCredit, spendDeskCredit } from "@/lib/demo-desk-writes";
 import { assertSimulatedMoneyMovementAllowed, resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
@@ -48,12 +49,30 @@ export async function POST(request: Request) {
       );
     }
 
+    if (paymentMethod === "AMMOSYNC_CREDIT") {
+      const quote = await getD1().prepare(`
+        SELECT subtotal_cents AS amountCents FROM commerce_quotes
+        WHERE id = ? AND member_id = ? AND status = 'ACTIVE' LIMIT 1
+      `).bind(String(payload.quoteId), member.id).first<{ amountCents: number }>();
+      await requireDeskCredit({
+        memberId: member.id,
+        amountCents: Number(quote?.amountCents ?? 0),
+      });
+    }
+
     const order = await completeDemoVaultOrder({
       member,
       accountId: purchasingAccount.accountId,
       quoteId: String(payload.quoteId),
       clientRequestId: String(payload.clientRequestId),
     });
+    if (paymentMethod === "AMMOSYNC_CREDIT") {
+      await spendDeskCredit({
+        memberId: member.id,
+        amountCents: Number(order.amountCents),
+        orderId: order.id,
+      });
+    }
     return jsonResponse({
       order,
       executable: true,
