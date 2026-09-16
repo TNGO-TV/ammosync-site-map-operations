@@ -9,7 +9,7 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 
 export function SignalsDesk({ email }: { email: string }) {
   const [data, setData] = useState<any>(null);
-  const [notice, setNotice] = useState("Loading demand…");
+  const [notice, setNotice] = useState("Loading signals…");
   const [busy, setBusy] = useState("");
   const [sku, setSku] = useState("federal-ae9ap");
   const [boxes, setBoxes] = useState(20);
@@ -62,8 +62,8 @@ export function SignalsDesk({ email }: { email: string }) {
   }
 
   return (
-    <DealerChrome title="Demand" email={email}>
-      <h1>Incoming demand</h1>
+    <DealerChrome title="Signals" email={email}>
+      <h1>Signals</h1>
       <p className={styles.lede}>
         Licensed shops only. When a customer buys on AmmoSync, the order shows here.
         Claim it if your shop will source those boxes. Then buy them on Dealer Buy, or send stock you already have to Consign.

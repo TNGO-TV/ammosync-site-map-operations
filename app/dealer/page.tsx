@@ -23,9 +23,9 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Incoming customer orders, wholesale buy, Bulk Batch, consign stock, then the map."
+      lede="Signals from customer orders, wholesale buy, Bulk Batch, consign stock, then the map."
       cards={[
-        { label: "DEMAND", title: "Incoming demand", body: "Customer orders land here. Claim one if your shop will source the boxes.", href: "/dealer/requests", cta: "Open demand" },
+        { label: "SIGNALS", title: "Signals", body: "Customer orders land here. Claim one if your shop will source the boxes.", href: "/dealer/requests", cta: "Open Signals" },
         { label: "BUY", title: "Dealer buy", body: "Buy sealed boxes from the warehouse. Pickup.", href: "/dealer/buy", cta: "Open Buy" },
         { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
         { label: "CONSIGN", title: "Consign", body: "Send sealed lots you already have for vault inspection.", href: "/dealer/consign", cta: "Open Consign" },
