@@ -2,7 +2,6 @@ import { getD1 } from "@/db";
 import { EXCHANGE_COMMISSION_BPS, isUuid } from "@/lib/commerce";
 import {
   custodyAccountId,
-  ensureDemoDealerConsignmentLot,
   requireLotCoverage,
 } from "@/lib/custody-ledger";
 import { requireAuthorizedEntityOperation } from "@/lib/eligibility";
@@ -68,7 +67,6 @@ export async function POST(request: Request, context: { params: Promise<{ consig
       FROM exchange_listings WHERE source_consignment_id = ? LIMIT 1
     `).bind(consignmentId).first();
     if (existingListing) {
-      if (runtimeMode === "DEMO") await ensureDemoDealerConsignmentLot(consignmentId);
       return jsonResponse({ listing: existingListing }, { headers: { "idempotent-replayed": "true", "x-request-id": requestId } });
     }
 
@@ -90,7 +88,6 @@ export async function POST(request: Request, context: { params: Promise<{ consig
       entityId: consignmentId,
       capability: "DEALER_CONSIGNMENT",
     });
-    if (runtimeMode === "DEMO") await ensureDemoDealerConsignmentLot(consignmentId);
     const consignmentAccountId = custodyAccountId.dealerConsignment(consignmentId, consignment.warehouseCode);
     await requireLotCoverage({
       db,
@@ -100,9 +97,7 @@ export async function POST(request: Request, context: { params: Promise<{ consig
     });
 
     const listingId = crypto.randomUUID();
-    const eligibleLotStatus = runtimeMode === "DEMO"
-      ? "IN ('VERIFIED', 'LEGACY_UNVERIFIED')"
-      : "= 'VERIFIED'";
+    const eligibleLotStatus = "= 'VERIFIED'";
     try {
       await db.batch([
         db.prepare(`

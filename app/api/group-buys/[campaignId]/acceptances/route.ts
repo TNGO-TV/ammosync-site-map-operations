@@ -117,7 +117,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     });
     return jsonResponse({
       campaign: result.campaign,
-      simulation: runtimeMode === "DEMO",
+      simulation: false,
       conversionPending: result.conversionPending,
       replayed: result.replayed,
     }, {

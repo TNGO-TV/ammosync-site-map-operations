@@ -140,7 +140,7 @@ export async function POST(request: Request) {
     if (payload.sandboxMode !== undefined && !isPrivateExchangeSandboxMode(payload.sandboxMode)) {
       throw new ReviewHttpError(400, "INVALID_SANDBOX_MODE", "Select the supported private transaction sandbox.");
     }
-    if (runtimeMode !== "DEMO" && payload.sandboxMode !== undefined) {
+    if (payload.sandboxMode !== undefined) {
       throw new ReviewHttpError(409, "SANDBOX_MODE_MISMATCH", "The private transaction sandbox is available only in the fail-closed Demo runtime.");
     }
     if (qaConfiguration && (
@@ -161,10 +161,7 @@ export async function POST(request: Request) {
     const paymentInputRef = typeof payload.paymentInputRef === "string"
       ? payload.paymentInputRef.trim()
       : "";
-    if (
-      runtimeMode !== "DEMO"
-      && !isPaymentVaultReference(paymentInputRef)
-    ) {
+    if (!isPaymentVaultReference(paymentInputRef)) {
       throw new ReviewHttpError(400, "PAYMENT_INPUT_REQUIRED", "Use an opaque payment-vault reference for the Exchange authorization.");
     }
 
@@ -235,24 +232,7 @@ export async function POST(request: Request) {
       actionKeyPrefix: `exchange-trade:${tradeId}:create`,
     });
     const quantity = Number(payload.quantity);
-    if (runtimeMode === "DEMO" && isPrivateExchangeSandboxMode(payload.sandboxMode)) {
-      return await beginPrivateSandboxTrade({
-        authorization,
-        buyer,
-        db,
-        listing: {
-          ...listing,
-          sellerMemberId: String(listing.sellerMemberId),
-        },
-        payload,
-        quantity,
-        requestId,
-        tradeId,
-        qaConfiguration,
-      });
-    }
-    if (runtimeMode !== "DEMO") {
-      const businessDate = businessDateForTimeZone(
+    const businessDate = businessDateForTimeZone(
         new Date(),
         typeof environment.AMMOSYNC_BUSINESS_TIME_ZONE === "string"
           ? environment.AMMOSYNC_BUSINESS_TIME_ZONE
@@ -455,7 +435,6 @@ export async function POST(request: Request) {
         null,
         false,
       );
-    }
     const providerReference = exchangePaymentReference(tradeId);
     const buyerAccount = {
       id: custodyAccountId.memberAvailable(buyer.id, listing.warehouseCode),
