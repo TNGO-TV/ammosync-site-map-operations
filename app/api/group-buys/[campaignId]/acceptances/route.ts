@@ -1,4 +1,5 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
+import { dealerBatchFulfillment, stampDealerBatchFulfillment } from "@/lib/bulk-batch-fulfillment";
 import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID, placeDeskDealerPoolOrder } from "@/lib/demo-dealer-writes";
 import { confirmDeskGroupBuy, placeDeskGroupBuyOrder } from "@/lib/group-buy-seed";
 import { respondToGroupBuy } from "@/lib/group-buy-store";
@@ -16,7 +17,7 @@ import {
 
 function assertRosterAudience(campaignId: string, accountType: string) {
   if (campaignId === DEALER_POOL_CAMPAIGN_ID && accountType !== "DEALER") {
-    throw new ReviewHttpError(403, "LICENSED_BUY_REQUIRES_DEALER", "Licensed Buy is for verified dealers only.");
+    throw new ReviewHttpError(403, "BULK_BATCH_REQUIRES_DEALER", "Bulk Batch is for verified dealers only.");
   }
   if (campaignId !== DEALER_POOL_CAMPAIGN_ID && accountType !== "CONSUMER") {
     throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is the consumer roster.");
@@ -53,7 +54,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
         throw new ReviewHttpError(400, "INVALID_ACCEPTED_QUANTITY", "Confirm the exact whole-box quantity.");
       }
       if (payload.fulfillment !== "STORAGE" && payload.fulfillment !== "PICKUP") {
-        throw new ReviewHttpError(400, "FULFILLMENT_REQUIRED", "Choose storage or pickup for the confirmed quantity.");
+        throw new ReviewHttpError(400, "FULFILLMENT_REQUIRED", "Choose vault or pickup for the confirmed quantity.");
       }
       if (payload.paymentMethod !== "PAYMENTCO") {
         throw new ReviewHttpError(409, "GROUP_BUY_PAYMENT_RAIL_REQUIRED", "Confirmed orders use the PaymentCo authorization rail.");
@@ -67,6 +68,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
       if (campaignId === DEALER_POOL_CAMPAIGN_ID) {
+        const fulfillment = dealerBatchFulfillment(payload.fulfillment);
         const result = await confirmDeskDealerPool({
           accountId: account.accountId ?? "",
           campaignId,
@@ -75,10 +77,18 @@ export async function POST(request: Request, context: { params: Promise<{ campai
           member,
           accountId: account.accountId ?? "",
           campaignId,
+        }) as { id?: string; quoteId?: string; status?: string };
+        await stampDealerBatchFulfillment({
+          campaignId,
+          accountId: account.accountId ?? "",
+          quoteId: order.quoteId ?? null,
+          orderId: order.id ?? null,
+          fulfillment,
         });
         return jsonResponse({
           campaign: result.campaign,
           order,
+          fulfillment,
           simulation: true,
           conversionPending: false,
           replayed: result.replayed,
