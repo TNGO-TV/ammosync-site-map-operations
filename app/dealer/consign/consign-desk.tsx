@@ -70,8 +70,8 @@ export function ConsignDesk({ email }: { email: string }) {
         {consignments.map((item: any) => (
           <article key={item.id} className={styles.card}>
             <small>{item.status}</small>
-            <strong>{item.productId}</strong>
-            <p>{item.quantity} boxes</p>
+            <strong>{item.manufacturer ? `${item.manufacturer} ${item.mpn}` : item.productId}</strong>
+            <p>{item.quantity} boxes · {((item.askUnitPriceCents ?? 0) / 100).toFixed(2)} ask</p>
           </article>
         ))}
       </section>

@@ -9,6 +9,9 @@ import {
 import { eligibilityAuthorizationStatements, requireCommerceAuthorization } from "@/lib/eligibility";
 import { dealerConsignmentForParticipant } from "@/lib/exchange-trade-response";
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
+import { insertDeskConsignment } from "@/lib/demo-dealer-writes";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -55,6 +58,23 @@ export async function POST(request: Request) {
     }
     if (!isExchangeStateEnabled(payload.stateCode)) {
       throw new ReviewHttpError(403, "STATE_NOT_ENABLED", `Dealer intake is limited to the ${EXCHANGE_PILOT_STATE_CODE} working-model pilot.`);
+    }
+
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const created = await insertDeskConsignment({
+        memberId: member.id,
+        dealerDisplayName,
+        productId: String(payload.productId),
+        quantity: Number(payload.quantity),
+        askUnitPriceCents: Number(payload.askUnitPriceCents),
+        clientRequestId: String(payload.clientRequestId),
+      });
+      return jsonResponse({
+        consignment: created,
+        nextStep: "Four Peaks must receive and inspect the sealed inventory before a Vault Verified listing is created.",
+        simulation: true,
+      }, { status: 201, headers: { "x-request-id": requestId } });
     }
 
     const db = getD1();

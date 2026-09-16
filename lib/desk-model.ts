@@ -41,6 +41,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
   let buybacks: Array<Record<string, unknown>> = [];
   let listings: Array<Record<string, unknown>> = [];
   let trades: Array<Record<string, unknown>> = [];
+  let consignments: Array<Record<string, unknown>> = [];
 
   try {
     const rows = await db.prepare(`
@@ -252,6 +253,37 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     trades = [];
   }
 
+  try {
+    const rows = await db.prepare(`
+      SELECT id, product_id AS productId, quantity,
+        ask_unit_price_cents AS askUnitPriceCents, status
+      FROM dealer_consignments
+      WHERE submitted_by_member_id = ?
+      ORDER BY created_at DESC
+      LIMIT 12
+    `).bind(memberId).all<{
+      id: string;
+      productId: string;
+      quantity: number;
+      askUnitPriceCents: number;
+      status: string;
+    }>();
+    consignments = (rows.results ?? []).map((row) => {
+      const meta = shelfMeta(row.productId);
+      return {
+        id: row.id,
+        productId: row.productId,
+        quantity: Number(row.quantity),
+        askUnitPriceCents: Number(row.askUnitPriceCents),
+        status: row.status,
+        manufacturer: meta?.manufacturer ?? "AmmoSync",
+        mpn: meta?.mpn ?? row.productId,
+      };
+    });
+  } catch {
+    consignments = [];
+  }
+
   return {
     purchasingAccount,
     products,
@@ -261,7 +293,8 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     buybacks,
     listings,
     trades,
-    exchange: { listings, trades },
+    consignments,
+    exchange: { listings, trades, consignments },
     groupBuys: [] as Array<unknown>,
   };
 }
