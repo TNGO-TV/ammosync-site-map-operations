@@ -4,13 +4,13 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 
-test("authenticated home sends members to /app instead of preloading the old workspace", () => {
+test("authenticated home keeps the public shelf instead of bouncing into /app", () => {
   const page = readFileSync(new URL("app/page.tsx", root), "utf8");
 
   assert.match(page, /requestHeaders\.get\("host"\) \?\? requestHeaders\.get\("x-forwarded-host"\)/);
-  assert.match(page, /await getOwnerUser\(\)/);
-  assert.match(page, /redirect\("\/app"\)/);
   assert.match(page, /MarketingLanding/);
+  assert.doesNotMatch(page, /getOwnerUser/);
+  assert.doesNotMatch(page, /redirect\("\/app"\)/);
   assert.doesNotMatch(page, /getCommerceModel/);
   assert.doesNotMatch(page, /WorkingModel/);
 });

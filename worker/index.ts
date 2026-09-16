@@ -100,8 +100,9 @@ const worker = {
     }
 
     if (isCacheablePublicPage(request)) {
+      const edgeCache = await caches.open("ammosync-public-html");
       const cacheKey = publicPageCacheKey(request);
-      const cached = await caches.default.match(cacheKey);
+      const cached = await edgeCache.match(cacheKey);
       if (cached) {
         const headers = new Headers(cached.headers);
         headers.set("x-ammosync-cache", "hit");
@@ -110,7 +111,7 @@ const worker = {
       const rendered = await handler.fetch(request, env, ctx);
       if (rendered.ok) {
         const storeable = withCacheControl(rendered, publicHtmlCacheControl());
-        ctx.waitUntil(caches.default.put(cacheKey, storeable.clone()));
+        ctx.waitUntil(edgeCache.put(cacheKey, storeable.clone()));
         return storeable;
       }
       return rendered;
