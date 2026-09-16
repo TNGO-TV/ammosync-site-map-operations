@@ -1,21 +1,21 @@
 :root {
-  --ink: #080b0d;
-  --ink-2: #0e1316;
-  --panel: #12181c;
-  --panel-2: #171e22;
-  --line: #263138;
-  --line-soft: #1d272d;
-  --bone: #f2eee4;
-  --muted: #8d999f;
-  --amber: #ffb800;
-  --amber-2: #ffd466;
-  --green: #8bd49b;
-  --red: #ff877d;
+  --ink: #07080a;
+  --ink-2: #101216;
+  --panel: #14161b;
+  --panel-2: #1b1e25;
+  --line: #2c3038;
+  --line-soft: #22252c;
+  --bone: #f6f3ec;
+  --muted: #b8b4a8;
+  --amber: #f3b42a;
+  --amber-2: #ffd36a;
+  --green: #3dd68c;
+  --red: #ff6f64;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--ink); }
-body { margin: 0; background: var(--ink); color: var(--bone); font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif; }
+body { margin: 0; background: var(--ink); color: var(--bone); font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 
