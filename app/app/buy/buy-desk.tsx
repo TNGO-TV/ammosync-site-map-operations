@@ -55,6 +55,10 @@ type Model = {
     manufacturer: string;
     mpn: string;
   }>;
+  balances?: {
+    storeCreditAvailableCents?: number;
+    storeCreditCents?: number;
+  };
 };
 
 type CartLine = {
@@ -246,7 +250,9 @@ export function BuyDesk({
       setNotice(
         paymentMethod === "AMMOSYNC_CREDIT"
           ? `Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`
-          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
+          : fulfillment === "PICKUP"
+            ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
+            : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
@@ -357,6 +363,7 @@ export function BuyDesk({
               </select>
             </label>
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
+            <p className={styles.meta}>AmmoSync credit {formatMoney(Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0))}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
               {busy ? "Placing order…" : "Place order"}
             </button>

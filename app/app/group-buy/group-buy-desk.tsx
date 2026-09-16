@@ -45,7 +45,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
     if (!accountId) return;
     setBusy(campaign.id);
     try {
-      await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
+      const body = await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
@@ -58,7 +58,8 @@ export function GroupBuyDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("You confirmed. Waiting on the rest of the roster if anyone is still pending.");
+      const status = (body as { order?: { status?: string } })?.order?.status;
+      setNotice(status ? `Confirmed. Vault order is ${status}. Open Vault.` : "You confirmed. Waiting on the rest of the roster if anyone is still pending.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Confirm failed.");
     } finally {

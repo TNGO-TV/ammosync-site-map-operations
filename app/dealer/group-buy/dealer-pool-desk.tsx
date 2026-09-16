@@ -46,7 +46,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
     if (!accountId) return;
     setBusy(campaign.id);
     try {
-      await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
+      const body = await readJson(`/api/group-buys/${campaign.id}/acceptances`, {
         method: "POST",
         body: JSON.stringify({
           accountId,
@@ -59,7 +59,8 @@ export function DealerPoolDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("You confirmed your pool share.");
+      const status = (body as { order?: { status?: string } })?.order?.status;
+      setNotice(status ? `Pool confirmed. Pickup order is ${status}. Open Deliver.` : "You confirmed your pool share.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Confirm failed.");
     } finally {
