@@ -16,7 +16,16 @@
 .card strong { display: block; margin-top: 8px; color: var(--bone); font-size: 1.15rem; }
 .card p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 12px; }
-.row input, .row select { min-height: 42px; border-radius: 2px; border: 1px solid var(--line); background: #fff; color: var(--bone); padding: 0 8px; }
+.row input, .row select {
+  min-height: 42px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  color: var(--bone);
+  padding: 0 10px;
+  color-scheme: dark;
+}
+.row select { max-width: 16rem; }
 .row button { min-height: 42px; padding: 0 16px; border-radius: 2px; border: 1px solid var(--amber); background: var(--amber); color: #140f05; font-weight: 800; cursor: pointer; }
 .row button:disabled { opacity: 0.45; cursor: not-allowed; }
 .empty { color: var(--muted); }

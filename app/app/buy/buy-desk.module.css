@@ -137,14 +137,24 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.row input, .fulfill select {
+.row input,
+.row select,
+.fulfill select {
   min-height: 42px;
-  width: 88px;
   border-radius: 2px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--ink-2);
   color: var(--bone);
-  padding: 0 8px;
+  padding: 0 10px;
+  color-scheme: dark;
+}
+.row input {
+  width: 88px;
+}
+.row input::placeholder,
+.fulfill select option {
+  color: var(--muted);
+  background: var(--ink-2);
 }
 .row button, .place {
   min-height: 42px;
@@ -183,6 +193,7 @@
   display: grid;
   gap: 6px;
   margin-top: 16px;
+  max-width: 22rem;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -190,6 +201,11 @@
 }
 .fulfill select {
   width: 100%;
+  max-width: 22rem;
+}
+.fulfill select:focus {
+  outline: 1px solid var(--amber);
+  border-color: var(--amber);
 }
 .total {
   margin: 16px 0 0;
