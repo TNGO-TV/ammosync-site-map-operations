@@ -1,6 +1,9 @@
 import { requireDealerClaimActor } from "@/lib/audience-access";
 import { getD1 } from "@/db";
 import { addressKey } from "@/lib/dealer-map/contracts";
+import { getDeskDealerClaim, insertDeskDealerClaim } from "@/lib/demo-dealer-writes";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { mapBody, resolveMapLocation } from "@/lib/dealer-map/mutations";
 import { ReviewHttpError } from "@/lib/review-error";
 export async function POST(request: Request) {
@@ -20,6 +23,19 @@ export async function POST(request: Request) {
     if (input.authorized !== true) throw new Error("Confirm that you are authorized to represent this location.");
     for (const key of ["contactName", "businessRole", "note"]) {
       if (typeof input[key] !== "string" || input[key].trim().length < 2 || input[key].length > (key === "note" ? 1000 : 120)) throw new Error("Complete your name, business role and verification details.");
+    }
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const saved = await insertDeskDealerClaim({
+        claimantId: user.userId,
+        claimantEmail: user.email,
+        licenseId: String(input.licenseId),
+        licenseNumber: String(input.licenseNumber),
+        contactName: String(input.contactName).trim(),
+        businessRole: String(input.businessRole).trim(),
+        note: String(input.note).trim(),
+      });
+      return Response.json({ reference: saved.id, status: saved.status }, { headers: { "cache-control": "no-store" } });
     }
     const location = await resolveMapLocation(input), db = getD1();
     // One request per identity/location; retries do not duplicate claims. An atomic account cap
@@ -45,6 +61,11 @@ export async function GET(request: Request) {
   const licenseId = new URL(request.url).searchParams.get("id") || "";
   if (!licenseId || licenseId.length > 180) return Response.json({message:"Select a location."},{status:400});
   try {
+    const runtimeMode = resolveRuntimeMode(getServerEnvironment());
+    if (runtimeMode === "DEMO") {
+      const claim = await getDeskDealerClaim({ claimantId: user.userId, licenseId });
+      return Response.json({claim},{headers:{"cache-control":"private, no-store"}});
+    }
     const claim = await getD1().prepare("SELECT id,status,created_at,reviewed_at FROM dealer_map_claims WHERE license_id=? AND claimant_id=?").bind(licenseId,user.userId).first();
     return Response.json({claim},{headers:{"cache-control":"private, no-store"}});
   } catch {return Response.json({message:"Claim status is temporarily unavailable."},{status:503});}

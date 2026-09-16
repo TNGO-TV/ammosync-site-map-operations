@@ -1,6 +1,8 @@
 import { getD1 } from "@/db";
 import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
+import { addressKey, projectLocation, type DealerLocation } from "@/lib/dealer-map/contracts";
+import { NEVADA_PILOT, pilotProfile } from "@/lib/dealer-map/pilot";
 import { ReviewHttpError } from "@/lib/review";
 
 export async function insertDeskConsignment(input: {
@@ -296,4 +298,133 @@ export async function confirmDeskDealerPool(input: {
   if (!confirmed) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
   return { campaign: confirmed, replayed: false };
 }
+
+function nevadaPilotRecords() {
+  return NEVADA_PILOT.map((seed) => ({
+    licenseId: seed.id,
+    licenseNumber: seed.license,
+    licenseName: seed.identity[0],
+    businessName: seed.identity[0],
+    premiseStreet: seed.identity[1],
+    premiseCity: seed.identity[2],
+    premiseState: seed.identity[3],
+    premiseZip: seed.identity[4],
+    website: null as string | null,
+  }));
+}
+
+export function listDeskDealerMap(input: { state: string; query: string }): DealerLocation[] {
+  const records = nevadaPilotRecords().filter((record) => {
+    if (input.state && record.premiseState !== input.state) return false;
+    if (!input.query) return true;
+    const haystack = [record.businessName, record.licenseName, record.premiseCity, record.premiseZip, record.licenseNumber]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(input.query.toLowerCase());
+  });
+  return records.map((record) => projectLocation(record, pilotProfile(record)));
+}
+
+export function deskDealerMapLocation(licenseId: string, licenseNumber: string) {
+  const record = nevadaPilotRecords().find(
+    (item) => item.licenseId === licenseId && item.licenseNumber === licenseNumber,
+  );
+  if (!record) {
+    throw new ReviewHttpError(404, "LOCATION_NOT_FOUND", "This location is not in the Nevada pilot. Refresh the directory.");
+  }
+  return record;
+}
+
+async function ensureDealerMapClaimsTable() {
+  const db = getD1();
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS dealer_map_claims (
+      id TEXT PRIMARY KEY NOT NULL,
+      license_id TEXT NOT NULL,
+      address_key TEXT NOT NULL,
+      claimant_id TEXT NOT NULL,
+      claimant_email TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      business_role TEXT NOT NULL,
+      note TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      version INTEGER NOT NULL DEFAULT 0,
+      license_number TEXT,
+      state_code TEXT,
+      business_name TEXT,
+      reviewed_at TEXT
+    )
+  `).run();
+  try {
+    await db.prepare(`
+      CREATE UNIQUE INDEX IF NOT EXISTS dealer_map_claim_identity
+      ON dealer_map_claims (license_id, claimant_id)
+    `).run();
+  } catch {
+    // Index already present on the live schema.
+  }
+}
+
+export async function insertDeskDealerClaim(input: {
+  claimantId: string;
+  claimantEmail: string;
+  licenseId: string;
+  licenseNumber: string;
+  contactName: string;
+  businessRole: string;
+  note: string;
+}) {
+  await ensureDealerMapClaimsTable();
+  const location = deskDealerMapLocation(input.licenseId, input.licenseNumber);
+  const db = getD1();
+  await db.prepare(`
+    INSERT INTO dealer_map_claims (
+      id, license_id, address_key, claimant_id, claimant_email,
+      contact_name, business_role, note, created_at,
+      license_number, state_code, business_name, status, version
+    )
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0
+    WHERE (SELECT count(*) FROM dealer_map_claims WHERE claimant_id = ?) < 10
+    ON CONFLICT(license_id, claimant_id) DO NOTHING
+  `).bind(
+    crypto.randomUUID(),
+    location.licenseId,
+    addressKey(location),
+    input.claimantId,
+    input.claimantEmail,
+    input.contactName,
+    input.businessRole,
+    input.note,
+    new Date().toISOString(),
+    location.licenseNumber,
+    location.premiseState,
+    location.businessName || location.licenseName,
+    input.claimantId,
+  ).run();
+  const saved = await db.prepare(`
+    SELECT id, status FROM dealer_map_claims
+    WHERE license_id = ? AND claimant_id = ?
+  `).bind(location.licenseId, input.claimantId).first<{ id: string; status: string }>();
+  if (!saved) {
+    throw new ReviewHttpError(429, "CLAIM_LIMIT", "You have reached the limit of ten profile claims.");
+  }
+  return saved;
+}
+
+export async function getDeskDealerClaim(input: { claimantId: string; licenseId: string }) {
+  await ensureDealerMapClaimsTable();
+  const db = getD1();
+  return await db.prepare(`
+    SELECT id, status, created_at, reviewed_at
+    FROM dealer_map_claims
+    WHERE license_id = ? AND claimant_id = ?
+  `).bind(input.licenseId, input.claimantId).first<{
+    id: string;
+    status: string;
+    created_at: string;
+    reviewed_at: string | null;
+  }>();
+}
+
 
