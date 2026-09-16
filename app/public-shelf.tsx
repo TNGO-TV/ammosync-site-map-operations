@@ -62,6 +62,7 @@ export function PublicShelf({
               <th>Lot</th>
               <th>Pack</th>
               <th>Box</th>
+              <th>Group Buy</th>
               <th>$/rd</th>
               <th>Network on hand</th>
               <th></th>
@@ -77,6 +78,11 @@ export function PublicShelf({
                 </td>
                 <td>{row.packSize} rd</td>
                 <td className={styles.price}>{money.format(row.offerPriceCents / 100)}</td>
+                <td>
+                  {"groupBuyPriceCents" in row && row.groupBuyPriceCents
+                    ? <Link href="/app/group-buy" className={styles.group}>{money.format(row.groupBuyPriceCents / 100)}</Link>
+                    : "—"}
+                </td>
                 <td>{money.format(row.offerPriceCents / 100 / row.packSize)}</td>
                 <td>
                   {(row.warehouses ?? [{ code: row.warehouseCode, state: row.warehouseCode, boxes: row.inventoryBoxes }]).map((site) => (
@@ -84,7 +90,7 @@ export function PublicShelf({
                   ))}
                 </td>
                 <td>
-                  <Link href="/app/buy">Buy</Link>
+                  <Link href="/app/buy" className={styles.buy}>Buy</Link>
                 </td>
               </tr>
             ))}

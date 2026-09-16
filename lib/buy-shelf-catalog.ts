@@ -8,6 +8,7 @@ export const BUY_SHELF_SEED = [
     packSize: 50,
     mpn: "AE9AP",
     offerPriceCents: 1428,
+    groupBuyPriceCents: 1380,
     inventoryBoxes: 284,
     warehouseCode: "FP-AZ-01",
     warehouses: [

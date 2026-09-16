@@ -1,5 +1,5 @@
 import { getD1 } from "@/db";
-import { ReviewHttpError, type ActiveMember } from "@/lib/review";
+import { recordBuySignal } from "@/lib/dealer-signals";
 
 export type DemoVaultOrder = {
   id: string;
@@ -138,6 +138,15 @@ export async function completeDemoVaultOrder(input: {
       quantity,
     ),
   ]);
+  await recordBuySignal({
+    source: "CONSUMER_ORDER",
+    productId: quote.productId,
+    mpn: quote.mpn ?? quote.productId,
+    manufacturer: quote.manufacturer ?? "AmmoSync",
+    boxes: quantity,
+    amountCents,
+    sourceOrderId: orderId,
+  });
 
   return {
     id: orderId,

@@ -40,7 +40,8 @@
 .table td strong { display: block; color: var(--bone); font-size: 15px; }
 .table td span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .price { color: var(--amber-2) !important; font-weight: 800; font-size: 18px !important; white-space: nowrap; }
-.table a {
+.group { color: var(--green); font-weight: 800; text-decoration: none; }
+.buy {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
