@@ -12,9 +12,10 @@ export type DealerSignal = {
   boxes: number;
   amountCents: number;
   warehouseCode: string;
-  status: "OPEN" | "TAKEN";
+  status: "OPEN" | "TAKEN" | "RESERVED";
   createdAt: string;
   sourceOrderId: string | null;
+  takenByMemberId?: string | null;
 };
 
 async function ensureDealerSignals() {
@@ -41,6 +42,16 @@ async function ensureDealerSignals() {
     ON dealer_buy_signals (source_order_id)
     WHERE source_order_id IS NOT NULL
   `).run();
+}
+
+function selectSignal() {
+  return `
+    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
+      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
+      status, created_at AS createdAt, source_order_id AS sourceOrderId,
+      taken_by_member_id AS takenByMemberId
+    FROM dealer_buy_signals
+  `;
 }
 
 export async function recordBuySignal(input: {
@@ -114,14 +125,7 @@ export async function backfillSignalsFromOrders(): Promise<void> {
 export async function listDealerSignals(): Promise<DealerSignal[]> {
   await ensureDealerSignals();
   await backfillSignalsFromOrders();
-  const rows = await getD1().prepare(`
-    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
-      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
-      status, created_at AS createdAt, source_order_id AS sourceOrderId
-    FROM dealer_buy_signals
-    ORDER BY created_at DESC
-    LIMIT 100
-  `).all<DealerSignal>();
+  const rows = await getD1().prepare(`${selectSignal()} ORDER BY created_at DESC LIMIT 100`).all<DealerSignal>();
   return rows.results ?? [];
 }
 
@@ -151,12 +155,7 @@ export async function postDealerNeed(input: {
     input.boxes,
     WAREHOUSE_CODE,
   ).run();
-  const row = await getD1().prepare(`
-    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
-      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
-      status, created_at AS createdAt, source_order_id AS sourceOrderId
-    FROM dealer_buy_signals WHERE id = ?
-  `).bind(id).first<DealerSignal>();
+  const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The need was not saved.");
   return row;
 }
@@ -188,32 +187,28 @@ export async function postCustomerSearchSignal(input: {
     input.boxes,
     input.warehouseCode ?? WAREHOUSE_CODE,
   ).run();
-  const row = await getD1().prepare(`
-    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
-      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
-      status, created_at AS createdAt, source_order_id AS sourceOrderId
-    FROM dealer_buy_signals WHERE id = ?
-  `).bind(id).first<DealerSignal>();
+  const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The signal was not saved.");
   return row;
 }
 
 export async function takeDealerSignal(id: string, memberId: string): Promise<DealerSignal> {
   await ensureDealerSignals();
+  const current = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
+  if (!current) throw new ReviewHttpError(404, "SIGNAL_NOT_FOUND", "That signal was not found.");
+  if (current.status !== "OPEN") {
+    throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That signal is already claimed.");
+  }
+  const nextStatus = current.source === "CUSTOMER_SEARCH" ? "RESERVED" : "TAKEN";
   const updated = await getD1().prepare(`
     UPDATE dealer_buy_signals
-    SET status = 'TAKEN', taken_by_member_id = ?
+    SET status = ?, taken_by_member_id = ?
     WHERE id = ? AND status = 'OPEN'
-  `).bind(memberId, id).run();
+  `).bind(nextStatus, memberId, id).run();
   if (!updated.meta.changes) {
     throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That signal is already claimed.");
   }
-  const row = await getD1().prepare(`
-    SELECT id, source, product_id AS productId, mpn, manufacturer, caliber,
-      boxes, amount_cents AS amountCents, warehouse_code AS warehouseCode,
-      status, created_at AS createdAt, source_order_id AS sourceOrderId
-    FROM dealer_buy_signals WHERE id = ?
-  `).bind(id).first<DealerSignal>();
+  const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(404, "SIGNAL_NOT_FOUND", "That signal was not found.");
   return row;
 }
