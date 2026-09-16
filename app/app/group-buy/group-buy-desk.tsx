@@ -27,7 +27,13 @@ export function GroupBuyDesk({ email }: { email: string }) {
   const [chosenFulfillment, setChosenFulfillment] = useState<"STORAGE" | "DELIVER">("STORAGE");
   const load = useCallback(async () => {
     try {
-      setData(await readJson("/api/group-buys?audience=CONSUMER"));
+      const payload = await readJson("/api/group-buys?audience=CONSUMER");
+      setData(payload);
+      const accepted = Array.isArray(payload?.campaigns)
+        && payload.campaigns.some((campaign: { myAcceptance?: { status?: string } }) => campaign.myAcceptance?.status === "ACCEPTED");
+      setNotice(accepted
+        ? "Your share is confirmed at $13.80 a box. Delivery is quoted at checkout if you ship."
+        : "Roster loaded. $13.80 is the lot only. Delivery is quoted at checkout.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
