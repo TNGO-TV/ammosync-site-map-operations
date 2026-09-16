@@ -57,9 +57,9 @@ export function PublicShelf() {
               <th>Caliber</th>
               <th>Lot</th>
               <th>Pack</th>
-              <th>Price / box</th>
-              <th>On hand</th>
-              <th>Warehouse</th>
+              <th>Box</th>
+              <th>$/rd</th>
+              <th>Network on hand</th>
               <th></th>
             </tr>
           </thead>
@@ -73,8 +73,12 @@ export function PublicShelf() {
                 </td>
                 <td>{row.packSize} rd</td>
                 <td className={styles.price}>{money.format(row.offerPriceCents / 100)}</td>
-                <td>{row.inventoryBoxes.toLocaleString("en-US")} boxes</td>
-                <td>{row.warehouseCode}</td>
+                <td>{money.format(row.offerPriceCents / 100 / row.packSize)}</td>
+                <td>
+                  {(row.warehouses ?? [{ code: row.warehouseCode, state: row.warehouseCode, boxes: row.inventoryBoxes }]).map((site) => (
+                    <span key={site.code}>{site.state} {site.boxes}</span>
+                  ))}
+                </td>
                 <td>
                   <Link href="/app/buy">Buy</Link>
                 </td>

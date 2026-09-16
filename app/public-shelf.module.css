@@ -1,12 +1,12 @@
-.board { margin-top: 28px; }
+.board { margin-top: 20px; }
 .seek { display: grid; gap: 12px; }
-.seek label { display: grid; gap: 6px; color: var(--amber); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.seek label { display: grid; gap: 6px; color: var(--amber-2); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 .seek input {
-  min-height: 56px;
-  border: 1px solid #3a3e47;
-  border-radius: 6px;
-  background: #0b0c0f;
-  color: #fff;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--bone);
   padding: 0 16px;
   font-size: 18px;
 }
@@ -14,32 +14,33 @@
 .caliber, .caliberOn {
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 4px;
+  border-radius: 2px;
   cursor: pointer;
   font-weight: 700;
   font-size: 13px;
 }
-.caliber { border: 1px solid #3a3e47; background: transparent; color: #e8e4d8; }
+.caliber { border: 1px solid var(--line); background: #fff; color: var(--bone); }
 .caliberOn { border: 1px solid var(--amber); background: var(--amber); color: #140f05; }
-.tableWrap { margin-top: 18px; overflow-x: auto; border: 1px solid #2a2d34; background: #12141a; }
-.table { width: 100%; border-collapse: collapse; min-width: 760px; }
-.table th, .table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #2a2d34; vertical-align: top; }
-.table th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); font-weight: 800; }
-.table td { color: #ddd8cc; font-size: 14px; }
-.table td strong { display: block; color: #fff; font-size: 15px; }
-.table td span { display: block; margin-top: 4px; color: #b8b4a8; font-size: 12px; }
+.tableWrap { margin-top: 14px; overflow-x: auto; border: 1px solid var(--line); background: #fff; }
+.table { width: 100%; border-collapse: collapse; min-width: 860px; }
+.table th, .table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.table th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-2); font-weight: 800; background: #f7f3ea; }
+.table td { color: var(--bone); font-size: 14px; }
+.table td strong { display: block; color: var(--bone); font-size: 15px; }
+.table td span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .price { color: var(--amber-2) !important; font-weight: 800; font-size: 18px !important; white-space: nowrap; }
 .table a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 34px;
+  padding: 0 12px;
   background: var(--amber);
   color: #140f05;
   font-weight: 800;
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 2px;
 }
-.table tbody tr:hover { background: #1a1d24; }
-.empty, .warehouses { color: #b8b4a8; font-size: 13px; }
+.table tbody tr:nth-child(even) { background: #faf7f0; }
+.table tbody tr:hover { background: #fff3d6; }
+.empty, .warehouses { color: var(--muted); font-size: 13px; }
 .warehouses { margin: 16px 0 0; }

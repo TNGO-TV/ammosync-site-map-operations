@@ -10,6 +10,13 @@ export const BUY_SHELF_SEED = [
     offerPriceCents: 1428,
     inventoryBoxes: 284,
     warehouseCode: "FP-AZ-01",
+    warehouses: [
+      { code: "FP-AZ-01", state: "AZ", boxes: 80 },
+      { code: "FP-WY-01", state: "WY", boxes: 56 },
+      { code: "FP-FL-01", state: "FL", boxes: 48 },
+      { code: "FP-GA-01", state: "GA", boxes: 52 },
+      { code: "FP-CA-01", state: "CA", boxes: 48 },
+    ],
     offer: {
       id: "offer-consumer-federal-ae9ap",
       minimumBoxes: 1,
