@@ -19,8 +19,8 @@ export function SignalsDesk({ email }: { email: string }) {
       setData(body);
       const open = (body.signals ?? []).filter((row: any) => row.status === "OPEN").length;
       setNotice(open === 1
-        ? "1 customer order is waiting for a shop to claim it."
-        : `${open} customer orders are waiting for a shop to claim them.`);
+        ? "1 sold SKU is showing as restock demand."
+        : `${open} sold SKUs are showing as restock demand.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -29,16 +29,16 @@ export function SignalsDesk({ email }: { email: string }) {
 
   async function take(id: string) {
     setBusy(id);
-    setNotice("Claiming this order…");
+    setNotice("Claiming this restock…");
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
         body: JSON.stringify({ action: "TAKE", signalId: id }),
       });
       await load();
-      setNotice("You claimed this order. Next step: buy the boxes on Dealer Buy, or send stock you already have to Consign.");
+      setNotice("You claimed this restock. Put more of that SKU into our vault with Dealer Buy or Consign. The customer already has their boxes.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not claim that order.");
+      setNotice(error instanceof Error ? error.message : "Could not claim that restock.");
     } finally {
       setBusy("");
     }
@@ -53,7 +53,7 @@ export function SignalsDesk({ email }: { email: string }) {
         body: JSON.stringify({ productId: sku, boxes }),
       });
       await load();
-      setNotice("Your shop request is on the board. Other shops can claim it.");
+      setNotice("Your shop request is on the board. Other shops can help restock our vault.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post the request.");
     } finally {
@@ -65,9 +65,9 @@ export function SignalsDesk({ email }: { email: string }) {
     <DealerChrome title="Signals" email={email}>
       <h1>Signals</h1>
       <p className={styles.lede}>
-        Licensed shops only. When a customer buys on AmmoSync, the order shows here.
-        Claim it if your shop will source those boxes. Then buy them on Dealer Buy, or send stock you already have to Consign.
-        You can also post what your own shop needs. A customer cannot see this page.
+        Licensed shops only. Every item sold on AmmoSync is already in our custody.
+        When a customer buys, their boxes stay in our vault. This board shows what sold so your shop can put more of that SKU into our vault.
+        Claim a restock, then use Dealer Buy or Consign. You are not delivering the customer’s boxes. A customer cannot see this page.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -91,7 +91,7 @@ export function SignalsDesk({ email }: { email: string }) {
         {(data?.signals ?? []).map((row: any) => (
           <article key={row.id} className={styles.card}>
             <small>
-              {row.source === "CONSUMER_ORDER" ? "Customer order" : "Shop request"}
+              {row.source === "CONSUMER_ORDER" ? "Sold — restock" : "Shop request"}
               {" · "}
               {row.status === "TAKEN" ? "Claimed" : "Open"}
             </small>
@@ -100,13 +100,13 @@ export function SignalsDesk({ email }: { email: string }) {
             {row.status === "OPEN" ? (
               <div className={styles.row}>
                 <button type="button" disabled={busy === row.id} onClick={() => void take(row.id)}>
-                  {busy === row.id ? "Claiming…" : "Claim this order"}
+                  {busy === row.id ? "Claiming…" : "Claim this restock"}
                 </button>
               </div>
-            ) : <p>Claimed by a shop. Next step is Dealer Buy or Consign.</p>}
+            ) : <p>Claimed. Put more of this SKU into our vault. The sold lot is already in custody.</p>}
           </article>
         ))}
-        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>No customer orders yet. When someone buys on AmmoSync, it will show here for shops.</p> : null}
+        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>Nothing sold yet to restock. Customer purchases will show here as demand to refill the vault.</p> : null}
       </section>
     </DealerChrome>
   );
