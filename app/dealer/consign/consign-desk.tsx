@@ -100,6 +100,7 @@ export function ConsignDesk({ email }: { email: string }) {
                 <button type="button" disabled={busy} onClick={() => void inspect(item.id)}>Inspection complete</button>
               </div>
             ) : null}
+            {item.status === "LISTED" ? <p>Vault Verified listing is live on Trade.</p> : null}
           </article>
         ))}
       </section>
