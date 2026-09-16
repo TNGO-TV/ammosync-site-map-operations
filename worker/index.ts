@@ -10,6 +10,7 @@ import {
 } from "../lib/public-preview";
 import { resolveAuthenticatedEmailFromRequest } from "../lib/owner-auth-request";
 import { runWorkflowMaintenance } from "../lib/workflow-runner";
+import { isCacheablePublicPage, isCacheableStaticPath, withCacheControl } from "../lib/edge-cache";
 import { handleTervoryCloudRequest, TERVORY_CLOUD_PATH } from "../lib/tervory/cloud-worker";
 import { handleMigrationExport, migrationPaused, MIGRATION_PATH, type MigrationEnvironment } from "../lib/migration-export";
 import type { TervoryObjectStore } from "../lib/tervory/durable/ports";
@@ -91,6 +92,11 @@ const worker = {
       }, { status: 503, headers: { "cache-control": "private, no-store" } });
     }
 
+    if ((request.method === "GET" || request.method === "HEAD") && isCacheableStaticPath(url.pathname)) {
+      const asset = await handler.fetch(request, env, ctx);
+      return withCacheControl(asset, "public, max-age=31536000, immutable");
+    }
+
     const authenticatedEmail = await resolveAuthenticatedEmailFromRequest(
       request,
       env as unknown as Record<string, unknown>,
@@ -115,7 +121,11 @@ const worker = {
       }, allowedWidths);
     }
 
-    return handler.fetch(request, env, ctx);
+    const rendered = await handler.fetch(request, env, ctx);
+    if (isCacheablePublicPage(request) && rendered.ok) {
+      return withCacheControl(rendered, "public, max-age=30, s-maxage=60, stale-while-revalidate=120");
+    }
+    return rendered;
   },
 
   scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): void {

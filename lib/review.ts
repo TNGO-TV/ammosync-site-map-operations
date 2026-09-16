@@ -2,8 +2,7 @@ import { getGoogleIdentity, getOwnerUser, type GoogleIdentity, type OwnerUser } 
 import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
 import { getD1 } from "@/db";
 import { activeMemberNeedsSync } from "@/lib/active-member-sync";
-import { ensureCommerceLockerSafe } from "@/lib/commerce-locker";
-import { ensurePlaceOrderLocker } from "@/lib/commerce-locker-orders";
+import { ensureLockersOnce } from "@/lib/locker-once";
 import { IntegrationConfigurationError } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
@@ -63,8 +62,7 @@ export async function requireActiveMember(
     throw new ReviewHttpError(401, "INVALID_IDENTITY", "The authenticated identity is invalid.");
   }
 
-  await ensureCommerceLockerSafe();
-  await ensurePlaceOrderLocker();
+  await ensureLockersOnce();
 
   const db = getD1();
   const id = crypto.randomUUID();
