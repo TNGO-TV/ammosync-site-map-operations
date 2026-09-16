@@ -1,7 +1,13 @@
 import { getD1 } from "@/db";
 
+export type BatchFulfillment = "STORAGE" | "PICKUP" | "DELIVER";
+
 export function dealerBatchFulfillment(value: unknown): "STORAGE" | "PICKUP" {
   return value === "STORAGE" ? "STORAGE" : "PICKUP";
+}
+
+export function consumerGroupFulfillment(value: unknown): "STORAGE" | "DELIVER" {
+  return value === "DELIVER" ? "DELIVER" : "STORAGE";
 }
 
 export async function stampDealerBatchFulfillment(input: {
@@ -9,7 +15,7 @@ export async function stampDealerBatchFulfillment(input: {
   accountId: string;
   quoteId?: string | null;
   orderId?: string | null;
-  fulfillment: "STORAGE" | "PICKUP";
+  fulfillment: BatchFulfillment;
 }): Promise<void> {
   const db = getD1();
   await db.prepare(`
