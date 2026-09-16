@@ -16,6 +16,19 @@ test("group-buy desk commits and confirms the roster", async () => {
   assert.match(desk, /\/api\/group-buys\//);
   assert.match(desk, /Commit to roster/);
   assert.match(desk, /Confirm my share/);
+  assert.match(desk, /\$13\.80/);
+  assert.match(desk, /\$14\.28/);
+  assert.match(desk, /openingThresholdBoxes/);
+});
+
+test("group-buy seed matches the live AE9AP catalog lot", async () => {
+  const seed = await readRel("lib/group-buy-seed.ts");
+  assert.match(seed, /American Eagle Handgun/);
+  assert.match(seed, /9mm Luger/);
+  assert.match(seed, /124 GR · FMJ/);
+  assert.match(seed, /boxPricePerBoxCents: 1428/);
+  assert.match(seed, /offerPricePerBoxCents: 1380/);
+  assert.doesNotMatch(seed, /115gr/);
 });
 
 test("consumer home lists Group Buy", async () => {
