@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./theme-premium.css";
 
 const siteUrl = "https://ammosync.com";
 
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#f3efe6",
+  colorScheme: "dark",
+  themeColor: "#07080a",
   width: "device-width",
   initialScale: 1,
 };

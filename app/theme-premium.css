@@ -1,0 +1,22 @@
+/* Restores the pre-beige AmmoSync surface. Do not invert these tokens again. */
+:root {
+  --ink: #07080a;
+  --ink-2: #101216;
+  --panel: #14161b;
+  --panel-2: #1b1e25;
+  --line: #2c3038;
+  --line-soft: #22252c;
+  --bone: #f6f3ec;
+  --muted: #b8b4a8;
+  --amber: #f3b42a;
+  --amber-2: #ffd36a;
+  --green: #3dd68c;
+  --red: #ff6f64;
+}
+
+html,
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+}
