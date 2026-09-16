@@ -23,14 +23,14 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Buy signals from live consumer orders, wholesale pickup, Bulk Batch, consign, then map and claim."
+      lede="Incoming customer orders, wholesale buy, Bulk Batch, consign stock, then the map."
       cards={[
-        { label: "SIGNALS", title: "Buy signals", body: "Consumer demand and shop needs. Take a fill.", href: "/dealer/requests", cta: "Open signals" },
-        { label: "BUY", title: "Dealer buy", body: "Wholesale shelf. Warehouse pickup orders.", href: "/dealer/buy", cta: "Open Buy" },
-        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit, then all confirm. Consumers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
-        { label: "CONSIGN", title: "Consign", body: "Submit sealed lots for vault inspection and listing.", href: "/dealer/consign", cta: "Open Consign" },
-        { label: "MAP", title: "Dealer map", body: "Joined and claimable locations.", href: "/dealer-map", cta: "Open map" },
-        { label: "CLAIM", title: "Claim a location", body: "Take an unjoined listing.", href: "/dealer-map/claim", cta: "Open claim" },
+        { label: "DEMAND", title: "Incoming demand", body: "Customer orders land here. Claim one if your shop will source the boxes.", href: "/dealer/requests", cta: "Open demand" },
+        { label: "BUY", title: "Dealer buy", body: "Buy sealed boxes from the warehouse. Pickup.", href: "/dealer/buy", cta: "Open Buy" },
+        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
+        { label: "CONSIGN", title: "Consign", body: "Send sealed lots you already have for vault inspection.", href: "/dealer/consign", cta: "Open Consign" },
+        { label: "MAP", title: "Dealer map", body: "Shops that have joined, and listings you can claim.", href: "/dealer-map", cta: "Open map" },
+        { label: "CLAIM", title: "Claim a location", body: "Take an unjoined shop listing.", href: "/dealer-map/claim", cta: "Open claim" },
       ]}
     />
   );

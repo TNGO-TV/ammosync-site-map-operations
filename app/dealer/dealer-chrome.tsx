@@ -4,7 +4,7 @@ import styles from "../app/path-desk.module.css";
 
 const LINKS = [
   ["/dealer", "Home"],
-  ["/dealer/requests", "Signals"],
+  ["/dealer/requests", "Demand"],
   ["/dealer/buy", "Buy"],
   ["/dealer/bulk-batch", "Bulk Batch"],
   ["/dealer/consign", "Consign"],
