@@ -1,12 +1,12 @@
-import { listWarehouseNetwork } from "@/lib/warehouse-network";
+import { listHubInventory } from "@/lib/hub-inventory";
 import { errorResponse, jsonResponse, requireActiveMember } from "@/lib/review";
 
 export async function GET() {
   const requestId = crypto.randomUUID();
   try {
     await requireActiveMember();
-    const warehouses = await listWarehouseNetwork();
-    return jsonResponse({ warehouses }, { headers: { "x-request-id": requestId } });
+    const network = await listHubInventory();
+    return jsonResponse(network, { headers: { "x-request-id": requestId } });
   } catch (error) {
     return errorResponse(error, requestId);
   }

@@ -100,7 +100,8 @@ export function PublicShelf({
       </div>
 
       <p className={styles.warehouses}>
-        Four Peaks warehouses: Arizona · Wyoming · Florida · Georgia · California
+        Four Peaks warehouses: Arizona · Wyoming · Florida · Georgia · California.
+        Network map is catalog display. Allocation still runs from Four Peaks Arizona until hub stock is live.
       </p>
     </section>
   );
