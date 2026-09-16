@@ -200,7 +200,7 @@ export function BuyDesk({
     persist(cart.filter((line) => line.productId !== productId));
   }
 
-  async function placeOrder() {
+  async function placeOrder(paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     if (!model?.purchasingAccount.accountId) {
       setNotice("Place order needs a purchasing account. Refresh this page once, then try again.");
       await load();
@@ -211,7 +211,7 @@ export function BuyDesk({
       return;
     }
     setBusy(true);
-    setNotice("Placing vault order…");
+    setNotice(paymentMethod === "AMMOSYNC_CREDIT" ? "Placing order with AmmoSync credit…" : "Placing vault order…");
     try {
       const placed: string[] = [];
       for (const row of cartRows) {
@@ -234,8 +234,8 @@ export function BuyDesk({
             accountId: model.purchasingAccount.accountId,
             clientRequestId: crypto.randomUUID(),
             quoteId: quote.id,
-            paymentMethod: "PAYMENTCO",
-            paymentInputRef: "sim-vault-buy-desk",
+            paymentMethod,
+            paymentInputRef: paymentMethod === "AMMOSYNC_CREDIT" ? "sim-credit-buy-desk" : "sim-vault-buy-desk",
           }),
         });
         const order = orderBody.order as { id?: string; status?: string } | undefined;
@@ -243,7 +243,11 @@ export function BuyDesk({
       }
       persist([]);
       await load();
-      setNotice(`Order placed: ${placed.join("; ")}. Open Vault to see the lots.`);
+      setNotice(
+        paymentMethod === "AMMOSYNC_CREDIT"
+          ? `Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`
+          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
     } finally {
@@ -355,6 +359,9 @@ export function BuyDesk({
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
               {busy ? "Placing order…" : "Place order"}
+            </button>
+            <button type="button" className={styles.place} onClick={() => void placeOrder("AMMOSYNC_CREDIT")} disabled={busy || cartRows.length === 0}>
+              Place order with credit
             </button>
             {model?.recentOrders?.length ? (
               <div className={styles.orders}>
