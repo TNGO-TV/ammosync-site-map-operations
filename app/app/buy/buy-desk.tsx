@@ -162,8 +162,35 @@ export function BuyDesk({
 
   useEffect(() => {
     setCart(readCart());
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("stripe") === "cancel") {
+      setNotice("Card checkout cancelled. Cart is still here.");
+      window.history.replaceState({}, "", "/app/buy");
+    }
+    const sessionId = params.get("stripe_session");
+    if (sessionId) {
+      setBusy(true);
+      setNotice("Confirming card payment…");
+      void readJson("/api/orders/stripe/complete", {
+        method: "POST",
+        body: JSON.stringify({ sessionId }),
+      }).then(async (body) => {
+        persist([]);
+        window.history.replaceState({}, "", "/app/buy");
+        await load();
+        const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
+        setNotice(
+          orders.length
+            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
+            : "Paid. Open Vault to see the lots.",
+        );
+      }).catch((error) => {
+        setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
+      }).finally(() => setBusy(false));
+      return;
+    }
     void load();
-  }, [load]);
+  }, [load, persist]);
 
   const products = model?.products ?? [];
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
@@ -215,16 +242,17 @@ export function BuyDesk({
       return;
     }
     setBusy(true);
-    setNotice(paymentMethod === "AMMOSYNC_CREDIT" ? "Placing order with AmmoSync credit…" : "Placing vault order…");
+    setNotice(paymentMethod === "AMMOSYNC_CREDIT" ? "Placing order with AmmoSync credit…" : "Starting card checkout…");
     try {
-      const placed: string[] = [];
+      const quotes: Array<{ id: string; clientRequestId: string; mpn: string }> = [];
       for (const row of cartRows) {
+        const clientRequestId = crypto.randomUUID();
         const quoteBody = await readJson("/api/quotes", {
           method: "POST",
           body: JSON.stringify({
             accountId: model.purchasingAccount.accountId,
             offerId: row.product.offer.id,
-            clientRequestId: crypto.randomUUID(),
+            clientRequestId,
             productId: row.product.id,
             quantity: row.line.quantity,
             fulfillment,
@@ -232,27 +260,69 @@ export function BuyDesk({
         });
         const quote = quoteBody.quote as { id: string };
         if (!quote?.id) throw new Error("Quote did not return an id.");
+        quotes.push({ id: quote.id, clientRequestId, mpn: row.product.mpn });
+      }
+
+      if (paymentMethod === "AMMOSYNC_CREDIT") {
+        const placed: string[] = [];
+        for (const quote of quotes) {
+          const orderBody = await readJson("/api/orders/authorize", {
+            method: "POST",
+            body: JSON.stringify({
+              accountId: model.purchasingAccount.accountId,
+              clientRequestId: quote.clientRequestId,
+              quoteId: quote.id,
+              paymentMethod: "AMMOSYNC_CREDIT",
+              paymentInputRef: "sim-credit-buy-desk",
+            }),
+          });
+          const order = orderBody.order as { status?: string } | undefined;
+          placed.push(`${quote.mpn} · ${order?.status ?? "submitted"}`);
+        }
+        persist([]);
+        await load();
+        setNotice(`Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`);
+        return;
+      }
+
+      const stripe = await readJson("/api/orders/stripe/status");
+      if (stripe.configured === true) {
+        const checkoutBody = await readJson("/api/orders/stripe/checkout", {
+          method: "POST",
+          body: JSON.stringify({
+            accountId: model.purchasingAccount.accountId,
+            quoteIds: quotes.map((quote) => quote.id),
+            clientRequestIds: quotes.map((quote) => quote.clientRequestId),
+            origin: window.location.origin,
+          }),
+        });
+        const url = (checkoutBody.checkout as { url?: string } | undefined)?.url;
+        if (!url) throw new Error("Stripe Checkout did not return a URL.");
+        window.location.assign(url);
+        return;
+      }
+
+      const placed: string[] = [];
+      for (const quote of quotes) {
         const orderBody = await readJson("/api/orders/authorize", {
           method: "POST",
           body: JSON.stringify({
             accountId: model.purchasingAccount.accountId,
-            clientRequestId: crypto.randomUUID(),
+            clientRequestId: quote.clientRequestId,
             quoteId: quote.id,
-            paymentMethod,
-            paymentInputRef: paymentMethod === "AMMOSYNC_CREDIT" ? "sim-credit-buy-desk" : "sim-vault-buy-desk",
+            paymentMethod: "PAYMENTCO",
+            paymentInputRef: "sim-vault-buy-desk",
           }),
         });
-        const order = orderBody.order as { id?: string; status?: string } | undefined;
-        placed.push(`${row.product.mpn} · ${order?.status ?? "submitted"}`);
+        const order = orderBody.order as { status?: string } | undefined;
+        placed.push(`${quote.mpn} · ${order?.status ?? "submitted"}`);
       }
       persist([]);
       await load();
       setNotice(
-        paymentMethod === "AMMOSYNC_CREDIT"
-          ? `Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`
-          : fulfillment === "PICKUP"
-            ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
-            : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
+        fulfillment === "PICKUP"
+          ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup. Add a Stripe sk_test_ key on Cloudflare to use card checkout.`
+          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots. Add a Stripe sk_test_ key on Cloudflare to use card checkout.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
@@ -365,7 +435,7 @@ export function BuyDesk({
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
             <p className={styles.meta}>AmmoSync credit {formatMoney(Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0))}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
-              {busy ? "Placing order…" : "Place order"}
+              {busy ? "Working…" : "Place order"}
             </button>
             <button type="button" className={styles.place} onClick={() => void placeOrder("AMMOSYNC_CREDIT")} disabled={busy || cartRows.length === 0}>
               Place order with credit
