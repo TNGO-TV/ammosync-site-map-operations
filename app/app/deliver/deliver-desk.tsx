@@ -30,11 +30,17 @@ function actionLabel(action: "RESERVE" | "CONFIRM") {
 
 export function DeliverDesk({ email }: { email: string }) {
   const [model, setModel] = useState<any>(null);
+  const [warehouses, setWarehouses] = useState<Array<{ code: string; name: string; stateCode: string }>>([]);
   const [notice, setNotice] = useState("Loading handoffs…");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try {
-      setModel(await readJson("/api/model?audience=CONSUMER"));
+      const [nextModel, network] = await Promise.all([
+        readJson("/api/model?audience=CONSUMER"),
+        readJson("/api/warehouses"),
+      ]);
+      setModel(nextModel);
+      setWarehouses(Array.isArray(network.warehouses) ? network.warehouses : []);
       setNotice("Vault-held orders can request pickup. Reserved pickup can be confirmed for FFL handoff.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
@@ -96,12 +102,22 @@ export function DeliverDesk({ email }: { email: string }) {
                   </button>
                 </div>
               ) : order.status === "READY_FOR_HANDOFF" ? (
-                <p>Ready at Four Peaks for FFL pickup.</p>
+                <p>Ready at the warehouse for FFL pickup.</p>
               ) : null}
             </article>
           );
         })}
         {orders.length === 0 ? <p className={styles.empty}>No deliveries yet. A vault Buy order will show here.</p> : null}
+      </section>
+      <section className={styles.layout}>
+        <article className={styles.card}>
+          <small>NETWORK</small>
+          <strong>Warehouses</strong>
+          {warehouses.map((warehouse) => (
+            <p key={warehouse.code}>{warehouse.name} · {warehouse.stateCode} · {warehouse.code}</p>
+          ))}
+          {warehouses.length === 0 ? <p>Warehouse list loads with this desk.</p> : null}
+        </article>
       </section>
     </PathChrome>
   );

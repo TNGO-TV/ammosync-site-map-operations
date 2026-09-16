@@ -245,7 +245,11 @@ export async function ensureCommerceLocker(): Promise<void> {
   const now = new Date().toISOString().slice(0, 19).replace("T", " ");
   await db.batch([
     db.prepare(`INSERT OR IGNORE INTO merchant_accounts (id, legal_name, platform_role, status) VALUES ('mrc_0001', 'Four Peaks LLC', 'AMMOSYNC_MERCHANT', 'ACTIVE')`),
-    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-AZ-01', 'mrc_0001', 'Four Peaks Arizona Test Warehouse', 'AZ', 'ACTIVE')`),
+    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-AZ-01', 'mrc_0001', 'Four Peaks Arizona', 'AZ', 'ACTIVE')`),
+    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-WY-01', 'mrc_0001', 'Four Peaks Wyoming', 'WY', 'ACTIVE')`),
+    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-FL-01', 'mrc_0001', 'Four Peaks Florida', 'FL', 'ACTIVE')`),
+    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-GA-01', 'mrc_0001', 'Four Peaks Georgia', 'GA', 'ACTIVE')`),
+    db.prepare(`INSERT OR IGNORE INTO warehouses (code, merchant_id, name, state_code, status) VALUES ('FP-CA-01', 'mrc_0001', 'Four Peaks California', 'CA', 'ACTIVE')`),
     db.prepare(`INSERT OR IGNORE INTO products (id, manufacturer, product_name, caliber, specification, pack_size, mpn, tone, offer_price_cents, status) VALUES ('federal-ae9ap', 'Federal', 'American Eagle Handgun', '9mm Luger', '124 GR · FMJ', 50, 'AE9AP', 'AMBER', 1428, 'ACTIVE')`),
     db.prepare(`INSERT OR IGNORE INTO products (id, manufacturer, product_name, caliber, specification, pack_size, mpn, tone, offer_price_cents, status) VALUES ('winchester-q3131a', 'Winchester', 'USA White Box M193', '5.56 NATO', '55 GR · FMJ', 20, 'Q3131A', 'IVORY', 1084, 'ACTIVE')`),
     db.prepare(`INSERT OR IGNORE INTO products (id, manufacturer, product_name, caliber, specification, pack_size, mpn, tone, offer_price_cents, status) VALUES ('cci-0030', 'CCI', 'Blazer Brass', '.45 Auto', '230 GR · FMJ', 50, '0030', 'GRAPHITE', 2490, 'ACTIVE')`),
