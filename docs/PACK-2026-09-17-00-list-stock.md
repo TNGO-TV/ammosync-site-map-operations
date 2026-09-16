@@ -1,9 +1,9 @@
 # Pack — List stock for shops — 17 Sep 2026 ~00:40 SAST
 
-Status: **on git after this commit.** Place order / Vault / Group Buy were not edited.
+Status: **on git and click-proven.** Place order / Vault / Group Buy were not edited.
 
 This is the one pack after handover `docs/HANDOVER-2026-09-17-00-hard-save.md`.
-Freeze tip stays `fe586eb`. This commit is desk + trainer copy only.
+Freeze tip stays `fe586eb`. Desk commit `54f9f70`. Worker build `168a3287` success.
 
 ## Why this pack
 
@@ -19,7 +19,20 @@ Customer Signal → **Reserve at this shop** (`CUSTOMER_SEARCH` → `RESERVED`) 
 | `tests/ops-m24-dealer-list-stock.test.mjs` | Source assertions for the new button, OFFER body, reserve copy, and customer-never-sees-it lock. |
 | `docs/PACK-2026-09-17-00-list-stock.md` | This file. |
 
-API unchanged. `POST /api/dealer/signals` already accepted `OFFER`. Consumers still cannot call that route.
+API unchanged in the desk commit. `POST /api/dealer/signals` already accepted `OFFER`. Consumers still cannot call that route.
+
+## Click-proof — 17 Sep 2026 00:44–00:48 SAST · do not ask again
+
+Signed in `zenas.capetown@gmail.com` on https://ammosync.com.
+
+| Step | Result |
+| --- | --- |
+| /app/buy · hub Four Peaks Florida · Winchester Q3131A · Release a signal | Banner: not a purchase. Cart empty. Place order not used. |
+| /dealer/requests · Reserve at this shop | **Customer signal · Reserved at this shop · Winchester Q3131A · 1 box · FP-FL-01** |
+| Same desk · List stock for shops · AE9AP ×20 | Banner: Listed for shops. Other licensed shops can see this. Customers cannot. Card **Listed for shops · Open · FP-AZ-01**. |
+| Shop-to-shop TAKE on a listed row | **Listed for shops · Claimed · AE9AP ×20** |
+
+Old Florida Winchester customer signal stayed **Claimed** (pre-RESERVED TAKEN). Left alone.
 
 ## How a shop employee uses it
 
@@ -31,16 +44,6 @@ API unchanged. `POST /api/dealer/signals` already accepted `OFFER`. Consumers st
 
 This is not a sale to AmmoSync and not a sale on /app/buy. Payment is not live.
 
-## How Jonathan click-proves Reserve (needs a NEW signal)
-
-Old Florida Winchester Q3131A was claimed as **TAKEN** before RESERVED shipped. Do not reuse that row.
-
-1. Sign in Google `zenas.capetown@gmail.com`.
-2. On `/app/buy` pick Florida + Winchester Q3131A (hub display 0) → **Release a signal**. Not a purchase.
-3. Open `/dealer/requests`. New row badge **Customer signal** · **Open**.
-4. **Reserve at this shop** → status **RESERVED**. Notice: AmmoSync owns the lot. We have not paid you yet.
-5. Then list a live SKU with **List stock for shops**. Badge **Listed for shops**. Customers cannot see it.
-
 ## What this is not
 
 - Not nearest-shop-with-stock routing.
@@ -50,6 +53,7 @@ Old Florida Winchester Q3131A was claimed as **TAKEN** before RESERVED shipped. 
 - Not a consumer view of dealer sell signals (forbidden).
 - Not Place order / Vault / Group Buy.
 - Not Tervory, firearms, live cards, bank withdraw, Custom Nation, or a new Grok Bot.
+- Listed rows still stamp `WAREHOUSE_CODE` FP-AZ-01. Customer signals honor the Buy hub picker.
 - Tag `save/2026-09-17-00` on `fe586eb` is still missing (no tag API). Backup branch `backup/2026-09-17-00-hard-save` holds the freeze. Do not delete older saves.
 
-Next named pack after glance: click-prove the new Florida Winchester Reserve, or shop-to-shop Claim on a Listed-for-shops row. Do not start both plus money movement.
+Next agent brief: `docs/HANDOVER-2026-09-17-01-signals-proven.md`. Do not ask him to click Reserve or List stock again.

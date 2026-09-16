@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       nearestRouting: false,
       reserveAtDealer: false,
       charged: false,
-      note: "Signal released. Not a purchase. Nearest in-stock shop and reserve-at-counter are next.",
+      note: "Signal released. Not a purchase. It is on the shop Signals board. A licensed shop can reserve it at their counter. Nearest-shop routing is not live.",
     }, { status: 201, headers: { "x-request-id": requestId } });
   } catch (error) {
     return errorResponse(error, requestId);
