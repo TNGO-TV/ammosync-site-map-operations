@@ -1,96 +1,61 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ownerSignInPath } from "@/lib/owner-auth-paths";
-import { MARKET_LAB } from "@/lib/market-lab";
-import { getMarketLabBrief, listMarketLabFeed } from "@/lib/market-lab-feed";
-import styles from "../../offers/offers.module.css";
+import { getPublishedFeed } from "@/lib/feeds";
+import { getMarketLabBrief } from "@/lib/market-lab-feed";
+import { NewsBrief } from "../news-brief";
 
-const SIGN_IN_HREF = ownerSignInPath("/app/buy");
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return listMarketLabFeed().map((row) => ({ slug: row.slug }));
+async function resolveSlug(params: Promise<{ slug: string }> | { slug: string }) {
+  return "then" in params ? (await params).slug : params.slug;
 }
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }> | { slug: string };
 }) {
-  const brief = getMarketLabBrief(params.slug);
-  if (!brief) return { title: "Market Lab · AmmoSync" };
-  return {
-    title: `${brief.title} · Market Lab · AmmoSync`,
-    description: brief.dek,
-    robots: { index: true, follow: true },
-  };
+  const slug = await resolveSlug(params);
+  const seed = getMarketLabBrief(slug);
+  if (seed) return { title: `${seed.title} · Market Lab · AmmoSync`, description: seed.dek, robots: { index: true, follow: true } };
+  try {
+    const row = await getPublishedFeed(slug);
+    if (row) return { title: `${row.title} · Market Lab · AmmoSync`, description: row.dek, robots: { index: true, follow: true } };
+  } catch {
+    /* seed already tried */
+  }
+  return { title: "Market Lab · AmmoSync" };
 }
 
-export default function NewsBriefPage({
+export default async function NewsBriefPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }> | { slug: string };
 }) {
-  const brief = getMarketLabBrief(params.slug);
-  if (!brief) notFound();
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: brief.title,
-    description: brief.dek,
-    datePublished: brief.published,
-    author: { "@type": "Organization", name: "AmmoSync" },
-    publisher: { "@type": "Organization", name: "AmmoSync" },
-    url: `https://ammosync.com/news/${brief.slug}`,
-  };
-
-  return (
-    <div className={styles.page}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="AmmoSync home">
-          <span className={styles.brandMark} aria-hidden />
-          <strong>Ammo</strong>
-          <span>Sync</span>
-        </Link>
-        <nav className={styles.headerNav} aria-label="Brief">
-          <Link href="/news">Market Lab</Link>
-          <Link href="/offers">Live shelf</Link>
-          <Link href={SIGN_IN_HREF} className={styles.headerCta}>
-            Sign in
-          </Link>
-        </nav>
-      </header>
-
-      <main className={styles.main}>
-        <p className={styles.eyebrow}>{MARKET_LAB[brief.tag].tag}</p>
-        <h1>{brief.title}</h1>
-        <p className={styles.lede}>{brief.dek}</p>
-        <p className={styles.status}>{brief.published} · AmmoSync analysis · Not a live wire</p>
-        {brief.body.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)} className={styles.lede}>
-            {paragraph}
-          </p>
-        ))}
-        <div className={styles.ctaRow}>
-          <Link href="/news" className={styles.ctaSecondary}>
-            All briefs
-          </Link>
-          <Link href="/app/buy" className={styles.ctaPrimary}>
-            Open Buy
-            <span aria-hidden>→</span>
-          </Link>
-        </div>
-      </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} AmmoSync</span>
-        <span>
-          <Link href="/news">Market Lab</Link>
-          {" · "}
-          <Link href="/">Home</Link>
-        </span>
-      </footer>
-    </div>
-  );
+  const slug = await resolveSlug(params);
+  const seed = getMarketLabBrief(slug);
+  if (seed) return <NewsBrief brief={seed} />;
+  try {
+    const row = await getPublishedFeed(slug);
+    if (row) {
+      return (
+        <NewsBrief
+          brief={{
+            slug: row.slug,
+            tag: (row.tag === "POWDER_WATCH" || row.tag === "CHAIN_NOTE" || row.tag === "HUB_SHORT" || row.tag === "HUB_MOVE"
+              ? row.tag
+              : "CHAIN_NOTE"),
+            title: row.title,
+            dek: row.dek,
+            published: row.publishedAt,
+            source: "AMMOSYNC",
+            body: row.body,
+          }}
+        />
+      );
+    }
+  } catch {
+    /* fall through */
+  }
+  notFound();
 }
