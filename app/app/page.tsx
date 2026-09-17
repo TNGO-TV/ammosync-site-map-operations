@@ -10,7 +10,6 @@ export const metadata = {
 
 export default async function ConsumerAppHomePage() {
   const access = await requireAudienceAccess("CONSUMER", "/app");
-
   const membershipNote = access.membership
     ? `${access.membership.accountType} membership`
     : access.accessVia === "owner"
@@ -28,6 +27,7 @@ export default async function ConsumerAppHomePage() {
       cards={[
         { label: "BUY", title: "Buy", body: "Shelf, cart, quote, place order.", href: "/app/buy", cta: "Open Buy" },
         { label: "GROUP BUY", title: "Group Buy", body: "Roster commits. All confirm. Then the buy proceeds.", href: "/app/group-buy", cta: "Open Group Buy" },
+        { label: "RANGE", title: "RangeSync", body: "Book a range day. Allocate vault boxes. Partner ranges come later.", href: "/app/range", cta: "Open RangeSync" },
         { label: "TRADE", title: "Trade", body: "Offer, accept, pay, confirm, custody moves.", href: "/app/trade", cta: "Open Trade" },
         { label: "BUYBACK", title: "Buyback", body: "Sell sealed vault boxes to AmmoSync.", href: "/app/buyback", cta: "Open Buyback" },
         { label: "DELIVER", title: "Deliver", body: "Vault hold or warehouse pickup handoff.", href: "/app/deliver", cta: "Open Deliver" },

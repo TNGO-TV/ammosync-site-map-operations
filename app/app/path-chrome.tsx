@@ -6,6 +6,7 @@ const LINKS = [
   ["/app", "Home"],
   ["/app/buy", "Buy"],
   ["/app/group-buy", "Group Buy"],
+  ["/app/range", "RangeSync"],
   ["/app/trade", "Trade"],
   ["/app/buyback", "Buyback"],
   ["/app/deliver", "Deliver"],
