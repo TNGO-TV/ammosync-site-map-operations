@@ -30,16 +30,16 @@ export function SignalsDesk({ email }: { email: string }) {
   const [hub, setHub] = useState(DEFAULT_HUB);
   const load = useCallback(async () => {
     try {
-      const body = await readJson("/api/dealer/signals");
+      const body = await readJson(`/api/dealer/signals?warehouseCode=${encodeURIComponent(hub)}`);
       setData(body);
       const requests = (body.signals ?? []).filter((row: any) => row.source === "CUSTOMER_SEARCH" && row.status === "OPEN").length;
       setNotice(requests
-        ? `${requests} customer signal${requests === 1 ? " is" : "s are"} waiting. Reserve marks the lot ours at your shop. We have not paid you yet.`
-        : "Customer signals land here when Buy has no stock at that hub.");
+        ? `${requests} customer signal${requests === 1 ? " is" : "s are"} waiting. Same-hub rows first. Reserve records Pay the shop. We have not paid you yet.`
+        : "Customer signals land here when Buy has no stock at that hub. Same-hub rows list first.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
-  }, []);
+  }, [hub]);
   useEffect(() => { void load(); }, [load]);
 
   async function take(id: string, source: string) {
@@ -52,7 +52,7 @@ export function SignalsDesk({ email }: { email: string }) {
       });
       await load();
       setNotice(source === "CUSTOMER_SEARCH"
-        ? "Reserved at your shop. AmmoSync owns the lot. We have not paid you yet. Delivery is not quoted."
+        ? "Reserved at your shop. Pay the shop is accrued. AmmoSync has not transferred money."
         : "Claimed.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not update that row.");
@@ -103,11 +103,9 @@ export function SignalsDesk({ email }: { email: string }) {
     <DealerChrome title="Signals" email={email}>
       <h1>Signals</h1>
       <p className={styles.lede}>
-        Licensed shops only. A customer Signal is ammo we do not hold. Claim it if you have that stock — including dead stock.
-        Reserve means AmmoSync owns the lot at your counter. We have not paid you yet. The customer pays delivery later or walks.
-        Nearest-shop routing is not live. A customer cannot see this page.
-        List stock for shops puts your on-hand on this board for other licensed shops. Customers never see it. This is not a sale to AmmoSync and not a sale on /app/buy. Payment is not live.
-        Hub is where those boxes sit at your shop — not a Four Peaks allocation and not a sale.
+        Licensed shops only. Same-hub rows list first, then the board expands.
+        Reserve means AmmoSync owns the lot at your counter and Pay the shop is accrued.
+        We have not paid you yet. A customer cannot see this page.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -153,7 +151,7 @@ export function SignalsDesk({ email }: { email: string }) {
                 </button>
               </div>
             ) : row.status === "RESERVED" ? (
-              <p>Reserved at your shop. AmmoSync owns this lot. Payment to you is not live.</p>
+              <p>Reserved at your shop. Pay the shop is accrued. Money has not left AmmoSync.</p>
             ) : (
               <p>Claimed.</p>
             )}
