@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
+import { getMarketLabBrief } from "@/lib/market-lab-feed";
 import heroImage from "../public/ammosync-home-hero.png";
 import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
@@ -14,28 +15,7 @@ const PATHS = [
   { key: "STORE", title: "Store", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
-const MARKET_LAB_CARDS = [
-  {
-    key: "CHAIN NOTE",
-    title: "Industry chain",
-    body: "News that can move supply — plants, primers, freight, and policy — not another headline dump.",
-  },
-  {
-    key: "POWDER WATCH",
-    title: "Powder inputs",
-    body: "Guncotton and alpha cellulose sit under every rifle and pistol lot. Tight inputs tighten the Mark.",
-  },
-  {
-    key: "HUB SHORT",
-    title: "Hub shortage",
-    body: "If Texas runs thin on Federal 9mm, Market Lab flags the hub. We do not wait for a search page to notice.",
-  },
-  {
-    key: "HUB MOVE",
-    title: "Move the lot",
-    body: "If Arizona already holds that SKU, the sale stands. We move custody to the hub that needs it.",
-  },
-] as const;
+const LEAD = getMarketLabBrief("cotton-to-powder")!;
 
 export function MarketingLanding({
   query = "",
@@ -53,9 +33,8 @@ export function MarketingLanding({
           <span>Sync</span>
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
+          <Link href="/news">News</Link>
           <Link href="/offers">Live shelf</Link>
-          <Link href="#signals">Signals</Link>
-          <Link href="#market-lab">Market Lab</Link>
           <Link href="/dealer-map">Dealer map</Link>
           <Link href={ownerSignInPath("/app/buy")} className={styles.headerCta}>
             Sign in
@@ -65,21 +44,20 @@ export function MarketingLanding({
 
       <section className={styles.hero} aria-labelledby="landing-hero-title">
         <div>
-          <p className={styles.eyebrow}>U.S. ammunition · Four Peaks warehouses</p>
+          <p className={styles.eyebrow}>First read · then the shelf</p>
           <h1 id="landing-hero-title">
             If it exists <em>we will find it.</em>
           </h1>
           <p className={styles.lede}>
-            Live prices on sealed boxes. Buy into vault or pickup. Group buy, trade, and
-            buyback run on the same lots — not another ad-weighted search page.
+            Morning brief from Market Lab. Live lots underneath. Not another ad-weighted search page.
           </p>
           <div className={styles.ctaRow}>
-            <Link href="/app/buy" className={styles.ctaPrimary}>
-              Open Buy
+            <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
+              Today’s brief
               <span aria-hidden>→</span>
             </Link>
-            <Link href="/app/group-buy" className={styles.ctaSecondary}>
-              Group Buy
+            <Link href="/app/buy" className={styles.ctaSecondary}>
+              Open Buy
             </Link>
           </div>
         </div>
@@ -93,22 +71,20 @@ export function MarketingLanding({
         </figure>
       </section>
 
-      <section id="signals" className={styles.audiences} aria-labelledby="signals-promo-title">
-        <p className={styles.sectionEyebrow}>Signals</p>
-        <h2 id="signals-promo-title" className={styles.sectionTitle}>
-          No stock on the shelf? Send a Flare.
+      <section id="market-lab" className={styles.audiences} aria-labelledby="lead-title">
+        <p className={styles.sectionEyebrow}>Market Lab · POWDER WATCH</p>
+        <h2 id="lead-title" className={styles.sectionTitle}>
+          {LEAD.title}
         </h2>
-        <p className={styles.lede}>
-          A Flare is wanting. Licensed shops at that hub see it first. A Rescue is the claim — the lot is ours at their counter.
-          You still pay AmmoSync. Customers never see dealer rows.
-        </p>
+        <p className={styles.lede}>{LEAD.dek}</p>
+        <p className={styles.lede}>{LEAD.body[0]}</p>
         <div className={styles.ctaRow}>
-          <Link href="/app/buy" className={styles.ctaPrimary}>
-            Send a Flare
+          <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
+            Read the brief
             <span aria-hidden>→</span>
           </Link>
-          <Link href="/dealer-map" className={styles.ctaSecondary}>
-            See the dealer map
+          <Link href="/news" className={styles.ctaSecondary}>
+            All briefs
           </Link>
         </div>
       </section>
@@ -117,28 +93,24 @@ export function MarketingLanding({
         <PublicShelf query={query} caliber={caliber} action="/" />
       </div>
 
-      <section id="market-lab" className={styles.audiences} aria-labelledby="market-lab-title">
-        <p className={styles.sectionEyebrow}>News · Market Lab</p>
-        <h2 id="market-lab-title" className={styles.sectionTitle}>
-          From guncotton to the hub that is short.
+      <section id="signals" className={styles.audiences} aria-labelledby="signals-promo-title">
+        <p className={styles.sectionEyebrow}>Signals</p>
+        <h2 id="signals-promo-title" className={styles.sectionTitle}>
+          No stock on the shelf? Send a Flare.
         </h2>
         <p className={styles.lede}>
-          Market Lab is Tervory watching the chain — industry news, powder inputs, and which hub is running thin.
-          If a market is short and we already hold the lot, we move it. Live headlines land here when the scrape is wired. Not invented tonight.
+          A Flare is wanting. A Rescue is the claim. You still pay AmmoSync.
         </p>
-        <ul className={styles.offerGrid}>
-          {MARKET_LAB_CARDS.map((card) => (
-            <li key={card.key} className={styles.offerCard}>
-              <small>{card.key}</small>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
-            </li>
-          ))}
-        </ul>
+        <div className={styles.ctaRow}>
+          <Link href="/app/buy" className={styles.ctaPrimary}>
+            Send a Flare
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
       </section>
 
       <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">
-        <p className={styles.sectionEyebrow}>What AmmoSync does that a cart does not</p>
+        <p className={styles.sectionEyebrow}>What a cart does not do</p>
         <h2 id="paths-title" className={styles.sectionTitle}>
           BUY · GROUP BUY · TRADE · DELIVER · STORE · BUYBACK
         </h2>
@@ -162,13 +134,11 @@ export function MarketingLanding({
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
+          <Link href="/news">News</Link>
+          {" · "}
           <Link href="/offers">Live shelf</Link>
           {" · "}
-          <Link href="#market-lab">Market Lab</Link>
-          {" · "}
           <Link href="/dealer">Dealers</Link>
-          {" · "}
-          <Link href="/auth/sign-in?return_to=%2Fapp%2Fbuy">Sign in</Link>
         </span>
       </footer>
     </div>
