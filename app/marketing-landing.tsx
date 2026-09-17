@@ -70,6 +70,26 @@ export function MarketingLanding({
         </figure>
       </section>
 
+      <section className={styles.signalBand} aria-labelledby="signals-promo-title">
+        <p className={styles.sectionEyebrow}>Signals</p>
+        <h2 id="signals-promo-title" className={styles.sectionTitle}>
+          No stock on the shelf? Release a Signal.
+        </h2>
+        <p className={styles.signalCopy}>
+          Tell us the SKU. Licensed shops at that hub see it first. A shop Reserves — the lot is ours at their counter.
+          You still pay AmmoSync. The board is not a shop storefront and customers never see dealer rows.
+        </p>
+        <div className={styles.ctaRow}>
+          <Link href="/app/buy" className={styles.ctaPrimary}>
+            Release a Signal
+            <span aria-hidden>→</span>
+          </Link>
+          <Link href="/dealer-map" className={styles.ctaSecondary}>
+            See the dealer map
+          </Link>
+        </div>
+      </section>
+
       <div className={styles.offers}>
         <PublicShelf query={query} caliber={caliber} action="/" />
       </div>
