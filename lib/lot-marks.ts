@@ -8,17 +8,17 @@ export const LOT_MARKS = {
     tag: "THE PRINT",
     meaning: "Today's going rate for this exact SKU from Tiger.",
   },
-  UNDER_PRINT: {
-    tag: "UNDER PRINT",
-    meaning: "Our lot beats the print. Replaces hot deal.",
+  DINGER: {
+    tag: "DINGER",
+    meaning: "Our lot beats the Print. Great buy. Replaces hot deal.",
   },
   ON_PRINT: {
     tag: "ON PRINT",
-    meaning: "Fair. Inside the day's band.",
+    meaning: "Fair. Inside the day's band. Not locked — B.O.B is still an idea.",
   },
   OVER_PRINT: {
     tag: "OVER PRINT",
-    meaning: "Asking more than the print.",
+    meaning: "Asking more than the Print. Not locked — Strike is still an idea.",
   },
   SWAP_LOT: {
     tag: "SWAP LOT",

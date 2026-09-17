@@ -89,18 +89,21 @@ A hub is three roles at once: **Vault + Distribution + Pickup**.
 California is pickup-only. No home delivery.
 If the destination hub is short and another vault holds the lot, the sale stands. That is a **Hub Move**.
 Place order still allocates Arizona until that lock is named off.
+Hub rename (Nerve / Cache / Keep) is still an idea.
 
 ## Lot marks — Tiger
 
 Never say hot deal, steal, or fire sale.
 
-| Tag | Meaning |
-| --- | --- |
-| THE PRINT | Tiger going rate for that exact SKU today. |
-| ON PRINT | Fair. Inside the day's band. |
-| UNDER PRINT | Our lot beats the Print. Replaces hot deal. |
-| OVER PRINT | Asking more than the Print. |
-| SWAP LOT | A different SKU is the better buy today. |
+| Tag | Meaning | Locked |
+| --- | --- | --- |
+| THE PRINT | Tiger going rate for that exact SKU today. | Yes |
+| DINGER | Beats the Print. Great buy. Replaces hot deal. | Yes |
+| ON PRINT | Fair. Inside the day's band. | No — B.O.B is an idea |
+| OVER PRINT | Asking more than the Print. | No — Strike is an idea |
+| SWAP LOT | A different SKU is the better buy today. | Yes |
+
+Tiger does not stamp live Dingers tonight. Do not invent competitor cents.
 
 ## Market Lab — Tervory news
 
