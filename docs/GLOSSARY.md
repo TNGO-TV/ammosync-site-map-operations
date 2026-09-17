@@ -42,13 +42,13 @@ A dealer function is never a consumer function. Vice versa.
 
 | Name | URL | Meaning |
 | --- | --- | --- |
-| Signals | /dealer/signals | Shared board. Customers never see it. |
-| Pay the shop | /dealer/payouts | Accrued obligation after Reserve. Not a bank transfer. |
+| Signals | /dealer/signals | The board. Flares and Rescues live here. Customers never see it. |
+| Pay the shop | /dealer/payouts | Accrued obligation after a customer-flare Rescue. Not a bank transfer. |
 | Dealer buy | /dealer/buy | Wholesale hub pickup. Not pay-the-shop. |
 | Bulk Batch | /dealer/bulk-batch | FFL volume buy. Not consumer Group Buy. |
 | Consign | /dealer/consign | Shop sends sealed lots into our vault. |
 | Dealer map | /dealer-map | Grey until claimed. Claim turns green. |
-| Claim | /dealer-map/claim | Take an unjoined listing. |
+| Claim | /dealer-map/claim | Take an unjoined listing. Not a Signals Rescue. |
 | POS | /dealer/pos | Orientation only. |
 | Questionnaire | /dealer/questionnaire | Orientation only. |
 | Tiers | /dealer/tiers | Orientation only. |
@@ -57,19 +57,22 @@ Old URLs /dealer/requests and /dealer/group-buy redirect. Do not use those names
 
 ## Signals board
 
+The board is **Signals**. Two clerk words:
+
 | Name | Meaning |
 | --- | --- |
-| Signal | Customer wants a SKU we do not hold. |
-| Release a Signal | Consumer action from Buy when stock is missing. |
-| Customer signal | Row source CUSTOMER_SEARCH. |
-| Reserve at this shop | CUSTOMER_SEARCH → RESERVED. Lot is ours at that counter. |
-| Claim | Any other open row → TAKEN. |
-| List stock for shops | DEALER_OFFER. Other FFLs see it. Customers do not. |
-| Post shop request | DEALER_NEED. Shop needs boxes. Not a sale. |
-| Same-hub first | Selected hub rows list first, then the board expands. |
-| OPEN | Waiting. |
-| RESERVED | Customer signal taken. Accrues Pay the shop. |
-| TAKEN | Shop-to-shop claim. Does not accrue Pay the shop. |
+| Flare | Wanting. Someone needs a SKU we do not hold. |
+| Rescue | Claim. A shop takes that Flare. |
+
+| Clerk action | Meaning |
+| --- | --- |
+| Send a Flare | Consumer from Buy, or a shop posting a need. |
+| Rescue | Button on an open Flare. CUSTOMER_SEARCH → RESERVED. Anything else → TAKEN. |
+| List stock for shops | DEALER_OFFER. Not a Flare. Other FFLs see it. Customers do not. |
+| Same-hub first | Selected hub Flares list first, then the board expands. |
+
+Internal status stays OPEN / RESERVED / TAKEN. Do not rename those columns.
+Map Claim is a different word — that is claiming a shop listing, not a Rescue.
 
 ## Hubs
 
@@ -98,8 +101,6 @@ Never say hot deal, steal, or fire sale.
 | UNDER PRINT | Our lot beats the Print. Replaces hot deal. |
 | OVER PRINT | Asking more than the Print. |
 | SWAP LOT | A different SKU is the better buy today. |
-
-Proposed alias if the founder prefers tape-of-the-day language: THE MARK / ON THE MARK / UNDER THE MARK. Not swapped in code until he says so.
 
 ## Market Lab — Tervory news
 
