@@ -6,7 +6,7 @@ import styles from "./dealers.module.css";
 export const metadata = {
   title: "Dealer network · AmmoSync",
   description:
-    "Dealers on one map—green joined AmmoSync locations, grey claimable shops. Join the network or open the full dealer map.",
+    "Every U.S. FFL starts as an ATF name and address. Claim turns the shop green. Tervory enriches the rest.",
 };
 
 const JOIN_DEALER_HREF = audienceJoinPath("DEALER", "/dealer");
@@ -34,13 +34,12 @@ export default function DealersNetworkPage() {
         <section className={styles.hero} aria-labelledby="dealers-hero-title">
           <p className={styles.eyebrow}>Dealer network</p>
           <h1 id="dealers-hero-title">
-            Shops on one map. <em>Green joined. Grey claimable.</em>
+            76,000 FFLs. <em>Grey until claimed. Green on the network.</em>
           </h1>
           <p className={styles.lede}>
-            AmmoSync puts FFLs on a shared directory so buyers see who is already on the
-            network—and so shops can claim an unjoined location instead of staying invisible.
-            Green markers are joined AmmoSync dealers. Grey markers are not yet joined and
-            remain claimable from the full map.
+            ATF publishes every U.S. FFL each month as a company name and a premise address. That is the public file.
+            Tervory walks that list state by state and learns website, phone, and email first. People, owners, and associates come after.
+            When a shop claims the listing, the pin goes green and the dealer is on AmmoSync.
           </p>
           <div className={styles.ctaRow}>
             <Link href={JOIN_DEALER_HREF} className={styles.ctaPrimary}>
@@ -57,41 +56,37 @@ export default function DealersNetworkPage() {
         <section className={styles.valueGrid} aria-labelledby="why-join-title">
           <p className={styles.sectionEyebrow}>Why dealers join</p>
           <h2 id="why-join-title" className={styles.sectionTitle}>
-            Demand, discovery, and compliant handoff—without giving up control
+            Claim the listing. Join the network.
           </h2>
           <ul className={styles.valueList}>
             <li>
               <strong>Visible on the map</strong>
               <p>
-                Joined locations show as green so buyers and partners can find you. Unjoined
-                shops stay grey and claimable until someone owns the listing.
+                Unjoined shops stay grey. Claim turns the pin green. Buyers and other licensed shops can find you.
               </p>
             </li>
             <li>
-              <strong>Network demand paths</strong>
+              <strong>Signals and Bulk Batch</strong>
               <p>
-                Group Buy host/fulfill roles, stock-request signaling, and later read-only POS
-                visibility sit behind the dealer portal—orientation first, engines on the VPS.
+                Customer demand lands on Signals. Volume for FFLs is Bulk Batch. Customers never see those boards.
               </p>
             </li>
             <li>
-              <strong>Participation ladder</strong>
+              <strong>ATF first, Tervory next</strong>
               <p>
-                Verified → Buying Group → Connected → Performance → Strategic. Climb with
-                contribution; scoring and POS connectors are Coming next, not live on the Worker.
+                The registry starts as name and address. Phone, web, and email are enrichment in progress — not a live field on every pin tonight.
               </p>
             </li>
           </ul>
         </section>
 
         <section className={styles.mapSection} aria-labelledby="teaser-title">
-          <p className={styles.sectionEyebrow}>Anonymous map teaser</p>
+          <p className={styles.sectionEyebrow}>Map</p>
           <h2 id="teaser-title" className={styles.sectionTitle}>
             Preview the network without signing in
           </h2>
           <p className={styles.sectionLede}>
-            Same MapCanvas and participation legend as the public dealer map—demo pins only
-            until you open the full directory and claim path.
+            Same legend as the full map. Green joined. Grey claimable. Open the directory to claim a listing.
           </p>
           <DealersMapTeaser />
         </section>
@@ -101,9 +96,7 @@ export default function DealersNetworkPage() {
             <p className={styles.sectionEyebrow}>Ready to connect your shop?</p>
             <h2 id="join-title">Join as a dealer, then claim on the map</h2>
             <p>
-              Sign in with Google, complete dealer membership, then open the dealer portal to
-              claim a grey listing and work the network paths (tiers, questionnaire, Group Buy,
-              stock request, POS orientation).
+              Sign in, take dealer membership, claim the grey listing that is your shop. The pin goes green.
             </p>
           </div>
           <div className={styles.ctaRow}>
