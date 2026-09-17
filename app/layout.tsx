@@ -3,19 +3,21 @@ import "./base.css";
 import "./theme-premium.css";
 
 const siteUrl = "https://ammosync.com";
+const siteTitle = "AmmoSync | If it exists we will find it.";
+const siteDescription =
+  "Live U.S. ammunition prices. Vault or pickup. Group buy, trade, and buyback on the same lots.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "AmmoSync | If it exists we will find it.",
-  description: "Live U.S. ammunition prices. Vault or pickup. Group buy, trade, and buyback on the same lots.",
+  title: siteTitle,
+  description: siteDescription,
   applicationName: "AmmoSync",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   openGraph: {
     type: "website",
     url: siteUrl,
     title: "AmmoSync | Buy Ammo Smarter. Trade It Easier.",
-    description:
-      "Preview the fair-pricing, Community Buy, and private eligible-trade experience being built for U.S. buyers.",
+    description: siteDescription,
     siteName: "AmmoSync",
     images: [
       {
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "AmmoSync | Buy Ammo Smarter. Trade It Easier.",
-    description: "Preview the fair-pricing, Community Buy, and private eligible-trade experience being built for U.S. buyers.",
+    description: siteDescription,
     images: ["/og-v2.png"],
   },
 };
