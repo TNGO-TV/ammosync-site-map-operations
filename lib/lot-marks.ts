@@ -16,9 +16,9 @@ export const LOT_MARKS = {
     tag: "ON PRINT",
     meaning: "Fair. Inside the day's band. Not locked.",
   },
-  BRICK: {
-    tag: "BRICK",
-    meaning: "Asking more than the Print. Bad price. Not a .22 carton.",
+  OVER_PRINT: {
+    tag: "OVER PRINT",
+    meaning: "Asking more than the Print. Stamp not locked. Brick is out — collides with a .22 carton.",
   },
   SWAP_LOT: {
     tag: "SWAP LOT",
