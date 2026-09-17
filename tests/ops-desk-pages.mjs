@@ -52,7 +52,7 @@ export async function assertDealerHubDesks() {
   assert.match(dealer, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
   assert.match(dealer, /AudienceShell/);
   assert.match(dealer, /title="Dealer dashboard"/);
-  for (const href of ["/dealer/requests", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer-map", "/dealer-map/claim"]) {
+  for (const href of ["/dealer/signals", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer-map", "/dealer-map/claim"]) {
     assert.match(dealer, new RegExp(`href: "${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   }
   assert.match(dealer, /label: "SIGNALS"/);
@@ -62,4 +62,6 @@ export async function assertDealerHubDesks() {
   assert.match(dealer, /label: "MAP"/);
   assert.match(dealer, /label: "CLAIM"/);
   assert.doesNotMatch(dealer, /label: "POOL"/);
+  assert.doesNotMatch(dealer, /\/dealer\/group-buy/);
+  assert.doesNotMatch(dealer, /\/dealer\/requests"/);
 }

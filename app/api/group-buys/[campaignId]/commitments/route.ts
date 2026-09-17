@@ -1,5 +1,5 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
-import { commitDeskDealerPool, DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
+import { DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
 import { commitDeskGroupBuy } from "@/lib/group-buy-seed";
 import { commitToGroupBuy } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
@@ -14,21 +14,15 @@ import {
   ReviewHttpError,
 } from "@/lib/review";
 
-function assertRosterAudience(campaignId: string, accountType: string) {
-  if (campaignId === DEALER_POOL_CAMPAIGN_ID && accountType !== "DEALER") {
-    throw new ReviewHttpError(403, "LICENSED_BUY_REQUIRES_DEALER", "Licensed Buy is for verified dealers only.");
-  }
-  if (campaignId !== DEALER_POOL_CAMPAIGN_ID && accountType !== "CONSUMER") {
-    throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is the consumer roster.");
-  }
-}
-
 export async function POST(request: Request, context: { params: Promise<{ campaignId: string }> }) {
   const requestId = crypto.randomUUID();
   try {
     requireSameOriginJson(request);
     const member = await requireActiveMember();
     const { campaignId } = await context.params;
+    if (campaignId === DEALER_POOL_CAMPAIGN_ID) {
+      throw new ReviewHttpError(403, "USE_BULK_BATCH", "Dealers commit on /api/bulk-batch. Group Buy is consumer only.");
+    }
     const payload = await readJsonObject(request);
     assertOnlyKeys(payload, ["accountId", "clientRequestId", "quantityBoxes"]);
     if (typeof payload.accountId !== "string") {
@@ -38,20 +32,16 @@ export async function POST(request: Request, context: { params: Promise<{ campai
       throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
     }
     const account = await requirePurchasingAccount(member, payload.accountId);
-    assertRosterAudience(campaignId, account.accountType);
+    if (account.accountType !== "CONSUMER") {
+      throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is the consumer roster. Dealers use Bulk Batch.");
+    }
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
-      const result = campaignId === DEALER_POOL_CAMPAIGN_ID
-        ? await commitDeskDealerPool({
-          accountId: account.accountId ?? "",
-          campaignId,
-          quantityBoxes: Number(payload.quantityBoxes),
-        })
-        : await commitDeskGroupBuy({
-          accountId: account.accountId ?? "",
-          campaignId,
-          quantityBoxes: Number(payload.quantityBoxes),
-        });
+      const result = await commitDeskGroupBuy({
+        accountId: account.accountId ?? "",
+        campaignId,
+        quantityBoxes: Number(payload.quantityBoxes),
+      });
       return jsonResponse({ campaign: result.campaign }, {
         status: result.replayed ? 200 : 201,
         headers: {

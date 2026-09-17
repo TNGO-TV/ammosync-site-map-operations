@@ -65,7 +65,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
           acceptedQuantityBoxes: campaign.myCommitment?.quantityBoxes ?? campaign.minimumCommitmentBoxes,
           fulfillment: chosen,
           paymentMethod: "PAYMENTCO",
-          paymentInputRef: "sim-vault-dealer-pool",
+          paymentInputRef: "sim-vault-bulk-batch",
         }),
       });
       const status = (body as { order?: { status?: string } })?.order?.status;
@@ -103,7 +103,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
         {(data?.campaigns ?? []).map((campaign: any) => (
           <article key={campaign.id} className={styles.card}>
             <small>{campaign.status} · Bulk Batch</small>
-            <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "bulk batch")}</strong>
+            <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "Bulk Batch")}</strong>
             <p>{campaign.participantCount ?? 0} shops · {campaign.committedBoxes}/{campaign.openingThresholdBoxes} boxes</p>
             <p>Yours: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} · ${campaign.myCommitment.status}` : "none"}</p>
             {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Open /app/vault or /app/deliver for this account.</p> : null}

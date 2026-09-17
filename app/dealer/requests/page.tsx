@@ -1,10 +1,8 @@
-import { requireAudienceAccess } from "@/lib/audience-access";
-import { SignalsDesk } from "./signals-desk";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Buy signals · Dealer · AmmoSync", robots: { index: false, follow: false } };
+export const metadata = { title: "Signals · Dealer · AmmoSync", robots: { index: false, follow: false } };
 
-export default async function Page() {
-  const access = await requireAudienceAccess("DEALER", "/dealer/requests");
-  return <SignalsDesk email={access.identity.email} />;
+export default function Page() {
+  redirect("/dealer/signals");
 }
