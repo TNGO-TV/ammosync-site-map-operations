@@ -1,6 +1,7 @@
 import { BUY_SHELF_SEED } from "@/lib/buy-shelf-catalog";
 import { requireDealerClaimActor } from "@/lib/audience-access";
 import { listDealerSignals, postDealerNeed, postDealerOffer, takeDealerSignal } from "@/lib/dealer-signals";
+import { accrueShopPayout } from "@/lib/shop-payouts";
 import { NETWORK_WAREHOUSES } from "@/lib/warehouse-network";
 import {
   assertOnlyKeys,
@@ -13,11 +14,24 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+function sortSignals(list: Awaited<ReturnType<typeof listDealerSignals>>, hub?: string) {
+  if (!hub) return list;
+  return [...list].sort((a, b) => {
+    const aHub = a.warehouseCode === hub ? 0 : 1;
+    const bHub = b.warehouseCode === hub ? 0 : 1;
+    if (aHub !== bHub) return aHub - bHub;
+    const aOpen = a.status === "OPEN" ? 0 : 1;
+    const bOpen = b.status === "OPEN" ? 0 : 1;
+    return aOpen - bOpen;
+  });
+}
+
+export async function GET(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     await requireDealerClaimActor();
-    const signals = await listDealerSignals();
+    const hub = new URL(request.url).searchParams.get("warehouseCode") ?? undefined;
+    const signals = sortSignals(await listDealerSignals(), hub);
     return jsonResponse({
       signals,
       catalog: BUY_SHELF_SEED.map((row) => ({
@@ -49,6 +63,14 @@ export async function POST(request: Request) {
         throw new ReviewHttpError(400, "INVALID_REQUEST", "A signal id is required.");
       }
       const signal = await takeDealerSignal(payload.signalId, actor.member.id);
+      if (signal.source === "CUSTOMER_SEARCH" && signal.status === "RESERVED") {
+        await accrueShopPayout({
+          signalId: signal.id,
+          memberId: actor.member.id,
+          boxes: signal.boxes,
+          amountCents: signal.amountCents,
+        });
+      }
       return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
     }
     const product = BUY_SHELF_SEED.find((row) => row.id === payload.productId);

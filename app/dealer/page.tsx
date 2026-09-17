@@ -31,6 +31,7 @@ export default async function DealerPortalShellPage() {
         { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm into vault or pickup. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
         { label: "CONSIGN", title: "Consign", body: "Send sealed lots you already have into our vault. Payment to you is not live.", href: "/dealer/consign", cta: "Open Consign" },
         { label: "MAP", title: "Dealer map", body: "Claim turns the shop green. Grey stays claimable.", href: "/dealer-map", cta: "Open map" },
+        { label: "CLAIM", title: "Claim a location", body: "Take an unjoined shop listing.", href: "/dealer-map/claim", cta: "Open claim" },
       ]}
     />
   );
