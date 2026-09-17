@@ -6,6 +6,7 @@ import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const DEFAULT_HUB = "FP-AZ-01";
 
 function sourceLabel(source: string) {
   if (source === "CUSTOMER_SEARCH") return "Customer signal";
@@ -26,6 +27,7 @@ export function SignalsDesk({ email }: { email: string }) {
   const [busy, setBusy] = useState("");
   const [sku, setSku] = useState("federal-ae9ap");
   const [boxes, setBoxes] = useState(20);
+  const [hub, setHub] = useState(DEFAULT_HUB);
   const load = useCallback(async () => {
     try {
       const body = await readJson("/api/dealer/signals");
@@ -65,10 +67,10 @@ export function SignalsDesk({ email }: { email: string }) {
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
-        body: JSON.stringify({ productId: sku, boxes }),
+        body: JSON.stringify({ productId: sku, boxes, warehouseCode: hub }),
       });
       await load();
-      setNotice("Shop request posted.");
+      setNotice("Shop request posted. Hub is where you need the boxes. Not a sale.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post the request.");
     } finally {
@@ -82,16 +84,20 @@ export function SignalsDesk({ email }: { email: string }) {
     try {
       await readJson("/api/dealer/signals", {
         method: "POST",
-        body: JSON.stringify({ action: "OFFER", productId: sku, boxes }),
+        body: JSON.stringify({ action: "OFFER", productId: sku, boxes, warehouseCode: hub }),
       });
       await load();
-      setNotice("Listed for shops. Other licensed shops can see this. Customers cannot.");
+      setNotice("Listed for shops. Hub is where those boxes sit. Other licensed shops can see this. Customers cannot.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not list that stock.");
     } finally {
       setBusy("");
     }
   }
+
+  const hubs = data?.warehouses?.length
+    ? data.warehouses
+    : [{ code: DEFAULT_HUB, name: "Four Peaks Arizona", stateCode: "AZ" }];
 
   return (
     <DealerChrome title="Signals" email={email}>
@@ -101,6 +107,7 @@ export function SignalsDesk({ email }: { email: string }) {
         Reserve means AmmoSync owns the lot at your counter. We have not paid you yet. The customer pays delivery later or walks.
         Nearest-shop routing is not live. A customer cannot see this page.
         List stock for shops puts your on-hand on this board for other licensed shops. Customers never see it. This is not a sale to AmmoSync and not a sale on /app/buy. Payment is not live.
+        Hub is where those boxes sit at your shop — not a Four Peaks allocation and not a sale.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -115,6 +122,14 @@ export function SignalsDesk({ email }: { email: string }) {
         <label>
           Boxes
           <input type="number" min={1} max={500} value={boxes} onChange={(event) => setBoxes(Number(event.target.value))} />
+        </label>
+        <label>
+          Hub
+          <select value={hub} onChange={(event) => setHub(event.target.value)}>
+            {hubs.map((site: { code: string; name: string; stateCode: string }) => (
+              <option key={site.code} value={site.code}>{site.name} · {site.stateCode}</option>
+            ))}
+          </select>
         </label>
         <button type="button" disabled={Boolean(busy)} onClick={() => void postNeed()}>
           {busy === "need" ? "Posting…" : "Post shop request"}

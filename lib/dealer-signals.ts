@@ -1,6 +1,7 @@
 import { getD1 } from "@/db";
 import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ReviewHttpError } from "@/lib/review";
+import { NETWORK_WAREHOUSES } from "@/lib/warehouse-network";
 
 export type SignalSource = "CONSUMER_ORDER" | "DEALER_NEED" | "DEALER_OFFER" | "CUSTOMER_SEARCH";
 
@@ -19,6 +20,12 @@ export type DealerSignal = {
   sourceOrderId: string | null;
   takenByMemberId?: string | null;
 };
+
+function resolveWarehouse(code?: string): string {
+  if (!code) return WAREHOUSE_CODE;
+  if (NETWORK_WAREHOUSES.some((site) => site.code === code)) return code;
+  throw new ReviewHttpError(400, "UNKNOWN_HUB", "Choose a live hub.");
+}
 
 async function ensureDealerSignals() {
   const db = getD1();
@@ -137,11 +144,13 @@ async function insertShopRow(source: "DEALER_NEED" | "DEALER_OFFER", input: {
   manufacturer: string;
   caliber?: string;
   boxes: number;
+  warehouseCode?: string;
 }): Promise<DealerSignal> {
   await ensureDealerSignals();
   if (input.boxes < 1 || input.boxes > 500) {
     throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
   }
+  const warehouseCode = resolveWarehouse(input.warehouseCode);
   const id = crypto.randomUUID();
   await getD1().prepare(`
     INSERT INTO dealer_buy_signals (
@@ -155,7 +164,7 @@ async function insertShopRow(source: "DEALER_NEED" | "DEALER_OFFER", input: {
     input.manufacturer,
     input.caliber ?? "",
     input.boxes,
-    WAREHOUSE_CODE,
+    warehouseCode,
   ).run();
   const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The row was not saved.");
@@ -169,6 +178,7 @@ export async function postDealerNeed(input: {
   manufacturer: string;
   caliber?: string;
   boxes: number;
+  warehouseCode?: string;
 }): Promise<DealerSignal> {
   return insertShopRow("DEALER_NEED", input);
 }
@@ -180,6 +190,7 @@ export async function postDealerOffer(input: {
   manufacturer: string;
   caliber?: string;
   boxes: number;
+  warehouseCode?: string;
 }): Promise<DealerSignal> {
   return insertShopRow("DEALER_OFFER", input);
 }
@@ -209,7 +220,7 @@ export async function postCustomerSearchSignal(input: {
     input.manufacturer,
     input.caliber ?? "",
     input.boxes,
-    input.warehouseCode ?? WAREHOUSE_CODE,
+    resolveWarehouse(input.warehouseCode),
   ).run();
   const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The signal was not saved.");

@@ -1,6 +1,7 @@
 import { BUY_SHELF_SEED } from "@/lib/buy-shelf-catalog";
 import { requireDealerClaimActor } from "@/lib/audience-access";
 import { listDealerSignals, postDealerNeed, postDealerOffer, takeDealerSignal } from "@/lib/dealer-signals";
+import { NETWORK_WAREHOUSES } from "@/lib/warehouse-network";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -17,12 +18,20 @@ export async function GET() {
   try {
     await requireDealerClaimActor();
     const signals = await listDealerSignals();
-    return jsonResponse({ signals, catalog: BUY_SHELF_SEED.map((row) => ({
-      id: row.id,
-      mpn: row.mpn,
-      manufacturer: row.manufacturer,
-      caliber: row.caliber,
-    })) }, { headers: { "x-request-id": requestId } });
+    return jsonResponse({
+      signals,
+      catalog: BUY_SHELF_SEED.map((row) => ({
+        id: row.id,
+        mpn: row.mpn,
+        manufacturer: row.manufacturer,
+        caliber: row.caliber,
+      })),
+      warehouses: NETWORK_WAREHOUSES.map((site) => ({
+        code: site.code,
+        name: site.name,
+        stateCode: site.stateCode,
+      })),
+    }, { headers: { "x-request-id": requestId } });
   } catch (error) {
     return errorResponse(error, requestId);
   }
@@ -34,7 +43,7 @@ export async function POST(request: Request) {
     requireSameOriginJson(request);
     const actor = await requireDealerClaimActor();
     const payload = await readJsonObject(request);
-    assertOnlyKeys(payload, ["productId", "boxes", "signalId", "action"]);
+    assertOnlyKeys(payload, ["productId", "boxes", "signalId", "action", "warehouseCode"]);
     if (payload.action === "TAKE") {
       if (typeof payload.signalId !== "string") {
         throw new ReviewHttpError(400, "INVALID_REQUEST", "A signal id is required.");
@@ -47,6 +56,7 @@ export async function POST(request: Request) {
     if (typeof payload.boxes !== "number") {
       throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
     }
+    const warehouseCode = typeof payload.warehouseCode === "string" ? payload.warehouseCode : undefined;
     if (payload.action === "OFFER") {
       const signal = await postDealerOffer({
         memberId: actor.member.id,
@@ -55,6 +65,7 @@ export async function POST(request: Request) {
         manufacturer: product.manufacturer,
         caliber: product.caliber,
         boxes: payload.boxes,
+        warehouseCode,
       });
       return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
     }
@@ -65,6 +76,7 @@ export async function POST(request: Request) {
       manufacturer: product.manufacturer,
       caliber: product.caliber,
       boxes: payload.boxes,
+      warehouseCode,
     });
     return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
   } catch (error) {
