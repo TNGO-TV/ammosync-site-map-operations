@@ -1,6 +1,5 @@
 import {
   ensureAudienceMembership,
-  ensureDefaultConsumerAccount,
   normalizeCommerceAudience,
   resolvePurchasingContext,
 } from "@/lib/commerce-audience";
@@ -11,7 +10,6 @@ export async function GET(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     const member = await requireActiveMember();
-    await ensureDefaultConsumerAccount(member);
     const requestedAudienceValue = new URL(request.url).searchParams.get("audience");
     const requestedAudience = normalizeCommerceAudience(requestedAudienceValue);
     if (requestedAudienceValue && !requestedAudience) {

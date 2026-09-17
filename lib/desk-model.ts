@@ -6,69 +6,43 @@ function shelfMeta(productId: string) {
   return BUY_SHELF_SEED.find((item) => item.id === productId);
 }
 
-export async function getDeskModel(memberId: string, purchasingAccount: PurchasingContext) {
-  const db = getD1();
-  const products = seedBuyShelf();
-  let positions: Array<{
-    productId: string;
-    sealedBoxes: number;
-    totalCostCents: number;
-    status: string;
-    manufacturer: string;
-    productName: string;
-    mpn: string;
-    availableForBuybackBoxes: number;
-    buybackReservedBoxes: number;
-    exchangeReservedBoxes: number;
-  }> = [];
-  let recentOrders: Array<{
-    id: string;
-    productId: string;
-    quantity: number;
-    amountCents: number;
-    status: string;
-    fulfillment: string;
-    warehouseHoldRef: string | null;
-    paymentAuthorizationRef: string | null;
-    manufacturer: string;
-    mpn: string;
-  }> = [];
-  let balances = {
-    storeCreditAvailableCents: 0,
-    cashPendingCents: 0,
-    cashAvailableCents: 0,
-  };
-  let buybacks: Array<Record<string, unknown>> = [];
-  let listings: Array<Record<string, unknown>> = [];
-  let trades: Array<Record<string, unknown>> = [];
-  let consignments: Array<Record<string, unknown>> = [];
+type DeskDb = ReturnType<typeof getD1>;
 
+const ZERO_BALANCES = {
+  storeCreditAvailableCents: 0,
+  cashPendingCents: 0,
+  cashAvailableCents: 0,
+};
+
+async function readPositions(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT cp.product_id AS productId,
         MAX(0,
-          COALESCE(cp.sealed_boxes, 0) - COALESCE((
-            SELECT SUM(movement.quantity_delta)
-            FROM custody_movements movement
-            WHERE movement.member_id = cp.member_id
-              AND movement.product_id = cp.product_id
-              AND movement.movement_type = 'OPENING_BALANCE'
-          ), 0)
+          COALESCE(cp.sealed_boxes, 0) - COALESCE(opening.openingQty, 0)
         ) AS sealedBoxes,
         cp.total_cost_cents AS totalCostCents,
         cp.status
       FROM custody_positions cp
+      LEFT JOIN (
+        SELECT member_id, product_id, SUM(quantity_delta) AS openingQty
+        FROM custody_movements
+        WHERE member_id = ? AND movement_type = 'OPENING_BALANCE'
+        GROUP BY member_id, product_id
+      ) opening
+        ON opening.member_id = cp.member_id
+       AND opening.product_id = cp.product_id
       WHERE cp.member_id = ?
       GROUP BY cp.product_id, cp.total_cost_cents, cp.status
       HAVING sealedBoxes > 0
       ORDER BY cp.product_id ASC
-    `).bind(memberId).all<{
+    `).bind(memberId, memberId).all<{
       productId: string;
       sealedBoxes: number;
       totalCostCents: number;
       status: string;
     }>();
-    positions = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       const sealedBoxes = Number(row.sealedBoxes);
       return {
@@ -85,9 +59,11 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    positions = [];
+    return [];
   }
+}
 
+async function readOrders(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, quantity,
@@ -108,7 +84,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       warehouseHoldRef: string | null;
       paymentAuthorizationRef: string | null;
     }>();
-    recentOrders = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       return {
         id: row.id,
@@ -124,9 +100,11 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    recentOrders = [];
+    return [];
   }
+}
 
+async function readBalanceRow(db: DeskDb, memberId: string) {
   try {
     const row = await db.prepare(`
       SELECT store_credit_available_cents AS storeCreditAvailableCents,
@@ -138,23 +116,18 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       cashPendingCents: number;
       cashAvailableCents: number;
     }>();
-    if (row) {
-      balances = {
-        storeCreditAvailableCents: Number(row.storeCreditAvailableCents),
-        cashPendingCents: Number(row.cashPendingCents),
-        cashAvailableCents: Number(row.cashAvailableCents),
-      };
-    } else {
-      await db.prepare(`
-        INSERT OR IGNORE INTO member_balances (
-          member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
-        ) VALUES (?, 0, 0, 0)
-      `).bind(memberId).run();
-    }
+    if (!row) return null;
+    return {
+      storeCreditAvailableCents: Number(row.storeCreditAvailableCents),
+      cashPendingCents: Number(row.cashPendingCents),
+      cashAvailableCents: Number(row.cashAvailableCents),
+    };
   } catch {
-    // Zero buckets until the account book row exists.
+    return null;
   }
+}
 
+async function readBuybacks(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, quantity, status,
@@ -170,7 +143,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       status: string;
       indicativeTotalCents: number | null;
     }>();
-    buybacks = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       return {
         id: row.id,
@@ -183,9 +156,11 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    buybacks = [];
+    return [];
   }
+}
 
+async function readListings(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT id, seller_member_id AS sellerMemberId, seller_label AS sellerLabel,
@@ -206,7 +181,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       askUnitPriceCents: number;
       status: string;
     }>();
-    listings = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       return {
         id: row.id,
@@ -222,9 +197,11 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    listings = [];
+    return [];
   }
+}
 
+async function readTrades(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, status, quantity
@@ -238,7 +215,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       status: string;
       quantity: number;
     }>();
-    trades = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       return {
         id: row.id,
@@ -250,9 +227,11 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    trades = [];
+    return [];
   }
+}
 
+async function readConsignments(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
       SELECT id, product_id AS productId, quantity,
@@ -268,7 +247,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       askUnitPriceCents: number;
       status: string;
     }>();
-    consignments = (rows.results ?? []).map((row) => {
+    return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       return {
         id: row.id,
@@ -281,7 +260,35 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
       };
     });
   } catch {
-    consignments = [];
+    return [];
+  }
+}
+
+export async function getDeskModel(memberId: string, purchasingAccount: PurchasingContext) {
+  const db = getD1();
+  const products = seedBuyShelf();
+
+  const [positions, recentOrders, balanceRow, buybacks, listings, trades, consignments] = await Promise.all([
+    readPositions(db, memberId),
+    readOrders(db, memberId),
+    readBalanceRow(db, memberId),
+    readBuybacks(db, memberId),
+    readListings(db, memberId),
+    readTrades(db, memberId),
+    readConsignments(db, memberId),
+  ]);
+
+  let balances = balanceRow ?? ZERO_BALANCES;
+  if (!balanceRow) {
+    try {
+      await db.prepare(`
+        INSERT OR IGNORE INTO member_balances (
+          member_id, store_credit_available_cents, cash_pending_cents, cash_available_cents
+        ) VALUES (?, 0, 0, 0)
+      `).bind(memberId).run();
+    } catch {
+      // Zero buckets until the account book row exists.
+    }
   }
 
   return {
