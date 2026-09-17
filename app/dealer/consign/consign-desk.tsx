@@ -14,7 +14,7 @@ export function ConsignDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=DEALER"));
-      setNotice("Submit sealed lots for vault inspection. Listing goes live after intake.");
+      setNotice("Submit sealed lots for vault inspection. Payment to you is not live. Customers never see this.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -38,7 +38,7 @@ export function ConsignDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("Consignment submitted. Inspection is the next step.");
+      setNotice("Consignment submitted. Inspection is the next step. Payment to you is not live.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Consign failed.");
     } finally {
@@ -61,7 +61,7 @@ export function ConsignDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("Inspection complete. Vault Verified listing is live.");
+      setNotice("Inspection recorded. Vault Verified listing is live. Payment to you is not live.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Inspection failed.");
     } finally {
@@ -74,7 +74,10 @@ export function ConsignDesk({ email }: { email: string }) {
   return (
     <DealerChrome title="Consign" email={email}>
       <h1>Dealer consign</h1>
-      <p className={styles.lede}>Send sealed inventory into the vault. After inspection it can become a Vault Verified listing.</p>
+      <p className={styles.lede}>
+        Send sealed lots you already have into our vault. This is sell-to-us, not List stock for shops and not pay-the-shop.
+        AmmoSync inspects before anything is listed. Payment to you is not live. Customers never see this desk.
+      </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
         <label>Boxes <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
@@ -98,9 +101,10 @@ export function ConsignDesk({ email }: { email: string }) {
             {item.status === "SUBMITTED" ? (
               <div className={styles.row}>
                 <button type="button" disabled={busy} onClick={() => void inspect(item.id)}>Inspection complete</button>
+                <p>Trainer step. AmmoSync inspects in the live machine. Payment is not live.</p>
               </div>
             ) : null}
-            {item.status === "LISTED" ? <p>Vault Verified listing is live on Trade.</p> : null}
+            {item.status === "LISTED" ? <p>Vault Verified listing is live on Trade for AmmoSync accounts. This is not a shop payout.</p> : null}
           </article>
         ))}
       </section>

@@ -88,9 +88,9 @@ export function DealerPoolDesk({ email }: { email: string }) {
     <DealerChrome title="Bulk Batch" email={email}>
       <h1>Bulk Batch</h1>
       <p className={styles.lede}>
-        FFL shops only. Same roster rule as consumer Group Buy, dealer volume.
-        Commit the boxes you will take. Confirm into vault or warehouse pickup.
+        FFL shops only. Commit the boxes you will take. Confirm into the AmmoSync vault or warehouse pickup.
         A consumer account cannot commit here. This is not pay-the-shop and not List stock for shops.
+        Confirm does not pay your shop.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>

@@ -10,6 +10,10 @@ test("dealer buy reuses one clientRequestId and does not promise pay-the-shop", 
   assert.match(desk, /not pay-the-shop/);
   assert.match(desk, /\/app\/deliver/);
   assert.match(desk, /no dealer Deliver page/);
+  assert.match(desk, /Four Peaks Arizona/);
+  assert.match(desk, /hub on this desk is not live/);
+  assert.match(desk, /network shelf/);
+  assert.match(desk, /does not pay the shop/);
 });
 
 test("bulk batch commit sends a chosen box count", async () => {
@@ -19,6 +23,7 @@ test("bulk batch commit sends a chosen box count", async () => {
   assert.match(desk, /not pay-the-shop/);
   assert.match(desk, /Confirm to vault/);
   assert.match(desk, /Consumers cannot join/);
+  assert.match(desk, /Confirm does not pay your shop/);
 });
 
 test("dealer home Signals card trains reserve and list stock", async () => {
@@ -26,5 +31,17 @@ test("dealer home Signals card trains reserve and list stock", async () => {
   assert.match(page, /Reserve at this shop/);
   assert.match(page, /List stock for shops/);
   assert.match(page, /Customers never see this board/);
+  assert.match(page, /Hub is where those boxes sit/);
+  assert.match(page, /Payment to you is not live/);
   assert.doesNotMatch(page, /What just sold\. Claim a restock/);
+});
+
+test("dealer consign trains sell-to-us and does not promise a shop payout", async () => {
+  const desk = await readRel("app/dealer/consign/consign-desk.tsx");
+  assert.match(desk, /sell-to-us/);
+  assert.match(desk, /Payment to you is not live/);
+  assert.match(desk, /Customers never see this/);
+  assert.match(desk, /not List stock for shops/);
+  assert.match(desk, /not pay-the-shop/);
+  assert.match(desk, /Trainer step/);
 });

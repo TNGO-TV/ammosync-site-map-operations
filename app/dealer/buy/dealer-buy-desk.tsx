@@ -15,7 +15,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=DEALER"));
-      setNotice("Dealer shelf. Wholesale pickup from the Four Peaks locker. Not pay-the-shop.");
+      setNotice("Dealer shelf. Four Peaks Arizona locker pickup today. Not pay-the-shop. On-hand is network shelf, not your counter.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -66,9 +66,11 @@ export function DealerBuyDesk({ email }: { email: string }) {
     <DealerChrome title="Buy" email={email}>
       <h1>Dealer buy</h1>
       <p className={styles.lede}>
-        Wholesale pickup from the Four Peaks locker for this dealer account.
-        This is not List stock for shops and not pay-the-shop. Customer never sees this desk.
-        Pickup instructions are on /app/deliver. There is no dealer Deliver page.
+        Wholesale pickup from the Four Peaks Arizona locker for this dealer account.
+        Locker pickup is Four Peaks Arizona today. Choosing a hub on this desk is not live.
+        Boxes shown as on hand are network shelf, not your shop counter.
+        This is not List stock for shops and not pay-the-shop. Money here does not pay the shop.
+        Customer never sees this desk. Pickup instructions are on /app/deliver. There is no dealer Deliver page.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -79,7 +81,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
           <article key={product.id} className={styles.card}>
             <small>{product.caliber}</small>
             <strong>{product.manufacturer} {product.mpn}</strong>
-            <p>{money.format((product.offerPriceCents ?? 0) / 100)} / box · {product.inventoryBoxes} on hand</p>
+            <p>{money.format((product.offerPriceCents ?? 0) / 100)} / box · {product.inventoryBoxes} on network shelf</p>
             <div className={styles.row}>
               <button type="button" disabled={busy} onClick={() => void buy(product)}>Place pickup order</button>
               <button type="button" disabled={busy} onClick={() => void buy(product, "AMMOSYNC_CREDIT")}>Place pickup with credit</button>
