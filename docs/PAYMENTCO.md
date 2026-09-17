@@ -1,36 +1,34 @@
 # PaymentCo
 
-PaymentCo is **our own Stripe**. Standalone processor. Built from the ground up.
-Not a wrapper. Not Gearfire. Not a shop merchant-account product.
+PaymentCo is **our own Stripe**. Standalone processor. Separate company.
+Rivals: Payroc, Tactical Payments, Gearfire Payments. We do not board at them.
+Available to **every legal industry**, not a 2A-only boutique.
+AmmoSync is **merchant one**.
 
-AmmoSync is **merchant one** on PaymentCo.
 This Worker is the merchant app. It calls PaymentCo. It is not PaymentCo.
 
-## Split
+## Who is who
 
-| | PaymentCo | AmmoSync |
-| --- | --- | --- |
-| What it is | Processor. Gateway, ledger, capture, refund, payout rails | First merchant. Custody, shelf, Signals, vault |
-| Who the customer pays | PaymentCo settles to the merchant | The customer is buying from AmmoSync |
-| Shop Rescue | Later: payout instruction from the merchant | ACCRUED row only until a PaymentCo payout exists |
-| Other merchants | Yes, later | No. AmmoSync stays AmmoSync |
-
-## Start from the bottom
-
-Do not skin Stripe and call it done.
-Bottom-up order (research, then keys, then code — not tonight):
-1. Sponsor bank / acquiring relationship that will touch ammunition
-2. Processor + ledger (authorize, capture, refund, reject)
-3. Gateway the merchant app calls (`pc_` references stop being `_test_` when this is live)
-4. Payout rail for ACCRUED shop rows and buyback cash
-5. Other merchants after AmmoSync is boringly correct
-
-`lib/commerce.ts` already names the method `PAYMENTCO`. Those `pc_test_*` refs are the stub of this split. They are not live acquiring.
+| Party | Role |
+| --- | --- |
+| PaymentCo | Processor we are building. Gateway, ledger, boarding, capture, refund, payout |
+| AmmoSync | First merchant |
+| Payroc / Tactical / Gearfire | Competitors. Same layer. Not vendors |
+| Old Glory Bank | Possible operating bank and 2A-friendly deposit home. Not the processor |
+| Commercial Bank of California / other sponsor banks | Possible acquiring sponsor underneath PaymentCo. Conversation, not a brand we wear |
+| Akurateco-class software | Possible white-label engine PaymentCo runs. Still our brand |
+| Visa / Mastercard | Rails. They do not underwrite the merchant |
 
 ## Law
 
-- Customer pays AmmoSync (the merchant). PaymentCo is the pipe.
-- No Stripe Connect to a shop.
-- ACCRUED is not PAID.
-- Proven Place order / Group Buy / Vault paths stay until PaymentCo capture replaces `pc_test_` on purpose.
-- TNGOTV may become a later merchant. Not this stage.
+- Customer of AmmoSync pays AmmoSync. PaymentCo is the pipe.
+- We do not become an ISO of a rival.
+- We do not restrict to firearms. Legal commerce is in. Illegal is out.
+- Shop Rescue on AmmoSync stays ACCRUED until PaymentCo can pay that shop on AmmoSync's instruction.
+- No Stripe Connect theatre.
+
+## Launch
+
+License + build + implement PaymentCo.
+First live merchant: AmmoSync.
+Sponsor bank is infrastructure under us. Rivals are not.
