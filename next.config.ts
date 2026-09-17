@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       { source: "/dealer/group-buy/:path*", destination: "/dealer/bulk-batch", permanent: true },
       { source: "/dealer/requests", destination: "/dealer/signals", permanent: true },
       { source: "/dealer/requests/:path*", destination: "/dealer/signals", permanent: true },
+      { source: "/market-lab", destination: "/news", permanent: true },
     ];
   },
 };
