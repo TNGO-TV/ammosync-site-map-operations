@@ -96,15 +96,15 @@ export function MarketingLanding({
       <section id="signals" className={styles.audiences} aria-labelledby="signals-promo-title">
         <p className={styles.sectionEyebrow}>Signals</p>
         <h2 id="signals-promo-title" className={styles.sectionTitle}>
-          No stock on the shelf? Release a Signal.
+          No stock on the shelf? Send a Flare.
         </h2>
         <p className={styles.lede}>
-          Tell us the SKU. Licensed shops at that hub see it first. A shop Reserves — the lot is ours at their counter.
+          A Flare is wanting. Licensed shops at that hub see it first. A Rescue is the claim — the lot is ours at their counter.
           You still pay AmmoSync. Customers never see dealer rows.
         </p>
         <div className={styles.ctaRow}>
           <Link href="/app/buy" className={styles.ctaPrimary}>
-            Release a Signal
+            Send a Flare
             <span aria-hidden>→</span>
           </Link>
           <Link href="/dealer-map" className={styles.ctaSecondary}>
