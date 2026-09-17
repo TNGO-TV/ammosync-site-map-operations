@@ -14,11 +14,11 @@ export const LOT_MARKS = {
   },
   ON_PRINT: {
     tag: "ON PRINT",
-    meaning: "Fair. Inside the day's band. Not locked — B.O.B is still an idea.",
+    meaning: "Fair. Inside the day's band. Not locked.",
   },
-  OVER_PRINT: {
-    tag: "OVER PRINT",
-    meaning: "Asking more than the Print. Not locked — Strike is still an idea.",
+  BRICK: {
+    tag: "BRICK",
+    meaning: "Asking more than the Print. Bad price. Not a .22 carton.",
   },
   SWAP_LOT: {
     tag: "SWAP LOT",
