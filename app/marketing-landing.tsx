@@ -14,6 +14,29 @@ const PATHS = [
   { key: "STORE", title: "Store", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
+const MARKET_LAB_CARDS = [
+  {
+    key: "CHAIN NOTE",
+    title: "Industry chain",
+    body: "News that can move supply — plants, primers, freight, and policy — not another headline dump.",
+  },
+  {
+    key: "POWDER WATCH",
+    title: "Powder inputs",
+    body: "Guncotton and alpha cellulose sit under every rifle and pistol lot. Tight inputs tighten the Mark.",
+  },
+  {
+    key: "HUB SHORT",
+    title: "Hub shortage",
+    body: "If Texas runs thin on Federal 9mm, Market Lab flags the hub. We do not wait for a search page to notice.",
+  },
+  {
+    key: "HUB MOVE",
+    title: "Move the lot",
+    body: "If Arizona already holds that SKU, the sale stands. We move custody to the hub that needs it.",
+  },
+] as const;
+
 export function MarketingLanding({
   query = "",
   caliber = "All",
@@ -31,8 +54,8 @@ export function MarketingLanding({
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="/offers">Live shelf</Link>
-          <Link href="/app/group-buy">Group Buy</Link>
-          <Link href="/app/trade">Trade</Link>
+          <Link href="#signals">Signals</Link>
+          <Link href="#market-lab">Market Lab</Link>
           <Link href="/dealer-map">Dealer map</Link>
           <Link href={ownerSignInPath("/app/buy")} className={styles.headerCta}>
             Sign in
@@ -70,14 +93,14 @@ export function MarketingLanding({
         </figure>
       </section>
 
-      <section className={styles.signalBand} aria-labelledby="signals-promo-title">
+      <section id="signals" className={styles.audiences} aria-labelledby="signals-promo-title">
         <p className={styles.sectionEyebrow}>Signals</p>
         <h2 id="signals-promo-title" className={styles.sectionTitle}>
           No stock on the shelf? Release a Signal.
         </h2>
-        <p className={styles.signalCopy}>
+        <p className={styles.lede}>
           Tell us the SKU. Licensed shops at that hub see it first. A shop Reserves — the lot is ours at their counter.
-          You still pay AmmoSync. The board is not a shop storefront and customers never see dealer rows.
+          You still pay AmmoSync. Customers never see dealer rows.
         </p>
         <div className={styles.ctaRow}>
           <Link href="/app/buy" className={styles.ctaPrimary}>
@@ -93,6 +116,26 @@ export function MarketingLanding({
       <div className={styles.offers}>
         <PublicShelf query={query} caliber={caliber} action="/" />
       </div>
+
+      <section id="market-lab" className={styles.audiences} aria-labelledby="market-lab-title">
+        <p className={styles.sectionEyebrow}>News · Market Lab</p>
+        <h2 id="market-lab-title" className={styles.sectionTitle}>
+          From guncotton to the hub that is short.
+        </h2>
+        <p className={styles.lede}>
+          Market Lab is Tervory watching the chain — industry news, powder inputs, and which hub is running thin.
+          If a market is short and we already hold the lot, we move it. Live headlines land here when the scrape is wired. Not invented tonight.
+        </p>
+        <ul className={styles.offerGrid}>
+          {MARKET_LAB_CARDS.map((card) => (
+            <li key={card.key} className={styles.offerCard}>
+              <small>{card.key}</small>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">
         <p className={styles.sectionEyebrow}>What AmmoSync does that a cart does not</p>
@@ -120,6 +163,8 @@ export function MarketingLanding({
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
           <Link href="/offers">Live shelf</Link>
+          {" · "}
+          <Link href="#market-lab">Market Lab</Link>
           {" · "}
           <Link href="/dealer">Dealers</Link>
           {" · "}
