@@ -1,7 +1,7 @@
 /**
- * AmmoSync lot language. Tiger (Tervory crawler) will stamp these.
+ * AmmoSync lot language. Tiger stamps these against The Print.
  * Do not print live competitor prices until Tiger is wired.
- * Do not use "hot deal", "steal", or coupon-site tags.
+ * Do not use "hot deal", "steal", "brick", or coupon-site tags.
  */
 export const LOT_MARKS = {
   PRINT: {
@@ -10,15 +10,15 @@ export const LOT_MARKS = {
   },
   DINGER: {
     tag: "DINGER",
-    meaning: "Our lot beats the Print. Great buy. Replaces hot deal.",
+    meaning: "Beats The Print. Great buy. You are winning.",
   },
-  ON_PRINT: {
-    tag: "ON PRINT",
-    meaning: "Fair. Inside the day's band. Not locked.",
+  FLOAT: {
+    tag: "FLOAT",
+    meaning: "On The Print. Middle of the road. Buy or not — you are not losing and you are not winning.",
   },
-  OVER_PRINT: {
-    tag: "OVER PRINT",
-    meaning: "Asking more than the Print. Stamp not locked. Brick is out — collides with a .22 carton.",
+  CHILLER: {
+    tag: "CHILLER",
+    meaning: "Over The Print. The ask goes cold. Noun of cooler — misfortune. Not a fridge.",
   },
   SWAP_LOT: {
     tag: "SWAP LOT",
