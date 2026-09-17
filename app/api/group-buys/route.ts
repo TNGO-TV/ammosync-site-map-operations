@@ -1,5 +1,4 @@
 import { normalizeCommerceAudience, resolvePurchasingContext } from "@/lib/commerce-audience";
-import { listDeskDealerPool } from "@/lib/demo-dealer-writes";
 import { ensureConsumerGroupBuyCampaign, listDeskGroupBuys } from "@/lib/group-buy-seed";
 import { listGroupBuyCampaigns } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
@@ -16,14 +15,13 @@ export async function GET(request: Request) {
       throw new ReviewHttpError(400, "INVALID_MARKET", "Select the consumer or dealer market.");
     }
     const account = await resolvePurchasingContext(member, requestedAudience);
-    if (account.accountType !== "DEALER") {
-      await ensureConsumerGroupBuyCampaign();
+    if (account.accountType === "DEALER") {
+      throw new ReviewHttpError(403, "GROUP_BUY_REQUIRES_CONSUMER", "Group Buy is for consumer accounts. Dealers use Bulk Batch.");
     }
+    await ensureConsumerGroupBuyCampaign();
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     if (runtimeMode === "DEMO") {
-      const campaigns = account.accountType === "DEALER"
-        ? await listDeskDealerPool(account.accountId ?? "")
-        : await listDeskGroupBuys(account.accountId ?? "");
+      const campaigns = await listDeskGroupBuys(account.accountId ?? "");
       return jsonResponse({
         account: {
           id: account.accountId,

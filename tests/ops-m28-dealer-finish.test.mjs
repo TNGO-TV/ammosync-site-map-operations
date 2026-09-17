@@ -17,7 +17,7 @@ test("dealer buy reuses one clientRequestId and does not promise pay-the-shop", 
 });
 
 test("bulk batch commit sends a chosen box count", async () => {
-  const desk = await readRel("app/dealer/group-buy/dealer-pool-desk.tsx");
+  const desk = await readRel("app/dealer/bulk-batch/dealer-bulk-batch-desk.tsx");
   assert.match(desk, /quantityBoxes: boxes/);
   assert.match(desk, /FFL shops only/);
   assert.match(desk, /not pay-the-shop/);
