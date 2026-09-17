@@ -10,80 +10,83 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
-  padding: 1rem clamp(1rem, 3vw, 2rem);
+  min-height: 72px;
+  padding: 0 clamp(18px, 3vw, 44px);
   border-bottom: 1px solid var(--line);
   background: var(--panel-2);
-  backdrop-filter: blur(16px);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 10px;
   color: var(--bone);
   text-decoration: none;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .brandMark {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   background: url("/ammosync-mark.svg") center / contain no-repeat;
 }
 
 .role {
   margin: 0;
-  color: var(--amber);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  color: var(--amber-2);
+  font-size: 11px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  font-weight: 800;
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem 1rem;
+  gap: 0.75rem;
 }
 
 .nav a {
-  color: #c9d7ea;
+  color: var(--bone);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .nav a:hover {
-  color: #ffffff;
-  text-decoration: underline;
+  color: var(--amber-2);
 }
 
 .main {
-  max-width: 56rem;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+  padding: 32px clamp(18px, 3vw, 44px) 80px;
   display: grid;
   gap: 1rem;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(36px, 4vw, 52px);
+  letter-spacing: -0.05em;
+  font-weight: 800;
+  color: var(--bone);
 }
 
 .lede {
   margin: 0;
-  color: #d2cdc2;
-  line-height: 1.5;
-  max-width: 42rem;
+  max-width: 46rem;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 .note {
   margin: 0;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid #3c382d;
-  border-radius: 12px;
-  background: #12181c;
-  color: #c9d7ea;
+  padding: 12px 14px;
+  border: 1px solid #4a3a12;
+  border-radius: 2px;
+  background: rgba(243, 180, 42, 0.08);
+  color: var(--amber-2);
   line-height: 1.45;
 }
 
@@ -93,49 +96,50 @@
 
 .chrome {
   display: grid;
-  gap: 0.85rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
   margin-top: 0.35rem;
 }
 
 .card {
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 1rem 1.05rem;
-  background: var(--panel);
+  border-radius: 2px;
+  padding: 18px 20px;
+  background: var(--panel-2);
 }
 
 .card small {
   display: block;
-  color: #7f8b91;
-  font-size: 0.7rem;
+  color: var(--amber-2);
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-weight: 800;
 }
 
 .card strong {
   display: block;
-  margin-top: 0.45rem;
-  font-size: 1.02rem;
+  margin-top: 8px;
+  color: var(--bone);
+  font-size: 1.15rem;
 }
 
 .card p {
-  margin: 0.55rem 0 0;
-  color: #9aa6ac;
-  font-size: 0.92rem;
-  line-height: 1.4;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .cardLink {
   display: inline-block;
-  margin-top: 0.75rem;
+  margin-top: 12px;
   color: var(--amber);
   text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .cardLink:hover {
-  text-decoration: underline;
+  color: var(--amber-2);
 }
-

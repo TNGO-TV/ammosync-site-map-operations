@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
+import heroImage from "../public/ammosync-home-hero.png";
 import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
@@ -58,6 +60,14 @@ export function MarketingLanding({
             </Link>
           </div>
         </div>
+        <figure className={styles.heroVisual}>
+          <Image
+            src={heroImage}
+            alt="Sealed lots at the AmmoSync vault"
+            priority
+            sizes="(max-width: 1040px) 92vw, 44vw"
+          />
+        </figure>
       </section>
 
       <div className={styles.offers}>

@@ -1,4 +1,4 @@
-.board { margin-top: 20px; }
+.board { margin-top: 12px; }
 .seek { display: grid; gap: 12px; grid-template-columns: 1fr auto; align-items: end; }
 .seek button {
   min-height: 52px;
@@ -45,6 +45,7 @@
   margin-top: 14px;
   overflow-x: auto;
   border: 1px solid var(--line);
+  border-left: 2px solid var(--amber);
   background: var(--panel);
 }
 .table { width: 100%; border-collapse: collapse; min-width: 860px; }
@@ -54,7 +55,9 @@
   border-bottom: 1px solid var(--line-soft);
   vertical-align: top;
 }
-.table th {
+.table thead th {
+  position: sticky;
+  top: 0;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -65,7 +68,7 @@
 .table td { color: var(--bone); font-size: 14px; }
 .table td strong { display: block; color: var(--bone); font-size: 15px; }
 .table td span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
-.price { color: var(--amber-2) !important; font-weight: 750; font-size: 18px !important; white-space: nowrap; }
+.price { color: var(--amber-2) !important; font-weight: 750; font-size: 20px !important; white-space: nowrap; }
 .group { color: var(--green); font-weight: 750; text-decoration: none; }
 .buy {
   display: inline-flex;
