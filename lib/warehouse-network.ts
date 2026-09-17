@@ -1,11 +1,11 @@
 import { getD1 } from "@/db";
 
 export const NETWORK_WAREHOUSES = [
-  { code: "FP-AZ-01", name: "Four Peaks Arizona", stateCode: "AZ" },
-  { code: "FP-WY-01", name: "Four Peaks Wyoming", stateCode: "WY" },
-  { code: "FP-FL-01", name: "Four Peaks Florida", stateCode: "FL" },
-  { code: "FP-GA-01", name: "Four Peaks Georgia", stateCode: "GA" },
-  { code: "FP-CA-01", name: "Four Peaks California", stateCode: "CA" },
+  { code: "FP-AZ-01", name: "Four Peaks Arizona", stateCode: "AZ", roles: ["VAULT", "DISTRIBUTION", "PICKUP"] },
+  { code: "FP-WY-01", name: "Four Peaks Wyoming", stateCode: "WY", roles: ["VAULT", "DISTRIBUTION", "PICKUP"] },
+  { code: "FP-FL-01", name: "Four Peaks Florida", stateCode: "FL", roles: ["VAULT", "DISTRIBUTION", "PICKUP"] },
+  { code: "FP-GA-01", name: "Four Peaks Georgia", stateCode: "GA", roles: ["VAULT", "DISTRIBUTION", "PICKUP"] },
+  { code: "FP-CA-01", name: "Four Peaks California", stateCode: "CA", roles: ["VAULT", "DISTRIBUTION", "PICKUP"] },
 ] as const;
 
 export async function ensureWarehouseNetwork(): Promise<void> {
