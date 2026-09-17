@@ -23,11 +23,11 @@ export default async function DealerPortalShellPage() {
             : null
       }
       title="Dealer dashboard"
-      lede="Sold ammo stays in our vault. Signals show shops what to restock. Then wholesale buy, Bulk Batch, consign, map."
+      lede="Sold lots stay in our vault. Signals: reserve a customer lot at your counter, or list on-hand for other licensed shops. Then wholesale buy, Bulk Batch, consign, map. Customers never see this portal. Payment to you is not live."
       cards={[
-        { label: "SIGNALS", title: "Signals", body: "What just sold. Claim a restock so your shop can put more of that SKU into our vault.", href: "/dealer/requests", cta: "Open Signals" },
-        { label: "BUY", title: "Dealer buy", body: "Buy sealed boxes from our warehouse into the network.", href: "/dealer/buy", cta: "Open Buy" },
-        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm into our vault or pickup. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
+        { label: "SIGNALS", title: "Signals", body: "Customer signal → Reserve at this shop. List stock for shops. Post a shop request. Customers never see this board. We have not paid you yet.", href: "/dealer/requests", cta: "Open Signals" },
+        { label: "BUY", title: "Dealer buy", body: "Wholesale pickup from the Four Peaks locker. Not pay-the-shop. Not List stock.", href: "/dealer/buy", cta: "Open Buy" },
+        { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm into vault or pickup. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },
         { label: "CONSIGN", title: "Consign", body: "Send sealed lots you already have into our vault.", href: "/dealer/consign", cta: "Open Consign" },
         { label: "MAP", title: "Dealer map", body: "Shops that have joined, and listings you can claim.", href: "/dealer-map", cta: "Open map" },
         { label: "CLAIM", title: "Claim a location", body: "Take an unjoined shop listing.", href: "/dealer-map/claim", cta: "Open claim" },

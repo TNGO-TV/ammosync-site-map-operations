@@ -10,10 +10,14 @@ export function DealerPoolDesk({ email }: { email: string }) {
   const [notice, setNotice] = useState("Loading bulk batch…");
   const [busy, setBusy] = useState("");
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("PICKUP");
+  const [qty, setQty] = useState(20);
   const load = useCallback(async () => {
     try {
-      setData(await readJson("/api/bulk-batch"));
-      setNotice("Bulk Batch is FFL only. Confirm to vault or to warehouse pickup. Consumers cannot join this roster.");
+      const body = await readJson("/api/bulk-batch");
+      setData(body);
+      const floor = Number(body?.campaigns?.[0]?.minimumCommitmentBoxes ?? 20);
+      setQty((current) => (current < floor ? floor : current));
+      setNotice("Bulk Batch is FFL only. Commit a box count, then confirm to vault or warehouse pickup. Consumers cannot join this roster. Payment is not a shop payout.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -23,6 +27,8 @@ export function DealerPoolDesk({ email }: { email: string }) {
   async function commit(campaign: any) {
     const accountId = data?.account?.id;
     if (!accountId || busy) return;
+    const floor = Number(campaign.minimumCommitmentBoxes ?? 1);
+    const boxes = Math.max(floor, Number(qty) || floor);
     setBusy(campaign.id);
     setNotice("Committing bulk batch…");
     try {
@@ -31,10 +37,10 @@ export function DealerPoolDesk({ email }: { email: string }) {
         body: JSON.stringify({
           accountId,
           clientRequestId: crypto.randomUUID(),
-          quantityBoxes: campaign.minimumCommitmentBoxes ?? 20,
+          quantityBoxes: boxes,
         }),
       });
-      setNotice("Bulk Batch commitment recorded.");
+      setNotice(`Bulk Batch commitment recorded · ${boxes} boxes. Confirm when the roster opens.`);
       await load();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Commit failed.");
@@ -66,8 +72,8 @@ export function DealerPoolDesk({ email }: { email: string }) {
       setNotice(
         status
           ? chosen === "STORAGE"
-            ? `Bulk Batch confirmed. Vault order is ${status}. Open Vault.`
-            : `Bulk Batch confirmed. Pickup order is ${status}. Open Deliver.`
+            ? `Bulk Batch confirmed. Vault order is ${status}. Open /app/vault.`
+            : `Bulk Batch confirmed. Pickup order is ${status}. Open /app/deliver.`
           : "You confirmed your bulk batch share.",
       );
       await load();
@@ -83,9 +89,16 @@ export function DealerPoolDesk({ email }: { email: string }) {
       <h1>Bulk Batch</h1>
       <p className={styles.lede}>
         FFL shops only. Same roster rule as consumer Group Buy, dealer volume.
-        Confirm into vault or warehouse pickup. A consumer account cannot commit here.
+        Commit the boxes you will take. Confirm into vault or warehouse pickup.
+        A consumer account cannot commit here. This is not pay-the-shop and not List stock for shops.
       </p>
       <p className={styles.notice}>{notice}</p>
+      <div className={styles.row}>
+        <label>
+          Boxes
+          <input type="number" min={1} max={500} value={qty} onChange={(event) => setQty(Number(event.target.value))} />
+        </label>
+      </div>
       <section className={styles.layout}>
         {(data?.campaigns ?? []).map((campaign: any) => (
           <article key={campaign.id} className={styles.card}>
@@ -93,7 +106,7 @@ export function DealerPoolDesk({ email }: { email: string }) {
             <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "bulk batch")}</strong>
             <p>{campaign.participantCount ?? 0} shops · {campaign.committedBoxes}/{campaign.openingThresholdBoxes} boxes</p>
             <p>Yours: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} · ${campaign.myCommitment.status}` : "none"}</p>
-            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Open Vault or Deliver for this dealer account.</p> : null}
+            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Open /app/vault or /app/deliver for this account.</p> : null}
             <div className={styles.row}>
               {campaign.status === "OPEN" ? (
                 <button type="button" disabled={Boolean(busy)} onClick={() => void commit(campaign)}>
