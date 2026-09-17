@@ -1,5 +1,6 @@
 "use client";
 
+import "./globals.css";
 import styles from "./customer-dashboard.module.css";
 
 export type DashboardHotDeal = {
@@ -320,10 +321,10 @@ export function CustomerDashboard({
             <b>02</b><strong>Store</strong><span>Track every sealed box and its indicative value.</span><i>→</i>
           </button>
           <button type="button" onClick={onStored}>
-            <b>03</b><strong>Trade or buy back</strong><span>Request review, take credit, swap or schedule cash payout.</span><i>→</i>
+            <b>03</b><strong>Trade or buy back</strong><span>Move stored inventory into another product, AmmoSync Credit or a reviewed cash payout.</span><i>→</i>
           </button>
           <button type="button" onClick={onRange}>
-            <b>04</b><strong>Send to a range</strong><span>Allocate stored inventory to a participating range.</span><i>→</i>
+            <b>04</b><strong>Send to a range</strong><span>Allocate stored inventory to a participating location.</span><i>→</i>
           </button>
         </div>
       </section>

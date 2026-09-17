@@ -9,7 +9,14 @@
 .main { max-width: 1180px; margin: 0 auto; padding: 32px clamp(18px, 3vw, 44px) 80px; }
 .main h1 { margin: 0; font-size: clamp(36px, 4vw, 52px); letter-spacing: -0.05em; color: var(--bone); font-weight: 800; }
 .lede { max-width: 46rem; color: var(--muted); line-height: 1.55; }
-.notice { margin-top: 16px; padding: 12px 14px; border: 1px solid #ead8a8; border-radius: 2px; background: #fff8e6; color: #5a470f; }
+.notice {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #4a3a12;
+  border-radius: 2px;
+  background: rgba(243, 180, 42, 0.08);
+  color: var(--amber-2);
+}
 .layout { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 12px; }
 .card { border: 1px solid var(--line); border-radius: 2px; padding: 18px 20px; background: var(--panel-2); }
 .card small { color: var(--amber-2); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800; }

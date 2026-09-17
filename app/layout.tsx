@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "./base.css";
 import "./theme-premium.css";
 
 const siteUrl = "https://ammosync.com";
