@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { DealerChrome } from "../dealer-chrome";
 import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
+import type { DeskModel, DeskRow } from "../../desk-types";
 
 export function DealerBulkBatchDesk({ email }: { email: string }) {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading bulk batch…");
   const [busy, setBusy] = useState("");
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("PICKUP");
@@ -22,9 +23,11 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
-  async function commit(campaign: any) {
+  async function commit(campaign: DeskRow) {
     const accountId = data?.account?.id;
     if (!accountId || busy) return;
     const floor = Number(campaign.minimumCommitmentBoxes ?? 1);
@@ -49,7 +52,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
     }
   }
 
-  async function confirm(campaign: any, chosen: "STORAGE" | "PICKUP") {
+  async function confirm(campaign: DeskRow, chosen: "STORAGE" | "PICKUP") {
     const accountId = data?.account?.id;
     if (!accountId || busy) return;
     setFulfillment(chosen);
@@ -100,7 +103,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
         </label>
       </div>
       <section className={styles.layout}>
-        {(data?.campaigns ?? []).map((campaign: any) => (
+        {(data?.campaigns ?? []).map((campaign) => (
           <article key={campaign.id} className={styles.card}>
             <small>{campaign.status} · Bulk Batch</small>
             <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "Bulk Batch")}</strong>

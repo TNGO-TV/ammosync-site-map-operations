@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 export function BuybackDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading positions…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(1);
@@ -18,7 +19,9 @@ export function BuybackDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
   const accountId = model?.purchasingAccount?.accountId;
 
   async function requestBuyback(productId: string) {
@@ -98,7 +101,7 @@ export function BuybackDesk({ email }: { email: string }) {
         <label>Boxes <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
       </div>
       <section className={styles.layout}>
-        {(model?.positions ?? []).map((position: any) => (
+        {(model?.positions ?? []).map((position) => (
           <article key={position.productId} className={styles.card}>
             <small>Vault position</small>
             <strong>{position.manufacturer} {position.mpn}</strong>
@@ -108,7 +111,7 @@ export function BuybackDesk({ email }: { email: string }) {
             </div>
           </article>
         ))}
-        {(model?.buybacks ?? []).map((item: any) => (
+        {(model?.buybacks ?? []).map((item) => (
           <article key={item.id} className={styles.card}>
             <small>{item.status}</small>
             <strong>{item.manufacturer} {item.mpn}</strong>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel, DeskRow } from "../../desk-types";
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -20,7 +21,7 @@ function clampCommit(campaign: { id: string; openingThresholdBoxes?: number; min
 }
 
 export function GroupBuyDesk({ email }: { email: string }) {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading campaigns…");
   const [busy, setBusy] = useState("");
   const [qtyByCampaign, setQtyByCampaign] = useState<Record<string, number>>({});
@@ -38,10 +39,12 @@ export function GroupBuyDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
   const accountId = data?.account?.id;
 
-  async function commit(campaign: any) {
+  async function commit(campaign: DeskRow) {
     if (!accountId || busy) return;
     const quantityBoxes = clampCommit(campaign, qtyByCampaign[campaign.id]);
     setBusy(`commit:${campaign.id}`);
@@ -64,7 +67,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
     }
   }
 
-  async function confirm(campaign: any, fulfillment: "STORAGE" | "DELIVER") {
+  async function confirm(campaign: DeskRow, fulfillment: "STORAGE" | "DELIVER") {
     if (!accountId || busy) return;
     setChosenFulfillment(fulfillment);
     setBusy(`confirm:${campaign.id}`);
@@ -111,7 +114,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
       </p>
       <p className={styles.notice}>{notice}</p>
       <section className={styles.layout}>
-        {(data?.campaigns ?? []).map((campaign: any) => {
+        {(data?.campaigns ?? []).map((campaign) => {
           const needed = campaign.openingThresholdBoxes ?? 8;
           const have = campaign.committedBoxes ?? 0;
           const people = campaign.participantCount ?? 0;

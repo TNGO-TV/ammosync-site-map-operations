@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 export function StoreDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading vault…");
   const load = useCallback(async () => {
     try {
@@ -16,7 +17,9 @@ export function StoreDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
   return (
     <PathChrome title="Vault" email={email}>
@@ -24,7 +27,7 @@ export function StoreDesk({ email }: { email: string }) {
       <p className={styles.lede}>Sealed lots in vault: free, reserved for buyback, reserved for Exchange.</p>
       <p className={styles.notice}>{notice}</p>
       <section className={styles.layout}>
-        {(model?.positions ?? []).map((position: any) => (
+        {(model?.positions ?? []).map((position) => (
           <article key={position.productId} className={styles.card}>
             <small>{position.status}</small>
             <strong>{position.manufacturer} {position.productName}</strong>

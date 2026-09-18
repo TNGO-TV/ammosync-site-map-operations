@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import type { DiagnosticReport } from "@/lib/provider-diagnostics/contracts";
 import styles from "./provider-tests.module.css";
 const utc = (value: string) => new Date(value).toISOString().replace("T", " ").slice(0,19) + " UTC";
@@ -25,7 +26,7 @@ export function ProviderTests({ initialReport }: { initialReport: DiagnosticRepo
     const link=document.createElement("a");link.href=url;link.download="provider-diagnostics.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <main className={styles.workspace}>
-    <header className={styles.topbar}><a href="/" className={styles.brand}>Ammo<span>Sync</span></a><span>OPERATIONS / PROVIDER TESTS</span><span className={styles.private}>Owner access</span></header>
+    <header className={styles.topbar}><Link href="/" className={styles.brand}>Ammo<span>Sync</span></Link><span>OPERATIONS / PROVIDER TESTS</span><span className={styles.private}>Owner access</span></header>
     <div className={styles.content}>
       <div className={styles.heading}><div><p className={styles.eyebrow}>INTEGRATION WORKSPACE</p><h1>Provider test room</h1><p className={styles.subtitle}>{report.provider} <span>·</span> Status and reliability</p></div><div className={styles.actions}><button onClick={download} className={styles.secondary}>Export report</button><button onClick={validate} disabled={pending} className={styles.primary}>{pending?"Checking…":"Validate saved response"}</button></div></div>
       <p className={styles.notice}>Saved evidence from <strong>{utc(report.acquiredAt)}</strong>. This page does not poll the provider or refresh its data.</p>

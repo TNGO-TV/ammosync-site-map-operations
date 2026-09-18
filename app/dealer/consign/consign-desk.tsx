@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { DealerChrome } from "../dealer-chrome";
 import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 export function ConsignDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading dealer catalog…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(100);
@@ -19,7 +20,9 @@ export function ConsignDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
   async function consign(productId: string) {
     const accountId = model?.purchasingAccount?.accountId;
@@ -84,7 +87,7 @@ export function ConsignDesk({ email }: { email: string }) {
         <label>Ask $/box <input type="number" min={1} step={0.01} value={ask} onChange={(e) => setAsk(Number(e.target.value))} /></label>
       </div>
       <section className={styles.layout}>
-        {(model?.products ?? []).map((product: any) => (
+        {(model?.products ?? []).map((product) => (
           <article key={product.id} className={styles.card}>
             <small>SKU</small>
             <strong>{product.manufacturer} {product.mpn}</strong>
@@ -93,7 +96,7 @@ export function ConsignDesk({ email }: { email: string }) {
             </div>
           </article>
         ))}
-        {consignments.map((item: any) => (
+        {consignments.map((item) => (
           <article key={item.id} className={styles.card}>
             <small>{item.status}</small>
             <strong>{item.manufacturer ? `${item.manufacturer} ${item.mpn}` : item.productId}</strong>

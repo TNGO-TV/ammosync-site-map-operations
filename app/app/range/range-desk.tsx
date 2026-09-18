@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 export function RangeDesk({ email }: { email: string }) {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading RangeSync…");
   const [busy, setBusy] = useState(false);
   const [sku, setSku] = useState("federal-ae9ap");
@@ -23,7 +24,9 @@ export function RangeDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
   async function book() {
     if (busy) return;
@@ -57,7 +60,7 @@ export function RangeDesk({ email }: { email: string }) {
         <label>
           SKU
           <select value={sku} onChange={(event) => setSku(event.target.value)}>
-            {(data?.catalog ?? []).map((row: any) => (
+            {(data?.catalog ?? []).map((row) => (
               <option key={row.id} value={row.id}>{row.manufacturer} {row.mpn}</option>
             ))}
           </select>
@@ -80,7 +83,7 @@ export function RangeDesk({ email }: { email: string }) {
         <button type="button" disabled={busy} onClick={() => void book()}>{busy ? "Booking…" : "Book range day"}</button>
       </div>
       <section className={styles.layout}>
-        {(data?.days ?? []).map((day: any) => (
+        {(data?.days ?? []).map((day) => (
           <article key={day.id} className={styles.card}>
             <small>{day.status} · {day.handoff}</small>
             <strong>{day.rangeDate}</strong>

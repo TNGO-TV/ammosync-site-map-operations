@@ -62,7 +62,9 @@ export function SignalsDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, [hub]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
   async function take(id: string, source: string) {
     setBusy(id);

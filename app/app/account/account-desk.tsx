@@ -5,12 +5,13 @@ import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 const HOLD_DAYS = 14;
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 export function AccountDesk({ email, name }: { email: string; name: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading account…");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
@@ -21,7 +22,9 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
   const accountId = model?.purchasingAccount?.accountId;
 
   async function completeHold(buybackId: string) {
@@ -50,7 +53,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
   const credit = Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0);
   const pending = Number(model?.balances?.cashPendingCents ?? 0);
   const available = Number(model?.balances?.cashAvailableCents ?? 0);
-  const buybacksOnHold = (model?.buybacks ?? []).filter((item: any) =>
+  const buybacksOnHold = (model?.buybacks ?? []).filter((item) =>
     item.status === "PAYOUT_SCHEDULED" || item.status === "SETTLED" && item.settlementStatus === "CASH_PENDING",
   );
 
@@ -84,7 +87,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
       </section>
       <h2 style={{ marginTop: 28 }}>Vault lots</h2>
       <section className={styles.layout}>
-        {(model?.positions ?? []).map((position: any) => (
+        {(model?.positions ?? []).map((position) => (
           <article key={position.productId} className={styles.card}>
             <small>{position.status}</small>
             <strong>{position.manufacturer} {position.mpn}</strong>
@@ -95,7 +98,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
       </section>
       <h2 style={{ marginTop: 28 }}>Buyback money trail</h2>
       <section className={styles.layout}>
-        {(model?.buybacks ?? []).map((item: any) => (
+        {(model?.buybacks ?? []).map((item) => (
           <article key={item.id} className={styles.card}>
             <small>{item.status}{item.settlementStatus ? ` · ${item.settlementStatus}` : ""}</small>
             <strong>{item.manufacturer} {item.mpn}</strong>

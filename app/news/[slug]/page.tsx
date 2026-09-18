@@ -35,27 +35,28 @@ export default async function NewsBriefPage({
   const slug = await resolveSlug(params);
   const seed = getMarketLabBrief(slug);
   if (seed) return <NewsBrief brief={seed} />;
+  let row: Awaited<ReturnType<typeof getPublishedFeed>> | null = null;
   try {
-    const row = await getPublishedFeed(slug);
-    if (row) {
-      return (
-        <NewsBrief
-          brief={{
-            slug: row.slug,
-            tag: (row.tag === "POWDER_WATCH" || row.tag === "CHAIN_NOTE" || row.tag === "HUB_SHORT" || row.tag === "HUB_MOVE"
-              ? row.tag
-              : "CHAIN_NOTE"),
-            title: row.title,
-            dek: row.dek,
-            published: row.publishedAt,
-            source: "AMMOSYNC",
-            body: row.body,
-          }}
-        />
-      );
-    }
+    row = await getPublishedFeed(slug);
   } catch {
-    /* fall through */
+    row = null;
+  }
+  if (row) {
+    return (
+      <NewsBrief
+        brief={{
+          slug: row.slug,
+          tag: (row.tag === "POWDER_WATCH" || row.tag === "CHAIN_NOTE" || row.tag === "HUB_SHORT" || row.tag === "HUB_MOVE"
+            ? row.tag
+            : "CHAIN_NOTE"),
+          title: row.title,
+          dek: row.dek,
+          published: row.publishedAt,
+          source: "AMMOSYNC",
+          body: row.body,
+        }}
+      />
+    );
   }
   notFound();
 }

@@ -4,11 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { DealerChrome } from "../dealer-chrome";
 import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
+import type { DeskModel, DeskRow } from "../../desk-types";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 export function DealerBuyDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading dealer offers…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(4);
@@ -20,9 +21,11 @@ export function DealerBuyDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
 
-  async function buy(product: any, paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
+  async function buy(product: DeskRow, paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     const accountId = model?.purchasingAccount?.accountId;
     if (!accountId) return;
     setBusy(true);
@@ -32,7 +35,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
         method: "POST",
         body: JSON.stringify({
           accountId,
-          offerId: product.offer.id,
+          offerId: product.offer?.id,
           clientRequestId,
           productId: product.id,
           quantity: qty,
@@ -77,7 +80,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
         <label>Boxes <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
       </div>
       <section className={styles.layout}>
-        {(model?.products ?? []).map((product: any) => (
+        {(model?.products ?? []).map((product) => (
           <article key={product.id} className={styles.card}>
             <small>{product.caliber}</small>
             <strong>{product.manufacturer} {product.mpn}</strong>

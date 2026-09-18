@@ -172,38 +172,43 @@ export function BuyDesk({
   }, []);
 
   useEffect(() => {
-    setCart(readCart());
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("stripe") === "cancel") {
-      setNotice("Card checkout cancelled. Cart is still here.");
-      window.history.replaceState({}, "", "/app/buy");
-    }
-    const sessionId = params.get("stripe_session");
-    if (sessionId) {
-      setBusy(true);
-      setNotice("Confirming card payment…");
-      void readJson("/api/orders/stripe/settle", {
-        method: "POST",
-        body: JSON.stringify({ sessionId }),
-      }).then(async (body) => {
-        persist([]);
+    void (async () => {
+      setCart(readCart());
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("stripe") === "cancel") {
+        setNotice("Card checkout cancelled. Cart is still here.");
         window.history.replaceState({}, "", "/app/buy");
-        await load();
-        const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
-        setNotice(
-          orders.length
-            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
-            : "Paid. Open Vault to see the lots.",
-        );
-      }).catch((error) => {
-        setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
-      }).finally(() => setBusy(false));
-      return;
-    }
-    void load();
+      }
+      const sessionId = params.get("stripe_session");
+      if (sessionId) {
+        setBusy(true);
+        setNotice("Confirming card payment…");
+        try {
+          const body = await readJson("/api/orders/stripe/settle", {
+            method: "POST",
+            body: JSON.stringify({ sessionId }),
+          });
+          persist([]);
+          window.history.replaceState({}, "", "/app/buy");
+          await load();
+          const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
+          setNotice(
+            orders.length
+              ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
+              : "Paid. Open Vault to see the lots.",
+          );
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
+      await load();
+    })();
   }, [load, persist]);
 
-  const products = model?.products ?? [];
+  const products = useMemo(() => model?.products ?? [], [model]);
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
   const boxesAtHub = useCallback((productId: string) => {
     const row = hubBalances.find((item) => item.productId === productId && item.warehouseCode === selectedHub);

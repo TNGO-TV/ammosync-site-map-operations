@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
+import type { DeskModel } from "../../desk-types";
 
 const STEPS = ["Offer", "Accept", "Pay", "Payment confirmed", "Custody moved"];
 
@@ -17,7 +18,7 @@ function stepIndex(status: string) {
 }
 
 export function TradeDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<DeskModel | null>(null);
   const [notice, setNotice] = useState("Loading Exchange…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(1);
@@ -30,7 +31,9 @@ export function TradeDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
   const accountId = model?.purchasingAccount?.accountId;
 
   async function listBox(productId: string) {
@@ -95,7 +98,7 @@ export function TradeDesk({ email }: { email: string }) {
         <label>Ask $/box <input type="number" min={1} step={0.01} value={ask} onChange={(e) => setAsk(Number(e.target.value))} /></label>
       </div>
       <section className={styles.layout}>
-        {positions.map((position: any) => (
+        {positions.map((position) => (
           <article key={position.productId} className={styles.card}>
             <small>Offer from vault</small>
             <strong>{position.manufacturer} {position.mpn}</strong>
@@ -105,7 +108,7 @@ export function TradeDesk({ email }: { email: string }) {
             </div>
           </article>
         ))}
-        {listings.map((listing: any) => (
+        {listings.map((listing) => (
           <article key={listing.id} className={styles.card}>
             <small>{listing.sellerMemberId ? "Member offer" : "Dealer vault offer"} · {listing.status}</small>
             <strong>{listing.sellerLabel || listing.productId}</strong>
@@ -115,8 +118,8 @@ export function TradeDesk({ email }: { email: string }) {
             </div>
           </article>
         ))}
-        {trades.map((trade: any) => {
-          const active = stepIndex(trade.status);
+        {trades.map((trade) => {
+          const active = stepIndex(trade.status ?? "");
           return (
             <article key={trade.id} className={styles.card}>
               <small>Trade · {trade.status}</small>

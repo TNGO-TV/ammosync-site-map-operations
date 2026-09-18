@@ -29,7 +29,7 @@ function actionLabel(action: "RESERVE" | "CONFIRM") {
 }
 
 export function DeliverDesk({ email }: { email: string }) {
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<{ purchasingAccount?: { accountId?: string } | null; recentOrders?: DeskOrder[] } | null>(null);
   const [warehouses, setWarehouses] = useState<Array<{ code: string; name: string; stateCode: string }>>([]);
   const [notice, setNotice] = useState("Loading handoffs…");
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,9 @@ export function DeliverDesk({ email }: { email: string }) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void (async () => { await load(); })();
+  }, [load]);
   const accountId = model?.purchasingAccount?.accountId;
   const orders: DeskOrder[] = model?.recentOrders ?? [];
 
