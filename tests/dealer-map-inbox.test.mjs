@@ -47,6 +47,12 @@ export async function readMapRegistry(){return {records:h.records}}
 export async function getChatGPTUser(){return h.user}
 export async function getOwnerUser(){return h.user}
 export async function resolveMapLocation(){return h.records[0]}
+export class ReviewHttpError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+export async function requireDealerClaimActor(){if(!h.user)throw new ReviewHttpError(401,'CLAIM_AUTH_REQUIRED','Sign in before claiming a profile.');return {identity:{userId:h.user.userId,email:h.user.email}}}
+export function resolveRuntimeMode(){return 'PILOT'}
+export function getServerEnvironment(){return {}}
+export async function getDeskDealerClaim(){return null}
+export async function insertDeskDealerClaim(){return {id:'demo-claim',status:'PENDING'}}
 `);
 const claimLib=encoded(ts.transpileModule(readFileSync(new URL('lib/dealer-map/claims.ts',root),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
 const mutationCode=ts.transpileModule(readFileSync(new URL('lib/dealer-map/mutations.ts',root),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText.replace(/from "([^"]+)"/g,(_,name)=>'from '+JSON.stringify(name.endsWith('/contracts')?encoded(contracts):name.endsWith('/registry')?adapter:new URL('lib/tervory/site-bridge-http.ts',root).href));
