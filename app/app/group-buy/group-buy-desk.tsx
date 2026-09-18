@@ -106,7 +106,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
       <p className={styles.lede}>
         Designated roster. Federal AE9AP is $13.80 on this roster, $14.28 by the box.
         That $13.80 is the lot only — delivery is not included and cannot be priced until checkout has your address.
-        Threshold is 8 boxes. Commit, then confirm to vault or to deliver.
+        Threshold is 8 boxes. Commit to roster, then Confirm my share to vault or to deliver.
         Conversion starts only when the threshold is met and pending confirms are clear.
       </p>
       <p className={styles.notice}>{notice}</p>

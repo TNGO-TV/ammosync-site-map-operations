@@ -182,7 +182,7 @@ export function BuyDesk({
     if (sessionId) {
       setBusy(true);
       setNotice("Confirming card payment…");
-      void readJson("/api/orders/stripe/complete", {
+      void readJson("/api/orders/stripe/settle", {
         method: "POST",
         body: JSON.stringify({ sessionId }),
       }).then(async (body) => {

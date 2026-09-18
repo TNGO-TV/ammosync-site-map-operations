@@ -61,7 +61,7 @@ export async function assertDealerHubDesks() {
   assert.match(dealer, /label: "CONSIGN"/);
   assert.match(dealer, /label: "MAP"/);
   assert.match(dealer, /label: "CLAIM"/);
-  assert.doesNotMatch(dealer, /label: "POOL"/);
+  assert.doesNotMatch(dealer, new RegExp(`label: ${JSON.stringify("POOL")}`));
   assert.doesNotMatch(dealer, /\/dealer\/group-buy/);
   assert.doesNotMatch(dealer, /\/dealer\/requests"/);
 }

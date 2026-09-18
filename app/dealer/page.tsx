@@ -25,7 +25,7 @@ export default async function DealerPortalShellPage() {
       title="Dealer dashboard"
       lede="Sold lots stay in our vault. Signals first. Pay the shop is accrued on Reserve — the customer still pays AmmoSync."
       cards={[
-        { label: "SIGNALS", title: "Signals", body: "Same-hub shops see a customer signal first, then the board expands. Reserve at this shop. Customers never see this board.", href: "/dealer/signals", cta: "Open Signals" },
+        { label: "SIGNALS", title: "Signals", body: "Same-hub shops see a customer signal first, then the board expands. Reserve at this shop or List stock for shops. Hub is where those boxes sit. Customers never see this board.", href: "/dealer/signals", cta: "Open Signals" },
         { label: "PAY", title: "Pay the shop", body: "Accrued when you Reserve. Not a bank transfer. Customer pays AmmoSync only.", href: "/dealer/payouts", cta: "Open ledger" },
         { label: "BUY", title: "Dealer buy", body: "Wholesale pickup from a Four Peaks hub. Not pay-the-shop. Not List stock.", href: "/dealer/buy", cta: "Open Buy" },
         { label: "BATCH", title: "Bulk Batch", body: "FFL shops commit together, then confirm into vault or pickup. Customers cannot join.", href: "/dealer/bulk-batch", cta: "Open Bulk Batch" },

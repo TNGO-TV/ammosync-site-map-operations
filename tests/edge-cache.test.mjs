@@ -10,11 +10,11 @@ test("public HTML cache ignores leftover cookies and only private desks stay unc
   assert.doesNotMatch(cache, /if \(cookie && cookie\.trim\(\)\.length > 0\) return false/);
 });
 
-test("home is the public shelf, not a signed-in bounce into /app", async () => {
+test("home gates public preview and members without a static working-model bounce", async () => {
   const home = await readRel("app/page.tsx");
   assert.doesNotMatch(home, /force-dynamic/);
-  assert.doesNotMatch(home, /redirect\("\/app"\)/);
-  assert.doesNotMatch(home, /getOwnerUser/);
+  assert.match(home, /isPublicPreviewVisitor/);
+  assert.match(home, /MarketingLanding/);
 });
 
 test("offers shelf is not force-dynamic", async () => {

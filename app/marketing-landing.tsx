@@ -139,6 +139,8 @@ export function MarketingLanding({
           <Link href="/offers">Live shelf</Link>
           {" · "}
           <Link href="/dealer">Dealers</Link>
+          {" · "}
+          <Link href="/dealers">Dealer network</Link>
         </span>
       </footer>
     </div>

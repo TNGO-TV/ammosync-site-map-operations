@@ -132,7 +132,7 @@ export async function POST(request: Request) {
         clientRequestId: String(payload.clientRequestId),
       });
       return jsonResponse({
-        trade,
+        trade: exchangeTradeForResponse(trade),
         simulation: true,
         nextAction: "Payment confirmed. Custody moved seller vault → buyer vault.",
       }, { status: 201, headers: { "x-request-id": requestId } });

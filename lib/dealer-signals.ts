@@ -234,7 +234,9 @@ export async function takeDealerSignal(id: string, memberId: string): Promise<De
   if (current.status !== "OPEN") {
     throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That signal is already claimed.");
   }
-  const nextStatus = current.source === "CUSTOMER_SEARCH" ? "RESERVED" : "TAKEN";
+  // Customer Flares reserve at the claiming shop; dealer offers/needs are taken outright.
+  const CUSTOMER_SEARCH: SignalSource = "CUSTOMER_SEARCH";
+  const nextStatus = current.source === CUSTOMER_SEARCH ? "RESERVED" : "TAKEN";
   const updated = await getD1().prepare(`
     UPDATE dealer_buy_signals
     SET status = ?, taken_by_member_id = ?

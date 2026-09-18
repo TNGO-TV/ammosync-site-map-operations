@@ -22,8 +22,8 @@ test("Dealer consign DEMO write is a new helper, not a rewrite of consumer desks
 
 test("Dealer Pool DEMO write lives in the same new helper", async () => {
   const helper = await readFile(new URL("lib/demo-dealer-writes.ts", root), "utf8");
-  const list = await readFile(new URL("app/api/group-buys/route.ts", root), "utf8");
-  const commit = await readFile(new URL("app/api/group-buys/[campaignId]/commitments/route.ts", root), "utf8");
+  const list = await readFile(new URL("app/api/bulk-batch/route.ts", root), "utf8");
+  const commit = await readFile(new URL("app/api/bulk-batch/[campaignId]/commitments/route.ts", root), "utf8");
   const accept = await readFile(new URL("app/api/group-buys/[campaignId]/acceptances/route.ts", root), "utf8");
   const consumerSeed = await readFile(new URL("lib/group-buy-seed.ts", root), "utf8");
 
