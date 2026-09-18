@@ -278,7 +278,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     readConsignments(db, memberId),
   ]);
 
-  let balances = balanceRow ?? ZERO_BALANCES;
+  const balances = balanceRow ?? ZERO_BALANCES;
   if (!balanceRow) {
     try {
       await db.prepare(`

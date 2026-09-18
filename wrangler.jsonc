@@ -1,7 +1,7 @@
 {
   "name": "ammosync-site-staging",
   "main": "worker/index.ts",
-  "compatibility_date": "2026-09-07",
+  "compatibility_date": "2026-05-22",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
