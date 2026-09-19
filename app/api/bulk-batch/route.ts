@@ -1,5 +1,5 @@
 import { resolvePurchasingContext } from "@/lib/commerce-audience";
-import { listDeskDealerPool } from "@/lib/demo-dealer-writes";
+import { listDeskBulkBatch } from "@/lib/demo-dealer-writes";
 import { listGroupBuyCampaigns } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -15,7 +15,7 @@ export async function GET() {
     }
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());
     const campaigns = runtimeMode === "DEMO"
-      ? await listDeskDealerPool(account.accountId ?? "")
+      ? await listDeskBulkBatch(account.accountId ?? "")
       : await listGroupBuyCampaigns({ account, runtimeMode }).catch(() => []);
     return jsonResponse({
       account: {

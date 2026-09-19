@@ -10,8 +10,8 @@ test("marketing landing is a live shelf, not a brochure", async () => {
   assert.match(landing, /If it exists/);
   assert.match(landing, /PublicShelf/);
   assert.match(landing, /href="\/app\/buy"/);
-  assert.match(landing, /href="\/dealer"/);
-  assert.match(landing, /BUY/);
+  assert.doesNotMatch(landing, /href="\/dealer"/);
+  assert.match(landing, /PLACE ORDER/);
   assert.match(landing, /GROUP BUY/);
   assert.match(landing, /TRADE/);
   assert.match(landing, /BUYBACK/);

@@ -82,11 +82,11 @@ export type OperationsDashboardProps = {
   };
 };
 
-export const OPERATIONS_DASHBOARD_NAV: ReadonlyArray<{ id: OpsNavId; label: string }> = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "feeds", label: "Feeds" },
-  { id: "providerTests", label: "Provider tests" },
-  { id: "researchCapture", label: "Research capture" },
+export const OPERATIONS_DASHBOARD_NAV: ReadonlyArray<{ id: OpsNavId; label: string; href: string }> = [
+  { id: "dashboard", label: "Dashboard", href: "/operations" },
+  { id: "feeds", label: "Feeds", href: "/operations/feeds" },
+  { id: "providerTests", label: "Provider tests", href: "/operations/provider-tests" },
+  { id: "researchCapture", label: "Research capture", href: "/operations/research-capture" },
 ];
 
 export const OPERATIONS_DESK_HREFS = {
@@ -131,7 +131,11 @@ export function OperationsDashboard({
     ?? (environmentMode === "DEMO" ? "DEMO ops book" : `${environmentMode} ops book`);
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<OpsNavId>>>(
-    () => OPERATIONS_DASHBOARD_NAV.map((item) => ({ ...item, icon: NAV_ICONS[item.id] })),
+    () => OPERATIONS_DASHBOARD_NAV.map((item) => ({
+      ...item,
+      icon: NAV_ICONS[item.id],
+      href: item.id === "dashboard" ? undefined : item.href,
+    })),
     [],
   );
 
@@ -270,12 +274,12 @@ function OpsHome({
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Refresh feeds")}>
+          <DeskControl className={styles.ghostButton} link={deskLinks?.feeds}>
             Refresh feeds
-          </button>
-          <button type="button" className={styles.primaryButton} onClick={() => onFailClosed("Run provider test")}>
+          </DeskControl>
+          <DeskControl className={styles.primaryButton} link={deskLinks?.providerTests}>
             Run provider test
-          </button>
+          </DeskControl>
         </div>
       </div>
 
@@ -413,18 +417,15 @@ function OpsHome({
               </div>
             </header>
             <div className={styles.quickActions}>
-              <button type="button" onClick={() => onFailClosed("Run provider test")}>
-                <span>Run provider test</span>
-                <small>Does not call upstream. Provider-test sandbox next.</small>
-              </button>
-              <button type="button" onClick={() => onFailClosed("Open research capture")}>
-                <span>Open research capture</span>
-                <small>Does not POST ciphertext. Use the existing desk to capture.</small>
-              </button>
-              <button type="button" onClick={() => onFailClosed("Refresh feeds")}>
-                <span>Refresh feeds</span>
-                <small>Does not publish. Feed sandbox next.</small>
-              </button>
+              <DeskControl link={deskLinks?.providerTests}>
+                Run provider test
+              </DeskControl>
+              <DeskControl link={deskLinks?.researchCapture}>
+                Open research capture
+              </DeskControl>
+              <DeskControl link={deskLinks?.feeds}>
+                Refresh feeds
+              </DeskControl>
             </div>
           </section>
         </aside>

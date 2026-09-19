@@ -9,7 +9,7 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 
 export function PayoutsDesk({ email }: { email: string }) {
   const [data, setData] = useState<any>(null);
-  const [notice, setNotice] = useState("Loading pay-the-shop ledger…");
+  const [notice, setNotice] = useState("Loading payouts ledger…");
   const load = useCallback(async () => {
     try {
       const body = await readJson("/api/dealer/payouts");
@@ -21,9 +21,12 @@ export function PayoutsDesk({ email }: { email: string }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
   return (
-    <DealerChrome title="Pay the shop" email={email}>
-      <h1>Pay the shop</h1>
-      <p className={styles.lede}>Accrued when you Reserve a customer signal. Not a bank transfer.</p>
+    <DealerChrome title="Payouts" email={email}>
+      <h1>Payouts</h1>
+      <p className={styles.lede}>
+        Accrued when you Rescue a customer Flare. Not a bank transfer. Not a live Pay the shop product rail.
+        Payment to you is not live.
+      </p>
       <p className={styles.notice}>{notice}</p>
       <section className={styles.layout}>
         {(data?.payouts ?? []).map((row: any) => (

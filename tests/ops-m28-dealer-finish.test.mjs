@@ -8,7 +8,7 @@ test("dealer buy reuses one clientRequestId and does not promise pay-the-shop", 
   assert.match(desk, /clientRequestId,/);
   assert.doesNotMatch(desk, /clientRequestId: crypto\.randomUUID\(\)/);
   assert.match(desk, /not pay-the-shop/);
-  assert.match(desk, /\/app\/deliver/);
+  assert.doesNotMatch(desk, /Open \/app\/deliver/);
   assert.match(desk, /no dealer Deliver page/);
   assert.match(desk, /Four Peaks Arizona/);
   assert.match(desk, /hub on this desk is not live/);
@@ -28,7 +28,7 @@ test("bulk batch commit sends a chosen box count", async () => {
 
 test("dealer home Signals card trains reserve and list stock", async () => {
   const page = await readRel("app/dealer-dashboard.tsx");
-  assert.match(page, /Reserve at this shop/);
+  assert.match(page, /Rescue/);
   assert.match(page, /List stock for shops/);
   assert.match(page, /Customers never see this board/);
   assert.match(page, /Hub is where those boxes sit/);

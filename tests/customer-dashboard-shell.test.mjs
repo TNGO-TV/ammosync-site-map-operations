@@ -25,6 +25,10 @@ test("customer dashboard is a light shell with fail-closed money actions", async
   assert.match(dash, /Request Delivery/);
   assert.match(dash, /Create Trade Offer/);
   assert.match(dash, /Request Release/);
+  assert.match(dash, /Release a Flare/);
+  assert.match(dash, /label: "Place order"/);
+  assert.match(dash, /label: "Deliver"/);
+  assert.doesNotMatch(dash, /\/dealer/);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
 
   assert.match(css, /--navy: #12243a/);
@@ -38,8 +42,8 @@ test("customer dashboard is a light shell with fail-closed money actions", async
   assert.match(preview, /PLACEHOLDER LAYOUT/);
   assert.match(preview, /storedMarketCents=\{0\}/);
 
-  assert.match(checkpoint, /UI shell only/);
-  assert.match(checkpoint, /live\/sandbox function wiring/i);
+  assert.match(checkpoint, /Cleanup pack|UI shell only/);
+  assert.match(checkpoint, /live\/sandbox function wiring|Remaining sandbox-wire gaps/i);
   assert.match(checkpoint, /PRODUCTION capture stays off/);
 });
 

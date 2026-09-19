@@ -20,19 +20,21 @@ test("Dealer consign DEMO write is a new helper, not a rewrite of consumer desks
   assert.doesNotMatch(helper, /acceptDeskBuyback|handoffDeskOrder/);
 });
 
-test("Dealer Pool DEMO write lives in the same new helper", async () => {
+test("Bulk Batch DEMO write lives in the dealer helper, not Group Buy HTTP", async () => {
   const helper = await readFile(new URL("lib/demo-dealer-writes.ts", root), "utf8");
-  const list = await readFile(new URL("app/api/group-buys/route.ts", root), "utf8");
-  const commit = await readFile(new URL("app/api/group-buys/[campaignId]/commitments/route.ts", root), "utf8");
-  const accept = await readFile(new URL("app/api/group-buys/[campaignId]/acceptances/route.ts", root), "utf8");
+  const list = await readFile(new URL("app/api/bulk-batch/route.ts", root), "utf8");
+  const commit = await readFile(new URL("app/api/bulk-batch/[campaignId]/commitments/route.ts", root), "utf8");
+  const accept = await readFile(new URL("app/api/bulk-batch/[campaignId]/acceptances/route.ts", root), "utf8");
+  const groupBuy = await readFile(new URL("app/api/group-buys/route.ts", root), "utf8");
   const consumerSeed = await readFile(new URL("lib/group-buy-seed.ts", root), "utf8");
 
-  assert.match(helper, /export async function listDeskDealerPool/);
-  assert.match(helper, /export async function commitDeskDealerPool/);
-  assert.match(helper, /export async function confirmDeskDealerPool/);
-  assert.match(list, /listDeskDealerPool/);
-  assert.match(commit, /commitDeskDealerPool/);
-  assert.match(accept, /confirmDeskDealerPool/);
+  assert.match(helper, /export async function listDeskBulkBatch/);
+  assert.match(helper, /export async function commitDeskBulkBatch/);
+  assert.match(helper, /export async function confirmDeskBulkBatch/);
+  assert.match(list, /listDeskBulkBatch/);
+  assert.match(commit, /commitDeskBulkBatch/);
+  assert.match(accept, /confirmDeskBulkBatch/);
+  assert.doesNotMatch(groupBuy, /listDeskBulkBatch|listDeskDealerPool/);
   assert.match(consumerSeed, /export async function commitDeskGroupBuy/);
 });
 

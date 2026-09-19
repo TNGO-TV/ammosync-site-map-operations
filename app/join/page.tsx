@@ -74,14 +74,14 @@ export default async function JoinAudiencePage({
   }> = [
     {
       audience: "CONSUMER",
-      title: "Join as Consumer",
-      body: "Access the consumer app for offers, vault positions, and eligible exits.",
+      title: "Join as a client",
+      body: "Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.",
       primary: requestedAudience !== "DEALER",
     },
     {
       audience: "DEALER",
-      title: "Join as Dealer",
-      body: "Access the dealer portal for demand, map presence, and fulfillment handoffs.",
+      title: "Join as a dealer",
+      body: "Signals, Bulk Batch, Dealer Buy, Consign, and Rescue client Flares. Customers never share this portal.",
       primary: requestedAudience === "DEALER",
     },
   ];

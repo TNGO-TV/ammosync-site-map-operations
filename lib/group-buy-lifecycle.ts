@@ -396,7 +396,7 @@ export async function recordGroupBuyDecision(input: {
       throw lifecycleError(400, "FULFILLMENT_REQUIRED", "Choose storage or pickup for the confirmed quantity.");
     }
     if (input.account.accountType === "DEALER" && fulfillment !== "PICKUP") {
-      throw lifecycleError(409, "DEALER_STORAGE_NOT_ENABLED", "Dealer Pool orders require pickup until the dealer custody rail is connected.");
+      throw lifecycleError(409, "DEALER_STORAGE_NOT_ENABLED", "Bulk Batch orders require pickup until the dealer custody rail is connected.");
     }
     if (paymentMethod !== "PAYMENTCO") {
       throw lifecycleError(409, "GROUP_BUY_PAYMENT_RAIL_REQUIRED", "Confirmed Group Buy orders use the PaymentCo authorization rail.");

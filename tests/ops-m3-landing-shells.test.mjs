@@ -14,15 +14,16 @@ test("anonymous home uses marketing landing; signed-in members go to /app", asyn
   assert.doesNotMatch(page, /PublicDemoExperience/);
   assert.doesNotMatch(page, /WorkingModel/);
 
-  assert.match(landing, /BUY/);
+  assert.match(landing, /PLACE ORDER/);
   assert.match(landing, /TRADE/);
   assert.match(landing, /DELIVER/);
-  assert.match(landing, /STORE/);
+  assert.match(landing, /VAULT/);
   assert.match(landing, /GROUP BUY/);
   assert.match(landing, /BUYBACK/);
   assert.match(landing, /href="\/app\/buy"/);
-  assert.match(landing, /href="\/dealer"/);
-  assert.match(landing, /\/dealer-map/);
+  assert.doesNotMatch(landing, /href="\/dealer"/);
+  assert.doesNotMatch(landing, /\/dealer-map/);
+  assert.match(landing, /Release a Flare/);
 });
 
 test("consumer and dealer shells use audience access and link to operations", async () => {

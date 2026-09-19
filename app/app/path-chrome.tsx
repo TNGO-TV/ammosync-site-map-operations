@@ -3,14 +3,14 @@ import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import styles from "./path-desk.module.css";
 
 const LINKS = [
-  ["/app", "Home"],
-  ["/app/buy", "Buy"],
-  ["/app/group-buy", "Group Buy"],
-  ["/app/range", "RangeSync"],
-  ["/app/trade", "Trade"],
-  ["/app/buyback", "Buyback"],
-  ["/app/deliver", "Deliver"],
+  ["/app", "Dashboard"],
+  ["/app/buy", "Place order"],
   ["/app/vault", "Vault"],
+  ["/app/group-buy", "Group Buy"],
+  ["/app/trade", "Trade"],
+  ["/app/deliver", "Deliver"],
+  ["/app/range", "RangeSync"],
+  ["/app/buyback", "Buyback"],
   ["/app/account", "Account"],
 ] as const;
 
@@ -27,7 +27,7 @@ export function PathChrome({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div>
-          <p className={styles.role}>Consumer app</p>
+          <p className={styles.role}>Client portal</p>
           <Link href="/app" className={styles.brand}>
             <span className={styles.brandMark} aria-hidden />
             AmmoSync {title}

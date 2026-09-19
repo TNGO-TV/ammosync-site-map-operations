@@ -76,7 +76,9 @@
 }
 
 .sideNav button,
-.mobileNav button {
+.sideNav a,
+.mobileNav button,
+.mobileNav a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -90,10 +92,13 @@
   text-align: left;
   font-size: 14px;
   font-weight: 650;
+  text-decoration: none;
 }
 
 .sideNav button:hover,
-.mobileNav button:hover {
+.sideNav a:hover,
+.mobileNav button:hover,
+.mobileNav a:hover {
   background: rgba(27, 54, 88, 0.06);
 }
 
@@ -959,12 +964,14 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .mobileNavCols6 button {
+  .mobileNavCols6 button,
+  .mobileNavCols6 a {
     font-size: 9px;
     padding: 6px 1px;
   }
 
-  .mobileNav button {
+  .mobileNav button,
+  .mobileNav a {
     flex-direction: column;
     justify-content: center;
     gap: 4px;

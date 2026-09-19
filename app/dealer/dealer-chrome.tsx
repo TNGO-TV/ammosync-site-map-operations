@@ -3,13 +3,13 @@ import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import styles from "../app/path-desk.module.css";
 
 const LINKS = [
-  ["/dealer", "Home"],
+  ["/dealer", "Dashboard"],
   ["/dealer/signals", "Signals"],
-  ["/dealer/payouts", "Pay the shop"],
-  ["/dealer/buy", "Buy"],
+  ["/dealer/buy", "Dealer Buy"],
   ["/dealer/bulk-batch", "Bulk Batch"],
+  ["/dealer/payouts", "Payouts"],
+  ["/dealer/tiers", "Tiers"],
   ["/dealer/consign", "Consign"],
-  ["/dealer-map", "Map"],
 ] as const;
 
 export function DealerChrome({

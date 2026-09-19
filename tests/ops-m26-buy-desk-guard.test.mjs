@@ -7,7 +7,7 @@ test("buy desk is a full desk, not a stub", async () => {
   assert.ok(desk.length > 10000, "buy-desk.tsx is too small to be the live desk");
   assert.match(desk, /export function BuyDesk/);
   assert.match(desk, /async function placeOrder/);
-  assert.match(desk, /Release a signal/);
+  assert.match(desk, /Release a Flare/);
   assert.match(desk, /Place order/);
   assert.doesNotMatch(desk, /^PLACEHOLDER\s*$/);
 });

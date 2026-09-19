@@ -72,8 +72,8 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
       setNotice(
         status
           ? chosen === "STORAGE"
-            ? `Bulk Batch confirmed. Vault order is ${status}. Open /app/vault.`
-            : `Bulk Batch confirmed. Pickup order is ${status}. Open /app/deliver.`
+            ? `Bulk Batch confirmed. Vault order is ${status}. Lots stay in AmmoSync custody.`
+            : `Bulk Batch confirmed. Pickup order is ${status}. Pickup is Four Peaks warehouse.`
           : "You confirmed your bulk batch share.",
       );
       await load();
@@ -106,7 +106,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
             <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "Bulk Batch")}</strong>
             <p>{campaign.participantCount ?? 0} shops · {campaign.committedBoxes}/{campaign.openingThresholdBoxes} boxes</p>
             <p>Yours: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} · ${campaign.myCommitment.status}` : "none"}</p>
-            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Open /app/vault or /app/deliver for this account.</p> : null}
+            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Vault lots stay in AmmoSync custody. Pickup is Four Peaks warehouse. There is no dealer Deliver page.</p> : null}
             <div className={styles.row}>
               {campaign.status === "OPEN" ? (
                 <button type="button" disabled={Boolean(busy)} onClick={() => void commit(campaign)}>
