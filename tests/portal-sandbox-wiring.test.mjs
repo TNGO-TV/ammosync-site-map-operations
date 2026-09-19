@@ -31,6 +31,8 @@ test("audience split: client sandbox APIs stay off /dealer and dealer payout sta
   assert.doesNotMatch(clientDash, /\/api\/dealer\/payouts/);
   assert.doesNotMatch(clientHome, /\/dealer\//);
   assert.match(dealerDash, /\/api\/dealer\/payouts\/request/);
+  assert.match(dealerDash, /\/api\/dealer\/signals/);
+  assert.match(dealerDash, /action: "TAKE"/);
   assert.doesNotMatch(dealerDash, /\/api\/app\/sandbox/);
   assert.doesNotMatch(dealerDash, /Deposit Ammo/);
 

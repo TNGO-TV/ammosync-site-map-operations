@@ -55,6 +55,8 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(css, /--navy: #12243a/);
   assert.match(css, /--bad: #b42318/);
   assert.match(css, /Palette lock/);
+  assert.match(css, /Quality lock/);
+  assert.match(css, /overflow-wrap: anywhere/);
   assert.match(checkpoint, /ZERO purple/);
 
   const purple = /purple|violet|indigo|fuchsia|magenta|#6d28d9|#7c3aed|#8b5cf6|#a78bfa|#c084fc|#7e22ce|#9333ea|#a855f7|#6366f1|#4f46e5|#818cf8|#c4b5fd|#ddd6fe|#ede9fe|#e9d5ff|#f3e8ff|#fae8ff/i;

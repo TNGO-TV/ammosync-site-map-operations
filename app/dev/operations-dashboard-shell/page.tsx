@@ -22,6 +22,7 @@ export default async function OperationsDashboardShellPreviewPage() {
       operatorName="Preview ops"
       accountEmail="preview@localhost"
       environmentMode="DEMO"
+      variant="embedded"
       dataLabel="PLACEHOLDER LAYOUT — not a live book"
       feeds={[
         {
@@ -53,10 +54,67 @@ export default async function OperationsDashboardShellPreviewPage() {
           tone: "pending",
         },
       ]}
+      centralNode={[
+        {
+          id: "stripe",
+          label: "Stripe",
+          status: "sandbox",
+          ok: true,
+          summary: "Placeholder frame. PRODUCTION capture off.",
+          seriesCount: 0,
+          honesty: "sandbox",
+        },
+        {
+          id: "delivery",
+          label: "Delivery",
+          status: "sandbox",
+          ok: true,
+          summary: "Placeholder frame. Carrier dispatch off.",
+          seriesCount: 0,
+          honesty: "sandbox",
+        },
+        {
+          id: "tervory-base",
+          label: "Tervory Base",
+          status: "planned",
+          ok: true,
+          summary: "Placeholder frame. Engine stays off this Worker.",
+          seriesCount: 0,
+          honesty: "planned",
+        },
+        {
+          id: "tervory-tiger",
+          label: "Tervory Tiger",
+          status: "planned",
+          ok: true,
+          summary: "Placeholder frame. Engine stays off this Worker.",
+          seriesCount: 0,
+          honesty: "planned",
+        },
+        {
+          id: "tervory-market-lab",
+          label: "Tervory Market Lab",
+          status: "planned",
+          ok: true,
+          summary: "Placeholder frame. No invented headlines.",
+          seriesCount: 0,
+          honesty: "planned",
+        },
+        {
+          id: "dealers",
+          label: "Dealers",
+          status: "sandbox",
+          ok: true,
+          summary: "Placeholder frame. Customers never see /dealer.",
+          seriesCount: 0,
+          honesty: "sandbox",
+        },
+      ]}
       deskLinks={{
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },
         researchCapture: { href: OPERATIONS_DESK_HREFS.researchCapture },
+        centralNode: { href: OPERATIONS_DESK_HREFS.centralNode },
       }}
     />
   );

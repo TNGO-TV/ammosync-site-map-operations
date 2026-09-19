@@ -7,8 +7,10 @@ import {
   EmptyState,
   IconDashboard,
   IconFeeds,
+  IconNode,
   IconProviderTests,
   IconResearch,
+  PORTAL_SHELL_NOTICE,
   PortalDashboardShell,
   StatusDot,
   failClosedMessage,
@@ -21,13 +23,15 @@ import {
 /**
  * Operations dashboard SHELL (operations.ammosync.com → /operations).
  *
- * Layout + navigation. Feed publish / provider-test POSTs stay fail-closed.
- * Central-node Stripe and Delivery sandbox health is live on this board.
+ * Layout + navigation. Feed refresh GETs the NEWS store. Provider-test
+ * POSTs the existing diagnostics revalidation. Missing keys fail closed.
+ * This shell never publishes a feed. Central-node Stripe and Delivery
+ * sandbox health is live on this board.
  *
  * PRODUCTION real-money capture must remain impossible from this shell.
  */
 
-export type OpsNavId = "dashboard" | "feeds" | "providerTests" | "researchCapture";
+export type OpsNavId = "dashboard" | "feeds" | "providerTests" | "researchCapture" | "centralNode";
 
 export type OpsFeedRow = {
   id: string;
@@ -83,6 +87,8 @@ export type OperationsDashboardProps = {
   portalHealthDetail?: string;
   notices?: OpsNotice[];
   centralNode?: OpsConnectionHealth[];
+  variant?: "portal" | "embedded";
+  allowSandboxWrites?: boolean;
   deskLinks?: {
     feeds?: PortalDeskLink;
     providerTests?: PortalDeskLink;
@@ -96,6 +102,7 @@ export const OPERATIONS_DASHBOARD_NAV: ReadonlyArray<{ id: OpsNavId; label: stri
   { id: "feeds", label: "Feeds", href: "/operations/feeds" },
   { id: "providerTests", label: "Provider tests", href: "/operations/provider-tests" },
   { id: "researchCapture", label: "Research capture", href: "/operations/research-capture" },
+  { id: "centralNode", label: "Central node", href: "/operations/central-node" },
 ];
 
 export const OPERATIONS_DESK_HREFS = {
@@ -110,6 +117,7 @@ const NAV_ICONS: Record<OpsNavId, PortalNavItem<OpsNavId>["icon"]> = {
   feeds: <IconFeeds />,
   providerTests: <IconProviderTests />,
   researchCapture: <IconResearch />,
+  centralNode: <IconNode />,
 };
 
 function checkTone(state: string): PortalVerificationTone {
@@ -134,10 +142,29 @@ export function OperationsDashboard({
   portalHealthDetail = "Portal health is unread until launch-readiness loads.",
   notices = [],
   centralNode = [],
+  variant = "portal",
+  allowSandboxWrites = false,
   deskLinks,
 }: OperationsDashboardProps) {
   const [nav, setNav] = useState<OpsNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
+  const [sandboxBusy, setSandboxBusy] = useState(false);
+  const [localFeeds, setLocalFeeds] = useState<OpsFeedRow[] | null>(null);
+  const [localChecks, setLocalChecks] = useState<OpsCheckRow[] | null>(null);
+  const [feedsBase, setFeedsBase] = useState(feeds);
+  const [checksBase, setChecksBase] = useState(providerChecks);
+  if (feeds !== feedsBase) {
+    setFeedsBase(feeds);
+    setLocalFeeds(null);
+  }
+  if (providerChecks !== checksBase) {
+    setChecksBase(providerChecks);
+    setLocalChecks(null);
+  }
+  const feedRows = localFeeds ?? feeds;
+  const checkRows = localChecks ?? providerChecks;
+  const setFeedRows = setLocalFeeds;
+  const setCheckRows = setLocalChecks;
   const bookLabel = dataLabel
     ?? (environmentMode === "DEMO" ? "DEMO ops book" : `${environmentMode} ops book`);
 
@@ -150,21 +177,109 @@ export function OperationsDashboard({
     [],
   );
 
-  const publishedFeeds = feeds.filter((row) => row.status === "PUBLISHED").length;
-  const heldFeeds = feeds.filter((row) => row.status === "HELD" || row.status === "DRAFT").length;
-  const passingChecks = providerChecks.filter((row) => {
+  const publishedFeeds = feedRows.filter((row) => row.status === "PUBLISHED").length;
+  const heldFeeds = feedRows.filter((row) => row.status === "HELD" || row.status === "DRAFT").length;
+  const passingChecks = checkRows.filter((row) => {
     const state = row.state.toUpperCase();
     return state === "PASS" || state === "READY";
   }).length;
-  const failingChecks = providerChecks.filter((row) => {
+  const failingChecks = checkRows.filter((row) => {
     const state = row.state.toUpperCase();
     return state === "FAIL" || state === "BLOCKED";
   }).length;
 
   function failClosed(action: string) {
-    // LIVE/sandbox hook: replace this notice with sandbox-only ops calls.
-    // PRODUCTION real-money capture must remain impossible from this shell.
     setNotice(failClosedMessage(action, "No PRODUCTION capture. No feed publish."));
+  }
+
+  function sandboxPreviewMessage(action: string) {
+    return `${action} runs on the signed-in /operations portal. ${PORTAL_SHELL_NOTICE} No PRODUCTION capture. No feed publish.`;
+  }
+
+  async function refreshFeeds() {
+    if (variant !== "portal" || !allowSandboxWrites) {
+      setNotice(sandboxPreviewMessage("Refresh feeds"));
+      return;
+    }
+    setSandboxBusy(true);
+    try {
+      const response = await fetch("/api/feeds?channel=NEWS&all=1", {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        message?: string;
+        items?: Array<{
+          id: string;
+          status?: string;
+          slug?: string;
+          title?: string;
+          source?: string;
+          publishedAt?: string;
+        }>;
+      };
+      if (!response.ok) {
+        throw new Error(typeof payload.message === "string"
+          ? payload.message
+          : response.status === 401 || response.status === 403
+            ? "Owner session required to refresh feeds. Sign in again."
+            : `Feed refresh failed (${response.status}).`);
+      }
+      setFeedRows((payload.items ?? []).map((row) => ({
+        id: row.id,
+        status: row.status ?? "DRAFT",
+        slug: row.slug ?? "",
+        title: row.title ?? row.slug ?? "Untitled",
+        source: row.source ?? "AMMOSYNC",
+        publishedAt: row.publishedAt,
+      })));
+      setNotice("Feeds reloaded from the NEWS store. This shell does not publish.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Feed refresh failed. No publish. PRODUCTION capture stays off.");
+    } finally {
+      setSandboxBusy(false);
+    }
+  }
+
+  async function runProviderTest() {
+    if (variant !== "portal" || !allowSandboxWrites) {
+      setNotice(sandboxPreviewMessage("Run provider test"));
+      return;
+    }
+    setSandboxBusy(true);
+    try {
+      const response = await fetch("/api/operations/provider-tests", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: "{}",
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        message?: string;
+        provider?: string;
+        checks?: Array<{ id: string; label: string; state: string; detail: string }>;
+      };
+      if (!response.ok) {
+        throw new Error(typeof payload.message === "string"
+          ? payload.message
+          : response.status === 401 || response.status === 403
+            ? "Owner session required to run provider tests. Sign in again."
+            : `Provider test failed (${response.status}). Keys stay fail-closed.`);
+      }
+      if (Array.isArray(payload.checks)) {
+        setCheckRows(payload.checks.map((row) => ({
+          id: row.id,
+          label: row.label,
+          state: row.state,
+          detail: row.detail,
+        })));
+      }
+      setNotice("Saved provider response checked. No upstream quota was spent. PRODUCTION capture stays off.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Provider test failed. Keys stay fail-closed.");
+    } finally {
+      setSandboxBusy(false);
+    }
   }
 
   return (
@@ -191,32 +306,40 @@ export function OperationsDashboard({
           operatorName={operatorName}
           publishedFeeds={publishedFeeds}
           heldFeeds={heldFeeds}
-          feedCount={feeds.length}
+          feedCount={feedRows.length}
           passingChecks={passingChecks}
           failingChecks={failingChecks}
-          checkCount={providerChecks.length}
+          checkCount={checkRows.length}
           providerLabel={providerLabel}
           captureQueued={captureQueued}
           portalHealthLabel={portalHealthLabel}
           portalHealthDetail={portalHealthDetail}
-          feeds={feeds}
+          feeds={feedRows}
           notices={notices}
           centralNode={centralNode}
           deskLinks={deskLinks}
-          onFailClosed={failClosed}
+          sandboxBusy={sandboxBusy}
+          onRefreshFeeds={() => void refreshFeeds()}
+          onRunProviderTest={() => void runProviderTest()}
         />
       ) : null}
 
       {nav === "feeds" ? (
-        <FeedsPanel feeds={feeds} deskLink={deskLinks?.feeds} onFailClosed={failClosed} />
+        <FeedsPanel
+          feeds={feedRows}
+          deskLink={deskLinks?.feeds}
+          sandboxBusy={sandboxBusy}
+          onRefreshFeeds={() => void refreshFeeds()}
+        />
       ) : null}
 
       {nav === "providerTests" ? (
         <ProviderPanel
-          checks={providerChecks}
+          checks={checkRows}
           providerLabel={providerLabel}
           deskLink={deskLinks?.providerTests}
-          onFailClosed={failClosed}
+          sandboxBusy={sandboxBusy}
+          onRunProviderTest={() => void runProviderTest()}
         />
       ) : null}
 
@@ -229,9 +352,14 @@ export function OperationsDashboard({
         />
       ) : null}
 
+      {nav === "centralNode" ? (
+        <CentralNodePanel rows={centralNode} deskLink={deskLinks?.centralNode} />
+      ) : null}
+
       <p className={styles.disclosure}>
         This is the AmmoSync staff ops board. Values come from the signed-in owner book, or an honest empty state.
-        Quick actions do not publish feeds. Stripe and Delivery sandbox health live on the central-node board.
+        Refresh feeds reloads the NEWS store. Provider test revalidates the saved diagnostics report.
+        This shell does not publish feeds. Stripe and Delivery sandbox health live on the central-node board.
         Existing desks remain at Feeds, Provider tests, Research capture, and Central node.
       </p>
     </PortalDashboardShell>
@@ -254,7 +382,9 @@ function OpsHome({
   notices,
   centralNode,
   deskLinks,
-  onFailClosed,
+  sandboxBusy,
+  onRefreshFeeds,
+  onRunProviderTest,
 }: {
   operatorName: string;
   publishedFeeds: number;
@@ -271,7 +401,9 @@ function OpsHome({
   notices: OpsNotice[];
   centralNode: OpsConnectionHealth[];
   deskLinks?: OperationsDashboardProps["deskLinks"];
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRefreshFeeds: () => void;
+  onRunProviderTest: () => void;
 }) {
   const healthTone = portalHealthLabel.toUpperCase() === "READY"
     ? "verified"
@@ -290,14 +422,31 @@ function OpsHome({
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <DeskControl className={styles.ghostButton} link={deskLinks?.feeds}>
+          <button
+            type="button"
+            className={styles.ghostButton}
+            disabled={sandboxBusy}
+            onClick={onRefreshFeeds}
+          >
             Refresh feeds
-          </DeskControl>
-          <DeskControl className={styles.primaryButton} link={deskLinks?.providerTests}>
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={sandboxBusy}
+            onClick={onRunProviderTest}
+          >
             Run provider test
-          </DeskControl>
+          </button>
         </div>
       </div>
+
+      <p className={styles.creditLine}>
+        Research queue {captureQueued}
+        {captureQueued === 0 ? " · no open captures" : ` · queued on the research desk`}
+        {heldFeeds > 0 ? ` · ${heldFeeds} draft/held NEWS row${heldFeeds === 1 ? "" : "s"}` : ""}
+        . This shell does not publish.
+      </p>
 
       <section className={styles.kpiRow} aria-label="Operations snapshot">
         <article>
@@ -322,15 +471,6 @@ function OpsHome({
           </small>
         </article>
         <article>
-          <span>Research captures</span>
-          <strong>{captureQueued}</strong>
-          <small>
-            {captureQueued === 0
-              ? "No open captures in queue."
-              : "Queued owner captures waiting on the research desk."}
-          </small>
-        </article>
-        <article>
           <span>Portal health</span>
           <strong className={styles[`text-${healthTone}`]}>
             <StatusDot tone={healthTone} />
@@ -342,23 +482,65 @@ function OpsHome({
 
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
+          <section className={styles.heroCard} aria-labelledby="ops-central-node-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Central node</p>
+                <h2 id="ops-central-node-title">Sandbox health</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.centralNode}>
+                Open board →
+              </DeskControl>
+            </header>
+            <div className={styles.vaultHero}>
+              <div>
+                <span>Portal health</span>
+                <strong className={styles[`text-${healthTone}`]}>
+                  <StatusDot tone={healthTone} />
+                  {portalHealthLabel}
+                </strong>
+                <small>{portalHealthDetail}</small>
+              </div>
+              <p className={styles.emptyCopy}>
+                Stripe and Delivery are sandbox. Tervory slots stay planned. No live money. This shell does not publish.
+              </p>
+            </div>
+            {centralNode.length === 0 ? (
+              <p className={styles.emptyCopy}>
+                Connection frames stay empty until the owner snapshot returns. Nothing is invented.
+              </p>
+            ) : (
+              <div className={styles.frameGrid}>
+                {centralNode.map((row) => (
+                  <article key={row.id} className={styles.frameTile}>
+                    <span>{row.status}</span>
+                    <strong>{row.label}</strong>
+                    <p>{row.summary}</p>
+                    <small>
+                      {row.ok ? "ok" : "not ready"}
+                      {` · ${row.seriesCount} point${row.seriesCount === 1 ? "" : "s"}`}
+                      {row.honesty ? ` · ${row.honesty}` : ""}
+                    </small>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
           <section className={styles.card} aria-labelledby="ops-activity-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Ops activity / feeds</p>
-                <h2 id="ops-activity-title">NEWS channel</h2>
+                <p>NEWS tape</p>
+                <h2 id="ops-activity-title">Feeds · not a scrapbook</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.feeds}>
                 Open Feeds desk →
               </DeskControl>
             </header>
             {feeds.length === 0 ? (
-              <EmptyState
-                title="No feed activity"
-                body="Published and draft NEWS rows from the signed-in owner book appear here. Empty stays empty."
-                actionLabel="Open Feeds desk"
-                href={deskLinks?.feeds?.href}
-              />
+              <p className={styles.emptyCopy}>
+                No NEWS rows on this book. Empty stays empty. Refresh reloads the store. This shell does not publish.
+              </p>
             ) : (
               <ul className={styles.stream}>
                 {feeds.slice(0, 8).map((row) => (
@@ -379,105 +561,47 @@ function OpsHome({
         </div>
 
         <aside className={styles.bentoRail}>
-          <section className={styles.card} aria-labelledby="ops-central-node-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Central node</p>
-                <h2 id="ops-central-node-title">Sandbox health</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.centralNode}>
-                Open board →
-              </DeskControl>
-            </header>
-            {centralNode.length === 0 ? (
-              <EmptyState
-                title="Central node unread"
-                body="Stripe, Delivery, Tervory, and Dealers health land here from the owner snapshot."
-                actionLabel="Open central node"
-                href={deskLinks?.centralNode?.href}
-              />
-            ) : (
-              <ul className={styles.activityList}>
-                {centralNode.map((row) => (
-                  <li key={row.id}>
-                    <div>
-                      <strong>{row.label} · {row.status}</strong>
-                      <span>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}{row.honesty ? ` · ${row.honesty}` : ""}</span>
-                    </div>
-                    <p>{row.summary}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="ops-notices-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>System notices</p>
-                <h2 id="ops-notices-title">Fail-closed reminders</h2>
-              </div>
-            </header>
-            {notices.length === 0 ? (
-              <EmptyState
-                title="No system notices"
-                body="Launch-readiness and provider blockers land here when the book returns them."
-              />
-            ) : (
-              <ul className={styles.noticeList}>
-                {notices.slice(0, 5).map((item) => (
-                  <li key={item.id}>
-                    <strong>
-                      <StatusDot tone={item.tone ?? "pending"} /> {item.title}
-                    </strong>
-                    <p>{item.detail}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="ops-links-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Quick links</p>
-                <h2 id="ops-links-title">Existing desks</h2>
-              </div>
-            </header>
-            <ul className={styles.linkList}>
-              <li>
-                <DeskControl link={deskLinks?.centralNode}>Central node</DeskControl>
-              </li>
-              <li>
-                <DeskControl link={deskLinks?.feeds}>Feeds</DeskControl>
-              </li>
-              <li>
-                <DeskControl link={deskLinks?.providerTests}>Provider tests</DeskControl>
-              </li>
-              <li>
-                <DeskControl link={deskLinks?.researchCapture}>Research capture</DeskControl>
-              </li>
-            </ul>
-          </section>
-
-          <section className={styles.card} aria-labelledby="ops-quick-actions-title">
+          <section className={styles.swapCard} aria-labelledby="ops-quick-actions-title">
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="ops-quick-actions-title">Fail-closed stubs</h2>
+                <h2 id="ops-quick-actions-title">Refresh and test</h2>
               </div>
             </header>
+            {centralNode[0] ? (
+              <p className={styles.emptyCopy}>
+                {centralNode[0].label} · {centralNode[0].status}. {centralNode[0].ok ? "ok" : "not ready"}.
+              </p>
+            ) : (
+              <p className={styles.emptyCopy}>
+                Central node unread until the owner snapshot returns. Tervory slots stay planned.
+              </p>
+            )}
+            <button type="button" className={styles.primaryButton} disabled={sandboxBusy} onClick={onRefreshFeeds}>
+              Refresh feeds
+            </button>
+            <button type="button" className={styles.ghostButton} disabled={sandboxBusy} onClick={onRunProviderTest}>
+              Run provider test
+            </button>
             <div className={styles.quickActions}>
-              <DeskControl link={deskLinks?.providerTests}>
-                Run provider test
-              </DeskControl>
               <DeskControl link={deskLinks?.researchCapture}>
-                Open research capture
+                Research capture
+              </DeskControl>
+              <DeskControl link={deskLinks?.centralNode}>
+                Central node
               </DeskControl>
               <DeskControl link={deskLinks?.feeds}>
-                Refresh feeds
+                Open Feeds desk
+              </DeskControl>
+              <DeskControl link={deskLinks?.providerTests}>
+                Open provider tests
               </DeskControl>
             </div>
+            {notices[0] ? (
+              <p className={styles.emptyCopy}>
+                {notices[0].title}: {notices[0].detail}
+              </p>
+            ) : null}
           </section>
         </aside>
       </div>
@@ -488,11 +612,13 @@ function OpsHome({
 function FeedsPanel({
   feeds,
   deskLink,
-  onFailClosed,
+  sandboxBusy,
+  onRefreshFeeds,
 }: {
   feeds: OpsFeedRow[];
   deskLink?: PortalDeskLink;
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRefreshFeeds: () => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby="feeds-panel-title">
@@ -502,7 +628,7 @@ function FeedsPanel({
           <h2 id="feeds-panel-title">NEWS store</h2>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Refresh feeds")}>
+          <button type="button" className={styles.ghostButton} disabled={sandboxBusy} onClick={onRefreshFeeds}>
             Refresh feeds
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
@@ -547,12 +673,14 @@ function ProviderPanel({
   checks,
   providerLabel,
   deskLink,
-  onFailClosed,
+  sandboxBusy,
+  onRunProviderTest,
 }: {
   checks: OpsCheckRow[];
   providerLabel: string;
   deskLink?: PortalDeskLink;
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRunProviderTest: () => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby="provider-panel-title">
@@ -562,7 +690,7 @@ function ProviderPanel({
           <h2 id="provider-panel-title">{providerLabel}</h2>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Run provider test")}>
+          <button type="button" className={styles.ghostButton} disabled={sandboxBusy} onClick={onRunProviderTest}>
             Run provider test
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
@@ -638,6 +766,47 @@ function CapturePanel({
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+function CentralNodePanel({
+  rows,
+  deskLink,
+}: {
+  rows: OpsConnectionHealth[];
+  deskLink?: PortalDeskLink;
+}) {
+  return (
+    <section className={styles.heroCard} aria-labelledby="central-node-panel-title">
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Central node</p>
+          <h2 id="central-node-panel-title">Connection registry</h2>
+        </div>
+        <DeskControl className={styles.textLink} link={deskLink}>
+          Open board →
+        </DeskControl>
+      </header>
+      <p className={styles.emptyCopy}>
+        Stripe and Delivery are sandbox. Tervory slots stay planned. Graphs stay empty or sandbox — never live money.
+      </p>
+      {rows.length === 0 ? (
+        <p className={styles.emptyCopy}>
+          Owner snapshot health lands here. This shell does not invent series points.
+        </p>
+      ) : (
+        <div className={styles.frameGrid}>
+          {rows.map((row) => (
+            <article key={row.id} className={styles.frameTile}>
+              <span>{row.status}</span>
+              <strong>{row.label}</strong>
+              <p>{row.summary}</p>
+              <small>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}</small>
+            </article>
+          ))}
+        </div>
       )}
     </section>
   );

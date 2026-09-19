@@ -7,8 +7,12 @@ import styles from "./customer-dashboard.module.css";
 
 /**
  * Shared AmmoSync portal chrome (light navy). Used by dealer and operations
- * shells. Dealer Request payout and ops central-node health are sandbox-wired.
- * Feed publish / provider-test POSTs stay fail-closed on the operations shell.
+ * shells — same CX language as the client bento: collapsible left nav,
+ * 3-second strip, center desk, right actions.
+ *
+ * Dealer Rescue posts TAKE to /api/dealer/signals in sandbox.
+ * Ops feed refresh GETs the NEWS store; provider-test POSTs the existing
+ * diagnostics revalidation. Missing keys / sessions fail closed honestly.
  *
  * PRODUCTION real-money capture must remain impossible from these shells.
  */
@@ -26,6 +30,7 @@ export type PortalNavItem<Id extends string = string> = {
   label: string;
   icon: ReactNode;
   href?: string;
+  onClick?: () => void;
 };
 
 export type PortalVerificationTone = "verified" | "pending" | "blocked" | "preview";
@@ -105,6 +110,7 @@ export function PortalDashboardShell<Id extends string>({
   portalLabel,
   navAria,
   navItems,
+  secondaryItems = [],
   nav,
   onNav,
   notice,
@@ -116,6 +122,7 @@ export function PortalDashboardShell<Id extends string>({
   accountEmail,
   accountSub,
   onAccount,
+  accountHref,
   shellKind,
   badgeLabel = "Sandbox · capture off",
   banner,
@@ -124,7 +131,8 @@ export function PortalDashboardShell<Id extends string>({
   portalLabel: string;
   navAria: string;
   navItems: ReadonlyArray<PortalNavItem<Id>>;
-  nav: Id;
+  secondaryItems?: ReadonlyArray<PortalNavItem<string>>;
+  nav: string;
   onNav: (id: Id) => void;
   notice: string | null;
   onDismissNotice: () => void;
@@ -135,18 +143,28 @@ export function PortalDashboardShell<Id extends string>({
   accountEmail?: string;
   accountSub: string;
   onAccount?: () => void;
+  accountHref?: string;
   shellKind: "dealer" | "operations";
   badgeLabel?: string;
   banner?: string;
   children: ReactNode;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const navLabel = navItems.find((item) => item.id === nav)?.label ?? "Dashboard";
+  const [collapsed, setCollapsed] = useState(false);
+  const current = navItems.find((item) => item.id === nav)
+    ?? secondaryItems.find((item) => item.id === nav);
+  const navLabel = current?.label ?? "Dashboard";
   const mobileColsClass = navItems.length === 4
     ? styles.mobileNavCols4
-    : navItems.length === 6
-      ? styles.mobileNavCols6
-      : undefined;
+    : navItems.length === 5
+      ? styles.mobileNavCols5
+      : navItems.length === 6
+        ? styles.mobileNavCols6
+        : undefined;
+
+  function toggleCollapsed() {
+    setCollapsed((currentValue) => !currentValue);
+  }
 
   function openNav(id: Id) {
     onNav(id);
@@ -155,14 +173,18 @@ export function PortalDashboardShell<Id extends string>({
 
   return (
     <div
-      className={styles.shell}
+      className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ""}`}
       data-dashboard-shell={shellKind}
+      data-sidebar-collapsed={collapsed ? "true" : "false"}
       data-environment={environmentMode}
     >
-      <aside className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ""}`}>
+      <aside
+        id={`${shellKind}-portal-sidebar`}
+        className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ""}`}
+      >
         <div className={styles.brandBlock}>
           <span className={styles.brandMark} aria-hidden />
-          <div>
+          <div className={styles.brandCopy}>
             <strong>AmmoSync</strong>
             <small>{portalLabel}</small>
           </div>
@@ -170,32 +192,47 @@ export function PortalDashboardShell<Id extends string>({
         <p className={styles.navKicker}>Main menu</p>
         <nav className={styles.sideNav} aria-label={navAria}>
           {navItems.map((item) => (
-            item.href ? (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={nav === item.id ? styles.navActive : undefined}
-                aria-current={nav === item.id ? "page" : undefined}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            ) : (
-              <button
-                key={item.id}
-                type="button"
-                className={nav === item.id ? styles.navActive : undefined}
-                aria-current={nav === item.id ? "page" : undefined}
-                onClick={() => openNav(item.id)}
-              >
-                {item.icon}
-                {item.label}
-              </button>
-            )
+            <ShellNavLink
+              key={item.id}
+              item={item}
+              current={nav === item.id}
+              collapsed={collapsed}
+              onNavigate={() => {
+                if (!item.href) openNav(item.id);
+                else setMobileNavOpen(false);
+              }}
+            />
           ))}
         </nav>
+        {secondaryItems.length > 0 ? (
+          <>
+            <p className={styles.navKicker}>More</p>
+            <nav className={styles.sideNav} aria-label={`${navAria} more`}>
+              {secondaryItems.map((item) => (
+                <ShellNavLink
+                  key={item.id}
+                  item={item}
+                  current={nav === item.id}
+                  collapsed={collapsed}
+                  onNavigate={() => setMobileNavOpen(false)}
+                />
+              ))}
+            </nav>
+          </>
+        ) : null}
         <div className={styles.sideFooter}>
           <p className={styles.shellBadge}><StatusDot tone="pending" /> {badgeLabel}</p>
+          <button
+            type="button"
+            className={styles.collapseButton}
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-controls={`${shellKind}-portal-sidebar`}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <CollapseIcon collapsed={collapsed} />
+            <span className={styles.navLabel}>{collapsed ? "Expand" : "Collapse"}</span>
+          </button>
           {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
         </div>
       </aside>
@@ -226,13 +263,23 @@ export function PortalDashboardShell<Id extends string>({
           </div>
           <div className={styles.topbarMeta}>
             <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
-            <button type="button" className={styles.accountChip} onClick={onAccount}>
-              <b>{initials(accountName)}</b>
-              <span>
-                <strong>{accountName}</strong>
-                <small>{accountEmail || accountSub}</small>
-              </span>
-            </button>
+            {accountHref ? (
+              <Link className={styles.accountChip} href={accountHref}>
+                <b>{initials(accountName)}</b>
+                <span>
+                  <strong>{accountName}</strong>
+                  <small>{accountEmail || accountSub}</small>
+                </span>
+              </Link>
+            ) : (
+              <button type="button" className={styles.accountChip} onClick={onAccount}>
+                <b>{initials(accountName)}</b>
+                <span>
+                  <strong>{accountName}</strong>
+                  <small>{accountEmail || accountSub}</small>
+                </span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -249,30 +296,78 @@ export function PortalDashboardShell<Id extends string>({
 
       <nav className={`${styles.mobileNav} ${mobileColsClass ?? ""}`} aria-label={`${navAria} mobile`}>
         {navItems.map((item) => (
-          item.href ? (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={nav === item.id ? styles.navActive : undefined}
-              aria-current={nav === item.id ? "page" : undefined}
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          ) : (
-            <button
-              key={item.id}
-              type="button"
-              className={nav === item.id ? styles.navActive : undefined}
-              onClick={() => openNav(item.id)}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          )
+          <ShellNavLink
+            key={item.id}
+            item={item}
+            current={nav === item.id}
+            collapsed={false}
+            compact
+            onNavigate={() => {
+              if (!item.href) openNav(item.id);
+              else setMobileNavOpen(false);
+            }}
+          />
         ))}
       </nav>
     </div>
+  );
+}
+
+function ShellNavLink({
+  item,
+  current,
+  collapsed,
+  compact,
+  onNavigate,
+}: {
+  item: PortalNavItem;
+  current?: boolean;
+  collapsed: boolean;
+  compact?: boolean;
+  onNavigate: () => void;
+}) {
+  const className = current ? styles.navActive : undefined;
+  const label = <span className={styles.navLabel}>{item.label}</span>;
+  if (item.href) {
+    return (
+      <Link
+        href={item.href}
+        className={className}
+        aria-current={current ? "page" : undefined}
+        title={collapsed ? item.label : undefined}
+        onClick={onNavigate}
+      >
+        {item.icon}
+        {compact || !collapsed ? label : <span className={styles.srOnly}>{item.label}</span>}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-current={current ? "page" : undefined}
+      title={collapsed ? item.label : undefined}
+      onClick={() => {
+        item.onClick?.();
+        onNavigate();
+      }}
+    >
+      {item.icon}
+      {compact || !collapsed ? label : <span className={styles.srOnly}>{item.label}</span>}
+    </button>
+  );
+}
+
+function CollapseIcon({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      {collapsed ? (
+        <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
   );
 }
 
@@ -362,6 +457,38 @@ export function IconResearch() {
     <svg {...iconProps}>
       <rect x="5" y="3.5" width="12" height="17" rx="2" stroke="currentColor" strokeWidth="1.7" />
       <path d="M9 8h6M9 12h6M9 16h3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconNode() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="5" cy="7" r="2" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="19" cy="7" r="2" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="5" cy="17" r="2" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="19" cy="17" r="2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M7 8l3 3M17 8l-3 3M7 16l3-3M17 16l-3-3" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
+export function IconMap() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 7.5 9 5l6 3 5-2.5V16.5L15 19l-6-3-5 2.5V7.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9 5v11M15 8v11" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
+export function IconConsign() {
+  return (
+    <svg {...iconProps}>
+      <rect x="4" y="7" width="16" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 7V5.5A4 4 0 0 1 16 5.5V7" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 13h8M10 16h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

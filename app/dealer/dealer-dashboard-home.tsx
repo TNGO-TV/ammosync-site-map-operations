@@ -162,6 +162,8 @@ export function DealerDashboardHome({
       accountEmail={email}
       signOutHref={signOutHref}
       environmentMode={model?.environment?.mode ?? "DEMO"}
+      variant="portal"
+      allowSandboxWrites
       dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
       signals={signalRows}
       payouts={payoutRows}
