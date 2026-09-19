@@ -25,6 +25,8 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(dash, /Release a Flare/);
   assert.match(dash, /label: "Place order"/);
   assert.match(dash, /label: "Deliver"/);
+  assert.match(dash, /Account value/);
+  assert.match(dash, /Caliber · qty · status · value/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
   assert.match(dash, /\/api\/app\/sandbox\/delivery/);
   assert.match(dash, /SANDBOX/);
@@ -34,6 +36,18 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.doesNotMatch(dash, /Request payout/);
   assert.doesNotMatch(dash, /DEMO fake success|money moved live|live money moved/i);
   assert.doesNotMatch(dash, /STRIPE_SECRET|PAYMENTCO_SECRET/);
+  assert.doesNotMatch(dash, /label: "VERIFIED"|STATUS: VERIFIED/);
+
+  const chrome = await readRel("app/client-portal-chrome.tsx");
+  const pathChrome = await readRel("app/app/path-chrome.tsx");
+  assert.match(chrome, /data-client-portal="true"/);
+  assert.match(chrome, /toggleCollapsed/);
+  assert.match(chrome, /Collapse/);
+  assert.doesNotMatch(chrome, /href="\/dealer"/);
+  assert.match(pathChrome, /ClientPortalChrome/);
+  assert.match(pathChrome, /label: "Place order"/);
+  assert.match(pathChrome, /label: "RangeSync"/);
+  assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 
   assert.match(css, /--navy: #12243a/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);

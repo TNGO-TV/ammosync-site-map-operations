@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ownerSignOutPath } from "@/lib/owner-auth-paths";
+import { PathChrome } from "../path-chrome";
 import styles from "./buy-desk.module.css";
 
 const CART_KEY = "ammosync.buyCart.v1";
@@ -370,26 +369,8 @@ export function BuyDesk({
   }
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.role}>Client portal</p>
-          <Link href="/app" className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden />
-            AmmoSync Place order
-          </Link>
-        </div>
-        <nav className={styles.nav}>
-          <Link href="/app">Dashboard</Link>
-          <Link href="/app/buy">Place order</Link>
-          <Link href="/app/vault">Vault</Link>
-          <Link href="/app/group-buy">Group Buy</Link>
-          <Link href="/app/trade">Trade</Link>
-          <Link href="/app/deliver">Deliver</Link>
-          <Link href={ownerSignOutPath("/app/buy")}>Sign out</Link>
-        </nav>
-      </header>
-
+    <PathChrome title="Place order" email={email}>
+      <div className={styles.shell}>
       <main className={styles.main}>
         <div>
           <h1>Place order</h1>
@@ -516,6 +497,7 @@ export function BuyDesk({
           </aside>
         </section>
       </main>
-    </div>
+      </div>
+    </PathChrome>
   );
 }

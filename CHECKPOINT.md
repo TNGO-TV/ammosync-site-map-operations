@@ -1,14 +1,35 @@
-# CHECKPOINT — AmmoSync portal sandbox wire (2026-09-19)
+# CHECKPOINT — Client portal CX bento (2026-09-19)
 
 Paste this file into a new thread.
 
 Repo: `zenascapetown-code/ammosync-site-map-operations`
 
 ## Status
-**Portal pages wired to sandbox adapters.** Not a vendor finish.
-Stripe and Delivery are **sandbox**. Tervory slots stay **planned**.
+**Client `/app` chrome matches Jonathan’s 2026-09-19 CX brief.** One milestone. Not merged. Not deployed.
+Sandbox Stripe + Delivery from PR #43 stay wired. Tervory slots stay **planned**.
 Do not enable PRODUCTION real-money capture from this pack.
 Do not dispatch a real carrier.
+
+## What landed (client portal only)
+- Top strip (3-second rule): Account value · Vault rounds · honest verification badge · AmmoSync credit.
+- Verification is never a fake `VERIFIED`. Labels stay `Member active` / `Verification needed` / `Read-only preview` / `Shell badge` until identity-provider sandbox exists.
+- Left ~70% bento: Vault allocation **table** (caliber, qty, status, value) with Request Release / Request Delivery on each row; Market/Trade stream wired to `/app/trade` or honest empty.
+- Right ~30%: Live Group Buy progress cards + Quick Actions (Deposit Ammo, Request Delivery, Create Trade Offer). Place order / Release a Flare / Request Release remain.
+- Left nav: collapsible client-only sidebar (Dashboard, Place order, Vault, Group Buy, Trade, Deliver + RangeSync / Buyback / Account). Never dealer routes.
+- Desk chrome (`PathChrome`, Place order) uses the same sidebar. Desk workflows are not rewritten.
+- Local layout preview: `/dev/dashboard-shell` (localhost only) still uses placeholder lots with `$0` book values.
+
+## What is still stub / honest-empty
+- Empty vault / empty tape / empty Group Buy show copy, not invented liquidity or money.
+- Identity-provider sandbox for a live KYC/FFL badge is not connected.
+- PRODUCTION Stripe capture stays off. Deposit Ammo is test Checkout or honest 503.
+- Request Delivery / Request Release write hub-custody sandbox events. Carrier dispatch is off.
+- Trade stream reads existing exchange listings / shelf rows. It does not invent a live order book.
+- Dealer portal, operations portal, Custom Nation, Tervory engines are out of scope this milestone.
+
+## Status (sandbox wire — still true)
+**Portal pages wired to sandbox adapters.** Not a vendor finish.
+Stripe and Delivery are **sandbox**. Tervory slots stay **planned**.
 
 PR #42 (Flare/Rescue vocab) and PR #41 (central node) are already on `main`.
 
@@ -131,3 +152,4 @@ Request payout: sandbox note, ledger stays ACCRUED.
 Local layout previews stay localhost-only: `/dev/dashboard-shell`,
 `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell`,
 `/dev/central-node-shell`.
+The client preview is the CX bento (placeholder lots, honest `$0` values, Shell badge — not VERIFIED).
