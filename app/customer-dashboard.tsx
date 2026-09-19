@@ -385,7 +385,6 @@ export function CustomerDashboard({
   onStored,
   onAccount,
   onActivity,
-  onIntelligence,
   onHotDeal,
   onRange,
   onGroupBuy,
@@ -591,6 +590,7 @@ function DashboardHome({
   quoteRows,
   deskLinks,
   onShop,
+  onIntelligence,
   onStored,
   onGroupBuy,
   onHotDeal,
@@ -616,6 +616,7 @@ function DashboardHome({
   quoteRows: DashboardQuoteRow[];
   deskLinks?: CustomerDashboardProps["deskLinks"];
   onShop: () => void;
+  onIntelligence: () => void;
   onStored: () => void;
   onGroupBuy: () => void;
   onHotDeal: (id: string) => void;
