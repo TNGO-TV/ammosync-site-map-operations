@@ -18,6 +18,7 @@ Do not dispatch a real carrier.
 - Left nav: collapsible client-only sidebar (Dashboard, Place order, Vault, Group Buy, Trade, Deliver + RangeSync / Buyback / Account). Never dealer routes.
 - Desk chrome (`PathChrome`, Place order) uses the same sidebar. Desk workflows are not rewritten.
 - Local layout preview: `/dev/dashboard-shell` (localhost only) still uses placeholder lots with `$0` book values.
+- **ZERO purple.** Layout may follow the BITWISE screenshot; palette does not. Client chrome uses existing navy (`#12243a` / `#1b3658`), find-dot red (`--bad: #b42318`), and neutrals only. No violet accents, gradients, or buttons.
 
 ## What is still stub / honest-empty
 - Empty vault / empty tape / empty Group Buy show copy, not invented liquidity or money.

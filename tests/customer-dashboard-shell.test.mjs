@@ -50,15 +50,32 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 
   assert.match(css, /--navy: #12243a/);
-  assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
+  assert.match(css, /--bad: #b42318/);
+  assert.match(css, /Palette lock/);
+  assert.match(checkpoint, /ZERO purple/);
+
+  const purple = /purple|violet|indigo|fuchsia|magenta|#6d28d9|#7c3aed|#8b5cf6|#a78bfa|#c084fc|#7e22ce|#9333ea|#a855f7|#6366f1|#4f46e5|#818cf8|#c4b5fd|#ddd6fe|#ede9fe|#e9d5ff|#f3e8ff|#fae8ff/i;
+  for (const [name, source] of [
+    ["dashboard css", css],
+    ["dashboard tsx", dash],
+    ["client chrome", chrome],
+    ["path chrome", pathChrome],
+    ["path desk css", await readRel("app/app/path-desk.module.css")],
+    ["buy desk css", await readRel("app/app/buy/buy-desk.module.css")],
+  ]) {
+    assert.doesNotMatch(source, purple, name);
+  }
 
   assert.match(home, /CustomerDashboardHome/);
   assert.match(loader, /\/api\/model\?audience=CONSUMER/);
   assert.doesNotMatch(loader, /method: "POST"/);
 
+  const previewClient = await readRel("app/dev/dashboard-shell/preview.tsx");
   assert.match(preview, /notFound\(\)/);
-  assert.match(preview, /PLACEHOLDER LAYOUT/);
-  assert.match(preview, /storedMarketCents=\{0\}/);
+  assert.match(preview, /DashboardShellPreview/);
+  assert.match(previewClient, /PLACEHOLDER LAYOUT/);
+  assert.match(previewClient, /storedMarketCents=\{0\}/);
+  assert.doesNotMatch(previewClient, purple);
 
   assert.match(deposit, /requireConsumerPortalActor/);
   assert.match(deposit, /stripeProductionCaptureAllowed/);
