@@ -15,6 +15,18 @@ const PATHS = [
   { key: "VAULT", title: "Vault", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
+const PILLARS = [
+  { title: "Live shelf", body: "Real lots ranked for buyers — not ad spend." },
+  { title: "Vault custody", body: "Sealed boxes held for you with exact cost basis." },
+  { title: "Trade & deliver", body: "Move vaulted lots without a meetup or stranger ship." },
+] as const;
+
+const STEPS = [
+  { n: "01", title: "Read the brief", body: "Market Lab powder watch first — then the shelf." },
+  { n: "02", title: "Buy the lot", body: "Place order into vault or pickup. Release a Flare when the shelf is empty." },
+  { n: "03", title: "Hold or move", body: "Vault, trade, buyback, or deliver — same sealed lots." },
+] as const;
+
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
 
 export function MarketingLanding({
@@ -35,28 +47,36 @@ export function MarketingLanding({
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="/news">News</Link>
           <Link href="/offers">Live shelf</Link>
-          <Link href={ownerSignInPath("/app/buy")} className={styles.headerCta}>
+          <a href="#how">How it works</a>
+          <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
             Sign in
           </Link>
         </nav>
       </header>
 
       <section className={styles.hero} aria-labelledby="landing-hero-title">
-        <div>
-          <p className={styles.eyebrow}>First read · then the shelf</p>
+        <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>U.S. ammunition platform</p>
           <h1 id="landing-hero-title">
-            If it exists <em>we will find it.</em>
+            Buy Ammo Smarter.
+            <span className={styles.heroLine2}>Trade It Easier.</span>
           </h1>
           <p className={styles.lede}>
-            Morning brief from Market Lab. Live lots underneath. Not another ad-weighted search page.
+            AmmoSync is the central place for live ammo lots, vault custody, group buy,
+            trade, and delivery — one checkout to AmmoSync, held lots you can move later.
           </p>
+          <ul className={styles.heroFacts} aria-label="What you do here">
+            <li>Morning Market Lab brief → live shelf</li>
+            <li>Vault sealed lots with exact cost basis</li>
+            <li>Trade or deliver without ad-weighted search noise</li>
+          </ul>
           <div className={styles.ctaRow}>
-            <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
-              Today’s brief
+            <Link href="/app/buy" className={styles.ctaPrimary}>
+              Place order
               <span aria-hidden>→</span>
             </Link>
-            <Link href="/app/buy" className={styles.ctaSecondary}>
-              Place order
+            <Link href={`/news/${LEAD.slug}`} className={styles.ctaSecondary}>
+              Today’s brief
             </Link>
           </div>
         </div>
@@ -69,60 +89,101 @@ export function MarketingLanding({
             sizes="(max-width: 1040px) 92vw, 44vw"
             unoptimized
           />
+          <figcaption className={styles.heroCaption}>
+            <small>VAULT</small>
+            <strong>Sealed lots. Exact SKU. Held for you.</strong>
+          </figcaption>
         </figure>
       </section>
 
-      <section id="market-lab" className={styles.audiences} aria-labelledby="lead-title">
-        <p className={styles.sectionEyebrow}>Market Lab · POWDER WATCH</p>
-        <h2 id="lead-title" className={styles.sectionTitle}>
-          {LEAD.title}
-        </h2>
-        <p className={styles.lede}>{LEAD.dek}</p>
-        <p className={styles.lede}>{LEAD.body[0]}</p>
-        <div className={styles.ctaRow}>
-          <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
-            Read the brief
-            <span aria-hidden>→</span>
-          </Link>
-          <Link href="/news" className={styles.ctaSecondary}>
-            All briefs
-          </Link>
+      <section className={styles.pillarStrip} aria-label="Why AmmoSync">
+        {PILLARS.map((pillar) => (
+          <article key={pillar.title} className={styles.pillarCard}>
+            <h2>{pillar.title}</h2>
+            <p>{pillar.body}</p>
+          </article>
+        ))}
+      </section>
+
+      <section id="how" className={styles.how} aria-labelledby="how-title">
+        <div className={styles.sectionHead}>
+          <p className={styles.sectionEyebrow}>How it works</p>
+          <h2 id="how-title" className={styles.sectionTitle}>
+            Brief. Buy. Hold or move.
+          </h2>
+          <p className={styles.sectionLede}>
+            Not another search page ranked by ads. Start with the powder brief, buy real lots,
+            then vault, trade, or deliver the same sealed boxes.
+          </p>
+        </div>
+        <ol className={styles.stepGrid}>
+          {STEPS.map((step) => (
+            <li key={step.n} className={styles.stepCard}>
+              <span className={styles.stepNum}>{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="market-lab" className={styles.brief} aria-labelledby="lead-title">
+        <div className={styles.briefCopy}>
+          <p className={styles.sectionEyebrow}>Market Lab · POWDER WATCH</p>
+          <h2 id="lead-title" className={styles.sectionTitle}>
+            {LEAD.title}
+          </h2>
+          <p className={styles.sectionLede}>{LEAD.dek}</p>
+          <p className={styles.sectionLede}>{LEAD.body[0]}</p>
+          <div className={styles.ctaRow}>
+            <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
+              Read the brief
+              <span aria-hidden>→</span>
+            </Link>
+            <Link href="/news" className={styles.ctaSecondary}>
+              All briefs
+            </Link>
+          </div>
+        </div>
+        <div className={styles.briefShelf} aria-label="Live shelf">
+          <p className={styles.sectionEyebrow}>Then the shelf</p>
+          <PublicShelf query={query} caliber={caliber} action="/" />
         </div>
       </section>
 
-      <div className={styles.offers}>
-        <PublicShelf query={query} caliber={caliber} action="/" />
-      </div>
-
-      <section id="flare" className={styles.audiences} aria-labelledby="flare-promo-title">
-        <p className={styles.sectionEyebrow}>Flare</p>
-        <h2 id="flare-promo-title" className={styles.sectionTitle}>
-          No stock on the shelf? Release a Flare.
-        </h2>
-        <p className={styles.lede}>
-          A Flare is wanting. A Rescue is the claim on the dealer Signals board. You still pay AmmoSync.
-          Customers never open /dealer.
-        </p>
-        <div className={styles.ctaRow}>
-          <Link href="/app/buy" className={styles.ctaPrimary}>
-            Release a Flare
-            <span aria-hidden>→</span>
-          </Link>
+      <section id="flare" className={styles.flare} aria-labelledby="flare-promo-title">
+        <div>
+          <p className={styles.sectionEyebrow}>Flare</p>
+          <h2 id="flare-promo-title" className={styles.sectionTitle}>
+            No stock on the shelf? Release a Flare.
+          </h2>
+          <p className={styles.sectionLede}>
+            A Flare is demand. A Rescue is the claim on the dealer Signals board. You still pay AmmoSync.
+            Customers never open /dealer.
+          </p>
+          <div className={styles.ctaRow}>
+            <Link href="/app/buy" className={styles.ctaPrimary}>
+              Release a Flare
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">
-        <p className={styles.sectionEyebrow}>What a cart does not do</p>
-        <h2 id="paths-title" className={styles.sectionTitle}>
-          PLACE ORDER · GROUP BUY · TRADE · DELIVER · VAULT · BUYBACK
-        </h2>
+      <section id="audiences" className={styles.paths} aria-labelledby="paths-title">
+        <div className={styles.sectionHead}>
+          <p className={styles.sectionEyebrow}>What a cart does not do</p>
+          <h2 id="paths-title" className={styles.sectionTitle}>
+            Place order · Group Buy · Trade · Deliver · Vault · Buyback
+          </h2>
+        </div>
         <ul className={styles.offerGrid}>
           {PATHS.map((path) => (
             <li key={path.key} className={styles.offerCard}>
               <small>{path.key}</small>
               <h3>{path.title}</h3>
               <p>{path.body}</p>
-              <p style={{ marginTop: 14 }}>
+              <p className={styles.offerLink}>
                 <Link href={path.href} className={styles.ctaSecondary}>
                   Open {path.title}
                   <span aria-hidden>→</span>
