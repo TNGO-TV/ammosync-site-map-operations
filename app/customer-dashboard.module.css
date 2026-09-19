@@ -790,6 +790,69 @@
   line-height: 1.5;
 }
 
+.linkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.linkList a,
+.linkList button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--navy);
+  background: #fbfcfd;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.linkList a:hover,
+.linkList button:hover {
+  border-color: var(--navy-3);
+}
+
+.linkList small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.noticeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.noticeList li {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcfd;
+}
+
+.noticeList strong {
+  display: block;
+  font-size: 13px;
+}
+
+.noticeList p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .mobileNav,
 .navScrim {
   display: none;
@@ -886,6 +949,19 @@
     padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: #fff;
+  }
+
+  .mobileNavCols4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mobileNavCols6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mobileNavCols6 button {
+    font-size: 9px;
+    padding: 6px 1px;
   }
 
   .mobileNav button {

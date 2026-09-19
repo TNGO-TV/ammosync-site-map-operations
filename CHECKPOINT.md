@@ -1,41 +1,61 @@
-# CHECKPOINT — Customer dashboard shell (2026-09-19)
+# CHECKPOINT — Dealer + operations dashboard shells (2026-09-19)
 
 Paste this file into a new thread.
 
 Repo: `zenascapetown-code/ammosync-site-map-operations`
-Portal: `clients.ammosync.com` → `/app` (`lib/portal-hosts.ts`)
 
 ## Status
 **UI shell only.** Do not enable PRODUCTION real-money capture from this pack.
 
 AmmoSync is moving from DEMO theater to LIVE. The next function pack uses
 **payment-provider and delivery sandboxes** — not more fake DEMO-only money
-movement. This pack rebuilt the customer dashboard layout. Functions wait.
+movement.
 
-## What shipped
-- Light task-oriented client dashboard (`app/customer-dashboard.tsx` + CSS).
-- `/app` (clients portal) renders the shell via `CustomerDashboardHome`.
-- Left nav: Dashboard, Vault, Group Buys, Trade, Compliance.
-- KPI row: vault value, vault rounds, verification badge, AmmoSync credit.
-- Quick actions: Deposit Ammo, Request Delivery, Create Trade Offer — **fail-closed stubs**.
-- 70/30 bento: vault allocation + market tape · live group buys + quick actions.
-- Four panels: vault table (Request Release/Delivery stubs), group-buy tiles, bid/ask list, compliance badge + ledger stub.
-- Honest empty states on a real book; `/dev/dashboard-shell` is localhost-only labelled placeholder layout (404 elsewhere).
-- Existing desks stay: `/app/buy`, `/app/vault`, `/app/group-buy`, `/app/trade`, `/app/deliver`, `/app/account`, `/app/range`.
+## What already landed
+- **Client shell** (PR #38): `clients.ammosync.com` → `/app`
+  (`app/customer-dashboard.tsx`, `app/app/customer-dashboard-home.tsx`,
+  `app/customer-dashboard.module.css`, `/dev/dashboard-shell`).
+
+## What this pack ships
+- **Dealer shell**: `dealers.ammosync.com` → `/dealer`
+  (`app/dealer-dashboard.tsx`, `app/dealer/dealer-dashboard-home.tsx`).
+  Left nav: Dashboard, Signals, Buy, Bulk Batch, Payouts, Tiers.
+  KPI row: open requests, signals awaiting, consign value, payouts pending.
+  Quick actions fail-closed: Respond to signal, Create consign lot, Request payout.
+  70/30 bento: open requests/signals table · payouts / tier status / contact.
+- **Operations shell**: `operations.ammosync.com` → `/operations`
+  (`app/operations-dashboard.tsx`, `app/operations/operations-dashboard-home.tsx`).
+  Left nav: Dashboard, Feeds, Provider tests, Research capture.
+  KPI row: feeds health, provider tests, open research captures, portal health.
+  Quick actions fail-closed: Run provider test, Open research capture, Refresh feeds.
+  70/30 bento: ops activity/feeds · system notices / existing desk links.
+- Shared chrome primitives in `app/portal-dashboard-shell.tsx` (light navy CSS reused).
+- Honest empty states on the real signed-in books.
+- Localhost-only labelled previews: `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell`.
+- Existing desks stay: `/dealer/signals`, `/dealer/buy`, `/dealer/consign`,
+  `/dealer/bulk-batch`, `/dealer/payouts`, `/dealer/pos`, `/dealer/tiers`,
+  `/dealer-map`, `/dealer-map/claim`, `/operations/feeds`,
+  `/operations/provider-tests`, `/operations/research-capture`.
+- Auth/gates unchanged (`requireAudienceAccess("DEALER")`, `requireOwnerUser`).
 
 ## Hard rules still true
 - No secrets in repo.
 - PRODUCTION capture stays off.
-- Quick actions must not authorize, capture, or dispatch.
+- Quick actions must not authorize, capture, dispatch, or publish.
+- Payment to you is not live.
+- No Custom Nation. No Tervory engines in this pack.
 
-## Next pack — live/sandbox function wiring
-1. Payment-provider sandbox (Stripe test / PaymentCo sandbox) for Deposit Ammo and trade-offer funds. Keep PRODUCTION captures blocked.
-2. Delivery / warehouse sandbox for Request Delivery and Request Release.
-3. Identity-provider sandbox for the compliance badge (today it is membership-book status, not live KYC).
-4. Wire those sandboxes into the hooks already commented in `app/customer-dashboard.tsx`.
+## Next pack — sandbox function wiring
+1. Payment-provider sandbox (Stripe test / PaymentCo sandbox) for dealer
+   Request payout and consign proceeds. Keep PRODUCTION captures blocked.
+2. Signal-response sandbox for Respond to signal (no live reserve from the shell).
+3. Provider-test / feed / research-capture sandboxes for operations stubs.
+4. Wire those sandboxes into the fail-closed hooks already commented in
+   `app/dealer-dashboard.tsx` and `app/operations-dashboard.tsx`.
 
 ## Test
-Sign in on `clients.ammosync.com` or `/app`.
-Walk Dashboard → Vault → Group Buys → Trade → Compliance.
-Click Deposit Ammo, Request Delivery, Create Trade Offer. Each must fail closed with a notice. No money movement.
-Local layout preview: `/dev/dashboard-shell` on localhost only.
+Sign in on `dealers.ammosync.com` or `/dealer`. Walk Dashboard → Signals → Buy → Bulk Batch → Payouts → Tiers.
+Click Respond to signal, Create consign lot, Request payout. Each must fail closed. No money movement.
+Sign in on `operations.ammosync.com` or `/operations`. Walk Dashboard → Feeds → Provider tests → Research capture.
+Click Run provider test, Open research capture, Refresh feeds. Each must fail closed.
+Local layout previews: `/dev/dealer-dashboard-shell` and `/dev/operations-dashboard-shell` on localhost only.

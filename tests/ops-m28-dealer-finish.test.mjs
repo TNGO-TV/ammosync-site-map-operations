@@ -27,7 +27,7 @@ test("bulk batch commit sends a chosen box count", async () => {
 });
 
 test("dealer home Signals card trains reserve and list stock", async () => {
-  const page = await readRel("app/dealer/page.tsx");
+  const page = await readRel("app/dealer-dashboard.tsx");
   assert.match(page, /Reserve at this shop/);
   assert.match(page, /List stock for shops/);
   assert.match(page, /Customers never see this board/);
