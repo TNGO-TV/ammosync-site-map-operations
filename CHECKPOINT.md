@@ -45,7 +45,7 @@ movement.
 - Payment to you is not live.
 - No Custom Nation. No Tervory engines in this pack.
 
-## Next pack — sandbox function wiring
+## Next pack — live/sandbox function wiring
 1. Payment-provider sandbox (Stripe test / PaymentCo sandbox) for dealer
    Request payout and consign proceeds. Keep PRODUCTION captures blocked.
 2. Signal-response sandbox for Respond to signal (no live reserve from the shell).

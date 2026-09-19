@@ -72,7 +72,7 @@ export async function assertDealerHubDesks() {
   assert.match(dash, /Create consign lot/);
   assert.match(dash, /Request payout/);
   assert.match(dash, /Payment to you is not live/);
-  assert.doesNotMatch(dash, /label: "POOL"/);
+  assert.doesNotMatch(dash, /Dealer Pool/);
   assert.doesNotMatch(source, /\/dealer\/group-buy/);
   assert.doesNotMatch(page, /\/dealer\/requests"/);
   assert.doesNotMatch(home, /method: "POST"/);

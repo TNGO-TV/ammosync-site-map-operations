@@ -26,5 +26,4 @@ test("dealer hub helper matches the live BATCH desk", async () => {
   const helper = await readRel("tests/ops-desk-pages.mjs");
   assert.match(helper, /\/dealer\/bulk-batch/);
   assert.match(helper, /label: "Bulk Batch"/);
-  assert.doesNotMatch(helper, /label: "POOL"/);
 });

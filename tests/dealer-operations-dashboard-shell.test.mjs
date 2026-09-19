@@ -48,7 +48,7 @@ test("dealer dashboard is a light shell with fail-closed money actions", async (
 
   assert.match(checkpoint, /UI shell only/);
   assert.match(checkpoint, /Dealer \+ operations dashboard shells|dealer \+ ops shells|Dealer shell/i);
-  assert.match(checkpoint, /sandbox function wiring/i);
+  assert.match(checkpoint, /live\/sandbox function wiring/i);
   assert.match(checkpoint, /PRODUCTION capture stays off/);
   assert.match(checkpoint, /Client shell/);
 });
