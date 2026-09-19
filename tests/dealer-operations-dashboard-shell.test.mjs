@@ -137,6 +137,15 @@ test("operations dashboard is a light shell with wired sandbox actions", async (
   assert.match(dash, /frameGrid/);
   assert.match(dash, /not a scrapbook/);
   assert.doesNotMatch(dash, /<img |background-image:/i);
+
+  assert.match(preview, /id: "stripe"/);
+  assert.match(preview, /id: "delivery"/);
+  assert.match(preview, /id: "tervory-base"/);
+  assert.match(preview, /id: "tervory-tiger"/);
+  assert.match(preview, /id: "tervory-market-lab"/);
+  assert.match(preview, /id: "dealers"/);
+  assert.match(preview, /Placeholder frame/);
+  assert.doesNotMatch(preview, /sk_live_|sk_test_|STRIPE_SECRET/);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
   assert.doesNotMatch(dash, /\/api\/app\/sandbox/);
   assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);

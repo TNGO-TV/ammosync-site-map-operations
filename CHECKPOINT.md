@@ -24,7 +24,7 @@ Dealer and ops use the same disciplined bento as client PR #44: hero + tape + on
 - Ops nav: Dashboard · Feeds · Provider tests · Research capture · Central node.
 - Ops 3-second strip: Feeds health · Provider tests · Portal health. Research queue is a quiet line.
 - Desk chrome (`DealerChrome`, operations layout) uses the same sidebar. Desk workflows are not rewritten.
-- Local layout previews stay localhost-only: `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell` (placeholder rows, `$0`, embedded — Rescue / refresh / provider-test do not POST).
+- Local layout previews stay localhost-only: `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell` (placeholder rows, `$0`, embedded — Rescue / refresh / provider-test do not POST). Ops preview shows all six central-node connection frames as equal honest placeholders.
 - **ZERO purple.** Navy `#12243a` / `#1b3658`, find-dot red (`--bad: #b42318`), neutrals only.
 
 ## Shell action independence (sandbox)

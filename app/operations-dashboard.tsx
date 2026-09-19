@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./customer-dashboard.module.css";
 import {
   DeskControl,
@@ -149,18 +149,24 @@ export function OperationsDashboard({
   const [nav, setNav] = useState<OpsNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
-  const [feedRows, setFeedRows] = useState(feeds);
-  const [checkRows, setCheckRows] = useState(providerChecks);
+  const [localFeeds, setLocalFeeds] = useState<OpsFeedRow[] | null>(null);
+  const [localChecks, setLocalChecks] = useState<OpsCheckRow[] | null>(null);
+  const [feedsBase, setFeedsBase] = useState(feeds);
+  const [checksBase, setChecksBase] = useState(providerChecks);
+  if (feeds !== feedsBase) {
+    setFeedsBase(feeds);
+    setLocalFeeds(null);
+  }
+  if (providerChecks !== checksBase) {
+    setChecksBase(providerChecks);
+    setLocalChecks(null);
+  }
+  const feedRows = localFeeds ?? feeds;
+  const checkRows = localChecks ?? providerChecks;
+  const setFeedRows = setLocalFeeds;
+  const setCheckRows = setLocalChecks;
   const bookLabel = dataLabel
     ?? (environmentMode === "DEMO" ? "DEMO ops book" : `${environmentMode} ops book`);
-
-  useEffect(() => {
-    setFeedRows(feeds);
-  }, [feeds]);
-
-  useEffect(() => {
-    setCheckRows(providerChecks);
-  }, [providerChecks]);
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<OpsNavId>>>(
     () => OPERATIONS_DASHBOARD_NAV.map((item) => ({

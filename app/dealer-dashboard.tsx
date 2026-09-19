@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import styles from "./customer-dashboard.module.css";
 import {
   DeskControl,
@@ -211,7 +211,13 @@ export function DealerDashboard({
   const [nav, setNav] = useState<DealerNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
-  const [signalRows, setSignalRows] = useState(signals);
+  const [localSignals, setLocalSignals] = useState<DealerSignalRow[] | null>(null);
+  const [signalsBase, setSignalsBase] = useState(signals);
+  if (signals !== signalsBase) {
+    setSignalsBase(signals);
+    setLocalSignals(null);
+  }
+  const signalRows = localSignals ?? signals;
   const bookLabel = dataLabel
     ?? (environmentMode === "DEMO" ? "DEMO dealer book" : `${environmentMode} dealer book`);
   const displayName = accountDisplayName || dealerName;
@@ -220,10 +226,6 @@ export function DealerDashboard({
   const pendingPayouts = payouts.filter((row) => row.status === "ACCRUED");
   const pendingPayoutCents = pendingPayouts.reduce((sum, row) => sum + (row.amountCents || 0), 0);
   const consignCents = consignments.reduce((sum, row) => sum + (row.quantity || 0) * (row.askUnitPriceCents || 0), 0);
-
-  useEffect(() => {
-    setSignalRows(signals);
-  }, [signals]);
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<DealerNavId>>>(
     () => DEALER_DASHBOARD_NAV.map((item) => ({
@@ -302,7 +304,7 @@ export function DealerDashboard({
       }
       const nextStatus = payload.signal?.status
         ?? (row.source === "CUSTOMER_SEARCH" ? "RESERVED" : "TAKEN");
-      setSignalRows((current) => current.map((item) => (
+      setLocalSignals((current) => (current ?? signals).map((item) => (
         item.id === row.id ? { ...item, status: nextStatus } : item
       )));
       setNotice(row.source === "CUSTOMER_SEARCH"
