@@ -7,8 +7,11 @@
   --line-soft: #e8edf3;
   --bone: #152033;
   --muted: #5c6b7a;
-  --amber: #1b3658;
-  --amber-2: #1b3658;
+  --amber: #f3b42a;
+  --amber-2: #8a6508;
+  --cta: #f3b42a;
+  --cta-ink: #07080a;
+  --cta-border: #c48a12;
   color: var(--bone);
 }
 
@@ -105,14 +108,26 @@
   min-height: 42px;
   padding: 0 16px;
   border-radius: 2px;
-  border: 1px solid var(--amber);
-  background: var(--amber);
-  color: #140f05;
+  border: 1px solid var(--cta-border);
+  background: var(--cta);
+  color: var(--cta-ink);
   font-weight: 800;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
 }
+.row button:hover, .row a:hover {
+  filter: brightness(1.04);
+}
 .row button:disabled { opacity: 0.45; cursor: not-allowed; }
+.row button.secondary, .row a.secondary, .secondary {
+  background: #ffffff;
+  color: #07080a;
+  border: 1px solid #152033;
+}
+.row button.secondary:hover, .row a.secondary:hover, .secondary:hover {
+  background: #f4f6f8;
+  filter: none;
+}
 .empty { color: var(--muted); }

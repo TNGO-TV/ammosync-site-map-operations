@@ -458,7 +458,7 @@ export function BuyDesk({
                       value={row.line.quantity}
                       onChange={(event) => setLineQty(row.product.id, Number(event.target.value))}
                     />
-                    <button type="button" onClick={() => removeLine(row.product.id)}>Remove</button>
+                    <button type="button" className={styles.secondary} onClick={() => removeLine(row.product.id)}>Remove</button>
                   </div>
                 </li>
               ))}
