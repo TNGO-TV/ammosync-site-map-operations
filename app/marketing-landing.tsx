@@ -61,11 +61,13 @@ export function MarketingLanding({
           </div>
         </div>
         <figure className={styles.heroVisual}>
+          {/* vinext /_vinext/image returns 400/500 for this asset; serve the static PNG directly */}
           <Image
             src={heroImage}
             alt="Sealed lots at the AmmoSync vault"
             priority
             sizes="(max-width: 1040px) 92vw, 44vw"
+            unoptimized
           />
         </figure>
       </section>
