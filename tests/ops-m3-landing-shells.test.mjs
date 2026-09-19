@@ -8,9 +8,9 @@ test("anonymous home uses marketing landing; signed-in members go to /app", asyn
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
 
-  assert.match(page, /getOwnerUser/);
+  assert.match(page, /portalEntryPathForHost/);
   assert.match(page, /MarketingLanding/);
-  assert.match(page, /redirect\("\/app"\)/);
+  assert.match(page, /redirect\(portalEntry\)/);
   assert.doesNotMatch(page, /PublicDemoExperience/);
   assert.doesNotMatch(page, /WorkingModel/);
 

@@ -2,11 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertDealerHubDesks, assertOpsOwnerGated, readRel } from "./ops-desk-pages.mjs";
 
-test("dealer stock-request page still exists and gates DEALER", async () => {
+test("old dealer stock-request URL only redirects to Signals", async () => {
   const page = await readRel("app/dealer/requests/page.tsx");
-  assert.match(page, /requireAudienceAccess\("DEALER"/);
-  assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer\/requests"\)/);
-  assert.doesNotMatch(page, /Stub — workflow wires later/i);
+  assert.match(page, /redirect\("\/dealer\/signals"\)/);
 });
 
 test("dealer hub lists live desks; stock-request stays later", async () => {

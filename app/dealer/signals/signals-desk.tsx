@@ -102,6 +102,7 @@ export function SignalsDesk({ email }: { email: string }) {
         Licensed shops only. A Flare is wanting — a SKU we do not hold. A Rescue is the claim.
         Same-hub Flares list first, then the board expands. Rescue on a customer Flare accrues what we owe this shop.
         We have not paid you yet. Payment is not live. Nearest-shop routing is not live.
+        List stock for shops is not a sale to AmmoSync and not a Four Peaks allocation.
         A customer cannot see this page. Customers never see it.
       </p>
       <p className={styles.notice}>{notice}</p>

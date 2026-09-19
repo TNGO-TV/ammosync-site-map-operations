@@ -25,6 +25,6 @@ test("shop row write validates hub and TAKE mapping is unchanged", async () => {
   const lib = await readRel("lib/dealer-signals.ts");
   assert.match(lib, /function resolveWarehouse/);
   assert.match(lib, /UNKNOWN_HUB/);
-  assert.match(lib, /CUSTOMER_SEARCH \? "RESERVED" : "TAKEN"/);
+  assert.match(lib, /source === "CUSTOMER_SEARCH" \? "RESERVED" : "TAKEN"/);
   assert.match(lib, /insertShopRow\("DEALER_OFFER"/);
 });

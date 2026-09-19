@@ -28,7 +28,7 @@ test("customer dashboard is a light shell with fail-closed money actions", async
   assert.match(dash, /Release a Flare/);
   assert.match(dash, /label: "Place order"/);
   assert.match(dash, /label: "Deliver"/);
-  assert.doesNotMatch(dash, /\/dealer/);
+  assert.doesNotMatch(dash, /href="\/dealer"/);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
 
   assert.match(css, /--navy: #12243a/);

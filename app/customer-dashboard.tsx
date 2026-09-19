@@ -838,7 +838,7 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed lots on this account book. Request Release and Request Delivery stay fail-closed until the delivery sandbox is wired."
+          body="No sealed lots on this account book. Request Delivery opens the Deliver desk. Request Release stays fail-closed until the warehouse sandbox is wired."
         />
       ) : (
         <div className={styles.tableWrap}>
