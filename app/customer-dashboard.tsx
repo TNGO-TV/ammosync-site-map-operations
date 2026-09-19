@@ -146,8 +146,8 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
   href: string;
 }> = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
-  { id: "buy", label: "Place order", href: "/app/buy" },
   { id: "vault", label: "Vault", href: "/app/vault" },
+  { id: "buy", label: "Place order", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
   { id: "trade", label: "Trade", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
@@ -633,8 +633,8 @@ function DashboardHome({
     <>
       <div className={styles.welcomeRow}>
         <div>
-          <h1>Welcome back, {firstName(customerName)}</h1>
-          <p>Vault, counts, and status at a glance. One-click Deposit, Delivery, or Trade.</p>
+          <h1>Your positions</h1>
+          <p>Vault holdings and status first. Place order is a separate desk when you need the shelf.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button

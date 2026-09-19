@@ -372,15 +372,12 @@ export function BuyDesk({
     <PathChrome title="Place order" email={email}>
       <div className={styles.shell}>
       <main className={styles.main}>
-        <div>
-          <h1>Place order</h1>
+        <div className={styles.deskHead}>
+          <p className={styles.deskEyebrow}>Desk · secondary to your Dashboard positions</p>
+          <h1 className={styles.deskTitle}>Place order</h1>
           <p className={styles.lede}>
-            Live shelf. If this hub has the boxes, add them to the cart.
-            If it does not, Release a Flare. That is not a purchase. Delivery is quoted later.
-            Nearest-shop routing is not live.
-            Signed in as <strong>{email}</strong>
-            {membershipLabel ? ` · ${membershipLabel}` : ""}
-            {accessVia === "owner" ? " · owner allowlist" : ""}.
+            Live shelf for this hub. Add boxes to cart, or Release a Flare when the hub is empty
+            (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
           <label className={styles.fulfill}>
