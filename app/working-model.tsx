@@ -905,6 +905,63 @@ export function WorkingModel({ reviewer, initialModel }: {
     timestamp: formatTime(item.createdAt),
     status: item.state,
   }));
+  const dashboardVaultLots = (model?.positions ?? []).map((position) => ({
+    id: position.productId,
+    manufacturer: position.manufacturer,
+    productName: position.productName,
+    caliber: position.caliber,
+    specification: position.specification,
+    packSize: position.packSize,
+    mpn: position.mpn,
+    sealedBoxes: position.sealedBoxes,
+    availableBoxes: position.availableForBuybackBoxes,
+    reservedBoxes: position.reservedBoxes,
+    marketReferenceCents: position.marketReferenceCents,
+    status: position.status,
+  }));
+  const dashboardGroupBuys = (model?.groupBuys ?? []).map((campaign) => ({
+    id: campaign.id,
+    title: campaign.title,
+    caliber: campaign.product.caliber,
+    manufacturer: campaign.product.manufacturer,
+    committedBoxes: campaign.committedBoxes,
+    openingThresholdBoxes: campaign.openingThresholdBoxes,
+    boxesRemaining: campaign.boxesRemaining,
+    offerPricePerBoxCents: campaign.offerPricePerBoxCents,
+    status: campaign.status,
+    experienceLabel: campaign.experienceLabel,
+  }));
+  const dashboardQuoteRows = (model?.exchange?.listings ?? [])
+    .filter((listing) => listing.status === "ACTIVE")
+    .map((listing) => ({
+      id: listing.id,
+      side: "ask" as const,
+      manufacturer: listing.manufacturer,
+      productName: listing.productName,
+      mpn: listing.mpn,
+      caliber: listing.caliber,
+      quantityBoxes: listing.quantityAvailable,
+      unitPriceCents: listing.askUnitPriceCents,
+      status: listing.status,
+      ownedByMe: Boolean(listing.ownedByMe),
+    }));
+  const dashboardVerification = model?.purchasingAccount.operationsPreview
+    ? {
+        tone: "preview" as const,
+        label: "Read-only preview",
+        detail: "Operations preview can read the book. Identity-provider sandbox is not connected in this shell.",
+      }
+    : model?.purchasingAccount.canTransact
+      ? {
+          tone: "verified" as const,
+          label: "Member active",
+          detail: "Purchasing membership is active. This badge is not a live KYC result.",
+        }
+      : {
+          tone: "pending" as const,
+          label: "Verification needed",
+          detail: "Membership is not transact-ready. Identity-provider sandbox wires next.",
+        };
 
   function resetExecutableState(message = "Selection changed. Request a fresh server-issued quote.") {
     setQuote(null);
@@ -1471,6 +1528,7 @@ export function WorkingModel({ reviewer, initialModel }: {
             audience={model.purchasingAccount.accountType}
             accountDisplayName={model.purchasingAccount.accountDisplayName}
             customerName={reviewer.displayName}
+            accountEmail={reviewer.email}
             storedMarketCents={portfolioMarketCents}
             storeCreditCents={storeCreditBalanceCents}
             cashPendingCents={Number(model.balances?.cashPendingCents ?? 0)}
@@ -1478,6 +1536,20 @@ export function WorkingModel({ reviewer, initialModel }: {
             activeBuybacks={activeBuybackCount}
             hotDeals={dashboardDeals}
             recentActivity={dashboardActivity}
+            vaultLots={dashboardVaultLots}
+            groupBuys={dashboardGroupBuys}
+            quoteRows={dashboardQuoteRows}
+            verification={dashboardVerification}
+            environmentMode={model.environment.mode}
+            variant="embedded"
+            deskLinks={{
+              vault: { onClick: () => setView("positions") },
+              groups: { onClick: () => openCommercialModule("groups", `${model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community Buy"} opened with persistent quantity thresholds.`) },
+              trade: { onClick: () => setView("exchange") },
+              account: { onClick: () => setView("account") },
+              buy: { onClick: () => setView("market") },
+              range: { onClick: () => openCommercialModule("range", "RangeSync opened: allocate stored boxes to a participating range and plan delivery ahead of the visit.") },
+            }}
             onShop={() => setView("market")}
             onStored={() => setView("positions")}
             onAccount={() => setView("account")}
