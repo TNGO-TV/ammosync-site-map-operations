@@ -34,6 +34,12 @@ test("ops central-node surface is owner-gated and shows registry + empty graphs"
 
   assert.match(layout, /\/operations\/central-node/);
   assert.match(layout, /Central node/);
+
+  const preview = await readRel("app/dev/central-node-shell/page.tsx");
+  assert.match(preview, /notFound\(\)/);
+  assert.match(preview, /PLACEHOLDER LAYOUT/);
+  assert.match(preview, /assembleCentralNodeSnapshot/);
+  assert.match(preview, /isLocalHost/);
 });
 
 test("client and dealer portals do not import the central-node dealers feed", async () => {

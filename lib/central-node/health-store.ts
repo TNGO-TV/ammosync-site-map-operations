@@ -21,15 +21,15 @@ export function createMemoryHealthStore(
   };
 }
 
+type D1Statement = {
+  bind(...values: unknown[]): D1Statement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
+  run(): Promise<unknown>;
+};
+
 type D1Like = {
-  prepare(sql: string): {
-    bind(...values: unknown[]): {
-      first<T = Record<string, unknown>>(): Promise<T | null>;
-      all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
-      run(): Promise<unknown>;
-    };
-    run(): Promise<unknown>;
-  };
+  prepare(sql: string): D1Statement;
 };
 
 const CREATE_SQL = `
