@@ -65,18 +65,31 @@
   margin: 0;
   padding: 0;
 }
+.deskHead {
+  max-width: 42rem;
+}
+.deskEyebrow {
+  margin: 0 0 6px;
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.deskTitle,
 .main h1 {
   margin: 0;
-  font-size: clamp(36px, 4vw, 52px);
-  letter-spacing: -0.05em;
-  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
   color: var(--bone);
 }
 .lede {
   max-width: 42rem;
+  margin-top: 8px;
   color: var(--muted);
   line-height: 1.55;
-  font-size: 16px;
+  font-size: 14px;
 }
 .notice {
   margin-top: 16px;
