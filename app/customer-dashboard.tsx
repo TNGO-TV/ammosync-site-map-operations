@@ -605,7 +605,7 @@ function DashboardHome({
   activeBuybacks: number;
   rounds: number;
   verification: DashboardVerification;
-  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; color: string }> };
+  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; start?: number; end?: number; color: string }> };
   vaultLots: DashboardVaultLot[];
   liveGroupBuys: DashboardGroupBuy[];
   groupBuys: DashboardGroupBuy[];
@@ -621,31 +621,49 @@ function DashboardHome({
   onRequestDelivery: (lot?: DashboardVaultLot) => void;
   onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
+  const donutStyle = allocation.slices.length > 0
+    ? {
+        background: `conic-gradient(${allocation.slices
+          .map((slice) => `${slice.color} ${slice.start ?? 0}% ${slice.end ?? slice.pct}%`)
+          .join(", ")})`,
+      }
+    : undefined;
+
   return (
     <>
       <div className={styles.welcomeRow}>
         <div>
           <h1>Welcome back, {firstName(customerName)}</h1>
-          <p>
-            Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.
-            A Flare is wanting. A Rescue happens on the dealer Signals board — you never see that board.
-            Deposit Ammo and Request Delivery are sandbox paths. Not DEMO theater money. PRODUCTION capture stays off.
-          </p>
+          <p>Vault, counts, and status at a glance. One-click Deposit, Delivery, or Trade.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button
             type="button"
             className={styles.ghostButton}
             disabled={sandboxBusy !== null}
+            onClick={onDepositAmmo}
+          >
+            Deposit Ammo
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={sandboxBusy !== null}
             onClick={() => onRequestDelivery()}
           >
             Request Delivery
           </button>
-          <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-            Release a Flare
-          </DeskControl>
         </div>
       </div>
+
+      <p className={styles.creditLine}>
+        AmmoSync credit {money(storeCreditCents)}
+        {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open` : ""}
+        {cashPendingCents + cashAvailableCents > 0
+          ? ` · pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}`
+          : ""}
+        . Spends on AmmoSync only.
+      </p>
 
       <section className={styles.kpiRow} aria-label="Account snapshot">
         <article>
@@ -666,17 +684,6 @@ function DashboardHome({
           </strong>
           <small>{verification.detail}</small>
         </article>
-        <article>
-          <span>AmmoSync credit</span>
-          <strong>{money(storeCreditCents)}</strong>
-          <small>
-            Spends on AmmoSync only.
-            {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open.` : ""}
-            {cashPendingCents + cashAvailableCents > 0
-              ? ` Pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}.`
-              : ""}
-          </small>
-        </article>
       </section>
 
       <div className={styles.bento}>
@@ -684,6 +691,9 @@ function DashboardHome({
           <VaultPanel
             lots={vaultLots}
             allocation={allocation}
+            donutStyle={donutStyle}
+            storedMarketCents={storedMarketCents}
+            rounds={rounds}
             deskLink={deskLinks?.vault}
             onStored={onStored}
             onShop={onShop}
@@ -738,42 +748,28 @@ function DashboardHome({
         </div>
 
         <aside className={styles.bentoRail}>
-          <section className={styles.card} aria-labelledby="live-groups-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Live group buys</p>
-                <h2 id="live-groups-title">Group Buy</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups }}>
-                Open desk →
-              </DeskControl>
-            </header>
-            {liveGroupBuys.length > 0 ? (
-              <ul className={styles.groupList}>
-                {liveGroupBuys.slice(0, 3).map((campaign) => (
-                  <li key={campaign.id}>
-                    <GroupBuyTile campaign={campaign} compact />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                title={groupBuys.length === 0 ? "No live Group Buy" : "No open campaigns"}
-                body="Open Group Buy campaigns on this client book will show progress here."
-                actionLabel="Open Group Buy desk"
-                onAction={onGroupBuy}
-                href={deskLinks?.groups?.href}
-              />
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="quick-actions-title">
+          <section className={styles.swapCard} aria-labelledby="quick-actions-title">
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="quick-actions-title">Sandbox paths</h2>
+                <h2 id="quick-actions-title">Trade and Group Buy</h2>
               </div>
             </header>
+            {liveGroupBuys[0] ? (
+              <GroupBuyTile campaign={liveGroupBuys[0]} compact />
+            ) : (
+              <p className={styles.emptyCopy}>
+                {groupBuys.length === 0
+                  ? "No live Group Buy on this book."
+                  : "No open campaigns. The desk does not invent a close."}
+              </p>
+            )}
+            <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
+              Create Trade Offer
+            </DeskControl>
+            <DeskControl className={styles.ghostButton} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
+              Open Group Buy
+            </DeskControl>
             <div className={styles.quickActions}>
               <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
                 <span>Deposit Ammo</span>
@@ -783,9 +779,6 @@ function DashboardHome({
                 <span>Request Delivery</span>
                 <small>Sandbox hub custody. Carrier dispatch is off.</small>
               </button>
-              <DeskControl link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-                Create Trade Offer
-              </DeskControl>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Place order
               </DeskControl>
@@ -807,6 +800,9 @@ function DashboardHome({
 function VaultPanel({
   lots,
   allocation,
+  donutStyle,
+  storedMarketCents,
+  rounds,
   deskLink,
   onStored,
   onShop,
@@ -817,6 +813,9 @@ function VaultPanel({
 }: {
   lots: DashboardVaultLot[];
   allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; color: string }> };
+  donutStyle?: { background: string };
+  storedMarketCents: number;
+  rounds: number;
   deskLink?: DashboardDeskLink;
   onStored: () => void;
   onShop: () => void;
@@ -826,28 +825,45 @@ function VaultPanel({
   onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
   return (
-    <section className={styles.card} aria-labelledby="vault-table-title">
+    <section className={styles.heroCard} aria-labelledby="vault-table-title">
       <header className={styles.cardHeader}>
         <div>
-          <p>Vault allocation</p>
+          <p>Vault</p>
           <h2 id="vault-table-title">Caliber · qty · status · value</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onStored }}>
           Open vault desk →
         </DeskControl>
       </header>
-      {allocation.slices.length > 0 ? (
-        <ul className={styles.allocationChips} aria-label="Rounds by caliber">
-          {allocation.slices.map((slice) => (
-            <li key={slice.label}>
-              <i style={{ background: slice.color }} aria-hidden />
-              <span>{slice.label}</span>
-              <b>{roundsFormat.format(slice.value)}</b>
-              <em>{Math.round(slice.pct)}%</em>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <div className={styles.vaultHero}>
+        <div>
+          <span>Account value</span>
+          <strong>{money(storedMarketCents)}</strong>
+          <small>{roundsFormat.format(rounds)} rounds · indicative book, not cash</small>
+        </div>
+        {allocation.total > 0 ? (
+          <div className={styles.allocation}>
+            <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
+              <div>
+                <strong>{roundsFormat.format(allocation.total)}</strong>
+                <span>rounds</span>
+              </div>
+            </div>
+            <ul>
+              {allocation.slices.map((slice) => (
+                <li key={slice.label}>
+                  <i style={{ background: slice.color }} aria-hidden />
+                  <span>{slice.label}</span>
+                  <b>{roundsFormat.format(slice.value)}</b>
+                  <em>{Math.round(slice.pct)}%</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
+        )}
+      </div>
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"

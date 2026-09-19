@@ -328,9 +328,9 @@
 }
 
 .content {
-  padding: 24px 28px 96px;
+  padding: 28px 36px 108px;
   display: grid;
-  gap: 18px;
+  gap: 22px;
 }
 
 .welcomeRow {
@@ -365,12 +365,16 @@
 
 .primaryButton,
 .ghostButton {
-  min-height: 42px;
-  padding: 0 16px;
-  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 750;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .primaryButton {
@@ -393,17 +397,25 @@
   border-color: var(--navy-3);
 }
 
+.creditLine {
+  margin: -8px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .kpiRow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .kpiRow article,
-.card {
+.card,
+.heroCard,
+.swapCard {
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -444,8 +456,8 @@
 
 .bento {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.75fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.7fr);
+  gap: 20px;
   align-items: start;
 }
 
@@ -459,8 +471,44 @@
   gap: 14px;
 }
 
-.card {
-  padding: 18px 18px 16px;
+.card,
+.heroCard,
+.swapCard {
+  padding: 22px 22px 20px;
+}
+
+.heroCard,
+.swapCard {
+  display: grid;
+  gap: 16px;
+}
+
+.vaultHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px;
+  align-items: center;
+}
+
+.vaultHero > div > span {
+  display: block;
+  color: #7b8794;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vaultHero > div > strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.05em;
+}
+
+.swapCard .primaryButton,
+.swapCard .ghostButton {
+  width: 100%;
 }
 
 .cardHeader {
@@ -1003,6 +1051,11 @@
   }
 
   .bento {
+    grid-template-columns: 1fr;
+  }
+
+  .vaultHero,
+  .allocation {
     grid-template-columns: 1fr;
   }
 }

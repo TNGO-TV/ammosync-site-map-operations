@@ -11,14 +11,16 @@ Do not enable PRODUCTION real-money capture from this pack.
 Do not dispatch a real carrier.
 
 ## What landed (client portal only)
-- Top strip (3-second rule): Account value · Vault rounds · honest verification badge · AmmoSync credit.
+- Layout follows the BITWISE screenshot **structure only**: left rail, vault-as-portfolio hero in the center, action pills + Trade/Group Buy card on the right. OpenAI-style airy modular cards. shadcn-like table/sidebar/stat blocks.
+- Map: Portfolio → Vault. Send/Receive → Deposit Ammo + Request Delivery. Quick Swap → Create Trade Offer + Group Buy.
+- 3-second strip: Account value · Vault rounds · honest verification badge. Credit is a quiet line, not a fourth KPI.
 - Verification is never a fake `VERIFIED`. Labels stay `Member active` / `Verification needed` / `Read-only preview` / `Shell badge` until identity-provider sandbox exists.
-- Left ~70% bento: Vault allocation **table** (caliber, qty, status, value) with Request Release / Request Delivery on each row; Market/Trade stream wired to `/app/trade` or honest empty.
-- Right ~30%: Live Group Buy progress cards + Quick Actions (Deposit Ammo, Request Delivery, Create Trade Offer). Place order / Release a Flare / Request Release remain.
-- Left nav: collapsible client-only sidebar (Dashboard, Place order, Vault, Group Buy, Trade, Deliver + RangeSync / Buyback / Account). Never dealer routes.
+- Center vault hero: book value, allocation donut (navy family, not BITWISE accents), then caliber / qty / status / value table with Request Release / Request Delivery on rows. Market stream under it, or honest empty.
+- Right rail: one Quick Actions card — Group Buy progress, Create Trade Offer, Open Group Buy, then Deposit / Delivery / Place order / Release a Flare / Request Release.
+- Left nav: collapsible client-only sidebar. Never dealer routes.
 - Desk chrome (`PathChrome`, Place order) uses the same sidebar. Desk workflows are not rewritten.
 - Local layout preview: `/dev/dashboard-shell` (localhost only) still uses placeholder lots with `$0` book values.
-- **ZERO purple.** Layout may follow the BITWISE screenshot; palette does not. Client chrome uses existing navy (`#12243a` / `#1b3658`), find-dot red (`--bad: #b42318`), and neutrals only. No violet accents, gradients, or buttons.
+- **ZERO purple.** BITWISE is layout only. Client chrome uses existing navy (`#12243a` / `#1b3658`), find-dot red (`--bad: #b42318`), and neutrals only.
 
 ## What is still stub / honest-empty
 - Empty vault / empty tape / empty Group Buy show copy, not invented liquidity or money.
