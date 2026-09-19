@@ -26,6 +26,11 @@ import {
  * Layout + navigation only. Quick actions are fail-closed UI stubs.
  * They must not authorize, capture, or dispatch. Payment to you is not live.
  *
+ * Vocab lock: Customer signal / Listed for shops / Shop request / Sold from our vault.
+ * Reserve at this shop → RESERVED on CUSTOMER_SEARCH only. Claim → TAKEN on other rows.
+ * Rails: Dealer Buy, Bulk Batch (/dealer/bulk-batch), Consign, Payouts.
+ * Nearest-shop routing is not live. Customer pays AmmoSync only. Shop never checkout.
+ *
  * NEXT MILESTONE — live/sandbox function wiring:
  *   - Payment-provider sandbox for Request payout / consign proceeds.
  *   - Signal-response sandbox for Respond to signal (no live reserve from here).
@@ -99,7 +104,7 @@ export type DealerDashboardProps = {
 export const DEALER_DASHBOARD_NAV: ReadonlyArray<{ id: DealerNavId; label: string }> = [
   { id: "dashboard", label: "Dashboard" },
   { id: "signals", label: "Signals" },
-  { id: "buy", label: "Buy" },
+  { id: "buy", label: "Dealer Buy" },
   { id: "batch", label: "Bulk Batch" },
   { id: "payouts", label: "Payouts" },
   { id: "tiers", label: "Tiers" },
@@ -128,14 +133,19 @@ function money(cents: number) {
 }
 
 function sourceLabel(source: string) {
-  if (source === "CUSTOMER_SEARCH") return "Customer flare";
-  if (source === "CONSUMER_ORDER") return "Sold from vault";
+  if (source === "CUSTOMER_SEARCH") return "Customer signal";
   if (source === "DEALER_OFFER") return "Listed for shops";
-  return "Shop flare";
+  if (source === "DEALER_NEED") return "Shop request";
+  if (source === "CONSUMER_ORDER") return "Sold from our vault";
+  return source;
+}
+
+function signalAction(source: string) {
+  return source === "CUSTOMER_SEARCH" ? "Reserve at this shop" : "Claim";
 }
 
 function isOpenRequest(row: DealerSignalRow) {
-  return row.status === "OPEN" && (row.source === "CUSTOMER_SEARCH" || row.source === "CONSUMER_ORDER");
+  return row.status === "OPEN" && row.source === "CUSTOMER_SEARCH";
 }
 
 function isAwaitingSignal(row: DealerSignalRow) {
@@ -248,8 +258,9 @@ export function DealerDashboard({
 
       <p className={styles.disclosure}>
         Book values are the signed-in dealer ledger, or an honest empty state.
+        Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
         Reserve at this shop and List stock for shops stay on the Signals desk.
-        Customers never see this board. Payment to you is not live.
+        Nearest-shop routing is not live. Payment to you is not live.
         Quick actions do not capture payment or move payouts.
         {" "}
         <DeskControl className={styles.textLink} link={deskLinks?.map}>
@@ -298,7 +309,8 @@ function DealerHome({
         <div>
           <h1>Welcome back, {firstName(dealerName)}</h1>
           <p>
-            FFL ops board for signals, buy, consign, bulk batch, and pay-the-shop.
+            FFL ops board for Signals, Dealer Buy, Bulk Batch, Consign, and Payouts.
+            Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
             Functions wire next through sandboxes — not DEMO theater money.
           </p>
         </div>
@@ -318,8 +330,8 @@ function DealerHome({
           <strong>{openRequestCount}</strong>
           <small>
             {openRequestCount === 0
-              ? "No customer flares on this book."
-              : "Customer flares waiting for Reserve at this shop."}
+              ? "No customer signals on this book."
+              : "Customer signals waiting for Reserve at this shop."}
           </small>
         </article>
         <article>
@@ -327,7 +339,7 @@ function DealerHome({
           <strong>{awaitingCount}</strong>
           <small>
             {awaitingCount === 0
-              ? "No open flares."
+              ? "No open signals."
               : "Open rows on Signals. Hub is where those boxes sit."}
           </small>
         </article>
@@ -357,7 +369,7 @@ function DealerHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Open requests / signals</p>
-                <h2 id="open-signals-title">Flares on this book</h2>
+                <h2 id="open-signals-title">Signals on this book</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
                 Open Signals desk →
@@ -366,7 +378,7 @@ function DealerHome({
             {tableRows.length === 0 ? (
               <EmptyState
                 title="No open signals"
-                body="Customer flares and shop-to-shop rows land here from the signed-in book. Nothing is invented for empty books. Customers never see this board."
+                body="Customer signal, Listed for shops, Shop request, and Sold from our vault land here from the signed-in book. Nothing is invented for empty books. Customers never see this board."
                 actionLabel="Open Signals desk"
                 href={deskLinks?.signals?.href}
               />
@@ -380,7 +392,7 @@ function DealerHome({
           <section className={styles.card} aria-labelledby="payout-rail-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Pay the shop</p>
+                <p>Payouts</p>
                 <h2 id="payout-rail-title">Accrued, not paid</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.payouts}>
@@ -390,7 +402,7 @@ function DealerHome({
             {payouts.length === 0 ? (
               <EmptyState
                 title="No payouts on book"
-                body="Reserve at this shop accrues pay-the-shop. Money has not left AmmoSync."
+                body="Reserve at this shop makes the lot ours. The shop is not paid yet. Customer still pays AmmoSync only."
               />
             ) : (
               <ul className={styles.activityList}>
@@ -495,8 +507,8 @@ function SignalTable({
               <td><span className={styles.pill}>{row.status.replaceAll("_", " ")}</span></td>
               <td>
                 <div className={styles.rowActions}>
-                  <button type="button" onClick={() => onFailClosed(`Respond to signal · ${row.mpn}`)}>
-                    Respond
+                  <button type="button" onClick={() => onFailClosed(`${signalAction(row.source)} · ${row.mpn}`)}>
+                    {signalAction(row.source)}
                   </button>
                 </div>
               </td>
@@ -522,7 +534,7 @@ function SignalsPanel({
       <header className={styles.cardHeader}>
         <div>
           <p>Signals</p>
-          <h2 id="signals-panel-title">Requests and shop flares</h2>
+          <h2 id="signals-panel-title">Four signal lanes</h2>
         </div>
         <div className={styles.headerActions}>
           <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Respond to signal")}>
@@ -534,14 +546,16 @@ function SignalsPanel({
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        Same-hub shops see a customer signal first, then the board expands.
-        Reserve at this shop. List stock for shops is shop-to-shop, not a customer listing.
-        Hub is where those boxes sit. Customers never see this board.
+        Four lanes only: Customer signal, Listed for shops, Shop request, Sold from our vault.
+        Reserve at this shop marks CUSTOMER_SEARCH RESERVED. Claim marks other rows TAKEN.
+        List stock for shops is shop-to-shop, not a customer listing.
+        Hub is where those boxes sit. Nearest-shop routing is not live.
+        Customers never see this board.
       </p>
       {signals.length === 0 ? (
         <EmptyState
           title="Signals board is empty"
-          body="When a customer cannot find a SKU, the flare lands here. Empty books stay empty."
+          body="When a customer cannot find a SKU, a Customer signal from Release a signal lands here. Empty books stay empty."
         />
       ) : (
         <SignalTable rows={signals} onFailClosed={onFailClosed} />
@@ -566,21 +580,22 @@ function BuyConsignPanel({
       <section className={styles.card} aria-labelledby="buy-panel-title">
         <header className={styles.cardHeader}>
           <div>
-            <p>Buy</p>
+            <p>Dealer Buy</p>
             <h2 id="buy-panel-title">Wholesale pickup</h2>
           </div>
           <DeskControl className={styles.textLink} link={buyLink}>
-            Open Buy desk →
+            Open Dealer Buy desk →
           </DeskControl>
         </header>
         <p className={styles.emptyCopy}>
-          Wholesale pickup from a Four Peaks hub. Not pay-the-shop. Not List stock for shops.
+          Wholesale pickup from a Four Peaks warehouse (FP-*). Customer pays AmmoSync only.
+          The shop is not paid from this rail. Not List stock for shops.
           There is no dealer Deliver page.
         </p>
         <EmptyState
-          title="Buy stays on the existing desk"
-          body="This shell does not quote or capture. Open Buy to pick up from a live hub."
-          actionLabel="Open Buy desk"
+          title="Dealer Buy stays on the existing desk"
+          body="This shell does not quote or capture. Open Dealer Buy to pick up from a live hub."
+          actionLabel="Open Dealer Buy desk"
           href={buyLink?.href}
         />
       </section>
@@ -655,7 +670,7 @@ function BatchPanel({
       </header>
       <p className={styles.emptyCopy}>
         FFL shops commit together, then confirm into vault or pickup. Customers cannot join.
-        This is not a consumer Group Buy and not pay-the-shop.
+        This is not a consumer Group Buy. Confirm does not pay your shop.
       </p>
       {batches.length === 0 ? (
         <EmptyState
@@ -703,7 +718,7 @@ function PayoutsPanel({
       <header className={styles.cardHeader}>
         <div>
           <p>Payouts</p>
-          <h2 id="payouts-panel-title">Pay the shop ledger</h2>
+          <h2 id="payouts-panel-title">Payouts ledger</h2>
         </div>
         <div className={styles.headerActions}>
           <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Request payout")}>
@@ -715,8 +730,8 @@ function PayoutsPanel({
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        Accrued when you Reserve. Not a bank transfer. Customer pays AmmoSync only.
-        Payment to you is not live.
+        Reserve at this shop makes the lot ours. The shop is not paid yet.
+        Customer pays AmmoSync only. Not a bank transfer. Payment to you is not live.
       </p>
       {payouts.length === 0 ? (
         <EmptyState

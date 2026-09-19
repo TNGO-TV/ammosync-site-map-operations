@@ -11,6 +11,18 @@ AmmoSync is moving from DEMO theater to LIVE. The next function pack uses
 **payment-provider and delivery sandboxes** — not more fake DEMO-only money
 movement.
 
+## Vocabulary lock
+Jonathan’s locked clerk vocabulary. Do not invent synonyms on this shell.
+
+- Who pays: Customer pays AmmoSync only. Four Peaks = warehouse (FP-*). Shop never checkout. Customers never see `/dealer`.
+- Consumer words: Place order / Vault / Group Buy / Release a signal (`CUSTOMER_SEARCH`).
+- Signals four lanes only: Customer signal (`CUSTOMER_SEARCH`) · Listed for shops (`DEALER_OFFER`) · Shop request (`DEALER_NEED`) · Sold from our vault (`CONSUMER_ORDER`).
+- Buttons: Reserve at this shop → `RESERVED` on `CUSTOMER_SEARCH` only; Claim → `TAKEN` on other rows.
+- Dealer rails: Dealer Buy, Bulk Batch (`/dealer/bulk-batch` — never dealer-pool), Consign, Payouts (`/dealer/payouts`).
+- Do not train **Flare** / **Rescue** as desk words.
+- Do not brand a live **Pay the shop** product rail. Accrual on Reserve: the lot is ours; the shop is not paid yet; customer still pays AmmoSync only. Panel/nav label is **Payouts**.
+- Nearest-shop routing is not live.
+
 ## What already landed
 - **Client shell** (PR #38): `clients.ammosync.com` → `/app`
   (`app/customer-dashboard.tsx`, `app/app/customer-dashboard-home.tsx`,
@@ -19,9 +31,10 @@ movement.
 ## What this pack ships
 - **Dealer shell**: `dealers.ammosync.com` → `/dealer`
   (`app/dealer-dashboard.tsx`, `app/dealer/dealer-dashboard-home.tsx`).
-  Left nav: Dashboard, Signals, Buy, Bulk Batch, Payouts, Tiers.
+  Left nav: Dashboard, Signals, Dealer Buy, Bulk Batch, Payouts, Tiers.
   KPI row: open requests, signals awaiting, consign value, payouts pending.
   Quick actions fail-closed: Respond to signal, Create consign lot, Request payout.
+  Row actions fail-closed: Reserve at this shop (`CUSTOMER_SEARCH`) · Claim (other lanes).
   70/30 bento: open requests/signals table · payouts / tier status / contact.
 - **Operations shell**: `operations.ammosync.com` → `/operations`
   (`app/operations-dashboard.tsx`, `app/operations/operations-dashboard-home.tsx`).
@@ -54,7 +67,9 @@ movement.
    `app/dealer-dashboard.tsx` and `app/operations-dashboard.tsx`.
 
 ## Test
-Sign in on `dealers.ammosync.com` or `/dealer`. Walk Dashboard → Signals → Buy → Bulk Batch → Payouts → Tiers.
+Sign in on `dealers.ammosync.com` or `/dealer`. Walk Dashboard → Signals → Dealer Buy → Bulk Batch → Payouts → Tiers.
+Confirm lanes read Customer signal / Listed for shops / Shop request / Sold from our vault.
+Confirm row buttons: Reserve at this shop on a Customer signal; Claim on other rows.
 Click Respond to signal, Create consign lot, Request payout. Each must fail closed. No money movement.
 Sign in on `operations.ammosync.com` or `/operations`. Walk Dashboard → Feeds → Provider tests → Research capture.
 Click Run provider test, Open research capture, Refresh feeds. Each must fail closed.

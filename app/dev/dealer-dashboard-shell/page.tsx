@@ -26,7 +26,7 @@ export default async function DealerDashboardShellPreviewPage() {
       dataLabel="PLACEHOLDER LAYOUT — not a live book"
       signals={[
         {
-          id: "placeholder-signal",
+          id: "placeholder-customer-signal",
           source: "CUSTOMER_SEARCH",
           manufacturer: "Placeholder",
           mpn: "PLACEHOLDER-9MM",
@@ -34,6 +34,39 @@ export default async function DealerDashboardShellPreviewPage() {
           boxes: 0,
           amountCents: 0,
           warehouseCode: "FP-AZ-01",
+          status: "OPEN",
+        },
+        {
+          id: "placeholder-listed-for-shops",
+          source: "DEALER_OFFER",
+          manufacturer: "Placeholder",
+          mpn: "PLACEHOLDER-OFFER",
+          caliber: "9mm",
+          boxes: 0,
+          amountCents: 0,
+          warehouseCode: "FP-AZ-01",
+          status: "OPEN",
+        },
+        {
+          id: "placeholder-shop-request",
+          source: "DEALER_NEED",
+          manufacturer: "Placeholder",
+          mpn: "PLACEHOLDER-NEED",
+          caliber: "9mm",
+          boxes: 0,
+          amountCents: 0,
+          warehouseCode: "FP-WY-01",
+          status: "OPEN",
+        },
+        {
+          id: "placeholder-sold-from-vault",
+          source: "CONSUMER_ORDER",
+          manufacturer: "Placeholder",
+          mpn: "PLACEHOLDER-VAULT",
+          caliber: "9mm",
+          boxes: 0,
+          amountCents: 0,
+          warehouseCode: "FP-FL-01",
           status: "OPEN",
         },
       ]}
