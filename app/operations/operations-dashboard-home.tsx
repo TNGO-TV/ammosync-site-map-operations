@@ -8,6 +8,7 @@ import {
   type OpsCheckRow,
   type OpsFeedRow,
   type OpsNotice,
+  type OpsConnectionHealth,
 } from "@/app/operations-dashboard";
 import { readJson } from "../app/path-api";
 
@@ -41,6 +42,20 @@ type CapturePayload = {
   }>;
 };
 
+type CentralNodePayload = {
+  connections?: Array<{
+    id: string;
+    label: string;
+    status: string;
+    lastHealth?: { ok?: boolean; summary?: string } | null;
+  }>;
+  series?: Array<{
+    connectionId: string;
+    points?: unknown[];
+    honesty?: string;
+  }>;
+};
+
 type ReadinessPayload = {
   readyForPilot?: boolean;
   operationalGates?: Array<{
@@ -64,6 +79,7 @@ export function OperationsDashboardHome({
   const [provider, setProvider] = useState<ProviderPayload | null>(null);
   const [captures, setCaptures] = useState<CapturePayload | null>(null);
   const [readiness, setReadiness] = useState<ReadinessPayload | null>(null);
+  const [centralNode, setCentralNode] = useState<CentralNodePayload | null>(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
@@ -73,9 +89,10 @@ export function OperationsDashboardHome({
       readJson("/api/operations/provider-tests"),
       readJson("/api/operations/research-captures"),
       readJson("/api/operations/launch-readiness"),
+      readJson("/api/operations/central-node"),
     ]).then((results) => {
       if (cancelled) return;
-      const [feedsResult, providerResult, captureResult, readinessResult] = results;
+      const [feedsResult, providerResult, captureResult, readinessResult, centralResult] = results;
       const errors: string[] = [];
       if (feedsResult.status === "fulfilled") setFeeds(feedsResult.value as FeedsPayload);
       else errors.push("Feeds unread.");
@@ -85,7 +102,9 @@ export function OperationsDashboardHome({
       else errors.push("Research queue unread.");
       if (readinessResult.status === "fulfilled") setReadiness(readinessResult.value as ReadinessPayload);
       else errors.push("Launch readiness unread.");
-      setLoadError(errors.length === 4 ? "The ops book could not be loaded." : "");
+      if (centralResult.status === "fulfilled") setCentralNode(centralResult.value as CentralNodePayload);
+      else errors.push("Central node unread.");
+      setLoadError(errors.length === 5 ? "The ops book could not be loaded." : "");
     });
     return () => {
       cancelled = true;
@@ -142,6 +161,22 @@ export function OperationsDashboardHome({
     return rows;
   }, [readiness]);
 
+  const connectionRows: OpsConnectionHealth[] = useMemo(() => {
+    const series = centralNode?.series ?? [];
+    return (centralNode?.connections ?? []).map((row) => {
+      const feed = series.find((item) => item.connectionId === row.id);
+      return {
+        id: row.id,
+        label: row.label,
+        status: row.status,
+        ok: row.lastHealth?.ok !== false,
+        summary: row.lastHealth?.summary ?? "No health row yet.",
+        seriesCount: Array.isArray(feed?.points) ? feed.points.length : 0,
+        honesty: feed?.honesty,
+      };
+    });
+  }, [centralNode]);
+
   const portalHealthLabel = loadError
     ? "Unread"
     : readiness
@@ -170,10 +205,12 @@ export function OperationsDashboardHome({
       portalHealthLabel={portalHealthLabel}
       portalHealthDetail={portalHealthDetail}
       notices={notices}
+      centralNode={connectionRows}
       deskLinks={{
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },
         researchCapture: { href: OPERATIONS_DESK_HREFS.researchCapture },
+        centralNode: { href: OPERATIONS_DESK_HREFS.centralNode },
       }}
     />
   );

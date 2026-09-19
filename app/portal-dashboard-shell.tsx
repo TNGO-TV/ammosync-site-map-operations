@@ -7,17 +7,14 @@ import styles from "./customer-dashboard.module.css";
 
 /**
  * Shared AmmoSync portal chrome (light navy). Used by dealer and operations
- * shells. Quick actions stay fail-closed in the role dashboards — this file
- * only paints layout primitives.
+ * shells. Dealer Request payout and ops central-node health are sandbox-wired.
+ * Feed publish / provider-test POSTs stay fail-closed on the operations shell.
  *
- * NEXT MILESTONE — live/sandbox function wiring (not this pack):
- *   - Payment-provider sandbox for dealer payout / consign funds.
- *   - Provider / feed / research-capture sandboxes for operations.
- *   PRODUCTION real-money capture must remain impossible from these shells.
+ * PRODUCTION real-money capture must remain impossible from these shells.
  */
 
 export const PORTAL_SHELL_NOTICE =
-  "Shell only. No money moved. Next milestone wires sandbox functions. PRODUCTION capture stays off.";
+  "Sandbox where wired. PRODUCTION capture stays off. Payment to you is not live.";
 
 export type PortalDeskLink = {
   href?: string;
@@ -120,6 +117,8 @@ export function PortalDashboardShell<Id extends string>({
   accountSub,
   onAccount,
   shellKind,
+  badgeLabel = "Sandbox · capture off",
+  banner,
   children,
 }: {
   portalLabel: string;
@@ -137,6 +136,8 @@ export function PortalDashboardShell<Id extends string>({
   accountSub: string;
   onAccount?: () => void;
   shellKind: "dealer" | "operations";
+  badgeLabel?: string;
+  banner?: string;
   children: ReactNode;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -194,7 +195,7 @@ export function PortalDashboardShell<Id extends string>({
           ))}
         </nav>
         <div className={styles.sideFooter}>
-          <p className={styles.shellBadge}><StatusDot tone="pending" /> Shell only · capture off</p>
+          <p className={styles.shellBadge}><StatusDot tone="pending" /> {badgeLabel}</p>
           {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
         </div>
       </aside>
@@ -235,6 +236,7 @@ export function PortalDashboardShell<Id extends string>({
           </div>
         </header>
 
+        {banner ? <p className={styles.sandboxBanner} role="status">{banner}</p> : null}
         {notice ? (
           <div className={styles.notice} role="status">
             <span>{notice}</span>

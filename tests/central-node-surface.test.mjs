@@ -69,7 +69,7 @@ test("CHECKPOINT lists how each connection plugs in", async () => {
   assert.match(checkpoint, /central node/i);
   assert.match(checkpoint, /How each connection plugs in/);
   assert.match(checkpoint, /Stripe — status `sandbox`/);
-  assert.match(checkpoint, /Delivery — status `planned`/);
+  assert.match(checkpoint, /Delivery — status `sandbox`/);
   assert.match(checkpoint, /Tervory Base — status `planned`/);
   assert.match(checkpoint, /Tervory Tiger — status `planned`/);
   assert.match(checkpoint, /Tervory Market Lab — status `planned`/);
@@ -79,6 +79,6 @@ test("CHECKPOINT lists how each connection plugs in", async () => {
   assert.match(checkpoint, /FP-\*/);
   assert.match(checkpoint, /\/operations\/central-node/);
   assert.match(checkpoint, /PRODUCTION capture stays off/);
-  assert.match(checkpoint, /UI shell only/);
-  assert.match(checkpoint, /live\/sandbox function wiring/i);
+  assert.match(checkpoint, /What works in sandbox/);
+  assert.match(checkpoint, /What still needs real keys/);
 });

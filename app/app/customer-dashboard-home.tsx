@@ -16,6 +16,7 @@ import { readJson } from "./path-api";
 type ModelPayload = {
   environment?: { mode?: "DEMO" | "PILOT" | "PRODUCTION" };
   purchasingAccount?: {
+    accountId?: string;
     accountDisplayName?: string;
     accountType?: "CONSUMER" | "DEALER";
     canTransact?: boolean;
@@ -107,21 +108,29 @@ export function CustomerDashboardHome({
   signOutHref: string;
 }) {
   const [model, setModel] = useState<ModelPayload | null>(null);
+  const [sandbox, setSandbox] = useState<{ stripeConfigured?: boolean } | null>(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    readJson("/api/model?audience=CONSUMER")
-      .then((payload) => {
-        if (cancelled) return;
-        setModel(payload as ModelPayload);
+    Promise.allSettled([
+      readJson("/api/model?audience=CONSUMER"),
+      readJson("/api/app/sandbox/deposit"),
+    ]).then((results) => {
+      if (cancelled) return;
+      const [modelResult, sandboxResult] = results;
+      if (modelResult.status === "fulfilled") {
+        setModel(modelResult.value as ModelPayload);
         setLoadError("");
-      })
-      .catch((error) => {
-        if (cancelled) return;
+      } else {
         setModel(null);
-        setLoadError(error instanceof Error ? error.message : "The account book could not be loaded.");
-      });
+        setLoadError(modelResult.reason instanceof Error ? modelResult.reason.message : "The account book could not be loaded.");
+      }
+      if (sandboxResult.status === "fulfilled") {
+        const body = sandboxResult.value as { configured?: boolean };
+        setSandbox({ stripeConfigured: body.configured === true });
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -249,6 +258,10 @@ export function CustomerDashboardHome({
       quoteRows={quoteRows}
       verification={verification}
       environmentMode={model?.environment?.mode ?? "DEMO"}
+      purchasingAccountId={model?.purchasingAccount?.accountId ?? null}
+      sandbox={{
+        stripeConfigured: sandbox?.stripeConfigured,
+      }}
       dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
       deskLinks={{
         vault: { href: CUSTOMER_DESK_HREFS.vault },

@@ -21,13 +21,10 @@ import {
 /**
  * Operations dashboard SHELL (operations.ammosync.com → /operations).
  *
- * Layout + navigation only. Quick actions are fail-closed UI stubs.
- * They must not publish feeds, run live provider tests, or capture research.
+ * Layout + navigation. Feed publish / provider-test POSTs stay fail-closed.
+ * Central-node Stripe and Delivery sandbox health is live on this board.
  *
- * NEXT MILESTONE — live/sandbox function wiring:
- *   - Provider-test sandbox for Run provider test.
- *   - Research-capture sandbox (existing desk stays; this stub does not POST).
- *   - Feed refresh sandbox. No PRODUCTION capture from this shell.
+ * PRODUCTION real-money capture must remain impossible from this shell.
  */
 
 export type OpsNavId = "dashboard" | "feeds" | "providerTests" | "researchCapture";
@@ -61,6 +58,16 @@ export type OpsNotice = {
   tone?: PortalVerificationTone;
 };
 
+export type OpsConnectionHealth = {
+  id: string;
+  label: string;
+  status: string;
+  ok: boolean;
+  summary: string;
+  seriesCount: number;
+  honesty?: string;
+};
+
 export type OperationsDashboardProps = {
   operatorName: string;
   accountEmail?: string;
@@ -75,10 +82,12 @@ export type OperationsDashboardProps = {
   portalHealthLabel?: string;
   portalHealthDetail?: string;
   notices?: OpsNotice[];
+  centralNode?: OpsConnectionHealth[];
   deskLinks?: {
     feeds?: PortalDeskLink;
     providerTests?: PortalDeskLink;
     researchCapture?: PortalDeskLink;
+    centralNode?: PortalDeskLink;
   };
 };
 
@@ -93,6 +102,7 @@ export const OPERATIONS_DESK_HREFS = {
   feeds: "/operations/feeds",
   providerTests: "/operations/provider-tests",
   researchCapture: "/operations/research-capture",
+  centralNode: "/operations/central-node",
 } as const;
 
 const NAV_ICONS: Record<OpsNavId, PortalNavItem<OpsNavId>["icon"]> = {
@@ -123,6 +133,7 @@ export function OperationsDashboard({
   portalHealthLabel = "Unknown",
   portalHealthDetail = "Portal health is unread until launch-readiness loads.",
   notices = [],
+  centralNode = [],
   deskLinks,
 }: OperationsDashboardProps) {
   const [nav, setNav] = useState<OpsNavId>("dashboard");
@@ -172,6 +183,8 @@ export function OperationsDashboard({
       accountEmail={accountEmail}
       accountSub="Owner ops book"
       shellKind="operations"
+      badgeLabel="Sandbox · capture off"
+      banner="SANDBOX · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
     >
       {nav === "dashboard" ? (
         <OpsHome
@@ -188,6 +201,7 @@ export function OperationsDashboard({
           portalHealthDetail={portalHealthDetail}
           feeds={feeds}
           notices={notices}
+          centralNode={centralNode}
           deskLinks={deskLinks}
           onFailClosed={failClosed}
         />
@@ -217,8 +231,8 @@ export function OperationsDashboard({
 
       <p className={styles.disclosure}>
         This is the AmmoSync staff ops board. Values come from the signed-in owner book, or an honest empty state.
-        Quick actions do not publish, capture, or run live provider traffic.
-        Existing desks remain at Feeds, Provider tests, and Research capture.
+        Quick actions do not publish feeds. Stripe and Delivery sandbox health live on the central-node board.
+        Existing desks remain at Feeds, Provider tests, Research capture, and Central node.
       </p>
     </PortalDashboardShell>
   );
@@ -238,6 +252,7 @@ function OpsHome({
   portalHealthDetail,
   feeds,
   notices,
+  centralNode,
   deskLinks,
   onFailClosed,
 }: {
@@ -254,6 +269,7 @@ function OpsHome({
   portalHealthDetail: string;
   feeds: OpsFeedRow[];
   notices: OpsNotice[];
+  centralNode: OpsConnectionHealth[];
   deskLinks?: OperationsDashboardProps["deskLinks"];
   onFailClosed: (action: string) => void;
 }) {
@@ -269,8 +285,8 @@ function OpsHome({
         <div>
           <h1>Welcome back, {firstName(operatorName)}</h1>
           <p>
-            Staff ops board for feeds, provider diagnostics, and research intake.
-            Functions wire next through sandboxes — this pack is layout only.
+            Staff ops board for feeds, provider diagnostics, research intake, and the central node.
+            Stripe and Delivery sandbox health live here. Tervory slots stay planned. PRODUCTION capture stays off.
           </p>
         </div>
         <div className={styles.welcomeActions}>
@@ -363,6 +379,38 @@ function OpsHome({
         </div>
 
         <aside className={styles.bentoRail}>
+          <section className={styles.card} aria-labelledby="ops-central-node-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Central node</p>
+                <h2 id="ops-central-node-title">Sandbox health</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.centralNode}>
+                Open board →
+              </DeskControl>
+            </header>
+            {centralNode.length === 0 ? (
+              <EmptyState
+                title="Central node unread"
+                body="Stripe, Delivery, Tervory, and Dealers health land here from the owner snapshot."
+                actionLabel="Open central node"
+                href={deskLinks?.centralNode?.href}
+              />
+            ) : (
+              <ul className={styles.activityList}>
+                {centralNode.map((row) => (
+                  <li key={row.id}>
+                    <div>
+                      <strong>{row.label} · {row.status}</strong>
+                      <span>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}{row.honesty ? ` · ${row.honesty}` : ""}</span>
+                    </div>
+                    <p>{row.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className={styles.card} aria-labelledby="ops-notices-title">
             <header className={styles.cardHeader}>
               <div>
@@ -397,6 +445,9 @@ function OpsHome({
               </div>
             </header>
             <ul className={styles.linkList}>
+              <li>
+                <DeskControl link={deskLinks?.centralNode}>Central node</DeskControl>
+              </li>
               <li>
                 <DeskControl link={deskLinks?.feeds}>Feeds</DeskControl>
               </li>

@@ -198,3 +198,45 @@ export async function requireDealerClaimActor(): Promise<DealerClaimActor> {
     accessVia: "membership",
   };
 }
+
+export async function requireConsumerPortalActor(): Promise<DealerClaimActor> {
+  const googleIdentity = await getGoogleIdentity();
+  const owner = await getOwnerUser();
+  const identity = googleIdentity ?? owner;
+  if (!identity?.email) {
+    throw new ReviewHttpError(
+      401,
+      "AUTHENTICATION_REQUIRED",
+      "Sign in before using the client portal.",
+    );
+  }
+
+  const member = await requireActiveMember(identity);
+  if (owner) {
+    return {
+      identity,
+      owner,
+      member,
+      accessVia: "owner",
+    };
+  }
+
+  const membership = await findActiveAudienceMembership(member.id, "CONSUMER");
+  if (!membership) {
+    const dealer = await findActiveAudienceMembership(member.id, "DEALER");
+    throw new ReviewHttpError(
+      403,
+      dealer ? "CLIENT_DEALER_SPLIT" : "CONSUMER_MEMBERSHIP_REQUIRED",
+      dealer
+        ? "Client sandbox actions stay on /app with a client membership. Shop rails stay on /dealer."
+        : "A client membership is required for Deposit Ammo and Request Delivery.",
+    );
+  }
+
+  return {
+    identity,
+    owner: null,
+    member,
+    accessVia: "membership",
+  };
+}

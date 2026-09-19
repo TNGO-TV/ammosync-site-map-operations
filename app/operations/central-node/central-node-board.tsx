@@ -45,9 +45,11 @@ export function CentralNodeBoard({ snapshot }: { snapshot: CentralNodeSnapshot }
         <p className={styles.eyebrow}>Central node</p>
         <h1 className={styles.title}>Connection registry</h1>
         <p className={styles.lede}>
-          AmmoSync is the node. Stripe, Delivery, Tervory (Base / Tiger / Market Lab),
-          and Dealers plug in as each completes. Graphs stay empty or sandbox until a
-          real feed attaches. Customer pays AmmoSync only.
+          AmmoSync is the node. Stripe and Delivery sandbox health and series
+          update when client Deposit / Request Delivery and dealer Request payout
+          fire. Tervory (Base / Tiger / Market Lab) stay planned until those
+          engines attach. Graphs stay empty or sandbox — never live money.
+          Customer pays AmmoSync only.
         </p>
       </header>
 

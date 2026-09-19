@@ -22,22 +22,17 @@ import {
 import { rescueActionLabel, signalSourceLabel } from "@/lib/clerk-vocab";
 
 /**
- * Dealer dashboard SHELL (dealers.ammosync.com → /dealer).
+ * Dealer dashboard (dealers.ammosync.com → /dealer).
  *
- * Layout + navigation only. Quick actions are fail-closed UI stubs.
- * They must not authorize, capture, or dispatch. Payment to you is not live.
+ * Request payout hits the dealer sandbox adapter against the accrued ledger.
+ * Hub pickup stays on Dealer Buy. Client Deliver never appears here.
+ * Payment to you is not live. PRODUCTION capture stays off.
  *
  * Vocab lock: Flare = demand sent out. Rescue = take or supply to fulfill.
  * Lanes: Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
  * Rescue → RESERVED on CUSTOMER_SEARCH only. Rescue → TAKEN on other rows.
  * Rails: Signals, Dealer Buy, Bulk Batch (/dealer/bulk-batch), Consign, Payouts.
  * Nearest-shop routing is not live. Customer pays AmmoSync only. Shop never checkout.
- * Accrual after Rescue is a Payouts ledger row, not a live bank rail.
- *
- * NEXT MILESTONE — live/sandbox function wiring:
- *   - Payment-provider sandbox for Request payout / consign proceeds.
- *   - Signal-response sandbox for Respond to signal (no live reserve from here).
- *   PRODUCTION real-money capture must remain impossible from this shell.
  */
 
 export type DealerNavId = "dashboard" | "signals" | "buy" | "batch" | "payouts" | "tiers";
@@ -176,6 +171,7 @@ export function DealerDashboard({
 }: DealerDashboardProps) {
   const [nav, setNav] = useState<DealerNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
+  const [sandboxBusy, setSandboxBusy] = useState(false);
   const bookLabel = dataLabel
     ?? (environmentMode === "DEMO" ? "DEMO dealer book" : `${environmentMode} dealer book`);
   const displayName = accountDisplayName || dealerName;
@@ -194,9 +190,28 @@ export function DealerDashboard({
     [],
   );
 
+  async function requestPayoutSandbox() {
+    setSandboxBusy(true);
+    try {
+      const response = await fetch("/api/dealer/payouts/request", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: "{}",
+      });
+      const payload = await response.json().catch(() => ({})) as { message?: string };
+      if (!response.ok) {
+        throw new Error(typeof payload.message === "string" ? payload.message : `Payout sandbox failed (${response.status})`);
+      }
+      setNotice(payload.message ?? "Sandbox payout request recorded. Payment to you is not live.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Payout sandbox failed. Payment to you is not live.");
+    } finally {
+      setSandboxBusy(false);
+    }
+  }
+
   function failClosed(action: string) {
-    // LIVE/sandbox hook: replace this notice with sandbox-only provider calls.
-    // PRODUCTION real-money capture must remain impossible from this shell.
     setNotice(failClosedMessage(action, "Payment to you is not live."));
   }
 
@@ -216,6 +231,8 @@ export function DealerDashboard({
       accountEmail={accountEmail}
       accountSub="Dealer book"
       shellKind="dealer"
+      badgeLabel="Sandbox · capture off"
+      banner="SANDBOX · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
     >
       {nav === "dashboard" ? (
         <DealerHome
@@ -230,7 +247,8 @@ export function DealerDashboard({
           payouts={payouts}
           tierLabel={tierLabel}
           deskLinks={deskLinks}
-          onFailClosed={failClosed}
+          sandboxBusy={sandboxBusy}
+          onRequestPayout={() => void requestPayoutSandbox()}
         />
       ) : null}
 
@@ -252,7 +270,7 @@ export function DealerDashboard({
       ) : null}
 
       {nav === "payouts" ? (
-        <PayoutsPanel payouts={payouts} deskLink={deskLinks?.payouts} onFailClosed={failClosed} />
+        <PayoutsPanel payouts={payouts} deskLink={deskLinks?.payouts} sandboxBusy={sandboxBusy} onRequestPayout={() => void requestPayoutSandbox()} />
       ) : null}
 
       {nav === "tiers" ? (
@@ -264,7 +282,7 @@ export function DealerDashboard({
         Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
         Rescue and List stock for shops stay on the Signals desk.
         A Flare is wanting. A Rescue is the claim. Nearest-shop routing is not live.
-        Payment to you is not live. Quick actions do not capture payment or move payouts.
+        Payment to you is not live. Request payout records a sandbox ledger note. Not a bank transfer.
         {" "}
         <DeskControl className={styles.textLink} link={deskLinks?.map}>
           Open dealer map
@@ -290,7 +308,8 @@ function DealerHome({
   payouts,
   tierLabel,
   deskLinks,
-  onFailClosed,
+  sandboxBusy,
+  onRequestPayout,
 }: {
   dealerName: string;
   openRequestCount: number;
@@ -303,7 +322,8 @@ function DealerHome({
   payouts: DealerPayoutRow[];
   tierLabel: string;
   deskLinks?: DealerDashboardProps["deskLinks"];
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRequestPayout: () => void;
 }) {
   const tableRows = signals.filter((row) => row.status === "OPEN").slice(0, 8);
   return (
@@ -314,7 +334,7 @@ function DealerHome({
           <p>
             FFL ops board for Signals, Dealer Buy, Bulk Batch, Consign, and Payouts.
             Help clients via Flares and Rescues. Customer pays AmmoSync only. Shop never checkout.
-            Customers never see /dealer. Functions that still need a sandbox stay fail-closed.
+            Customers never see /dealer. Request payout is a sandbox ledger note. Hub pickup is Dealer Buy.
           </p>
         </div>
         <div className={styles.welcomeActions}>
@@ -450,11 +470,33 @@ function DealerHome({
             </ul>
           </section>
 
+          <section className={styles.card} aria-labelledby="hub-pickup-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Hub pickup</p>
+                <h2 id="hub-pickup-title">Four Peaks FP-*</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.buy}>
+                Open Dealer Buy →
+              </DeskControl>
+            </header>
+            <p className={styles.emptyCopy}>
+              Wholesale pickup from Arizona / Wyoming / Florida / Georgia / California.
+              This is not the client Deliver desk. Carrier dispatch is off.
+            </p>
+            <EmptyState
+              title="Pickup stays on Dealer Buy"
+              body="Open Dealer Buy to pick up from a live hub. Customers never see this rail."
+              actionLabel="Open Dealer Buy desk"
+              href={deskLinks?.buy?.href}
+            />
+          </section>
+
           <section className={styles.card} aria-labelledby="dealer-quick-actions-title">
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="dealer-quick-actions-title">Fail-closed stubs</h2>
+                <h2 id="dealer-quick-actions-title">Sandbox paths</h2>
               </div>
             </header>
             <div className={styles.quickActions}>
@@ -464,12 +506,15 @@ function DealerHome({
               <DeskControl link={deskLinks?.signals}>
                 List stock for shops
               </DeskControl>
+              <DeskControl link={deskLinks?.buy}>
+                Hub pickup
+              </DeskControl>
               <DeskControl link={deskLinks?.consign}>
                 Create consign lot
               </DeskControl>
-              <button type="button" onClick={() => onFailClosed("Request payout")}>
+              <button type="button" disabled={sandboxBusy} onClick={onRequestPayout}>
                 <span>Request payout</span>
-                <small>Payment-provider sandbox next. No money moved. Open the Payouts ledger. Not a bank transfer.</small>
+                <small>Sandbox ledger note. Payment to you is not live. Not a bank transfer.</small>
               </button>
             </div>
           </section>
@@ -594,7 +639,7 @@ function BuyConsignPanel({
         <p className={styles.emptyCopy}>
           Wholesale pickup from a Four Peaks warehouse (FP-*). Customer pays AmmoSync only.
           The shop is not paid from this rail. Not List stock for shops.
-          There is no dealer Deliver page.
+          There is no dealer Deliver page. Client Request Delivery stays on /app/deliver.
         </p>
         <EmptyState
           title="Dealer Buy stays on the existing desk"
@@ -711,11 +756,13 @@ function BatchPanel({
 function PayoutsPanel({
   payouts,
   deskLink,
-  onFailClosed,
+  sandboxBusy,
+  onRequestPayout,
 }: {
   payouts: DealerPayoutRow[];
   deskLink?: PortalDeskLink;
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRequestPayout: () => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby="payouts-panel-title">
@@ -725,7 +772,7 @@ function PayoutsPanel({
           <h2 id="payouts-panel-title">Payouts ledger</h2>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Request payout")}>
+          <button type="button" className={styles.ghostButton} disabled={sandboxBusy} onClick={onRequestPayout}>
             Request payout
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
@@ -734,13 +781,14 @@ function PayoutsPanel({
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        Reserve at this shop makes the lot ours. The shop is not paid yet.
+        Rescue of a customer Flare accrues what we owe this shop. The shop is not paid yet.
         Customer pays AmmoSync only. Not a bank transfer. Payment to you is not live.
+        Request payout writes a sandbox ledger note. Status stays ACCRUED.
       </p>
       {payouts.length === 0 ? (
         <EmptyState
           title="No accrued shop payouts"
-          body="The ledger stays empty until a Reserve writes an accrued row. This shell cannot request a transfer."
+          body="The ledger stays empty until a Rescue writes an accrued row. Sandbox request will not invent a transfer."
         />
       ) : (
         <div className={styles.tableWrap}>

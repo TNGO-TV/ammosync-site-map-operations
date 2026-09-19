@@ -250,6 +250,18 @@
   font-size: 13px;
 }
 
+.sandboxBanner {
+  margin: 16px 28px 0;
+  padding: 10px 14px;
+  border: 1px solid #d7e3f0;
+  border-radius: 12px;
+  background: #f3f7fb;
+  color: var(--navy-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .notice button,
 .textLink,
 .disclosure button {
@@ -925,7 +937,8 @@
 
   .topbar,
   .content,
-  .notice {
+  .notice,
+  .sandboxBanner {
     padding-left: 16px;
     padding-right: 16px;
   }

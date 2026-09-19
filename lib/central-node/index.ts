@@ -82,3 +82,11 @@ export { assembleCentralNodeSnapshot } from "./snapshot.ts";
 export type { CentralNodeSnapshot } from "./snapshot.ts";
 export { createD1HealthStore, createMemoryHealthStore } from "./health-store.ts";
 export type { HealthStore } from "./health-store.ts";
+export {
+  bucketSandboxPoints,
+  createD1SandboxEventStore,
+  createMemorySandboxEventStore,
+  isSandboxEventConnectionId,
+} from "./sandbox-events.ts";
+export type { SandboxEvent, SandboxEventStore } from "./sandbox-events.ts";
+export { requireSandboxReturnOrigin } from "./sandbox-origin.ts";
