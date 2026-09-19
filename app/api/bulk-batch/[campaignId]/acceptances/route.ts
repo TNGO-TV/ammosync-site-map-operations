@@ -1,6 +1,6 @@
 import { dealerBatchFulfillment, stampDealerBatchFulfillment } from "@/lib/bulk-batch-fulfillment";
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
-import { confirmDeskDealerPool, DEALER_POOL_CAMPAIGN_ID, placeDeskDealerPoolOrder } from "@/lib/demo-dealer-writes";
+import { confirmDeskBulkBatch, BULK_BATCH_CAMPAIGN_ID, placeDeskBulkBatchOrder } from "@/lib/demo-dealer-writes";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -34,18 +34,18 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     if (account.accountType !== "DEALER") {
       throw new ReviewHttpError(403, "BULK_BATCH_REQUIRES_DEALER", "Bulk Batch is for verified dealers only.");
     }
-    if (campaignId !== DEALER_POOL_CAMPAIGN_ID) {
+    if (campaignId !== BULK_BATCH_CAMPAIGN_ID) {
       throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
     }
     if (payload.decision !== "ACCEPT") {
       throw new ReviewHttpError(400, "INVALID_DECISION", "Bulk Batch confirm is accept only on this desk.");
     }
     const fulfillment = dealerBatchFulfillment(payload.fulfillment);
-    const result = await confirmDeskDealerPool({
+    const result = await confirmDeskBulkBatch({
       accountId: account.accountId ?? "",
       campaignId,
     });
-    const order = await placeDeskDealerPoolOrder({
+    const order = await placeDeskBulkBatchOrder({
       member,
       accountId: account.accountId ?? "",
       campaignId,

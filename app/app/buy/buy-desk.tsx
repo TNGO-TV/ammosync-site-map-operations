@@ -251,7 +251,7 @@ export function BuyDesk({
     if (busy) return;
     const quantity = Math.max(1, qtyDraft[product.id] ?? product.offer.minimumBoxes);
     setBusy(true);
-    setNotice(`Releasing a signal for ${product.mpn}…`);
+    setNotice(`Releasing a Flare for ${product.mpn}…`);
     try {
       await readJson("/api/signals", {
         method: "POST",
@@ -261,9 +261,9 @@ export function BuyDesk({
           warehouseCode: selectedHub,
         }),
       });
-      setNotice(`Signal released for ${product.manufacturer} ${product.mpn}. Not a purchase. It is on the shop Signals board. A licensed shop can reserve it at their counter. Nearest-shop routing is not live.`);
+      setNotice(`Flare released for ${product.manufacturer} ${product.mpn}. Not a purchase. It is on the shop Signals board. A licensed shop can Rescue it. Nearest-shop routing is not live.`);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not release the signal.");
+      setNotice(error instanceof Error ? error.message : "Could not release the Flare.");
     } finally {
       setBusy(false);
     }
@@ -373,26 +373,30 @@ export function BuyDesk({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div>
-          <p className={styles.role}>Consumer app</p>
+          <p className={styles.role}>Client portal</p>
           <Link href="/app" className={styles.brand}>
             <span className={styles.brandMark} aria-hidden />
-            AmmoSync Buy
+            AmmoSync Place order
           </Link>
         </div>
         <nav className={styles.nav}>
-          <Link href="/app">Home</Link>
+          <Link href="/app">Dashboard</Link>
+          <Link href="/app/buy">Place order</Link>
           <Link href="/app/vault">Vault</Link>
-          <Link href="/app/account">Account</Link>
+          <Link href="/app/group-buy">Group Buy</Link>
+          <Link href="/app/trade">Trade</Link>
+          <Link href="/app/deliver">Deliver</Link>
           <Link href={ownerSignOutPath("/app/buy")}>Sign out</Link>
         </nav>
       </header>
 
       <main className={styles.main}>
         <div>
-          <h1>Buy</h1>
+          <h1>Place order</h1>
           <p className={styles.lede}>
             Live shelf. If this hub has the boxes, add them to the cart.
-            If it does not, release a Signal. That is not a purchase. Delivery is quoted later.
+            If it does not, Release a Flare. That is not a purchase. Delivery is quoted later.
+            Nearest-shop routing is not live.
             Signed in as <strong>{email}</strong>
             {membershipLabel ? ` · ${membershipLabel}` : ""}
             {accessVia === "owner" ? " · owner allowlist" : ""}.
@@ -426,7 +430,7 @@ export function BuyDesk({
                     {formatMoney(unit)} / box
                     <span>{hubBoxes} boxes at {selectedHubName}</span>
                   </p>
-                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Signal." : product.offer.fulfillmentSummary}</p>
+                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Flare." : product.offer.fulfillmentSummary}</p>
                   <div className={styles.row}>
                     <label>
                       Qty
@@ -444,7 +448,7 @@ export function BuyDesk({
                     </label>
                     {out ? (
                       <button type="button" onClick={() => void releaseSignal(product)} disabled={busy}>
-                        {busy ? "Releasing…" : "Release a signal"}
+                        {busy ? "Releasing…" : "Release a Flare"}
                       </button>
                     ) : (
                       <button type="button" onClick={() => addProduct(product)} disabled={busy}>

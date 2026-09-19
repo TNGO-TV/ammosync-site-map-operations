@@ -24,7 +24,7 @@ test("dealer Bulk Batch page does not import the consumer Group Buy desk", async
 });
 
 test("Signals still refuse to train nearest routing as live", async () => {
-  const desk = await readRel("app/dealer/requests/signals-desk.tsx");
+  const desk = await readRel("app/dealer/signals/signals-desk.tsx");
   assert.match(desk, /Nearest-shop routing is not live/);
   assert.match(desk, /A customer cannot see this page/);
 });

@@ -35,8 +35,8 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   assert.match(workingModel, /Team review/i);
   assert.match(workingModel, /Hot Deals/i);
   assert.match(workingModel, /RangeSync/i);
-  assert.match(workingModel, /Community Buy/i);
-  assert.match(workingModel, /Dealer Pool/i);
+  assert.match(workingModel, /Group Buy|Community Buy/i);
+  assert.match(workingModel, /Bulk Batch/i);
   assert.match(workingModel, /boxes committed/i);
   assert.doesNotMatch(workingModel, /5 fulfilled/i);
   assert.match(workingModel, /AmmoSync Tested/i);

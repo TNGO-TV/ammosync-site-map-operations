@@ -33,7 +33,7 @@ export function AudienceShell({
   cards,
   children,
 }: AudienceShellProps) {
-  const roleLabel = audience === "consumer" ? "Consumer app" : "Dealer portal";
+  const roleLabel = audience === "consumer" ? "Client portal" : "Dealer portal";
   const homeHref = audience === "consumer" ? "/app" : "/dealer";
   const roleNote = membershipLabel
     ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
@@ -50,7 +50,7 @@ export function AudienceShell({
         </div>
         <nav className={styles.nav} aria-label={`${roleLabel} navigation`}>
           <Link href="/">Marketing</Link>
-          <Link href="/dealer-map">Dealer map</Link>
+          {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Place order</Link>}
           <Link href="/operations">Operations</Link>
           <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
         </nav>

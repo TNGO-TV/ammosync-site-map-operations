@@ -232,7 +232,7 @@ export function CustomerDashboardHome({
 
   return (
     <CustomerDashboard
-      audience={model?.purchasingAccount?.accountType === "DEALER" ? "DEALER" : "CONSUMER"}
+      audience="CONSUMER"
       accountDisplayName={model?.purchasingAccount?.accountDisplayName || customerName}
       customerName={customerName}
       accountEmail={email}

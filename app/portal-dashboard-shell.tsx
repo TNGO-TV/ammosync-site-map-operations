@@ -28,6 +28,7 @@ export type PortalNavItem<Id extends string = string> = {
   id: Id;
   label: string;
   icon: ReactNode;
+  href?: string;
 };
 
 export type PortalVerificationTone = "verified" | "pending" | "blocked" | "preview";
@@ -168,16 +169,28 @@ export function PortalDashboardShell<Id extends string>({
         <p className={styles.navKicker}>Main menu</p>
         <nav className={styles.sideNav} aria-label={navAria}>
           {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={nav === item.id ? styles.navActive : undefined}
-              aria-current={nav === item.id ? "page" : undefined}
-              onClick={() => openNav(item.id)}
-            >
-              {item.icon}
-              {item.label}
-            </button>
+            item.href ? (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={nav === item.id ? styles.navActive : undefined}
+                aria-current={nav === item.id ? "page" : undefined}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                className={nav === item.id ? styles.navActive : undefined}
+                aria-current={nav === item.id ? "page" : undefined}
+                onClick={() => openNav(item.id)}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            )
           ))}
         </nav>
         <div className={styles.sideFooter}>
@@ -234,15 +247,27 @@ export function PortalDashboardShell<Id extends string>({
 
       <nav className={`${styles.mobileNav} ${mobileColsClass ?? ""}`} aria-label={`${navAria} mobile`}>
         {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={nav === item.id ? styles.navActive : undefined}
-            onClick={() => openNav(item.id)}
-          >
-            {item.icon}
-            {item.label}
-          </button>
+          item.href ? (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={nav === item.id ? styles.navActive : undefined}
+              aria-current={nav === item.id ? "page" : undefined}
+            >
+              {item.icon}
+              {item.label}
+            </Link>
+          ) : (
+            <button
+              key={item.id}
+              type="button"
+              className={nav === item.id ? styles.navActive : undefined}
+              onClick={() => openNav(item.id)}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          )
         ))}
       </nav>
     </div>

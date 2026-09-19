@@ -19,22 +19,22 @@ If a name is not on this list, it is not live language.
 
 | Name | Who |
 | --- | --- |
-| CONSUMER | Shooter / buyer. Paths under /app. |
-| DEALER | Licensed FFL shop. Paths under /dealer. |
+| CONSUMER | Client / shooter / buyer. Paths under /app. Never sees /dealer. |
+| DEALER | Licensed FFL shop. Paths under /dealer. Never mixed onto the client site. |
 | Owner | Operator session. May open either portal. |
 
-A dealer function is never a consumer function. Vice versa.
+A dealer function is never a client function. Vice versa.
 
 ## Consumer desks
 
 | Name | URL | Meaning |
 | --- | --- | --- |
-| Buy | /app/buy | Shelf, quote, place order. |
-| Group Buy | /app/group-buy | Consumer roster volume buy. Not Bulk Batch. |
+| Place order | /app/buy | Shelf, quote, place order. Release a Flare when the hub is empty. |
+| Group Buy | /app/group-buy | Client roster volume buy. Not Bulk Batch. |
 | RangeSync | /app/range | Book a range day. Allocate vault boxes. |
 | Trade | /app/trade | Vault to vault. |
 | Buyback | /app/buyback | Sell sealed vault boxes to AmmoSync. |
-| Deliver | /app/deliver | Vault hold or hub pickup. Dealer pickup uses this path too. |
+| Deliver | /app/deliver | Vault hold or hub pickup. Client rail only. |
 | Vault | /app/vault | Physical lots in custody. |
 | Account | /app/account | Lots plus money. |
 
@@ -43,8 +43,8 @@ A dealer function is never a consumer function. Vice versa.
 | Name | URL | Meaning |
 | --- | --- | --- |
 | Signals | /dealer/signals | The board. Flares and Rescues live here. Customers never see it. |
-| Pay the shop | /dealer/payouts | Accrued obligation after a customer-flare Rescue. Not a bank transfer. |
-| Dealer buy | /dealer/buy | Wholesale hub pickup. Not pay-the-shop. |
+| Payouts | /dealer/payouts | Accrued obligation after a customer-Flare Rescue. Not a bank transfer. Not a live Pay the shop product rail. |
+| Dealer Buy | /dealer/buy | Wholesale hub pickup. Not a shop payout. |
 | Bulk Batch | /dealer/bulk-batch | FFL volume buy. Not consumer Group Buy. |
 | Consign | /dealer/consign | Shop sends sealed lots into our vault. |
 | Dealer map | /dealer-map | Grey until claimed. Claim turns green. |

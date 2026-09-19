@@ -7,12 +7,12 @@ import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
-  { key: "BUY", title: "Buy", href: "/app/buy", body: "Live shelf. Vault or warehouse pickup." },
+  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Live shelf. Vault or warehouse pickup. No stock? Release a Flare." },
   { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
   { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
   { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
   { key: "DELIVER", title: "Deliver", href: "/app/deliver", body: "Vault hold or warehouse pickup across Five Four Peaks sites." },
-  { key: "STORE", title: "Store", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
+  { key: "VAULT", title: "Vault", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
 ] as const;
 
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
@@ -35,7 +35,6 @@ export function MarketingLanding({
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="/news">News</Link>
           <Link href="/offers">Live shelf</Link>
-          <Link href="/dealer-map">Dealer map</Link>
           <Link href={ownerSignInPath("/app/buy")} className={styles.headerCta}>
             Sign in
           </Link>
@@ -57,7 +56,7 @@ export function MarketingLanding({
               <span aria-hidden>→</span>
             </Link>
             <Link href="/app/buy" className={styles.ctaSecondary}>
-              Open Buy
+              Place order
             </Link>
           </div>
         </div>
@@ -93,17 +92,18 @@ export function MarketingLanding({
         <PublicShelf query={query} caliber={caliber} action="/" />
       </div>
 
-      <section id="signals" className={styles.audiences} aria-labelledby="signals-promo-title">
-        <p className={styles.sectionEyebrow}>Signals</p>
-        <h2 id="signals-promo-title" className={styles.sectionTitle}>
-          No stock on the shelf? Send a Flare.
+      <section id="flare" className={styles.audiences} aria-labelledby="flare-promo-title">
+        <p className={styles.sectionEyebrow}>Flare</p>
+        <h2 id="flare-promo-title" className={styles.sectionTitle}>
+          No stock on the shelf? Release a Flare.
         </h2>
         <p className={styles.lede}>
-          A Flare is wanting. A Rescue is the claim. You still pay AmmoSync.
+          A Flare is wanting. A Rescue is the claim on the dealer Signals board. You still pay AmmoSync.
+          Customers never open /dealer.
         </p>
         <div className={styles.ctaRow}>
           <Link href="/app/buy" className={styles.ctaPrimary}>
-            Send a Flare
+            Release a Flare
             <span aria-hidden>→</span>
           </Link>
         </div>
@@ -112,7 +112,7 @@ export function MarketingLanding({
       <section id="audiences" className={styles.audiences} aria-labelledby="paths-title">
         <p className={styles.sectionEyebrow}>What a cart does not do</p>
         <h2 id="paths-title" className={styles.sectionTitle}>
-          BUY · GROUP BUY · TRADE · DELIVER · STORE · BUYBACK
+          PLACE ORDER · GROUP BUY · TRADE · DELIVER · VAULT · BUYBACK
         </h2>
         <ul className={styles.offerGrid}>
           {PATHS.map((path) => (
@@ -138,7 +138,7 @@ export function MarketingLanding({
           {" · "}
           <Link href="/offers">Live shelf</Link>
           {" · "}
-          <Link href="/dealer">Dealers</Link>
+          <Link href="/app/buy">Place order</Link>
         </span>
       </footer>
     </div>

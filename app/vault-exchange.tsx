@@ -311,7 +311,7 @@ export function VaultExchange({
                 <div className={styles.ticketTotal}><span>BUYER TEST TOTAL</span><strong>{formatMoney(merchandiseSubtotal)}</strong></div>
                 <button className={styles.primaryAction} disabled={audience !== "CONSUMER" || !canTransact || Boolean(busy) || Boolean(selectedListing.ownedByMe) || !exchange.eligible} onClick={() => void onBuy(selectedListing.id, buyQuantity)}>
                   {audience !== "CONSUMER"
-                    ? "Use Dealer Offers or Dealer Pool"
+                    ? "Use Dealer Buy or Bulk Batch"
                     : Boolean(selectedListing.ownedByMe)
                     ? "You cannot buy your own listing"
                     : !exchange.eligible

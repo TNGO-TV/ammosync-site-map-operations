@@ -1,5 +1,5 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
-import { DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
+import { BULK_BATCH_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
 import { commitDeskGroupBuy } from "@/lib/group-buy-seed";
 import { commitToGroupBuy } from "@/lib/group-buy-store";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
@@ -20,7 +20,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     requireSameOriginJson(request);
     const member = await requireActiveMember();
     const { campaignId } = await context.params;
-    if (campaignId === DEALER_POOL_CAMPAIGN_ID) {
+    if (campaignId === BULK_BATCH_CAMPAIGN_ID) {
       throw new ReviewHttpError(403, "USE_BULK_BATCH", "Dealers commit on /api/bulk-batch. Group Buy is consumer only.");
     }
     const payload = await readJsonObject(request);

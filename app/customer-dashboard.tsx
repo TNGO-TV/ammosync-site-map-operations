@@ -43,7 +43,7 @@ export type DashboardActivity = {
   status?: string;
 };
 
-export type DashboardNavId = "dashboard" | "vault" | "groups" | "trade" | "compliance";
+export type DashboardNavId = "dashboard" | "buy" | "vault" | "groups" | "trade" | "deliver";
 
 export type DashboardVaultLot = {
   id: string;
@@ -139,12 +139,14 @@ export type CustomerDashboardProps = {
 export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
   id: DashboardNavId;
   label: string;
+  href: string;
 }> = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "vault", label: "Vault" },
-  { id: "groups", label: "Group Buys" },
-  { id: "trade", label: "Trade" },
-  { id: "compliance", label: "Compliance" },
+  { id: "dashboard", label: "Dashboard", href: "/app" },
+  { id: "buy", label: "Place order", href: "/app/buy" },
+  { id: "vault", label: "Vault", href: "/app/vault" },
+  { id: "groups", label: "Group Buy", href: "/app/group-buy" },
+  { id: "trade", label: "Trade", href: "/app/trade" },
+  { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ];
 
 export const CUSTOMER_DESK_HREFS = {
@@ -200,13 +202,25 @@ function failClosedMessage(action: string) {
   return `${action} is a UI stub. ${DASHBOARD_SHELL_NOTICE}`;
 }
 
+function clientNavHref(
+  item: (typeof CUSTOMER_DASHBOARD_NAV)[number],
+  deskLinks?: CustomerDashboardProps["deskLinks"],
+) {
+  if (item.id === "buy") return deskLinks?.buy?.href ?? item.href;
+  if (item.id === "vault") return deskLinks?.vault?.href ?? item.href;
+  if (item.id === "groups") return deskLinks?.groups?.href ?? item.href;
+  if (item.id === "trade") return deskLinks?.trade?.href ?? item.href;
+  if (item.id === "deliver") return deskLinks?.deliver?.href ?? item.href;
+  return item.href;
+}
+
 function defaultVerification(
-  audience: "CONSUMER" | "DEALER",
+  _audience: "CONSUMER" | "DEALER",
 ): DashboardVerification {
   return {
     tone: "pending",
     label: "Not confirmed",
-    detail: `${audience === "DEALER" ? "Dealer" : "Member"} verification is a shell badge until the identity-provider sandbox is wired. This is not a live KYC result.`,
+    detail: "Member verification is a shell badge until the identity-provider sandbox is wired. This is not a live KYC result.",
   };
 }
 
@@ -246,6 +260,14 @@ function NavIcon({ id }: { id: DashboardNavId }) {
       </svg>
     );
   }
+  if (id === "buy") {
+    return (
+      <svg {...common}>
+        <path d="M4 7h16l-1.4 10.2A2 2 0 0 1 16.6 19H7.4a2 2 0 0 1-2-1.8L4 7Z" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M8 7V6a4 4 0 0 1 8 0v1" stroke="currentColor" strokeWidth="1.7" />
+      </svg>
+    );
+  }
   if (id === "vault") {
     return (
       <svg {...common}>
@@ -274,8 +296,9 @@ function NavIcon({ id }: { id: DashboardNavId }) {
   }
   return (
     <svg {...common}>
-      <path d="M12 3 5 6.2v5.3c0 4.2 2.8 7.6 7 8.5 4.2-.9 7-4.3 7-8.5V6.2L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M9.2 12.2 11 14l3.8-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 8h16v10H4Z" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 8V6.5A2.5 2.5 0 0 1 10.5 4h3A2.5 2.5 0 0 1 16 6.5V8" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M4 13h16" stroke="currentColor" strokeWidth="1.7" />
     </svg>
   );
 }
@@ -385,16 +408,27 @@ export function CustomerDashboard({
         <p className={styles.navKicker}>Main menu</p>
         <nav className={styles.sideNav} aria-label="Client dashboard">
           {CUSTOMER_DASHBOARD_NAV.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={nav === item.id ? styles.navActive : undefined}
-              aria-current={nav === item.id ? "page" : undefined}
-              onClick={() => openNav(item.id)}
-            >
-              <NavIcon id={item.id} />
-              {item.label}
-            </button>
+            item.id === "dashboard" ? (
+              <button
+                key={item.id}
+                type="button"
+                className={nav === item.id ? styles.navActive : undefined}
+                aria-current={nav === item.id ? "page" : undefined}
+                onClick={() => openNav(item.id)}
+              >
+                <NavIcon id={item.id} />
+                {item.label}
+              </button>
+            ) : (
+              <Link
+                key={item.id}
+                href={clientNavHref(item, deskLinks)}
+                className={nav === item.id ? styles.navActive : undefined}
+              >
+                <NavIcon id={item.id} />
+                {item.label}
+              </Link>
+            )
           ))}
         </nav>
         <div className={styles.sideFooter}>
@@ -429,13 +463,23 @@ export function CustomerDashboard({
           </div>
           <div className={styles.topbarMeta}>
             <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
-            <button type="button" className={styles.accountChip} onClick={onAccount}>
-              <b>{initials(customerName)}</b>
-              <span>
-                <strong>{accountDisplayName}</strong>
-                <small>{accountEmail || (audience === "DEALER" ? "Dealer book" : "Member book")}</small>
-              </span>
-            </button>
+            {deskLinks?.account?.href ? (
+              <Link className={styles.accountChip} href={deskLinks.account.href}>
+                <b>{initials(customerName)}</b>
+                <span>
+                  <strong>{accountDisplayName}</strong>
+                  <small>{accountEmail || "Member book"}</small>
+                </span>
+              </Link>
+            ) : (
+              <button type="button" className={styles.accountChip} onClick={onAccount}>
+                <b>{initials(customerName)}</b>
+                <span>
+                  <strong>{accountDisplayName}</strong>
+                  <small>{accountEmail || "Member book"}</small>
+                </span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -447,98 +491,74 @@ export function CustomerDashboard({
         ) : null}
 
         <div className={styles.content}>
-          {nav === "dashboard" ? (
-            <DashboardHome
-              audience={audience}
-              customerName={customerName}
-              storedMarketCents={storedMarketCents}
-              storeCreditCents={storeCreditCents}
-              cashPendingCents={cashPendingCents}
-              cashAvailableCents={cashAvailableCents}
-              activeBuybacks={activeBuybacks}
-              rounds={rounds}
-              verification={resolvedVerification}
-              allocation={allocation}
-              donutStyle={donutStyle}
-              vaultLots={vaultLots}
-              liveGroupBuys={liveGroupBuys}
-              groupBuys={groupBuys}
-              hotDeals={hotDeals}
-              quoteRows={quoteRows}
-              deskLinks={deskLinks}
-              onShop={onShop}
-              onStored={onStored}
-              onGroupBuy={onGroupBuy}
-              onHotDeal={onHotDeal}
-              onFailClosed={failClosed}
-            />
-          ) : null}
-
-          {nav === "vault" ? (
-            <VaultPanel
-              lots={vaultLots}
-              onFailClosed={failClosed}
-              deskLink={deskLinks?.vault}
-              onStored={onStored}
-            />
-          ) : null}
-
-          {nav === "groups" ? (
-            <GroupBuyPanel
-              groupBuys={groupBuys}
-              deskLink={deskLinks?.groups}
-              onGroupBuy={onGroupBuy}
-            />
-          ) : null}
-
-          {nav === "trade" ? (
-            <TradePanel
-              quoteRows={quoteRows}
-              hotDeals={hotDeals}
-              deskLink={deskLinks?.trade}
-              onHotDeal={onHotDeal}
-              onFailClosed={failClosed}
-            />
-          ) : null}
-
-          {nav === "compliance" ? (
-            <CompliancePanel
-              verification={resolvedVerification}
-              recentActivity={recentActivity}
-              cashPendingCents={cashPendingCents}
-              cashAvailableCents={cashAvailableCents}
-              onActivity={onActivity}
-              onAccount={onAccount}
-              deskLink={deskLinks?.account}
-            />
-          ) : null}
+          <DashboardHome
+            audience={audience}
+            customerName={customerName}
+            storedMarketCents={storedMarketCents}
+            storeCreditCents={storeCreditCents}
+            cashPendingCents={cashPendingCents}
+            cashAvailableCents={cashAvailableCents}
+            activeBuybacks={activeBuybacks}
+            rounds={rounds}
+            verification={resolvedVerification}
+            allocation={allocation}
+            donutStyle={donutStyle}
+            vaultLots={vaultLots}
+            liveGroupBuys={liveGroupBuys}
+            groupBuys={groupBuys}
+            hotDeals={hotDeals}
+            quoteRows={quoteRows}
+            deskLinks={deskLinks}
+            onShop={onShop}
+            onStored={onStored}
+            onGroupBuy={onGroupBuy}
+            onHotDeal={onHotDeal}
+            onFailClosed={failClosed}
+          />
 
           <p className={styles.disclosure}>
-            Book values are the signed-in account ledger, or an honest empty state.
-            Quick actions do not capture payment or dispatch freight.
+            Book values are the signed-in client ledger, or an honest empty state.
+            Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare are client rails.
+            Customers never see /dealer or dealer sell signals.
+            Deposit Ammo and Request Release stay fail-closed until payment and warehouse sandboxes wire.
             RangeSync remains on the existing desk.
             {" "}
             <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
               Open RangeSync desk
             </DeskControl>
             {" · "}
-            <button type="button" onClick={onIntelligence}>Market intelligence</button>
+            <Link className={styles.textLink} href="/news" onClick={onIntelligence}>Market Lab briefs</Link>
+            {" · "}
+            <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
+              Open account desk
+            </DeskControl>
           </p>
         </div>
       </div>
 
       {variant === "portal" ? (
-        <nav className={styles.mobileNav} aria-label="Client dashboard mobile">
+        <nav className={`${styles.mobileNav} ${styles.mobileNavCols6}`} aria-label="Client dashboard mobile">
           {CUSTOMER_DASHBOARD_NAV.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={nav === item.id ? styles.navActive : undefined}
-              onClick={() => openNav(item.id)}
-            >
-              <NavIcon id={item.id} />
-              {item.label}
-            </button>
+            item.id === "dashboard" ? (
+              <button
+                key={item.id}
+                type="button"
+                className={nav === item.id ? styles.navActive : undefined}
+                onClick={() => openNav(item.id)}
+              >
+                <NavIcon id={item.id} />
+                {item.label}
+              </button>
+            ) : (
+              <Link
+                key={item.id}
+                href={clientNavHref(item, deskLinks)}
+                className={nav === item.id ? styles.navActive : undefined}
+              >
+                <NavIcon id={item.id} />
+                {item.label}
+              </Link>
+            )
           ))}
         </nav>
       ) : null}
@@ -598,15 +618,19 @@ function DashboardHome({
       <div className={styles.welcomeRow}>
         <div>
           <h1>Welcome back, {firstName(customerName)}</h1>
-          <p>Vault, group buys, trade, and compliance in one task board. Functions wire next through sandboxes — not DEMO theater money.</p>
+          <p>
+            Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.
+            A Flare is wanting. A Rescue happens on the dealer Signals board — you never see that board.
+            Functions that still need a sandbox stay fail-closed. Not DEMO theater money.
+          </p>
         </div>
         <div className={styles.welcomeActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Request Delivery")}>
+          <DeskControl className={styles.ghostButton} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
             Request Delivery
-          </button>
-          <button type="button" className={styles.primaryButton} onClick={() => onFailClosed("Deposit Ammo")}>
-            Deposit Ammo
-          </button>
+          </DeskControl>
+          <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+            Release a Flare
+          </DeskControl>
         </div>
       </div>
 
@@ -633,7 +657,7 @@ function DashboardHome({
           <span>AmmoSync credit</span>
           <strong>{money(storeCreditCents)}</strong>
           <small>
-            {audience === "DEALER" ? "Dealer credit on this book." : "Spends on AmmoSync only."}
+            Spends on AmmoSync only.
             {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open.` : ""}
             {cashPendingCents + cashAvailableCents > 0
               ? ` Pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}.`
@@ -731,7 +755,7 @@ function DashboardHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Live group buys</p>
-                <h2 id="live-groups-title">{audience === "DEALER" ? "Dealer Pool" : "Community Buy"}</h2>
+                <h2 id="live-groups-title">Group Buy</h2>
               </div>
             </header>
             {liveGroupBuys.length > 0 ? (
@@ -744,9 +768,9 @@ function DashboardHome({
               </ul>
             ) : (
               <EmptyState
-                title={groupBuys.length === 0 ? "No live group buys" : "No open campaigns"}
-                body="Open campaigns on this account will show progress here."
-                actionLabel="Open group buy desk"
+                title={groupBuys.length === 0 ? "No live Group Buy" : "No open campaigns"}
+                body="Open Group Buy campaigns on this client book will show progress here."
+                actionLabel="Open Group Buy desk"
                 onAction={onGroupBuy}
                 href={deskLinks?.groups?.href}
               />
@@ -761,17 +785,25 @@ function DashboardHome({
               </div>
             </header>
             <div className={styles.quickActions}>
+              <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+                Place order
+              </DeskControl>
+              <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+                Release a Flare
+              </DeskControl>
+              <DeskControl link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
+                Request Delivery
+              </DeskControl>
+              <DeskControl link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
+                Create Trade Offer
+              </DeskControl>
               <button type="button" onClick={() => onFailClosed("Deposit Ammo")}>
                 <span>Deposit Ammo</span>
                 <small>Payment-provider sandbox next. No capture today.</small>
               </button>
-              <button type="button" onClick={() => onFailClosed("Request Delivery")}>
-                <span>Request Delivery</span>
-                <small>Delivery sandbox next. No freight dispatch today.</small>
-              </button>
-              <button type="button" onClick={() => onFailClosed("Create Trade Offer")}>
-                <span>Create Trade Offer</span>
-                <small>Exchange sandbox next. No listing posted today.</small>
+              <button type="button" onClick={() => onFailClosed("Request Release")}>
+                <span>Request Release</span>
+                <small>Warehouse sandbox next. No lot leaves custody from this shell.</small>
               </button>
             </div>
           </section>
@@ -806,7 +838,7 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed lots on this account book. Request Release and Request Delivery stay fail-closed until the delivery sandbox is wired."
+          body="No sealed lots on this account book. Request Delivery opens the Deliver desk. Request Release stays fail-closed until the warehouse sandbox is wired."
         />
       ) : (
         <div className={styles.tableWrap}>
@@ -872,7 +904,7 @@ function GroupBuyPanel({
       {groupBuys.length === 0 ? (
         <EmptyState
           title="No group buy campaigns"
-          body="When a Community Buy or Dealer Pool is on this book, progress tiles land here. Joining still happens on the existing desk."
+          body="When a Group Buy is on this client book, progress tiles land here. Joining still happens on the Group Buy desk. Bulk Batch is a dealer rail."
         />
       ) : (
         <div className={styles.groupGrid}>
@@ -927,9 +959,9 @@ function TradePanel({
           <h2 id="quote-list-title">Bid / ask list</h2>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create Trade Offer")}>
+          <DeskControl className={styles.ghostButton} link={deskLink ?? { href: CUSTOMER_DESK_HREFS.trade }}>
             Create Trade Offer
-          </button>
+          </DeskControl>
           <DeskControl className={styles.textLink} link={deskLink}>
             Open trade desk →
           </DeskControl>

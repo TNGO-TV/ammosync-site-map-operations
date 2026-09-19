@@ -177,12 +177,12 @@ export async function approveDeskConsignment(input: {
   };
 }
 
-export const DEALER_POOL_CAMPAIGN_ID = "gbc-dealer-federal-ae9ap";
+export const BULK_BATCH_CAMPAIGN_ID = "gbc-dealer-federal-ae9ap";
 
-type DeskDealerPool = {
+type DeskBulkBatch = {
   id: string;
   audience: "DEALER";
-  experienceLabel: "Dealer Pool";
+  experienceLabel: "Bulk Batch";
   title: string;
   status: "OPEN";
   product: {
@@ -207,7 +207,7 @@ type DeskDealerPool = {
   myAcceptance: null | { status: "PENDING" | "ACCEPTED" };
 };
 
-async function ensureDealerPoolCampaign() {
+async function ensureBulkBatchCampaign() {
   await ensurePlaceOrderLocker();
   const db = getD1();
   const now = Math.floor(Date.now() / 1000);
@@ -220,8 +220,8 @@ async function ensureDealerPoolCampaign() {
           opens_at, closes_at, runtime_mode, offer_id, product_id, merchant_id
         ) VALUES (?, 'DEALER', ?, 'OPEN', 20, 20, 4, 200, ?, ?, 'DEMO', ?, ?, 'mrc_0001')
       `).bind(
-        DEALER_POOL_CAMPAIGN_ID,
-        "Federal AE9AP dealer pool",
+        BULK_BATCH_CAMPAIGN_ID,
+        "Federal AE9AP Bulk Batch",
         now - 60,
         now + 14 * 24 * 60 * 60,
         "offer-dealer-federal-ae9ap",
@@ -231,14 +231,14 @@ async function ensureDealerPoolCampaign() {
         INSERT OR IGNORE INTO group_buy_tiers (
           campaign_id, sequence, threshold_boxes, price_per_box_cents
         ) VALUES (?, 1, 20, 1240)
-      `).bind(DEALER_POOL_CAMPAIGN_ID),
+      `).bind(BULK_BATCH_CAMPAIGN_ID),
     ]);
   } catch {
     // Campaign tables still applying on this locker.
   }
 }
 
-async function loadDealerPool(accountId: string): Promise<DeskDealerPool | null> {
+async function loadBulkBatch(accountId: string): Promise<DeskBulkBatch | null> {
   const db = getD1();
   const campaign = await db.prepare(`
     SELECT id, title, status, opening_threshold_boxes AS openingThresholdBoxes,
@@ -248,7 +248,7 @@ async function loadDealerPool(accountId: string): Promise<DeskDealerPool | null>
     FROM group_buy_campaigns
     WHERE id = ? AND audience = 'DEALER'
     LIMIT 1
-  `).bind(DEALER_POOL_CAMPAIGN_ID).first<{
+  `).bind(BULK_BATCH_CAMPAIGN_ID).first<{
     id: string;
     title: string;
     status: string;
@@ -279,13 +279,13 @@ async function loadDealerPool(accountId: string): Promise<DeskDealerPool | null>
   const committedBoxes = Number(totals?.committedBoxes ?? 0);
   const openingThresholdBoxes = Number(campaign.openingThresholdBoxes);
   const thresholdReached = committedBoxes >= openingThresholdBoxes;
-  let myAcceptance: DeskDealerPool["myAcceptance"] = null;
+  let myAcceptance: DeskBulkBatch["myAcceptance"] = null;
   if (accepted?.status === "ACCEPTED") myAcceptance = { status: "ACCEPTED" };
   else if (mine && thresholdReached) myAcceptance = { status: "PENDING" };
   return {
     id: campaign.id,
     audience: "DEALER",
-    experienceLabel: "Dealer Pool",
+    experienceLabel: "Bulk Batch",
     title: campaign.title,
     status: "OPEN",
     product: {
@@ -313,20 +313,20 @@ async function loadDealerPool(accountId: string): Promise<DeskDealerPool | null>
   };
 }
 
-export async function listDeskDealerPool(accountId: string): Promise<DeskDealerPool[]> {
-  await ensureDealerPoolCampaign();
-  const campaign = await loadDealerPool(accountId);
+export async function listDeskBulkBatch(accountId: string): Promise<DeskBulkBatch[]> {
+  await ensureBulkBatchCampaign();
+  const campaign = await loadBulkBatch(accountId);
   return campaign ? [campaign] : [];
 }
 
-export async function commitDeskDealerPool(input: {
+export async function commitDeskBulkBatch(input: {
   accountId: string;
   campaignId: string;
   quantityBoxes: number;
-}): Promise<{ campaign: DeskDealerPool; replayed: boolean }> {
-  await ensureDealerPoolCampaign();
-  if (input.campaignId !== DEALER_POOL_CAMPAIGN_ID) {
-    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+}): Promise<{ campaign: DeskBulkBatch; replayed: boolean }> {
+  await ensureBulkBatchCampaign();
+  if (input.campaignId !== BULK_BATCH_CAMPAIGN_ID) {
+    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   }
   if (!Number.isInteger(input.quantityBoxes) || input.quantityBoxes < 20 || input.quantityBoxes > 200 || input.quantityBoxes % 4 !== 0) {
     throw new ReviewHttpError(400, "INVALID_QUANTITY", "Commit 20 to 200 boxes in steps of 4.");
@@ -338,8 +338,8 @@ export async function commitDeskDealerPool(input: {
     LIMIT 1
   `).bind(input.campaignId, input.accountId).first<{ id: string }>();
   if (existing) {
-    const campaign = await loadDealerPool(input.accountId);
-    if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+    const campaign = await loadBulkBatch(input.accountId);
+    if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
     return { campaign, replayed: true };
   }
   const now = Math.floor(Date.now() / 1000);
@@ -348,26 +348,26 @@ export async function commitDeskDealerPool(input: {
       id, campaign_id, account_id, audience, quantity_boxes, status, version, created_at, updated_at
     ) VALUES (?, ?, ?, 'DEALER', ?, 'ACTIVE', 1, ?, ?)
   `).bind(crypto.randomUUID(), input.campaignId, input.accountId, input.quantityBoxes, now, now).run();
-  const campaign = await loadDealerPool(input.accountId);
-  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+  const campaign = await loadBulkBatch(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   return { campaign, replayed: false };
 }
 
-export async function confirmDeskDealerPool(input: {
+export async function confirmDeskBulkBatch(input: {
   accountId: string;
   campaignId: string;
-}): Promise<{ campaign: DeskDealerPool; replayed: boolean }> {
-  await ensureDealerPoolCampaign();
-  if (input.campaignId !== DEALER_POOL_CAMPAIGN_ID) {
-    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+}): Promise<{ campaign: DeskBulkBatch; replayed: boolean }> {
+  await ensureBulkBatchCampaign();
+  if (input.campaignId !== BULK_BATCH_CAMPAIGN_ID) {
+    throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   }
-  const campaign = await loadDealerPool(input.accountId);
-  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+  const campaign = await loadBulkBatch(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   if (!campaign.myCommitment) {
-    throw new ReviewHttpError(409, "COMMITMENT_REQUIRED", "Commit to the dealer pool before confirming your share.");
+    throw new ReviewHttpError(409, "COMMITMENT_REQUIRED", "Commit to Bulk Batch before confirming your share.");
   }
   if (!campaign.thresholdReached) {
-    throw new ReviewHttpError(409, "ROSTER_NOT_FULL", "The pool confirms only after the roster is full.");
+    throw new ReviewHttpError(409, "ROSTER_NOT_FULL", "Bulk Batch confirms only after the roster is full.");
   }
   if (campaign.myAcceptance?.status === "ACCEPTED") {
     return { campaign, replayed: true };
@@ -387,27 +387,27 @@ export async function confirmDeskDealerPool(input: {
     campaign.myCommitment.quantityBoxes,
     campaign.myCommitment.id,
   ).run();
-  const confirmed = await loadDealerPool(input.accountId);
-  if (!confirmed) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+  const confirmed = await loadBulkBatch(input.accountId);
+  if (!confirmed) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   return { campaign: confirmed, replayed: false };
 }
 
-export async function placeDeskDealerPoolOrder(input: {
+export async function placeDeskBulkBatchOrder(input: {
   member: ActiveMember;
   accountId: string;
   campaignId: string;
 }) {
-  await ensureDealerPoolCampaign();
-  const campaign = await loadDealerPool(input.accountId);
-  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The dealer pool campaign was not found.");
+  await ensureBulkBatchCampaign();
+  const campaign = await loadBulkBatch(input.accountId);
+  if (!campaign) throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
   if (campaign.myAcceptance?.status !== "ACCEPTED" || !campaign.myCommitment) {
-    throw new ReviewHttpError(409, "CONFIRMATION_REQUIRED", "Confirm your pool share before the buy can convert.");
+    throw new ReviewHttpError(409, "CONFIRMATION_REQUIRED", "Confirm your Bulk Batch share before the buy can convert.");
   }
   const db = getD1();
   const prior = await db.prepare(`
     SELECT entity_id AS orderId FROM activity_events
     WHERE dedupe_key = ? LIMIT 1
-  `).bind(`dealer-pool-order:${input.campaignId}:${input.accountId}`).first<{ orderId: string }>();
+  `).bind(`bulk-batch-order:${input.campaignId}:${input.accountId}`).first<{ orderId: string }>();
   if (prior?.orderId) {
     const order = await db.prepare(`
       SELECT id, quote_id AS quoteId, product_id AS productId, quantity, fulfillment,
@@ -453,8 +453,8 @@ export async function placeDeskDealerPoolOrder(input: {
   `).bind(
     crypto.randomUUID(),
     input.member.id,
-    `dealer-pool-order:${input.campaignId}:${input.accountId}`,
-    `${quantity} boxes from dealer pool · warehouse pickup`,
+    `bulk-batch-order:${input.campaignId}:${input.accountId}`,
+    `${quantity} boxes from Bulk Batch · warehouse pickup`,
     order.status,
     order.id,
   ).run();

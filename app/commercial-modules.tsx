@@ -26,7 +26,7 @@ export type GroupBuyQuote = {
 export type GroupBuyCampaign = {
   id: string;
   audience: CommerceAudience;
-  experienceLabel: "Community Buy" | "Dealer Pool";
+  experienceLabel: "Community Buy" | "Bulk Batch";
   title: string;
   status: "DRAFT" | "OPEN" | "LOCKED" | "EXPIRED" | "CANCELLED" | "CONVERTED" | "SCHEDULED";
   product: {
@@ -493,13 +493,13 @@ export function CommercialModules({
           aria-labelledby="commercial-tab-groups"
         >
           <div className={styles.panelHeading}>
-            <div><p className={styles.eyebrow}>{audience === "DEALER" ? "Dealer Pool" : "Community Buy"}</p><h3>Combine demand by quantity—not by a fixed headcount.</h3></div>
+            <div><p className={styles.eyebrow}>{audience === "DEALER" ? "Bulk Batch" : "Group Buy"}</p><h3>Combine demand by quantity—not by a fixed headcount.</h3></div>
             <span className={styles.demoBadge}>{operationsPreview ? "OPERATIONS PREVIEW" : `${audience} ACCOUNT`}</span>
           </div>
 
           {!selectedCampaign ? (
             <div className={styles.noResults}>
-              <strong>No {audience === "DEALER" ? "Dealer Pool" : "Community Buy"} is open.</strong>
+              <strong>No {audience === "DEALER" ? "Bulk Batch" : "Group Buy"} is open.</strong>
               <p>Only campaigns approved for this account market will appear here.</p>
             </div>
           ) : (

@@ -42,13 +42,18 @@ export async function assertConsumerHomeDesks() {
     assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(dash, /label: "Dashboard"/);
+  assert.match(dash, /label: "Place order"/);
   assert.match(dash, /label: "Vault"/);
-  assert.match(dash, /label: "Group Buys"/);
+  assert.match(dash, /label: "Group Buy"/);
   assert.match(dash, /label: "Trade"/);
-  assert.match(dash, /label: "Compliance"/);
+  assert.match(dash, /label: "Deliver"/);
+  assert.match(dash, /Release a Flare/);
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
   assert.match(dash, /Create Trade Offer/);
+  assert.match(dash, /Request Release/);
+  assert.doesNotMatch(source, /\/dealer\/signals/);
+  assert.doesNotMatch(dash, /Dealer Pool/);
 }
 
 export async function assertDealerHubDesks() {
@@ -64,15 +69,16 @@ export async function assertDealerHubDesks() {
   }
   assert.match(dash, /label: "Dashboard"/);
   assert.match(dash, /label: "Signals"/);
-  assert.match(dash, /label: "Buy"/);
+  assert.match(dash, /label: "Dealer Buy"/);
   assert.match(dash, /label: "Bulk Batch"/);
   assert.match(dash, /label: "Payouts"/);
   assert.match(dash, /label: "Tiers"/);
-  assert.match(dash, /Respond to signal/);
+  assert.match(dash, /Rescue a Flare/);
   assert.match(dash, /Create consign lot/);
   assert.match(dash, /Request payout/);
   assert.match(dash, /Payment to you is not live/);
   assert.doesNotMatch(dash, /Dealer Pool/);
+  assert.doesNotMatch(dash, /Pay the shop/);
   assert.doesNotMatch(source, /\/dealer\/group-buy/);
   assert.doesNotMatch(page, /\/dealer\/requests"/);
   assert.doesNotMatch(home, /method: "POST"/);

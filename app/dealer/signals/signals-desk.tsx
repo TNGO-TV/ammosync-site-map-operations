@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { DealerChrome } from "../dealer-chrome";
+import { flareStatusLabel, signalSourceLabel } from "@/lib/clerk-vocab";
 import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
 
@@ -9,16 +10,11 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const DEFAULT_HUB = "FP-AZ-01";
 
 function sourceLabel(source: string) {
-  if (source === "CUSTOMER_SEARCH") return "Customer Flare";
-  if (source === "CONSUMER_ORDER") return "Sold from our vault";
-  if (source === "DEALER_OFFER") return "Listed for shops";
-  return "Shop Flare";
+  return signalSourceLabel(source);
 }
 
 function statusLabel(row: { source: string; status: string }) {
-  if (row.status === "RESERVED") return "Rescued at this shop";
-  if (row.status === "TAKEN") return "Rescued";
-  return "Open Flare";
+  return flareStatusLabel(row.status);
 }
 
 export function SignalsDesk({ email }: { email: string }) {
@@ -34,8 +30,8 @@ export function SignalsDesk({ email }: { email: string }) {
       setData(body);
       const requests = (body.signals ?? []).filter((row: any) => row.source === "CUSTOMER_SEARCH" && row.status === "OPEN").length;
       setNotice(requests
-        ? `${requests} Flare${requests === 1 ? " is" : "s are"} waiting. Same-hub first. Rescue records Pay the shop. We have not paid you yet.`
-        : "Flares land here when Buy has no stock at that hub. Same-hub rows list first.");
+        ? `${requests} Flare${requests === 1 ? " is" : "s are"} waiting. Same-hub first. Rescue of a customer Flare accrues what we owe this shop. We have not paid you yet.`
+        : "Flares land here when Place order has no stock at that hub. Same-hub rows list first. Nearest-shop routing is not live.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -52,7 +48,7 @@ export function SignalsDesk({ email }: { email: string }) {
       });
       await load();
       setNotice(source === "CUSTOMER_SEARCH"
-        ? "Rescued at your shop. Pay the shop is accrued. AmmoSync has not transferred money."
+        ? "Rescued at your shop. AmmoSync owns the lot. Accrued on Payouts. AmmoSync has not transferred money. Payment is not live."
         : "Rescued.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not update that row.");
@@ -87,7 +83,7 @@ export function SignalsDesk({ email }: { email: string }) {
         body: JSON.stringify({ action: "OFFER", productId: sku, boxes, warehouseCode: hub }),
       });
       await load();
-      setNotice("Listed for shops. Hub is where those boxes sit. Other licensed shops can see this. Customers cannot.");
+      setNotice("Listed for shops. Hub is where those boxes sit. Not a Four Peaks allocation. Not a sale to AmmoSync. Other licensed shops can see this. Customers never see it.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not list that stock.");
     } finally {
@@ -104,8 +100,10 @@ export function SignalsDesk({ email }: { email: string }) {
       <h1>Signals</h1>
       <p className={styles.lede}>
         Licensed shops only. A Flare is wanting — a SKU we do not hold. A Rescue is the claim.
-        Same-hub Flares list first, then the board expands. Rescue on a customer Flare accrues Pay the shop.
-        We have not paid you yet. A customer cannot see this page.
+        Same-hub Flares list first, then the board expands. Rescue on a customer Flare accrues what we owe this shop.
+        We have not paid you yet. Payment is not live. Nearest-shop routing is not live.
+        List stock for shops is not a sale to AmmoSync and not a Four Peaks allocation.
+        A customer cannot see this page. Customers never see it.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -149,7 +147,7 @@ export function SignalsDesk({ email }: { email: string }) {
                 </button>
               </div>
             ) : row.status === "RESERVED" ? (
-              <p>Rescued at your shop. Pay the shop is accrued. Money has not left AmmoSync.</p>
+              <p>Rescued at your shop. AmmoSync owns the lot. Accrued on Payouts. Money has not left AmmoSync. Payment is not live.</p>
             ) : (
               <p>Rescued.</p>
             )}

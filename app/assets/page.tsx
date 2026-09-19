@@ -69,7 +69,7 @@ export default function AssetsPage() {
         <p className={styles.nav}>
           <Link href="/">Marketing home</Link>
           {" · "}
-          <Link href="/dealer-map">Dealer map</Link>
+          <Link href="/app/buy">Place order</Link>
         </p>
       </header>
       <ul className={styles.list}>
