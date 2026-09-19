@@ -3,6 +3,7 @@
 import "./globals.css";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { ClientPortalChrome, type ClientPortalNavItem } from "./client-portal-chrome";
 import styles from "./customer-dashboard.module.css";
 
 /**
@@ -152,6 +153,16 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ];
 
+export const CUSTOMER_SECONDARY_NAV: ReadonlyArray<{
+  id: "range" | "buyback" | "account";
+  label: string;
+  href: string;
+}> = [
+  { id: "range", label: "RangeSync", href: "/app/range" },
+  { id: "buyback", label: "Buyback", href: "/app/buyback" },
+  { id: "account", label: "Account", href: "/app/account" },
+];
+
 export const CUSTOMER_DESK_HREFS = {
   buy: "/app/buy",
   groups: "/app/group-buy",
@@ -182,15 +193,6 @@ function money(cents: number) {
 
 function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
-}
-
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "AS";
 }
 
 function lotRounds(lot: DashboardVaultLot) {
@@ -266,6 +268,32 @@ function DeskControl({
     <button className={className} type="button" onClick={link.onClick}>
       {children}
     </button>
+  );
+}
+
+function SecondaryNavIcon({ id }: { id: "range" | "buyback" | "account" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const };
+  if (id === "range") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === "buyback") {
+    return (
+      <svg {...common}>
+        <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3-3M7 17l3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="9" r="3" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M5.5 19c.8-3 3.1-4.5 6.5-4.5s5.7 1.5 6.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -362,7 +390,6 @@ export function CustomerDashboard({
 }: CustomerDashboardProps) {
   const [nav, setNav] = useState<DashboardNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sandboxBusy, setSandboxBusy] = useState<string | null>(null);
   const resolvedVerification = verification ?? defaultVerification(audience);
   const rounds = vaultRoundCount(vaultLots);
@@ -397,14 +424,6 @@ export function CustomerDashboard({
       );
     return { total, slices };
   }, [vaultLots]);
-
-  const donutStyle = allocation.slices.length > 0
-    ? {
-        background: `conic-gradient(${allocation.slices
-          .map((slice) => `${slice.color} ${slice.start}% ${slice.end}%`)
-          .join(", ")})`,
-      }
-    : undefined;
 
   async function runClientSandbox(
     action: "Deposit Ammo" | "Request Delivery" | "Request Release",
@@ -448,193 +467,107 @@ export function CustomerDashboard({
     }
   }
 
-  function openNav(id: DashboardNavId) {
-    setNav(id);
-    setMobileNavOpen(false);
-  }
+  const primaryNav: ClientPortalNavItem[] = CUSTOMER_DASHBOARD_NAV.map((item) => ({
+    id: item.id,
+    label: item.label,
+    icon: <NavIcon id={item.id} />,
+    href: item.id === "dashboard" ? undefined : clientNavHref(item, deskLinks),
+    onClick: item.id === "dashboard" ? () => setNav(item.id) : deskLinkClick(item.id, deskLinks),
+    current: nav === item.id,
+  }));
 
-  const navLabel = CUSTOMER_DASHBOARD_NAV.find((item) => item.id === nav)?.label ?? "Dashboard";
+  const secondaryNav: ClientPortalNavItem[] = CUSTOMER_SECONDARY_NAV.map((item) => ({
+    id: item.id,
+    label: item.label,
+    icon: <SecondaryNavIcon id={item.id} />,
+    href: item.id === "range"
+      ? deskLinks?.range?.href ?? item.href
+      : item.id === "account"
+        ? deskLinks?.account?.href ?? item.href
+        : item.href,
+    onClick: item.id === "range" ? deskLinks?.range?.onClick : item.id === "account" ? deskLinks?.account?.onClick : undefined,
+  }));
 
   return (
-    <div className={styles.shell} data-dashboard-shell="true" data-environment={environmentMode}>
-      <aside className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ""}`}>
-        <div className={styles.brandBlock}>
-          <span className={styles.brandMark} aria-hidden />
-          <div>
-            <strong>AmmoSync</strong>
-            <small>Client portal</small>
-          </div>
-        </div>
-        <p className={styles.navKicker}>Main menu</p>
-        <nav className={styles.sideNav} aria-label="Client dashboard">
-          {CUSTOMER_DASHBOARD_NAV.map((item) => (
-            item.id === "dashboard" ? (
-              <button
-                key={item.id}
-                type="button"
-                className={nav === item.id ? styles.navActive : undefined}
-                aria-current={nav === item.id ? "page" : undefined}
-                onClick={() => openNav(item.id)}
-              >
-                <NavIcon id={item.id} />
-                {item.label}
-              </button>
-            ) : (
-              <Link
-                key={item.id}
-                href={clientNavHref(item, deskLinks)}
-                className={nav === item.id ? styles.navActive : undefined}
-              >
-                <NavIcon id={item.id} />
-                {item.label}
-              </Link>
-            )
-          ))}
-        </nav>
-        <div className={styles.sideFooter}>
-          <p className={styles.shellBadge}><StatusDot tone="pending" /> Sandbox · capture off</p>
-          {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
-        </div>
-      </aside>
+    <ClientPortalChrome
+      navItems={primaryNav}
+      secondaryItems={secondaryNav}
+      accountName={accountDisplayName}
+      accountEmail={accountEmail}
+      accountHref={deskLinks?.account?.href}
+      onAccount={onAccount}
+      signOutHref={signOutHref}
+      environmentMode={environmentMode}
+      bookLabel={bookLabel}
+      variant={variant}
+      banner={`SANDBOX · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off${
+        sandbox?.stripeConfigured === true
+          ? " · Stripe test Checkout attached"
+          : sandbox?.stripeConfigured === false
+            ? " · Stripe test key not attached yet"
+            : ""
+      }`}
+      notice={notice}
+      onDismissNotice={() => setNotice(null)}
+    >
+      <DashboardHome
+        audience={audience}
+        customerName={customerName}
+        storedMarketCents={storedMarketCents}
+        storeCreditCents={storeCreditCents}
+        cashPendingCents={cashPendingCents}
+        cashAvailableCents={cashAvailableCents}
+        activeBuybacks={activeBuybacks}
+        rounds={rounds}
+        verification={resolvedVerification}
+        allocation={allocation}
+        vaultLots={vaultLots}
+        liveGroupBuys={liveGroupBuys}
+        groupBuys={groupBuys}
+        hotDeals={hotDeals}
+        quoteRows={quoteRows}
+        deskLinks={deskLinks}
+        onShop={onShop}
+        onStored={onStored}
+        onGroupBuy={onGroupBuy}
+        onHotDeal={onHotDeal}
+        sandboxBusy={sandboxBusy}
+        onDepositAmmo={() => void runClientSandbox("Deposit Ammo")}
+        onRequestDelivery={(lot) => void runClientSandbox("Request Delivery", lot)}
+        onRequestRelease={(lot) => void runClientSandbox("Request Release", lot)}
+      />
 
-      {mobileNavOpen ? (
-        <button
-          type="button"
-          className={styles.navScrim}
-          aria-label="Close menu"
-          onClick={() => setMobileNavOpen(false)}
-        />
-      ) : null}
-
-      <div className={styles.mainColumn}>
-        <header className={styles.topbar}>
-          <div className={styles.topbarLead}>
-            <button
-              type="button"
-              className={styles.menuButton}
-              aria-label="Open menu"
-              onClick={() => setMobileNavOpen(true)}
-            >
-              <span />
-              <span />
-              <span />
-            </button>
-            <p className={styles.breadcrumb}>Overview / {navLabel}</p>
-          </div>
-          <div className={styles.topbarMeta}>
-            <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
-            {deskLinks?.account?.href ? (
-              <Link className={styles.accountChip} href={deskLinks.account.href}>
-                <b>{initials(customerName)}</b>
-                <span>
-                  <strong>{accountDisplayName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
-                </span>
-              </Link>
-            ) : (
-              <button type="button" className={styles.accountChip} onClick={onAccount}>
-                <b>{initials(customerName)}</b>
-                <span>
-                  <strong>{accountDisplayName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
-                </span>
-              </button>
-            )}
-          </div>
-        </header>
-
-        <p className={styles.sandboxBanner} role="status">
-          SANDBOX · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off
-          {sandbox?.stripeConfigured === true
-            ? " · Stripe test Checkout attached"
-            : sandbox?.stripeConfigured === false
-              ? " · Stripe test key not attached yet"
-              : ""}
-        </p>
-        {notice ? (
-          <div className={styles.notice} role="status">
-            <span>{notice}</span>
-            <button type="button" onClick={() => setNotice(null)}>Dismiss</button>
-          </div>
-        ) : null}
-
-        <div className={styles.content}>
-          <DashboardHome
-            audience={audience}
-            customerName={customerName}
-            storedMarketCents={storedMarketCents}
-            storeCreditCents={storeCreditCents}
-            cashPendingCents={cashPendingCents}
-            cashAvailableCents={cashAvailableCents}
-            activeBuybacks={activeBuybacks}
-            rounds={rounds}
-            verification={resolvedVerification}
-            allocation={allocation}
-            donutStyle={donutStyle}
-            vaultLots={vaultLots}
-            liveGroupBuys={liveGroupBuys}
-            groupBuys={groupBuys}
-            hotDeals={hotDeals}
-            quoteRows={quoteRows}
-            deskLinks={deskLinks}
-            onShop={onShop}
-            onStored={onStored}
-            onGroupBuy={onGroupBuy}
-            onHotDeal={onHotDeal}
-            sandboxBusy={sandboxBusy}
-            onDepositAmmo={() => void runClientSandbox("Deposit Ammo")}
-            onRequestDelivery={(lot) => void runClientSandbox("Request Delivery", lot)}
-            onRequestRelease={(lot) => void runClientSandbox("Request Release", lot)}
-          />
-
-          <p className={styles.disclosure}>
-            Book values are the signed-in client ledger, or an honest empty state.
-            Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare are client rails.
-            Customers never see /dealer or dealer sell signals.
-            Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
-            RangeSync remains on the existing desk.
-            {" "}
-            <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
-              Open RangeSync desk
-            </DeskControl>
-            {" · "}
-            <Link className={styles.textLink} href="/news" onClick={onIntelligence}>Market Lab briefs</Link>
-            {" · "}
-            <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
-              Open account desk
-            </DeskControl>
-          </p>
-        </div>
-      </div>
-
-      {variant === "portal" ? (
-        <nav className={`${styles.mobileNav} ${styles.mobileNavCols6}`} aria-label="Client dashboard mobile">
-          {CUSTOMER_DASHBOARD_NAV.map((item) => (
-            item.id === "dashboard" ? (
-              <button
-                key={item.id}
-                type="button"
-                className={nav === item.id ? styles.navActive : undefined}
-                onClick={() => openNav(item.id)}
-              >
-                <NavIcon id={item.id} />
-                {item.label}
-              </button>
-            ) : (
-              <Link
-                key={item.id}
-                href={clientNavHref(item, deskLinks)}
-                className={nav === item.id ? styles.navActive : undefined}
-              >
-                <NavIcon id={item.id} />
-                {item.label}
-              </Link>
-            )
-          ))}
-        </nav>
-      ) : null}
-    </div>
+      <p className={styles.disclosure}>
+        Book values are the signed-in client ledger, or an honest empty state.
+        Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare are client rails.
+        Customers never see /dealer or dealer sell signals.
+        Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
+        RangeSync remains on the existing desk.
+        {" "}
+        <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
+          Open RangeSync desk
+        </DeskControl>
+        {" · "}
+        <Link className={styles.textLink} href="/news" onClick={onIntelligence}>Market Lab briefs</Link>
+        {" · "}
+        <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
+          Open account desk
+        </DeskControl>
+      </p>
+    </ClientPortalChrome>
   );
+}
+
+function deskLinkClick(
+  id: DashboardNavId,
+  deskLinks?: CustomerDashboardProps["deskLinks"],
+) {
+  if (id === "buy") return deskLinks?.buy?.onClick;
+  if (id === "vault") return deskLinks?.vault?.onClick;
+  if (id === "groups") return deskLinks?.groups?.onClick;
+  if (id === "trade") return deskLinks?.trade?.onClick;
+  if (id === "deliver") return deskLinks?.deliver?.onClick;
+  return undefined;
 }
 
 function DashboardHome({
@@ -648,7 +581,6 @@ function DashboardHome({
   rounds,
   verification,
   allocation,
-  donutStyle,
   vaultLots,
   liveGroupBuys,
   groupBuys,
@@ -673,8 +605,7 @@ function DashboardHome({
   activeBuybacks: number;
   rounds: number;
   verification: DashboardVerification;
-  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; color: string }> };
-  donutStyle?: { background: string };
+  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; start?: number; end?: number; color: string }> };
   vaultLots: DashboardVaultLot[];
   liveGroupBuys: DashboardGroupBuy[];
   groupBuys: DashboardGroupBuy[];
@@ -690,37 +621,55 @@ function DashboardHome({
   onRequestDelivery: (lot?: DashboardVaultLot) => void;
   onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
+  const donutStyle = allocation.slices.length > 0
+    ? {
+        background: `conic-gradient(${allocation.slices
+          .map((slice) => `${slice.color} ${slice.start ?? 0}% ${slice.end ?? slice.pct}%`)
+          .join(", ")})`,
+      }
+    : undefined;
+
   return (
     <>
       <div className={styles.welcomeRow}>
         <div>
           <h1>Welcome back, {firstName(customerName)}</h1>
-          <p>
-            Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.
-            A Flare is wanting. A Rescue happens on the dealer Signals board — you never see that board.
-            Deposit Ammo and Request Delivery are sandbox paths. Not DEMO theater money. PRODUCTION capture stays off.
-          </p>
+          <p>Vault, counts, and status at a glance. One-click Deposit, Delivery, or Trade.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button
             type="button"
             className={styles.ghostButton}
             disabled={sandboxBusy !== null}
+            onClick={onDepositAmmo}
+          >
+            Deposit Ammo
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={sandboxBusy !== null}
             onClick={() => onRequestDelivery()}
           >
             Request Delivery
           </button>
-          <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-            Release a Flare
-          </DeskControl>
         </div>
       </div>
 
+      <p className={styles.creditLine}>
+        AmmoSync credit {money(storeCreditCents)}
+        {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open` : ""}
+        {cashPendingCents + cashAvailableCents > 0
+          ? ` · pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}`
+          : ""}
+        . Spends on AmmoSync only.
+      </p>
+
       <section className={styles.kpiRow} aria-label="Account snapshot">
         <article>
-          <span>Vault value</span>
+          <span>Account value</span>
           <strong>{money(storedMarketCents)}</strong>
-          <small>Indicative book of sealed lots. Not withdrawable cash.</small>
+          <small>Indicative vault book. Not withdrawable cash.</small>
         </article>
         <article>
           <span>Vault rounds</span>
@@ -735,60 +684,24 @@ function DashboardHome({
           </strong>
           <small>{verification.detail}</small>
         </article>
-        <article>
-          <span>AmmoSync credit</span>
-          <strong>{money(storeCreditCents)}</strong>
-          <small>
-            Spends on AmmoSync only.
-            {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open.` : ""}
-            {cashPendingCents + cashAvailableCents > 0
-              ? ` Pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}.`
-              : ""}
-          </small>
-        </article>
       </section>
 
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
-          <section className={styles.card} aria-labelledby="vault-allocation-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Vault allocation</p>
-                <h2 id="vault-allocation-title">Sealed rounds by caliber</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.vault ?? { onClick: onStored }}>
-                Open vault desk →
-              </DeskControl>
-            </header>
-            {allocation.total > 0 ? (
-              <div className={styles.allocation}>
-                <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
-                  <div>
-                    <strong>{roundsFormat.format(allocation.total)}</strong>
-                    <span>rounds</span>
-                  </div>
-                </div>
-                <ul>
-                  {allocation.slices.map((slice) => (
-                    <li key={slice.label}>
-                      <i style={{ background: slice.color }} aria-hidden />
-                      <span>{slice.label}</span>
-                      <b>{roundsFormat.format(slice.value)}</b>
-                      <em>{Math.round(slice.pct)}%</em>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <EmptyState
-                title="No lots in vault"
-                body="Buy into storage and lots will allocate here. Nothing is invented for empty books."
-                actionLabel="Open Buy desk"
-                onAction={onShop}
-                href={deskLinks?.buy?.href}
-              />
-            )}
-          </section>
+          <VaultPanel
+            lots={vaultLots}
+            allocation={allocation}
+            donutStyle={donutStyle}
+            storedMarketCents={storedMarketCents}
+            rounds={rounds}
+            deskLink={deskLinks?.vault}
+            onStored={onStored}
+            onShop={onShop}
+            buyHref={deskLinks?.buy?.href}
+            sandboxBusy={sandboxBusy}
+            onRequestDelivery={onRequestDelivery}
+            onRequestRelease={onRequestRelease}
+          />
 
           <section className={styles.card} aria-labelledby="market-stream-title">
             <header className={styles.cardHeader}>
@@ -796,13 +709,13 @@ function DashboardHome({
                 <p>Market / trading stream</p>
                 <h2 id="market-stream-title">Book tape · not executable</h2>
               </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.trade}>
+              <DeskControl className={styles.textLink} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
                 Open trade desk →
               </DeskControl>
             </header>
             {hotDeals.length > 0 || quoteRows.length > 0 ? (
               <ul className={styles.stream}>
-                {quoteRows.slice(0, 4).map((row) => (
+                {quoteRows.slice(0, 6).map((row) => (
                   <li key={`q-${row.id}`}>
                     <span className={row.side === "ask" ? styles.ask : styles.bid}>{row.side}</span>
                     <div>
@@ -826,64 +739,52 @@ function DashboardHome({
             ) : (
               <EmptyState
                 title="No market tape yet"
-                body="When listings or shelf rows exist on this account book, they appear here. Placeholder prices are not shown."
+                body="When listings or shelf rows exist on this account book, they appear here. Placeholder prices are not shown. Create a trade offer on the existing desk — this shell does not invent live exchange liquidity."
+                actionLabel="Open trade desk"
+                href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
             )}
           </section>
         </div>
 
         <aside className={styles.bentoRail}>
-          <section className={styles.card} aria-labelledby="live-groups-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Live group buys</p>
-                <h2 id="live-groups-title">Group Buy</h2>
-              </div>
-            </header>
-            {liveGroupBuys.length > 0 ? (
-              <ul className={styles.groupList}>
-                {liveGroupBuys.slice(0, 3).map((campaign) => (
-                  <li key={campaign.id}>
-                    <GroupBuyTile campaign={campaign} compact />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                title={groupBuys.length === 0 ? "No live Group Buy" : "No open campaigns"}
-                body="Open Group Buy campaigns on this client book will show progress here."
-                actionLabel="Open Group Buy desk"
-                onAction={onGroupBuy}
-                href={deskLinks?.groups?.href}
-              />
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="quick-actions-title">
+          <section className={styles.swapCard} aria-labelledby="quick-actions-title">
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="quick-actions-title">Sandbox paths</h2>
+                <h2 id="quick-actions-title">Trade and Group Buy</h2>
               </div>
             </header>
+            {liveGroupBuys[0] ? (
+              <GroupBuyTile campaign={liveGroupBuys[0]} compact />
+            ) : (
+              <p className={styles.emptyCopy}>
+                {groupBuys.length === 0
+                  ? "No live Group Buy on this book."
+                  : "No open campaigns. The desk does not invent a close."}
+              </p>
+            )}
+            <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
+              Create Trade Offer
+            </DeskControl>
+            <DeskControl className={styles.ghostButton} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
+              Open Group Buy
+            </DeskControl>
             <div className={styles.quickActions}>
+              <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
+                <span>Deposit Ammo</span>
+                <small>Stripe test Checkout. PRODUCTION capture off. Not live money.</small>
+              </button>
+              <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery()}>
+                <span>Request Delivery</span>
+                <small>Sandbox hub custody. Carrier dispatch is off.</small>
+              </button>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Place order
               </DeskControl>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Release a Flare
               </DeskControl>
-              <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery()}>
-                <span>Request Delivery</span>
-                <small>Sandbox hub custody. Carrier dispatch is off.</small>
-              </button>
-              <DeskControl link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-                Create Trade Offer
-              </DeskControl>
-              <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
-                <span>Deposit Ammo</span>
-                <small>Stripe test Checkout. PRODUCTION capture off. Not live money.</small>
-              </button>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease()}>
                 <span>Request Release</span>
                 <small>Sandbox release at a Four Peaks hub. No lot leaves live custody.</small>
@@ -892,49 +793,84 @@ function DashboardHome({
           </section>
         </aside>
       </div>
-
-      <VaultPanel
-        lots={vaultLots}
-        deskLink={deskLinks?.vault}
-        onStored={onStored}
-        sandboxBusy={sandboxBusy}
-        onRequestDelivery={onRequestDelivery}
-        onRequestRelease={onRequestRelease}
-      />
     </>
   );
 }
 
 function VaultPanel({
   lots,
+  allocation,
+  donutStyle,
+  storedMarketCents,
+  rounds,
   deskLink,
   onStored,
+  onShop,
+  buyHref,
   sandboxBusy,
   onRequestDelivery,
   onRequestRelease,
 }: {
   lots: DashboardVaultLot[];
+  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; color: string }> };
+  donutStyle?: { background: string };
+  storedMarketCents: number;
+  rounds: number;
   deskLink?: DashboardDeskLink;
   onStored: () => void;
+  onShop: () => void;
+  buyHref?: string;
   sandboxBusy: string | null;
   onRequestDelivery: (lot?: DashboardVaultLot) => void;
   onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
   return (
-    <section className={styles.card} aria-labelledby="vault-table-title">
+    <section className={styles.heroCard} aria-labelledby="vault-table-title">
       <header className={styles.cardHeader}>
         <div>
           <p>Vault</p>
-          <h2 id="vault-table-title">Sealed lots</h2>
+          <h2 id="vault-table-title">Caliber · qty · status · value</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onStored }}>
           Open vault desk →
         </DeskControl>
       </header>
+      <div className={styles.vaultHero}>
+        <div>
+          <span>Account value</span>
+          <strong>{money(storedMarketCents)}</strong>
+          <small>{roundsFormat.format(rounds)} rounds · indicative book, not cash</small>
+        </div>
+        {allocation.total > 0 ? (
+          <div className={styles.allocation}>
+            <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
+              <div>
+                <strong>{roundsFormat.format(allocation.total)}</strong>
+                <span>rounds</span>
+              </div>
+            </div>
+            <ul>
+              {allocation.slices.map((slice) => (
+                <li key={slice.label}>
+                  <i style={{ background: slice.color }} aria-hidden />
+                  <span>{slice.label}</span>
+                  <b>{roundsFormat.format(slice.value)}</b>
+                  <em>{Math.round(slice.pct)}%</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
+        )}
+      </div>
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed lots on this account book. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          body="No sealed lots on this account book. Buy into storage and lots allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          actionLabel="Open Buy desk"
+          onAction={onShop}
+          href={buyHref}
         />
       ) : (
         <div className={styles.tableWrap}>
@@ -942,11 +878,10 @@ function VaultPanel({
             <caption className={styles.srOnly}>Vault lots with sandbox release and delivery actions</caption>
             <thead>
               <tr>
-                <th>Lot</th>
                 <th>Caliber</th>
-                <th>Boxes</th>
-                <th>Rounds</th>
+                <th>Qty</th>
                 <th>Status</th>
+                <th>Value</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -954,13 +889,15 @@ function VaultPanel({
               {lots.map((lot) => (
                 <tr key={lot.id}>
                   <td>
-                    <strong>{lot.manufacturer} {lot.productName}</strong>
-                    <small>{lot.mpn} · {lot.specification} · {lot.packSize}-rd</small>
+                    <strong>{lot.caliber}</strong>
+                    <small>{lot.manufacturer} {lot.productName} · {lot.mpn}</small>
                   </td>
-                  <td>{lot.caliber}</td>
-                  <td>{lot.sealedBoxes} <small>free {lot.availableBoxes} · reserved {lot.reservedBoxes}</small></td>
-                  <td>{roundsFormat.format(lotRounds(lot))}</td>
+                  <td>
+                    {lot.sealedBoxes} box{lot.sealedBoxes === 1 ? "" : "es"}
+                    <small>{roundsFormat.format(lotRounds(lot))} rd · free {lot.availableBoxes} · reserved {lot.reservedBoxes}</small>
+                  </td>
                   <td><span className={styles.pill}>{lot.status.replaceAll("_", " ")}</span></td>
+                  <td>{lot.marketReferenceCents > 0 ? money(lot.marketReferenceCents) : "—"}</td>
                   <td>
                     <div className={styles.rowActions}>
                       <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease(lot)}>Request Release</button>

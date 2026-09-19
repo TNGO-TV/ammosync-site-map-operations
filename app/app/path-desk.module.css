@@ -1,3 +1,24 @@
+.workspace {
+  --ink: #f4f6f8;
+  --ink-2: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #ffffff;
+  --line: #e2e7ee;
+  --line-soft: #e8edf3;
+  --bone: #152033;
+  --muted: #5c6b7a;
+  --amber: #1b3658;
+  --amber-2: #1b3658;
+  color: var(--bone);
+}
+
+.workspace h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.045em;
+  color: #152033;
+}
+
 .shell { min-height: 100vh; background: var(--ink); color: var(--bone); }
 .header {
   display: flex;
