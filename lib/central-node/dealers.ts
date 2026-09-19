@@ -1,5 +1,5 @@
 /**
- * Dealers plug. Signals / Reserve–Claim / Bulk Batch stay dealer-portal-only.
+ * Dealers plug. Signals / Rescue / Bulk Batch stay dealer-portal-only.
  * Customers never see dealer sell. Desk words follow the clerk vocabulary lock.
  */
 
@@ -8,16 +8,16 @@ export const DEALER_ONLY_DESKS = [
     id: "signals",
     path: "/dealer/signals",
     label: "Signals",
-    lanes: ["Customer signal", "Listed for shops", "Shop request", "Sold from our vault"],
+    lanes: ["Customer Flare", "Listed for shops", "Shop Flare", "Sold from our vault"],
   },
   {
     id: "signal-claim",
     path: "/dealer/signals",
-    label: "Reserve / Claim",
-    deskWords: ["Reserve at this shop", "Claim"],
+    label: "Rescue",
+    deskWords: ["Rescue", "Rescue a Flare"],
     meaning: {
-      looking: "looking for product",
-      takeSupply: "take/supply",
+      looking: "Flare",
+      takeSupply: "Rescue",
     },
   },
   {

@@ -14,6 +14,7 @@ import {
   buildGraphFeed,
   consumerMaySeeDealerMap,
   createMemoryHealthStore,
+  createMemorySandboxEventStore,
   createStubAdapters,
   customerMaySeeDealerSell,
   dealerMapLayer,
@@ -53,7 +54,7 @@ test("registry lists the six plug-ready connections with planned|sandbox|live", 
     assert.ok(row.plug.doNot.length > 12);
   }
   assert.equal(CONNECTION_CATALOG.stripe.status, "sandbox");
-  assert.equal(CONNECTION_CATALOG.delivery.status, "planned");
+  assert.equal(CONNECTION_CATALOG.delivery.status, "sandbox");
   assert.equal(CONNECTION_CATALOG["tervory-base"].status, "planned");
   assert.equal(CONNECTION_CATALOG["tervory-tiger"].status, "planned");
   assert.equal(CONNECTION_CATALOG["tervory-market-lab"].status, "planned");
@@ -62,7 +63,7 @@ test("registry lists the six plug-ready connections with planned|sandbox|live", 
 
 test("environment-shaped strings cannot promote a stub to live", () => {
   assert.equal(resolvePublishedStatus("stripe", "live"), "sandbox");
-  assert.equal(resolvePublishedStatus("delivery", "live"), "planned");
+  assert.equal(resolvePublishedStatus("delivery", "live"), "sandbox");
   assert.equal(resolvePublishedStatus("tervory-base", "PRODUCTION"), "planned");
   assert.equal(stripeProductionCaptureAllowed("live"), false);
   assert.equal(stripeProductionCaptureAllowed(), false);
@@ -80,12 +81,12 @@ test("stripe stub is sandbox-honest and never a live capture path", async () => 
   assert.match(health.summary, /PRODUCTION capture is off/);
 });
 
-test("delivery stub stays empty and exposes Four Peaks display codes only", async () => {
+test("delivery sandbox exposes Four Peaks hub stubs and can feed custody graphs", async () => {
   const adapter = adapterById("delivery", { now: FIXED });
   const series = await adapter.series(FIXED);
-  assert.equal(series.honesty, "empty");
+  assert.equal(series.honesty, "sandbox");
   assert.equal(series.points.length, 0);
-  assert.match(series.emptyReason ?? "", /No carrier dispatch/);
+  assert.match(series.emptyReason ?? "", /Carrier dispatch is off/);
   const hubs = hubDisplayLayer();
   assert.equal(hubs.kind, "four-peaks-hubs");
   assert.equal(hubs.interactiveConsumerMap, false);
@@ -208,4 +209,45 @@ test("durable health store keeps last health without changing catalog status", a
   assert.equal(stored.length, 6);
   assert.equal(snapshot.connections.find((row) => row.id === "stripe")?.status, "sandbox");
   assert.equal(snapshot.connections.find((row) => row.id === "stripe")?.lastHealth?.ok, true);
+});
+
+test("sandbox event stores feed stripe, delivery, and dealer series without leaking to the client", async () => {
+  const store = createMemorySandboxEventStore();
+  await store.append({
+    connectionId: "stripe",
+    t: "2026-09-19T11:00:00.000Z",
+    v: 1,
+    unit: "count",
+    kind: "checkout_created",
+    detail: { productionCapture: false },
+  });
+  await store.append({
+    connectionId: "delivery",
+    t: "2026-09-19T11:30:00.000Z",
+    v: 1,
+    unit: "shipments",
+    kind: "deliver_staged",
+    detail: { hubCode: "FP-AZ-01", carrierDispatch: false },
+  });
+  await store.append({
+    connectionId: "dealers",
+    t: "2026-09-19T11:45:00.000Z",
+    v: 1,
+    unit: "count",
+    kind: "payout_sandbox_requested",
+    detail: { paymentToShopLive: false, bankTransfer: false, statusKept: "ACCRUED" },
+  });
+  const snapshot = await assembleCentralNodeSnapshot({ now: FIXED, eventStore: store });
+  const stripe = snapshot.series.find((row) => row.connectionId === "stripe");
+  const delivery = snapshot.series.find((row) => row.connectionId === "delivery");
+  const dealers = snapshot.series.find((row) => row.connectionId === "dealers");
+  assert.equal(stripe?.honesty, "sandbox");
+  assert.equal(stripe?.points.length, 1);
+  assert.equal(delivery?.honesty, "sandbox");
+  assert.equal(delivery?.points.at(-1)?.v, 1);
+  assert.equal(dealers?.audience, "dealer");
+  assert.equal(seriesForAudience(snapshot.series, "client").some((row) => row.connectionId === "dealers"), false);
+  assert.equal(snapshot.rules.stripeProductionCapture, false);
+  assert.match(JSON.stringify(snapshot.series), /sandbox/);
+  assert.doesNotMatch(JSON.stringify(snapshot.series), /live money|carrier dispatched/i);
 });

@@ -6,18 +6,15 @@ import Link from "next/link";
 import styles from "./customer-dashboard.module.css";
 
 /**
- * Customer dashboard SHELL (clients.ammosync.com → /app).
+ * Customer dashboard (clients.ammosync.com → /app).
  *
- * This milestone is layout + navigation only. Quick actions are fail-closed
- * UI stubs. They must not authorize, capture, or dispatch.
+ * Money and delivery quick actions hit sandbox adapters:
+ *   - Deposit Ammo → Stripe test Checkout (PRODUCTION capture stays off)
+ *   - Request Delivery / Request Release → Delivery hub-custody sandbox
+ * Identity-provider sandbox for the compliance badge is still later.
  *
- * NEXT MILESTONE — live/sandbox function wiring:
- *   - Payment-provider sandbox (Stripe test / PaymentCo sandbox) for deposit
- *     and trade-offer funds movement. Never flip PRODUCTION real-money capture
- *     from this shell.
- *   - Delivery / warehouse sandbox for Request Delivery and Request Release.
- *   - Identity-provider sandbox for the compliance badge (today: membership
- *     book status only — not a live KYC result).
+ * Never mix onto /dealer. Customer pays AmmoSync only. Do not claim live money
+ * from a fake DEMO path. Carrier dispatch stays off.
  */
 
 export type DashboardHotDeal = {
@@ -117,6 +114,12 @@ export type CustomerDashboardProps = {
   environmentMode?: "DEMO" | "PILOT" | "PRODUCTION";
   dataLabel?: string;
   variant?: "portal" | "embedded";
+  purchasingAccountId?: string | null;
+  sandbox?: {
+    stripeConfigured?: boolean;
+    stripeMessage?: string;
+    deliveryMessage?: string;
+  };
   deskLinks?: {
     vault?: DashboardDeskLink;
     groups?: DashboardDeskLink;
@@ -161,7 +164,7 @@ export const CUSTOMER_DESK_HREFS = {
 } as const;
 
 export const DASHBOARD_SHELL_NOTICE =
-  "Shell only. No money moved. Next milestone wires payment-provider and delivery sandboxes. PRODUCTION capture stays off.";
+  "Sandbox paths. PRODUCTION capture stays off. Carrier dispatch is off. No live money. Customer pays AmmoSync only.";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -199,7 +202,25 @@ export function vaultRoundCount(lots: DashboardVaultLot[]) {
 }
 
 function failClosedMessage(action: string) {
-  return `${action} is a UI stub. ${DASHBOARD_SHELL_NOTICE}`;
+  return `${action} is preview-only on this layout. ${DASHBOARD_SHELL_NOTICE}`;
+}
+
+function sandboxPreviewMessage(action: string) {
+  return `${action} runs on the signed-in /app portal. ${DASHBOARD_SHELL_NOTICE}`;
+}
+
+async function postSandbox(path: string, body: Record<string, unknown>) {
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const payload = await response.json().catch(() => ({})) as { message?: string; checkout?: { url?: string }; deliverHref?: string };
+  if (!response.ok) {
+    throw new Error(typeof payload.message === "string" ? payload.message : `Sandbox request failed (${response.status})`);
+  }
+  return payload;
 }
 
 function clientNavHref(
@@ -327,6 +348,8 @@ export function CustomerDashboard({
   environmentMode = "DEMO",
   dataLabel,
   variant = "portal",
+  purchasingAccountId,
+  sandbox,
   deskLinks,
   onShop,
   onStored,
@@ -340,6 +363,7 @@ export function CustomerDashboard({
   const [nav, setNav] = useState<DashboardNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sandboxBusy, setSandboxBusy] = useState<string | null>(null);
   const resolvedVerification = verification ?? defaultVerification(audience);
   const rounds = vaultRoundCount(vaultLots);
   const liveGroupBuys = groupBuys.filter((item) => item.status === "OPEN" || item.status === "LOCKED" || item.status === "ACCEPTING");
@@ -382,10 +406,46 @@ export function CustomerDashboard({
       }
     : undefined;
 
-  function failClosed(action: string) {
-    // LIVE/sandbox hook: replace this notice with sandbox-only provider calls.
-    // PRODUCTION real-money capture must remain impossible from this shell.
-    setNotice(failClosedMessage(action));
+  async function runClientSandbox(
+    action: "Deposit Ammo" | "Request Delivery" | "Request Release",
+    lot?: DashboardVaultLot,
+  ) {
+    if (audience !== "CONSUMER") {
+      setNotice("Client sandbox actions stay on /app. Shop rails stay on /dealer.");
+      return;
+    }
+    if (variant !== "portal" || !purchasingAccountId) {
+      setNotice(sandboxPreviewMessage(action));
+      return;
+    }
+    setSandboxBusy(action);
+    try {
+      if (action === "Deposit Ammo") {
+        const result = await postSandbox("/api/app/sandbox/deposit", {
+          accountId: purchasingAccountId,
+          origin: window.location.origin,
+        });
+        setNotice(result.message ?? DASHBOARD_SHELL_NOTICE);
+        if (result.checkout?.url) {
+          window.location.assign(result.checkout.url);
+          return;
+        }
+        return;
+      }
+      const result = await postSandbox("/api/app/sandbox/delivery", {
+        action: action === "Request Release" ? "REQUEST_RELEASE" : "REQUEST_DELIVERY",
+        productId: lot?.id,
+        mpn: lot?.mpn,
+      });
+      setNotice(result.message ?? DASHBOARD_SHELL_NOTICE);
+      if (action === "Request Delivery" && result.deliverHref) {
+        window.location.assign(result.deliverHref);
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : `${action} failed. PRODUCTION capture stays off.`);
+    } finally {
+      setSandboxBusy(null);
+    }
   }
 
   function openNav(id: DashboardNavId) {
@@ -432,7 +492,7 @@ export function CustomerDashboard({
           ))}
         </nav>
         <div className={styles.sideFooter}>
-          <p className={styles.shellBadge}><StatusDot tone="pending" /> Shell only · capture off</p>
+          <p className={styles.shellBadge}><StatusDot tone="pending" /> Sandbox · capture off</p>
           {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
         </div>
       </aside>
@@ -483,6 +543,14 @@ export function CustomerDashboard({
           </div>
         </header>
 
+        <p className={styles.sandboxBanner} role="status">
+          SANDBOX · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off
+          {sandbox?.stripeConfigured === true
+            ? " · Stripe test Checkout attached"
+            : sandbox?.stripeConfigured === false
+              ? " · Stripe test key not attached yet"
+              : ""}
+        </p>
         {notice ? (
           <div className={styles.notice} role="status">
             <span>{notice}</span>
@@ -513,14 +581,17 @@ export function CustomerDashboard({
             onStored={onStored}
             onGroupBuy={onGroupBuy}
             onHotDeal={onHotDeal}
-            onFailClosed={failClosed}
+            sandboxBusy={sandboxBusy}
+            onDepositAmmo={() => void runClientSandbox("Deposit Ammo")}
+            onRequestDelivery={(lot) => void runClientSandbox("Request Delivery", lot)}
+            onRequestRelease={(lot) => void runClientSandbox("Request Release", lot)}
           />
 
           <p className={styles.disclosure}>
             Book values are the signed-in client ledger, or an honest empty state.
             Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare are client rails.
             Customers never see /dealer or dealer sell signals.
-            Deposit Ammo and Request Release stay fail-closed until payment and warehouse sandboxes wire.
+            Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
             RangeSync remains on the existing desk.
             {" "}
             <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
@@ -588,7 +659,10 @@ function DashboardHome({
   onStored,
   onGroupBuy,
   onHotDeal,
-  onFailClosed,
+  sandboxBusy,
+  onDepositAmmo,
+  onRequestDelivery,
+  onRequestRelease,
 }: {
   audience: "CONSUMER" | "DEALER";
   customerName: string;
@@ -611,7 +685,10 @@ function DashboardHome({
   onStored: () => void;
   onGroupBuy: () => void;
   onHotDeal: (id: string) => void;
-  onFailClosed: (action: string) => void;
+  sandboxBusy: string | null;
+  onDepositAmmo: () => void;
+  onRequestDelivery: (lot?: DashboardVaultLot) => void;
+  onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
   return (
     <>
@@ -621,13 +698,18 @@ function DashboardHome({
           <p>
             Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.
             A Flare is wanting. A Rescue happens on the dealer Signals board — you never see that board.
-            Functions that still need a sandbox stay fail-closed. Not DEMO theater money.
+            Deposit Ammo and Request Delivery are sandbox paths. Not DEMO theater money. PRODUCTION capture stays off.
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <DeskControl className={styles.ghostButton} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
+          <button
+            type="button"
+            className={styles.ghostButton}
+            disabled={sandboxBusy !== null}
+            onClick={() => onRequestDelivery()}
+          >
             Request Delivery
-          </DeskControl>
+          </button>
           <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
             Release a Flare
           </DeskControl>
@@ -781,7 +863,7 @@ function DashboardHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="quick-actions-title">Fail-closed stubs</h2>
+                <h2 id="quick-actions-title">Sandbox paths</h2>
               </div>
             </header>
             <div className={styles.quickActions}>
@@ -791,38 +873,52 @@ function DashboardHome({
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Release a Flare
               </DeskControl>
-              <DeskControl link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
-                Request Delivery
-              </DeskControl>
+              <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery()}>
+                <span>Request Delivery</span>
+                <small>Sandbox hub custody. Carrier dispatch is off.</small>
+              </button>
               <DeskControl link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
                 Create Trade Offer
               </DeskControl>
-              <button type="button" onClick={() => onFailClosed("Deposit Ammo")}>
+              <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
                 <span>Deposit Ammo</span>
-                <small>Payment-provider sandbox next. No capture today.</small>
+                <small>Stripe test Checkout. PRODUCTION capture off. Not live money.</small>
               </button>
-              <button type="button" onClick={() => onFailClosed("Request Release")}>
+              <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease()}>
                 <span>Request Release</span>
-                <small>Warehouse sandbox next. No lot leaves custody from this shell.</small>
+                <small>Sandbox release at a Four Peaks hub. No lot leaves live custody.</small>
               </button>
             </div>
           </section>
         </aside>
       </div>
+
+      <VaultPanel
+        lots={vaultLots}
+        deskLink={deskLinks?.vault}
+        onStored={onStored}
+        sandboxBusy={sandboxBusy}
+        onRequestDelivery={onRequestDelivery}
+        onRequestRelease={onRequestRelease}
+      />
     </>
   );
 }
 
 function VaultPanel({
   lots,
-  onFailClosed,
   deskLink,
   onStored,
+  sandboxBusy,
+  onRequestDelivery,
+  onRequestRelease,
 }: {
   lots: DashboardVaultLot[];
-  onFailClosed: (action: string) => void;
   deskLink?: DashboardDeskLink;
   onStored: () => void;
+  sandboxBusy: string | null;
+  onRequestDelivery: (lot?: DashboardVaultLot) => void;
+  onRequestRelease: (lot?: DashboardVaultLot) => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby="vault-table-title">
@@ -838,12 +934,12 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed lots on this account book. Request Delivery opens the Deliver desk. Request Release stays fail-closed until the warehouse sandbox is wired."
+          body="No sealed lots on this account book. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
         />
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <caption className={styles.srOnly}>Vault lots with fail-closed release and delivery actions</caption>
+            <caption className={styles.srOnly}>Vault lots with sandbox release and delivery actions</caption>
             <thead>
               <tr>
                 <th>Lot</th>
@@ -867,8 +963,8 @@ function VaultPanel({
                   <td><span className={styles.pill}>{lot.status.replaceAll("_", " ")}</span></td>
                   <td>
                     <div className={styles.rowActions}>
-                      <button type="button" onClick={() => onFailClosed(`Request Release · ${lot.mpn}`)}>Request Release</button>
-                      <button type="button" onClick={() => onFailClosed(`Request Delivery · ${lot.mpn}`)}>Request Delivery</button>
+                      <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease(lot)}>Request Release</button>
+                      <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery(lot)}>Request Delivery</button>
                     </div>
                   </td>
                 </tr>

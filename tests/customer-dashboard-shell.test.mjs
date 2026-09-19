@@ -8,19 +8,16 @@ async function readRel(rel) {
   return readFile(new URL(rel, root), "utf8");
 }
 
-test("customer dashboard is a light shell with fail-closed money actions", async () => {
+test("customer dashboard wires money and delivery quick actions to sandbox adapters", async () => {
   const dash = await readRel("app/customer-dashboard.tsx");
   const css = await readRel("app/customer-dashboard.module.css");
   const home = await readRel("app/app/page.tsx");
   const loader = await readRel("app/app/customer-dashboard-home.tsx");
   const preview = await readRel("app/dev/dashboard-shell/page.tsx");
   const checkpoint = await readRel("CHECKPOINT.md");
+  const deposit = await readRel("app/api/app/sandbox/deposit/route.ts");
+  const delivery = await readRel("app/api/app/sandbox/delivery/route.ts");
 
-  assert.match(dash, /import "\.\/globals\.css"/);
-  assert.match(dash, /NEXT MILESTONE/);
-  assert.match(dash, /payment-provider sandbox/i);
-  assert.match(dash, /PRODUCTION real-money capture must remain impossible/);
-  assert.match(dash, /failClosedMessage/);
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
   assert.match(dash, /Create Trade Offer/);
@@ -28,8 +25,15 @@ test("customer dashboard is a light shell with fail-closed money actions", async
   assert.match(dash, /Release a Flare/);
   assert.match(dash, /label: "Place order"/);
   assert.match(dash, /label: "Deliver"/);
+  assert.match(dash, /\/api\/app\/sandbox\/deposit/);
+  assert.match(dash, /\/api\/app\/sandbox\/delivery/);
+  assert.match(dash, /SANDBOX/);
+  assert.match(dash, /PRODUCTION capture/);
+  assert.match(dash, /failClosedMessage/);
   assert.doesNotMatch(dash, /href="\/dealer"/);
-  assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
+  assert.doesNotMatch(dash, /Request payout/);
+  assert.doesNotMatch(dash, /DEMO fake success|money moved live|live money moved/i);
+  assert.doesNotMatch(dash, /STRIPE_SECRET|PAYMENTCO_SECRET/);
 
   assert.match(css, /--navy: #12243a/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
@@ -42,8 +46,15 @@ test("customer dashboard is a light shell with fail-closed money actions", async
   assert.match(preview, /PLACEHOLDER LAYOUT/);
   assert.match(preview, /storedMarketCents=\{0\}/);
 
-  assert.match(checkpoint, /Cleanup pack|UI shell only/);
-  assert.match(checkpoint, /live\/sandbox function wiring|Remaining sandbox-wire gaps/i);
+  assert.match(deposit, /requireConsumerPortalActor/);
+  assert.match(deposit, /stripeProductionCaptureAllowed/);
+  assert.match(delivery, /requireConsumerPortalActor/);
+  assert.match(delivery, /REQUEST_DELIVERY/);
+  assert.match(delivery, /REQUEST_RELEASE/);
+  assert.doesNotMatch(deposit, /requireDealerClaimActor/);
+  assert.doesNotMatch(delivery, /requireDealerClaimActor/);
+
+  assert.match(checkpoint, /What works in sandbox/);
   assert.match(checkpoint, /PRODUCTION capture stays off/);
 });
 

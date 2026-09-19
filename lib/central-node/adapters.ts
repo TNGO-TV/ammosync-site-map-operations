@@ -9,6 +9,10 @@ import { CONNECTION_CATALOG } from "./registry.ts";
 import { dealersPlugSnapshot } from "./dealers.ts";
 import { listFourPeaksHubDisplay } from "./map-hooks.ts";
 import {
+  bucketSandboxPoints,
+  type SandboxEventStore,
+} from "./sandbox-events.ts";
+import {
   listTervorySlots,
   pullTervoryJobSnapshot,
   type TervoryEngineSlot,
@@ -19,6 +23,7 @@ export type AdapterFactoryOptions = {
   stripeSandboxConfigured?: boolean;
   tervoryEngineOrigin?: string;
   tervoryFetcher?: typeof fetch;
+  eventStore?: SandboxEventStore;
 };
 
 function emptySeries(input: {
@@ -54,26 +59,35 @@ export function createStripeAdapter(options: AdapterFactoryOptions = {}): Connec
   return {
     id: "stripe",
     async health(now = options.now ?? new Date()) {
+      const events = options.eventStore ? await options.eventStore.list("stripe") : [];
+      const eventNote = events.length === 0
+        ? "No sandbox Checkout events yet."
+        : `${events.length} sandbox Checkout event${events.length === 1 ? "" : "s"}.`;
       return catalogHealth(
         "stripe",
         now,
         true,
         configured
-          ? "Sandbox slot. Test key is present on the worker. PRODUCTION capture is off."
-          : "Sandbox slot. No test key attached yet. PRODUCTION capture is off.",
+          ? `Sandbox slot. Test key is present on the worker. ${eventNote} PRODUCTION capture is off.`
+          : `Sandbox slot. No test key attached yet. ${eventNote} PRODUCTION capture is off.`,
       );
     },
     async series() {
       const productionCapture: false = stripeProductionCaptureAllowed();
       void productionCapture;
-      return emptySeries({
+      const events = options.eventStore ? await options.eventStore.list("stripe") : [];
+      const points = bucketSandboxPoints(events);
+      return {
         metric: "checkout_events",
         unit: "count",
         label: "Sandbox Checkout events",
         audience: "client",
         honesty: "sandbox",
-        emptyReason: "No sandbox Checkout events ingested. PRODUCTION capture is off. No money moved.",
-      });
+        points,
+        emptyReason: points.length === 0
+          ? "No sandbox Checkout events ingested. PRODUCTION capture is off. No money moved."
+          : undefined,
+      };
     },
   };
 }
@@ -83,22 +97,31 @@ export function createDeliveryAdapter(options: AdapterFactoryOptions = {}): Conn
   return {
     id: "delivery",
     async health(now = options.now ?? new Date()) {
+      const events = options.eventStore ? await options.eventStore.list("delivery") : [];
+      const eventNote = events.length === 0
+        ? "No hub/custody events yet."
+        : `${events.length} hub/custody event${events.length === 1 ? "" : "s"}.`;
       return catalogHealth(
         "delivery",
         now,
         true,
-        `Planned. ${hubs.length} Four Peaks hubs on the display layer. Carrier dispatch is off.`,
+        `Sandbox. ${hubs.length} Four Peaks hubs on the display layer. ${eventNote} Carrier dispatch is off.`,
       );
     },
     async series() {
-      return emptySeries({
+      const events = options.eventStore ? await options.eventStore.list("delivery") : [];
+      const points = bucketSandboxPoints(events);
+      return {
         metric: "custody_to_deliver",
         unit: "shipments",
         label: "Hub custody to deliver",
         audience: "client",
-        honesty: "empty",
-        emptyReason: "Delivery sandbox is not attached. No carrier dispatch from this stub.",
-      });
+        honesty: "sandbox",
+        points,
+        emptyReason: points.length === 0
+          ? "No sandbox hub/custody events yet. Carrier dispatch is off. Four Peaks hubs stay on the FP-* display layer."
+          : undefined,
+      };
     },
   };
 }
@@ -147,20 +170,25 @@ export function createDealersAdapter(options: AdapterFactoryOptions = {}): Conne
         "dealers",
         now,
         true,
-        "Dealer portal only. Signals, Reserve/Claim, and Bulk Batch do not appear on the client portal.",
+        "Dealer portal only. Signals, Rescue, Bulk Batch, and Payouts do not appear on the client portal. Payment to you is not live.",
       );
     },
     async series() {
       const customerVisible: false = plug.customerVisible;
       void customerVisible;
-      return emptySeries({
+      const events = options.eventStore ? await options.eventStore.list("dealers") : [];
+      const points = bucketSandboxPoints(events);
+      return {
         metric: "dealer_desk_events",
         unit: "count",
         label: "Dealer desk events",
         audience: "dealer",
         honesty: "sandbox",
-        emptyReason: "Dealer graph feed is empty. Desks stay on /dealer. Customers never see dealer sell.",
-      });
+        points,
+        emptyReason: points.length === 0
+          ? "Dealer graph feed is empty. Desks stay on /dealer. Customers never see dealer sell. Payment to you is not live."
+          : undefined,
+      };
     },
   };
 }
