@@ -13,6 +13,11 @@
   --warn: #b45309;
   --bad: #b42318;
   --info: #2563a8;
+  /* Contrast hotfix — same CTA tokens as buy desk (ink on amber) */
+  --amber: #f3b42a;
+  --cta: #f3b42a;
+  --cta-ink: #07080a;
+  --cta-border: #c48a12;
   --shadow: 0 1px 2px rgba(18, 36, 58, 0.04), 0 8px 24px rgba(18, 36, 58, 0.05);
   --sidebar: 248px;
   min-height: 100vh;
@@ -320,11 +325,12 @@
 .disclosure button {
   border: 0;
   padding: 0;
-  color: var(--navy-2);
+  color: #07080a;
   background: transparent;
   cursor: pointer;
   font-weight: 750;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .content {
@@ -378,23 +384,24 @@
 }
 
 .primaryButton {
-  border: 1px solid var(--navy);
-  color: #fff;
-  background: var(--navy);
+  border: 1px solid var(--cta-border);
+  color: var(--cta-ink);
+  background: var(--cta);
 }
 
 .ghostButton {
-  border: 1px solid var(--line);
-  color: var(--navy);
+  border: 1px solid #152033;
+  color: #07080a;
   background: #fff;
 }
 
 .primaryButton:hover {
-  background: var(--navy-2);
+  filter: brightness(1.04);
 }
 
 .ghostButton:hover {
-  border-color: var(--navy-3);
+  background: #f4f6f8;
+  border-color: #07080a;
 }
 
 .creditLine {
@@ -801,7 +808,7 @@
   cursor: pointer;
   text-align: left;
   text-decoration: none;
-  color: inherit;
+  color: var(--ink);
   font-weight: 750;
 }
 
@@ -863,9 +870,10 @@
 .rowActions button {
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid #152033;
   border-radius: 9px;
   background: #fff;
+  color: #07080a;
   cursor: pointer;
   font-size: 12px;
   font-weight: 700;
@@ -974,12 +982,18 @@
 
 .emptyState button,
 .emptyState a {
-  margin-top: 6px;
-  color: var(--navy-2);
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #07080a;
   font-weight: 750;
   text-decoration: none;
-  background: none;
-  border: 0;
+  background: #fff;
+  border: 1px solid #152033;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -1305,7 +1319,7 @@
   border: 1px solid var(--line, rgba(255,255,255,0.12));
   border-radius: 2px;
   background: rgba(12, 24, 41, 0.55);
-  color: inherit;
+  color: #f4f1ea;
   text-decoration: none;
   text-align: left;
   cursor: pointer;
