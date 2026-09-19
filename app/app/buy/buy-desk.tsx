@@ -244,7 +244,7 @@ export function BuyDesk({
   }
 
   function removeLine(productId: string) {
-    persist(cart.filter((line) => line.productId !== product.id));
+    persist(cart.filter((line) => line.productId !== productId));
   }
 
   async function releaseSignal(product: Product) {
