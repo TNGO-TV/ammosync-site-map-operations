@@ -27,11 +27,13 @@ test("public /dealers page exists without auth gates", async () => {
   assert.match(css, /\.page|\.ctaPrimary|\.teaser/);
 });
 
-test("marketing landing links to /dealers", async () => {
+test("marketing landing stays a client surface", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
-  assert.match(landing, /href="\/dealers"/);
-  assert.match(landing, /Dealer network|Dealers/);
-  assert.match(landing, /href="\/dealer-map"/);
+  assert.match(landing, /Release a Flare/);
+  assert.match(landing, /href="\/app\/buy"/);
+  assert.doesNotMatch(landing, /href="\/dealers"/);
+  assert.doesNotMatch(landing, /href="\/dealer"/);
+  assert.doesNotMatch(landing, /href="\/dealer-map"/);
 });
 
 test("dealer page still gates DEALER; operations still requireOwnerUser", async () => {

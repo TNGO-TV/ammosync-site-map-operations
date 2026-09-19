@@ -404,7 +404,7 @@ function AmmoSyncMark() {
 }
 
 function accountReadyNotice(model: Model): string {
-  return `${model.purchasingAccount.accountType === "DEALER" ? "Dealer" : "Consumer"} account ready: only the matching offers and ${model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community Buy"} are loaded.`;
+  return `${model.purchasingAccount.accountType === "DEALER" ? "Dealer" : "Client"} account ready: only the matching offers and ${model.purchasingAccount.accountType === "DEALER" ? "Bulk Batch" : "Group Buy"} are loaded.`;
 }
 
 function DeferredViewFallback() {
@@ -1484,7 +1484,7 @@ export function WorkingModel({ reviewer, initialModel }: {
         <nav className="main-nav" aria-label="Working model sections">
           {visiblePrimaryViews.map((item) => (
             <button key={item} className={view === item ? "active" : ""} onClick={() => { if (item === "discover") setCommercialModule("groups"); setView(item); }}>
-              {item === "discover" ? (model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community Buy") : viewLabel(item)}
+              {item === "discover" ? (model.purchasingAccount.accountType === "DEALER" ? "Bulk Batch" : "Group Buy") : viewLabel(item)}
             </button>
           ))}
           <Link href="/dealer-map">Dealer map</Link>
@@ -1544,7 +1544,7 @@ export function WorkingModel({ reviewer, initialModel }: {
             variant="embedded"
             deskLinks={{
               vault: { onClick: () => setView("positions") },
-              groups: { onClick: () => openCommercialModule("groups", `${model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community Buy"} opened with persistent quantity thresholds.`) },
+              groups: { onClick: () => openCommercialModule("groups", `${model.purchasingAccount.accountType === "DEALER" ? "Bulk Batch" : "Group Buy"} opened with persistent quantity thresholds.`) },
               trade: { onClick: () => setView("exchange") },
               account: { onClick: () => setView("account") },
               buy: { onClick: () => setView("market") },
@@ -1557,7 +1557,7 @@ export function WorkingModel({ reviewer, initialModel }: {
             onIntelligence={() => setView("intelligence")}
             onHotDeal={openDeal}
             onRange={() => openCommercialModule("range", "RangeSync opened: allocate stored boxes to a participating range and plan delivery ahead of the visit.")}
-            onGroupBuy={() => openCommercialModule("groups", `${model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community Buy"} opened with persistent quantity thresholds.`)}
+            onGroupBuy={() => openCommercialModule("groups", `${model.purchasingAccount.accountType === "DEALER" ? "Bulk Batch" : "Group Buy"} opened with persistent quantity thresholds.`)}
           />
         )}
 
@@ -2065,7 +2065,7 @@ export function WorkingModel({ reviewer, initialModel }: {
         {mobileViews.map((item) => (
           <button key={item} className={view === item ? "active" : ""} onClick={() => { if (item === "discover") setCommercialModule("groups"); setView(item); }}>
             <span>{item === "dashboard" ? "⌂" : item === "market" ? "↗" : item === "exchange" ? "⇄" : item === "positions" ? "▤" : item === "marketLab" ? "◈" : "•••"}</span>
-            {item === "discover" ? (model.purchasingAccount.accountType === "DEALER" ? "Dealer Pool" : "Community") : viewLabel(item, true)}
+            {item === "discover" ? (model.purchasingAccount.accountType === "DEALER" ? "Bulk Batch" : "Group Buy") : viewLabel(item, true)}
           </button>
         ))}
         <Link href="/dealer-map"><span>⌖</span>Dealer map</Link>

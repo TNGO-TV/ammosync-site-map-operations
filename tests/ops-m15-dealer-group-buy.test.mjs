@@ -7,18 +7,19 @@ import {
   readRel,
 } from "./ops-desk-pages.mjs";
 
-test("dealer pool page gates DEALER and mounts DealerPoolDesk", async () => {
-  await assertDealerDesk("group-buy", "DealerPoolDesk");
+test("old dealer group-buy URL only redirects to Bulk Batch", async () => {
+  const page = await readRel("app/dealer/group-buy/page.tsx");
+  assert.match(page, /redirect\("\/dealer\/bulk-batch"\)/);
 });
 
-test("dealer hub links Pool, not a first-path shell", async () => {
+test("dealer hub links Bulk Batch, not a first-path shell", async () => {
   await assertDealerHubDesks();
 });
 
-test("pool desk commits and confirms", async () => {
-  const desk = await readRel("app/dealer/group-buy/dealer-pool-desk.tsx");
+test("Bulk Batch desk commits and confirms", async () => {
+  const desk = await readRel("app/dealer/bulk-batch/dealer-bulk-batch-desk.tsx");
   assert.match(desk, /Commit/);
-  assert.match(desk, /Confirm share/);
+  assert.match(desk, /Confirm to vault/);
 });
 
 test("operations stays owner-gated; consumer group-buy stays CONSUMER", async () => {

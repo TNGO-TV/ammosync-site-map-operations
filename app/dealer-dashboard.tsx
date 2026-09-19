@@ -19,6 +19,7 @@ import {
   type PortalNavItem,
   type PortalVerificationTone,
 } from "./portal-dashboard-shell";
+import { rescueActionLabel, signalSourceLabel } from "@/lib/clerk-vocab";
 
 /**
  * Dealer dashboard SHELL (dealers.ammosync.com → /dealer).
@@ -26,10 +27,12 @@ import {
  * Layout + navigation only. Quick actions are fail-closed UI stubs.
  * They must not authorize, capture, or dispatch. Payment to you is not live.
  *
- * Vocab lock: Customer signal / Listed for shops / Shop request / Sold from our vault.
- * Reserve at this shop → RESERVED on CUSTOMER_SEARCH only. Claim → TAKEN on other rows.
- * Rails: Dealer Buy, Bulk Batch (/dealer/bulk-batch), Consign, Payouts.
+ * Vocab lock: Flare = demand sent out. Rescue = take or supply to fulfill.
+ * Lanes: Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
+ * Rescue → RESERVED on CUSTOMER_SEARCH only. Rescue → TAKEN on other rows.
+ * Rails: Signals, Dealer Buy, Bulk Batch (/dealer/bulk-batch), Consign, Payouts.
  * Nearest-shop routing is not live. Customer pays AmmoSync only. Shop never checkout.
+ * Accrual after Rescue is a Payouts ledger row, not a live bank rail.
  *
  * NEXT MILESTONE — live/sandbox function wiring:
  *   - Payment-provider sandbox for Request payout / consign proceeds.
@@ -101,13 +104,13 @@ export type DealerDashboardProps = {
   };
 };
 
-export const DEALER_DASHBOARD_NAV: ReadonlyArray<{ id: DealerNavId; label: string }> = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "signals", label: "Signals" },
-  { id: "buy", label: "Dealer Buy" },
-  { id: "batch", label: "Bulk Batch" },
-  { id: "payouts", label: "Payouts" },
-  { id: "tiers", label: "Tiers" },
+export const DEALER_DASHBOARD_NAV: ReadonlyArray<{ id: DealerNavId; label: string; href: string }> = [
+  { id: "dashboard", label: "Dashboard", href: "/dealer" },
+  { id: "signals", label: "Signals", href: "/dealer/signals" },
+  { id: "buy", label: "Dealer Buy", href: "/dealer/buy" },
+  { id: "batch", label: "Bulk Batch", href: "/dealer/bulk-batch" },
+  { id: "payouts", label: "Payouts", href: "/dealer/payouts" },
+  { id: "tiers", label: "Tiers", href: "/dealer/tiers" },
 ];
 
 export const DEALER_DESK_HREFS = {
@@ -133,15 +136,11 @@ function money(cents: number) {
 }
 
 function sourceLabel(source: string) {
-  if (source === "CUSTOMER_SEARCH") return "Customer signal";
-  if (source === "DEALER_OFFER") return "Listed for shops";
-  if (source === "DEALER_NEED") return "Shop request";
-  if (source === "CONSUMER_ORDER") return "Sold from our vault";
-  return source;
+  return signalSourceLabel(source);
 }
 
 function signalAction(source: string) {
-  return source === "CUSTOMER_SEARCH" ? "Reserve at this shop" : "Claim";
+  return rescueActionLabel(source);
 }
 
 function isOpenRequest(row: DealerSignalRow) {
@@ -187,7 +186,11 @@ export function DealerDashboard({
   const consignCents = consignments.reduce((sum, row) => sum + (row.quantity || 0) * (row.askUnitPriceCents || 0), 0);
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<DealerNavId>>>(
-    () => DEALER_DASHBOARD_NAV.map((item) => ({ ...item, icon: NAV_ICONS[item.id] })),
+    () => DEALER_DASHBOARD_NAV.map((item) => ({
+      ...item,
+      icon: NAV_ICONS[item.id],
+      href: item.id === "dashboard" ? undefined : item.href,
+    })),
     [],
   );
 
@@ -259,9 +262,9 @@ export function DealerDashboard({
       <p className={styles.disclosure}>
         Book values are the signed-in dealer ledger, or an honest empty state.
         Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
-        Reserve at this shop and List stock for shops stay on the Signals desk.
-        Nearest-shop routing is not live. Payment to you is not live.
-        Quick actions do not capture payment or move payouts.
+        Rescue and List stock for shops stay on the Signals desk.
+        A Flare is wanting. A Rescue is the claim. Nearest-shop routing is not live.
+        Payment to you is not live. Quick actions do not capture payment or move payouts.
         {" "}
         <DeskControl className={styles.textLink} link={deskLinks?.map}>
           Open dealer map
@@ -310,28 +313,28 @@ function DealerHome({
           <h1>Welcome back, {firstName(dealerName)}</h1>
           <p>
             FFL ops board for Signals, Dealer Buy, Bulk Batch, Consign, and Payouts.
-            Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
-            Functions wire next through sandboxes — not DEMO theater money.
+            Help clients via Flares and Rescues. Customer pays AmmoSync only. Shop never checkout.
+            Customers never see /dealer. Functions that still need a sandbox stay fail-closed.
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Respond to signal")}>
-            Respond to signal
-          </button>
-          <button type="button" className={styles.primaryButton} onClick={() => onFailClosed("Create consign lot")}>
+          <DeskControl className={styles.ghostButton} link={deskLinks?.signals}>
+            Rescue a Flare
+          </DeskControl>
+          <DeskControl className={styles.primaryButton} link={deskLinks?.consign}>
             Create consign lot
-          </button>
+          </DeskControl>
         </div>
       </div>
 
       <section className={styles.kpiRow} aria-label="Dealer snapshot">
         <article>
-          <span>Open requests</span>
+          <span>Open Flares</span>
           <strong>{openRequestCount}</strong>
           <small>
             {openRequestCount === 0
-              ? "No customer signals on this book."
-              : "Customer signals waiting for Reserve at this shop."}
+              ? "No customer Flares on this book."
+              : "Customer Flares waiting for Rescue on Signals."}
           </small>
         </article>
         <article>
@@ -339,7 +342,7 @@ function DealerHome({
           <strong>{awaitingCount}</strong>
           <small>
             {awaitingCount === 0
-              ? "No open signals."
+              ? "No open Flares."
               : "Open rows on Signals. Hub is where those boxes sit."}
           </small>
         </article>
@@ -368,7 +371,7 @@ function DealerHome({
           <section className={styles.card} aria-labelledby="open-signals-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Open requests / signals</p>
+                <p>Open Flares</p>
                 <h2 id="open-signals-title">Signals on this book</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
@@ -377,13 +380,13 @@ function DealerHome({
             </header>
             {tableRows.length === 0 ? (
               <EmptyState
-                title="No open signals"
-                body="Customer signal, Listed for shops, Shop request, and Sold from our vault land here from the signed-in book. Nothing is invented for empty books. Customers never see this board."
+                title="No open Flares"
+                body="Customer Flare, Listed for shops, Shop Flare, and Sold from our vault land here from the signed-in book. Nothing is invented for empty books. Customers never see this board."
                 actionLabel="Open Signals desk"
                 href={deskLinks?.signals?.href}
               />
             ) : (
-              <SignalTable rows={tableRows} onFailClosed={onFailClosed} />
+              <SignalTable rows={tableRows} signalsHref={deskLinks?.signals?.href} />
             )}
           </section>
         </div>
@@ -455,17 +458,18 @@ function DealerHome({
               </div>
             </header>
             <div className={styles.quickActions}>
-              <button type="button" onClick={() => onFailClosed("Respond to signal")}>
-                <span>Respond to signal</span>
-                <small>Signal sandbox next. No reserve from this shell.</small>
-              </button>
-              <button type="button" onClick={() => onFailClosed("Create consign lot")}>
-                <span>Create consign lot</span>
-                <small>Consign desk stays live. This stub does not post a lot.</small>
-              </button>
+              <DeskControl link={deskLinks?.signals}>
+                Rescue a Flare
+              </DeskControl>
+              <DeskControl link={deskLinks?.signals}>
+                List stock for shops
+              </DeskControl>
+              <DeskControl link={deskLinks?.consign}>
+                Create consign lot
+              </DeskControl>
               <button type="button" onClick={() => onFailClosed("Request payout")}>
                 <span>Request payout</span>
-                <small>Payment-provider sandbox next. No money moved.</small>
+                <small>Payment-provider sandbox next. No money moved. Open the Payouts ledger. Not a bank transfer.</small>
               </button>
             </div>
           </section>
@@ -477,18 +481,18 @@ function DealerHome({
 
 function SignalTable({
   rows,
-  onFailClosed,
+  signalsHref,
 }: {
   rows: DealerSignalRow[];
-  onFailClosed: (action: string) => void;
+  signalsHref?: string;
 }) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
-        <caption className={styles.srOnly}>Open dealer signals with fail-closed respond actions</caption>
+        <caption className={styles.srOnly}>Open Flares. Rescue happens on the Signals desk.</caption>
         <thead>
           <tr>
-            <th>Signal</th>
+            <th>Flare</th>
             <th>Hub</th>
             <th>Boxes</th>
             <th>Status</th>
@@ -507,9 +511,9 @@ function SignalTable({
               <td><span className={styles.pill}>{row.status.replaceAll("_", " ")}</span></td>
               <td>
                 <div className={styles.rowActions}>
-                  <button type="button" onClick={() => onFailClosed(`${signalAction(row.source)} · ${row.mpn}`)}>
-                    {signalAction(row.source)}
-                  </button>
+                  <DeskControl link={signalsHref ? { href: signalsHref } : undefined}>
+                    {`${signalAction(row.source)} on Signals`}
+                  </DeskControl>
                 </div>
               </td>
             </tr>
@@ -537,17 +541,17 @@ function SignalsPanel({
           <h2 id="signals-panel-title">Four signal lanes</h2>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Respond to signal")}>
-            Respond to signal
-          </button>
+          <DeskControl className={styles.ghostButton} link={deskLink}>
+            Rescue a Flare
+          </DeskControl>
           <DeskControl className={styles.textLink} link={deskLink}>
             Open Signals desk →
           </DeskControl>
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        Four lanes only: Customer signal, Listed for shops, Shop request, Sold from our vault.
-        Reserve at this shop marks CUSTOMER_SEARCH RESERVED. Claim marks other rows TAKEN.
+        Four lanes only: Customer Flare, Listed for shops, Shop Flare, Sold from our vault.
+        Rescue marks CUSTOMER_SEARCH RESERVED. Rescue marks other rows TAKEN.
         List stock for shops is shop-to-shop, not a customer listing.
         Hub is where those boxes sit. Nearest-shop routing is not live.
         Customers never see this board.
@@ -555,10 +559,10 @@ function SignalsPanel({
       {signals.length === 0 ? (
         <EmptyState
           title="Signals board is empty"
-          body="When a customer cannot find a SKU, a Customer signal from Release a signal lands here. Empty books stay empty."
+          body="When a customer cannot find a SKU, a Customer Flare from Release a Flare lands here. Empty books stay empty."
         />
       ) : (
-        <SignalTable rows={signals} onFailClosed={onFailClosed} />
+        <SignalTable rows={signals} signalsHref={deskLink?.href} />
       )}
     </section>
   );

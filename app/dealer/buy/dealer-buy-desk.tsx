@@ -15,7 +15,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=DEALER"));
-      setNotice("Dealer shelf. Four Peaks Arizona locker pickup today. Not pay-the-shop. On-hand is network shelf, not your counter.");
+      setNotice("Dealer shelf. Four Peaks Arizona locker pickup today. Not pay-the-shop. On-hand is network shelf, not your counter. There is no dealer Deliver page.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -52,8 +52,8 @@ export function DealerBuyDesk({ email }: { email: string }) {
       await load();
       setNotice(
         paymentMethod === "AMMOSYNC_CREDIT"
-          ? `Credit pickup order placed for ${product.mpn}. Open /app/deliver. There is no dealer Deliver page.`
-          : `Pickup order placed for ${product.mpn}. Open /app/deliver. There is no dealer Deliver page.`,
+          ? `Credit pickup order placed for ${product.mpn}. Pickup is Four Peaks warehouse. There is no dealer Deliver page.`
+          : `Pickup order placed for ${product.mpn}. Pickup is Four Peaks warehouse. There is no dealer Deliver page.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Order failed.");
@@ -63,14 +63,14 @@ export function DealerBuyDesk({ email }: { email: string }) {
   }
 
   return (
-    <DealerChrome title="Buy" email={email}>
-      <h1>Dealer buy</h1>
+    <DealerChrome title="Dealer Buy" email={email}>
+      <h1>Dealer Buy</h1>
       <p className={styles.lede}>
         Wholesale pickup from the Four Peaks Arizona locker for this dealer account.
         Locker pickup is Four Peaks Arizona today. Choosing a hub on this desk is not live.
         Boxes shown as on hand are network shelf, not your shop counter.
         This is not List stock for shops and not pay-the-shop. Money here does not pay the shop.
-        Customer never sees this desk. Pickup instructions are on /app/deliver. There is no dealer Deliver page.
+        Customer never sees this desk. There is no dealer Deliver page. Client Deliver is a customer rail.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>

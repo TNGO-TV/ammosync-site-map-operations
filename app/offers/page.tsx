@@ -28,8 +28,8 @@ export default async function OffersPage({
         </Link>
         <nav className={styles.headerNav} aria-label="Offers">
           <Link href="/">Home</Link>
-          <Link href="/app/buy">Buy</Link>
-          <Link href="/dealer-map">Dealer map</Link>
+          <Link href="/app/buy">Place order</Link>
+          <Link href="/news">News</Link>
           <Link href={SIGN_IN_HREF} className={styles.headerCta}>
             Sign in
           </Link>

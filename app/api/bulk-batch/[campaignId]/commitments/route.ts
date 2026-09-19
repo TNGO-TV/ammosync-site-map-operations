@@ -1,5 +1,5 @@
 import { requirePurchasingAccount } from "@/lib/commerce-audience";
-import { commitDeskDealerPool, DEALER_POOL_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
+import { commitDeskBulkBatch, BULK_BATCH_CAMPAIGN_ID } from "@/lib/demo-dealer-writes";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -25,10 +25,10 @@ export async function POST(request: Request, context: { params: Promise<{ campai
     if (account.accountType !== "DEALER") {
       throw new ReviewHttpError(403, "BULK_BATCH_REQUIRES_DEALER", "Bulk Batch is for verified dealers only.");
     }
-    if (campaignId !== DEALER_POOL_CAMPAIGN_ID) {
+    if (campaignId !== BULK_BATCH_CAMPAIGN_ID) {
       throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
     }
-    const result = await commitDeskDealerPool({
+    const result = await commitDeskBulkBatch({
       accountId: account.accountId ?? "",
       campaignId,
       quantityBoxes: Number(payload.quantityBoxes),

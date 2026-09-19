@@ -12,17 +12,23 @@ AmmoSync is the **central node**. Connection contracts, map hooks, and a live-gr
 pipeline sit here so Stripe, Delivery, Tervory (Base / Tiger / Market Lab), and
 Dealers plug in as each completes.
 
-## Vocabulary lock
-Jonathan’s locked clerk vocabulary. Do not invent synonyms on dealer/ops shells.
+PR #42 (vocab + links cleanup) is already on `main`. This pack does not rewrite
+that Flare/Rescue copy.
 
-- Who pays: Customer pays AmmoSync only. Four Peaks = warehouse (FP-*). Shop never checkout. Customers never see `/dealer`.
-- Consumer words: Place order / Vault / Group Buy / Release a signal (`CUSTOMER_SEARCH`).
-- Signals four lanes only: Customer signal (`CUSTOMER_SEARCH`) · Listed for shops (`DEALER_OFFER`) · Shop request (`DEALER_NEED`) · Sold from our vault (`CONSUMER_ORDER`).
-- Buttons: Reserve at this shop → `RESERVED` on `CUSTOMER_SEARCH` only; Claim → `TAKEN` on other rows.
-- Dealer rails: Dealer Buy, Bulk Batch (`/dealer/bulk-batch` — never dealer-pool), Consign, Payouts (`/dealer/payouts`).
-- Do not train **Flare** / **Rescue** as desk words. Meaning lock only: looking for product vs take/supply.
-- Do not brand a live **Pay the shop** product rail. Accrual on Reserve: the lot is ours; the shop is not paid yet; customer still pays AmmoSync only. Panel/nav label is **Payouts**.
+## Vocabulary lock — Jonathan 2026-09-19
+Flare = client or dealer looking for product (demand sent out).
+Rescue = when someone takes it or supplies to fulfill.
+
+- Clerk lanes stay: `CUSTOMER_SEARCH` / `DEALER_OFFER` / `DEALER_NEED` / `CONSUMER_ORDER`.
+- Display names: Customer Flare · Listed for shops · Shop Flare · Sold from our vault.
+- Client action: **Release a Flare**. Dealer need: **Send a Flare**. Board button: **Rescue**.
+- TAKE mapping unchanged: CUSTOMER_SEARCH → `RESERVED`; other open rows → `TAKEN`.
+- Signals is the dealer board those rows live on. Customers never see it.
+- Payouts (`/dealer/payouts`) is the accrued ledger after a customer-Flare Rescue.
+  Do not brand a live **Pay the shop** product rail. Payment to you is not live.
 - Nearest-shop routing is not live.
+- Uniform name: **Bulk Batch** (`/dealer/bulk-batch`) — never dealer-pool.
+- Who pays: Customer pays AmmoSync only. Four Peaks = warehouse (FP-*). Shop never checkout. Customers never see `/dealer`.
 
 ## How each connection plugs in
 
@@ -56,9 +62,10 @@ Jonathan’s locked clerk vocabulary. Do not invent synonyms on dealer/ops shell
 
 ### 6. Dealers — status `sandbox`
 - Module: `lib/central-node/dealers.ts`. Audience `dealer`. `customerVisible: false`.
-- Desks stay dealer-portal-only: Signals, Reserve at this shop / Claim, Bulk Batch (`/dealer/bulk-batch`).
+- Desks stay dealer-portal-only: Signals, Rescue a Flare, Bulk Batch (`/dealer/bulk-batch`).
 - Graph series use audience `dealer`. `seriesForAudience(..., "client")` never includes them.
 - Do not: mix onto `/app`. Customer pays AmmoSync only. Shop never checkout.
+- Display names on the dealer board stay Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
 
 ## What this pack ships
 - Durable connection registry: `lib/central-node/` (code-owned catalog + optional D1 `central_node_connection_health`).
@@ -66,11 +73,13 @@ Jonathan’s locked clerk vocabulary. Do not invent synonyms on dealer/ops shell
 - Live graph feed pipeline (`normalizeAdapterSeries` / `seriesForAudience`).
 - Map hooks: FP-* display vs dealer map (dealer portal only).
 - Owner surface: `/operations/central-node` + `GET /api/operations/central-node`.
+- Localhost-only preview: `/dev/central-node-shell`.
 - Tests: `tests/central-node-*.test.mjs`.
 
 ## What already landed (do not rewrite)
 - **Client shell** (PR #38): `clients.ammosync.com` → `/app`.
-- **Dealer + operations dashboard shells**: `dealers.ammosync.com` → `/dealer` (`Dealer shell`); `operations.ammosync.com` → `/operations`.
+- **Dealer + operations dashboard shells** (PR #39): `dealers.ammosync.com` → `/dealer`; `operations.ammosync.com` → `/operations`.
+- **Vocab + links cleanup** (PR #42 / cleanup pack): one Flare/Rescue vocabulary, working shell links, hard client/dealer split.
 - Existing desks stay: `/dealer/signals`, `/dealer/buy`, `/dealer/consign`,
   `/dealer/bulk-batch`, `/dealer/payouts`, `/dealer/pos`, `/dealer/tiers`,
   `/dealer-map`, `/dealer-map/claim`, `/operations/feeds`,
@@ -80,19 +89,45 @@ Jonathan’s locked clerk vocabulary. Do not invent synonyms on dealer/ops shell
 - Client and dealer portals never mix.
 - No secrets in repo.
 - PRODUCTION capture stays off.
+- Dealers never on the customer-facing site. Customers never see `/dealer`
+  or dealer sell signals.
 - Quick actions must not authorize, capture, dispatch, or publish.
 - Payment to you is not live.
 - No Custom Nation. No Tervory engines in this pack.
 - Coming Soon stays on.
 
-## Next pack — live/sandbox function wiring
-1. Payment-provider sandbox (Stripe test / PaymentCo sandbox). Keep PRODUCTION captures blocked.
-2. Delivery / warehouse sandbox for Request Delivery.
-3. Attach one Tervory engine snapshot at a time to its reserved slot.
-4. Wire dealer desk events into the dealer-only graph series — never onto `/app`.
+## Remaining sandbox-wire gaps
+Jonathan named this pack as central-node / Stripe / Delivery / Tervory feed
+pipelines. The next **live/sandbox function wiring** still waits on real
+adapter attach — stubs here are empty/sandbox only.
+
+Parked for later attach (not a vendor finish in this PR):
+1. Payment-provider sandbox (Stripe test / PaymentCo sandbox) for Deposit Ammo,
+   trade-offer funds, and dealer Request payout. Keep PRODUCTION captures blocked.
+2. Delivery / warehouse sandbox for Request Release (Request Delivery already
+   has the Deliver desk; freight dispatch is not live from the shell).
+3. Identity-provider sandbox for the client verification badge.
+4. Signal-response from the dealer *shell* (Rescue already works on
+   `/dealer/signals`; the shell only links there).
+5. Provider-test / feed refresh POSTs from the operations shell (desks exist;
+   this pack only links to them).
+6. Tervory / Custom Nation / Market Lab engines stay off this Worker until
+   each reserved slot attaches.
 
 ## Test
 Owner: `/operations/central-node` shows six connections, empty/sandbox graphs, FP-* hubs, three Tervory slots.
 `GET /api/operations/central-node` is operations-gated.
 Client portal must not show dealer sell. Dealer map stays on the dealer portal.
 Run `node --experimental-strip-types --test tests/central-node-contracts.test.mjs tests/central-node-status.test.mjs tests/central-node-surface.test.mjs`.
+
+Sign in on `clients.ammosync.com` or `/app`.
+Walk Dashboard → Place order → Vault → Group Buy → Trade → Deliver.
+Release a Flare on an empty-hub SKU. Confirm no `/dealer` link in client chrome.
+Click Deposit Ammo and Request Release. Each must fail closed. No money movement.
+Sign in on `dealers.ammosync.com` or `/dealer`.
+Walk Dashboard → Signals → Dealer Buy → Bulk Batch → Payouts → Tiers.
+Confirm lanes read Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
+Rescue on Signals. Confirm Payouts is the ledger, not a Pay the shop storefront.
+Local layout previews stay localhost-only: `/dev/dashboard-shell`,
+`/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell`,
+`/dev/central-node-shell`.

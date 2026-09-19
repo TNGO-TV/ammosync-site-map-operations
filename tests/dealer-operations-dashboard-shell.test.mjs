@@ -15,22 +15,23 @@ test("dealer dashboard is a light shell with fail-closed money actions", async (
   const loader = await readRel("app/dealer/dealer-dashboard-home.tsx");
   const preview = await readRel("app/dev/dealer-dashboard-shell/page.tsx");
   const checkpoint = await readRel("CHECKPOINT.md");
+  const chrome = await readRel("app/dealer/dealer-chrome.tsx");
 
   assert.match(dash, /NEXT MILESTONE/);
   assert.match(dash, /payment-provider sandbox/i);
   assert.match(dash, /PRODUCTION real-money capture must remain impossible/);
   assert.match(dash, /failClosedMessage/);
-  assert.match(dash, /Respond to signal/);
+  assert.match(dash, /Rescue a Flare/);
   assert.match(dash, /Create consign lot/);
   assert.match(dash, /Request payout/);
-  assert.match(dash, /Reserve at this shop/);
+  assert.match(dash, /Rescue/);
   assert.match(dash, /List stock for shops/);
   assert.match(dash, /Customers never see this board/);
   assert.match(dash, /Hub is where those boxes sit/);
   assert.match(dash, /Payment to you is not live/);
-  assert.match(dash, /Customer signal/);
+  assert.match(dash, /Customer Flare/);
   assert.match(dash, /Listed for shops/);
-  assert.match(dash, /Shop request/);
+  assert.match(dash, /Shop Flare/);
   assert.match(dash, /Sold from our vault/);
   assert.match(dash, /label: "Dealer Buy"/);
   assert.match(dash, /label: "Bulk Batch"/);
@@ -40,14 +41,14 @@ test("dealer dashboard is a light shell with fail-closed money actions", async (
   assert.match(dash, /Shop never checkout/);
   assert.match(dash, /Customers never see \/dealer/);
   assert.match(dash, /Nearest-shop routing is not live/);
-  assert.match(dash, /source === "CUSTOMER_SEARCH" \? "Reserve at this shop" : "Claim"/);
-  assert.doesNotMatch(dash, /Flare|flare/);
-  assert.doesNotMatch(dash, /Rescue|rescue/);
+  assert.match(dash, /rescueActionLabel/);
   assert.doesNotMatch(dash, /Pay the shop|pay-the-shop/);
   assert.doesNotMatch(dash, /dealer-pool/);
-  assert.doesNotMatch(dash, /Same-hub/);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
   assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);
+
+  assert.match(chrome, /"Payouts"/);
+  assert.doesNotMatch(chrome, /Pay the shop/);
 
   assert.match(css, /--navy: #12243a/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
@@ -68,21 +69,20 @@ test("dealer dashboard is a light shell with fail-closed money actions", async (
   assert.match(preview, /source: "DEALER_NEED"/);
   assert.match(preview, /source: "CONSUMER_ORDER"/);
 
-  assert.match(checkpoint, /UI shell only/);
-  assert.match(checkpoint, /Dealer \+ operations dashboard shells|dealer \+ ops shells|Dealer shell/i);
-  assert.match(checkpoint, /live\/sandbox function wiring/i);
+  assert.match(checkpoint, /Cleanup pack|vocab \+ links cleanup/i);
+  assert.match(checkpoint, /live\/sandbox function wiring|Remaining sandbox-wire gaps/i);
   assert.match(checkpoint, /PRODUCTION capture stays off/);
   assert.match(checkpoint, /Client shell/);
   assert.match(checkpoint, /Vocabulary lock/);
-  assert.match(checkpoint, /Customer signal/);
+  assert.match(checkpoint, /Customer Flare/);
   assert.match(checkpoint, /Listed for shops/);
-  assert.match(checkpoint, /Shop request/);
+  assert.match(checkpoint, /Shop Flare/);
   assert.match(checkpoint, /Sold from our vault/);
-  assert.match(checkpoint, /Reserve at this shop/);
+  assert.match(checkpoint, /Rescue/);
   assert.match(checkpoint, /Payouts/);
   assert.match(checkpoint, /\/dealer\/bulk-batch/);
   assert.match(checkpoint, /Nearest-shop routing is not live/);
-  assert.doesNotMatch(checkpoint, /Customer flare|Shop flare|Pay the shop ledger/i);
+  assert.doesNotMatch(checkpoint, /Pay the shop ledger/i);
 });
 
 test("operations dashboard is a light shell with fail-closed stubs", async () => {

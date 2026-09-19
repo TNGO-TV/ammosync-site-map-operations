@@ -41,7 +41,7 @@ export default function NewsPage() {
         <nav className={styles.headerNav} aria-label="News">
           <Link href="/">Home</Link>
           <Link href="/offers">Live shelf</Link>
-          <Link href="/dealer-map">Dealer map</Link>
+          <Link href="/app/buy">Place order</Link>
           <Link href={SIGN_IN_HREF} className={styles.headerCta}>
             Sign in
           </Link>
