@@ -1136,6 +1136,10 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  .mobileNavCols5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   .mobileNavCols6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

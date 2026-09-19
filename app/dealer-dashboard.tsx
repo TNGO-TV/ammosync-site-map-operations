@@ -1,16 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "./customer-dashboard.module.css";
 import {
   DeskControl,
   EmptyState,
   IconBatch,
   IconBuy,
+  IconConsign,
   IconDashboard,
+  IconMap,
   IconPayouts,
   IconSignals,
   IconTiers,
+  PORTAL_SHELL_NOTICE,
   PortalDashboardShell,
   StatusDot,
   failClosedMessage,
@@ -25,6 +28,7 @@ import { rescueActionLabel, signalSourceLabel } from "@/lib/clerk-vocab";
  * Dealer dashboard (dealers.ammosync.com → /dealer).
  *
  * Request payout hits the dealer sandbox adapter against the accrued ledger.
+ * Rescue on this shell posts TAKE to /api/dealer/signals (sandbox).
  * Hub pickup stays on Dealer Buy. Client Deliver never appears here.
  * Payment to you is not live. PRODUCTION capture stays off.
  *
@@ -86,6 +90,8 @@ export type DealerDashboardProps = {
   consignments?: DealerConsignRow[];
   batches?: DealerBatchRow[];
   tierLabel?: string;
+  variant?: "portal" | "embedded";
+  allowSandboxWrites?: boolean;
   deskLinks?: {
     signals?: PortalDeskLink;
     buy?: PortalDeskLink;
@@ -119,6 +125,12 @@ export const DEALER_DESK_HREFS = {
   map: "/dealer-map",
   claim: "/dealer-map/claim",
 } as const;
+
+export const DEALER_SECONDARY_NAV: ReadonlyArray<{ id: string; label: string; href: string }> = [
+  { id: "consign", label: "Consign", href: "/dealer/consign" },
+  { id: "pos", label: "POS", href: "/dealer/pos" },
+  { id: "map", label: "Dealer map", href: "/dealer-map" },
+];
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -167,19 +179,26 @@ export function DealerDashboard({
   consignments = [],
   batches = [],
   tierLabel = "Verified",
+  variant = "portal",
+  allowSandboxWrites = false,
   deskLinks,
 }: DealerDashboardProps) {
   const [nav, setNav] = useState<DealerNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
+  const [signalRows, setSignalRows] = useState(signals);
   const bookLabel = dataLabel
     ?? (environmentMode === "DEMO" ? "DEMO dealer book" : `${environmentMode} dealer book`);
   const displayName = accountDisplayName || dealerName;
-  const openRequests = signals.filter(isOpenRequest);
-  const awaiting = signals.filter(isAwaitingSignal);
+  const openRequests = signalRows.filter(isOpenRequest);
+  const awaiting = signalRows.filter(isAwaitingSignal);
   const pendingPayouts = payouts.filter((row) => row.status === "ACCRUED");
   const pendingPayoutCents = pendingPayouts.reduce((sum, row) => sum + (row.amountCents || 0), 0);
   const consignCents = consignments.reduce((sum, row) => sum + (row.quantity || 0) * (row.askUnitPriceCents || 0), 0);
+
+  useEffect(() => {
+    setSignalRows(signals);
+  }, [signals]);
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<DealerNavId>>>(
     () => DEALER_DASHBOARD_NAV.map((item) => ({
@@ -190,7 +209,20 @@ export function DealerDashboard({
     [],
   );
 
+  const secondaryItems = useMemo<ReadonlyArray<PortalNavItem<string>>>(
+    () => [
+      { id: "consign", label: "Consign", icon: <IconConsign />, href: deskLinks?.consign?.href ?? DEALER_DESK_HREFS.consign },
+      { id: "pos", label: "POS", icon: <IconTiers />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
+      { id: "map", label: "Dealer map", icon: <IconMap />, href: deskLinks?.map?.href ?? DEALER_DESK_HREFS.map },
+    ],
+    [deskLinks],
+  );
+
   async function requestPayoutSandbox() {
+    if (variant !== "portal" || !allowSandboxWrites) {
+      setNotice(sandboxPreviewMessage("Request payout"));
+      return;
+    }
     setSandboxBusy(true);
     try {
       const response = await fetch("/api/dealer/payouts/request", {
@@ -215,11 +247,64 @@ export function DealerDashboard({
     setNotice(failClosedMessage(action, "Payment to you is not live."));
   }
 
+  function sandboxPreviewMessage(action: string) {
+    return `${action} runs on the signed-in /dealer portal. ${PORTAL_SHELL_NOTICE} Payment to you is not live.`;
+  }
+
+  async function rescueSignal(row: DealerSignalRow) {
+    if (variant !== "portal" || !allowSandboxWrites) {
+      setNotice(sandboxPreviewMessage("Rescue"));
+      return;
+    }
+    if (row.id.startsWith("placeholder-")) {
+      setNotice("Placeholder rows stay empty. Rescue a live Flare on the signed-in /dealer book.");
+      return;
+    }
+    setSandboxBusy(true);
+    try {
+      const response = await fetch("/api/dealer/signals", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify({ action: "TAKE", signalId: row.id }),
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        message?: string;
+        signal?: { status?: string };
+      };
+      if (!response.ok) {
+        throw new Error(typeof payload.message === "string" ? payload.message : `Rescue failed (${response.status})`);
+      }
+      const nextStatus = payload.signal?.status
+        ?? (row.source === "CUSTOMER_SEARCH" ? "RESERVED" : "TAKEN");
+      setSignalRows((current) => current.map((item) => (
+        item.id === row.id ? { ...item, status: nextStatus } : item
+      )));
+      setNotice(row.source === "CUSTOMER_SEARCH"
+        ? "Rescued at your shop. Accrued on Payouts. Payment to you is not live. Not a bank transfer."
+        : "Rescued. Payment to you is not live.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Rescue failed. Payment to you is not live.");
+    } finally {
+      setSandboxBusy(false);
+    }
+  }
+
+  function rescueNextOpen() {
+    const next = signalRows.find(isOpenRequest) ?? signalRows.find(isAwaitingSignal);
+    if (!next) {
+      setNotice("No open Flares on this book. Empty stays empty. Open Signals to wait for the next one.");
+      return;
+    }
+    void rescueSignal(next);
+  }
+
   return (
     <PortalDashboardShell
       portalLabel="Dealer portal"
       navAria="Dealer dashboard"
       navItems={navItems}
+      secondaryItems={secondaryItems}
       nav={nav}
       onNav={setNav}
       notice={notice}
@@ -243,17 +328,25 @@ export function DealerDashboard({
           consignCount={consignments.length}
           pendingPayoutCount={pendingPayouts.length}
           pendingPayoutCents={pendingPayoutCents}
-          signals={signals}
+          signals={signalRows}
           payouts={payouts}
           tierLabel={tierLabel}
           deskLinks={deskLinks}
           sandboxBusy={sandboxBusy}
           onRequestPayout={() => void requestPayoutSandbox()}
+          onRescue={rescueSignal}
+          onRescueNext={rescueNextOpen}
         />
       ) : null}
 
       {nav === "signals" ? (
-        <SignalsPanel signals={signals} deskLink={deskLinks?.signals} onFailClosed={failClosed} />
+        <SignalsPanel
+          signals={signalRows}
+          deskLink={deskLinks?.signals}
+          sandboxBusy={sandboxBusy}
+          onRescue={rescueSignal}
+          onRescueNext={rescueNextOpen}
+        />
       ) : null}
 
       {nav === "buy" ? (
@@ -310,6 +403,8 @@ function DealerHome({
   deskLinks,
   sandboxBusy,
   onRequestPayout,
+  onRescue,
+  onRescueNext,
 }: {
   dealerName: string;
   openRequestCount: number;
@@ -324,6 +419,8 @@ function DealerHome({
   deskLinks?: DealerDashboardProps["deskLinks"];
   sandboxBusy: boolean;
   onRequestPayout: () => void;
+  onRescue: (row: DealerSignalRow) => void;
+  onRescueNext: () => void;
 }) {
   const tableRows = signals.filter((row) => row.status === "OPEN").slice(0, 8);
   return (
@@ -332,20 +429,31 @@ function DealerHome({
         <div>
           <h1>Welcome back, {firstName(dealerName)}</h1>
           <p>
-            FFL ops board for Signals, Dealer Buy, Bulk Batch, Consign, and Payouts.
-            Help clients via Flares and Rescues. Customer pays AmmoSync only. Shop never checkout.
-            Customers never see /dealer. Request payout is a sandbox ledger note. Hub pickup is Dealer Buy.
+            Flares, counts, and accrued payouts at a glance. One-click Rescue, Dealer Buy, or Bulk Batch.
+            Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <DeskControl className={styles.ghostButton} link={deskLinks?.signals}>
+          <button
+            type="button"
+            className={styles.ghostButton}
+            disabled={sandboxBusy}
+            onClick={onRescueNext}
+          >
             Rescue a Flare
-          </DeskControl>
-          <DeskControl className={styles.primaryButton} link={deskLinks?.consign}>
-            Create consign lot
+          </button>
+          <DeskControl className={styles.primaryButton} link={deskLinks?.buy}>
+            Dealer Buy
           </DeskControl>
         </div>
       </div>
+
+      <p className={styles.creditLine}>
+        Consign book {money(consignCents)}
+        {consignCount > 0 ? ` · ${consignCount} lot${consignCount === 1 ? "" : "s"}` : " · no consign lots"}
+        {awaitingCount > 0 ? ` · ${awaitingCount} open Flare${awaitingCount === 1 ? "" : "s"} on Signals` : ""}
+        . Payment to you is not live.
+      </p>
 
       <section className={styles.kpiRow} aria-label="Dealer snapshot">
         <article>
@@ -354,35 +462,25 @@ function DealerHome({
           <small>
             {openRequestCount === 0
               ? "No customer Flares on this book."
-              : "Customer Flares waiting for Rescue on Signals."}
+              : "Customer Flares waiting for Rescue. TAKE hits Signals."}
           </small>
         </article>
         <article>
-          <span>Signals awaiting</span>
-          <strong>{awaitingCount}</strong>
-          <small>
-            {awaitingCount === 0
-              ? "No open Flares."
-              : "Open rows on Signals. Hub is where those boxes sit."}
-          </small>
-        </article>
-        <article>
-          <span>Consign value</span>
-          <strong>{money(consignCents)}</strong>
-          <small>
-            {consignCount === 0
-              ? "No consign lots on this book."
-              : `${consignCount} lot${consignCount === 1 ? "" : "s"} submitted. Payment to you is not live.`}
-          </small>
-        </article>
-        <article>
-          <span>Payouts pending</span>
+          <span>Accrued payouts</span>
           <strong>{money(pendingPayoutCents)}</strong>
           <small>
             {pendingPayoutCount === 0
               ? "No accrued shop payouts."
               : `${pendingPayoutCount} accrued row${pendingPayoutCount === 1 ? "" : "s"}. Not a bank transfer.`}
           </small>
+        </article>
+        <article>
+          <span>Book badge</span>
+          <strong className={styles["text-pending"]}>
+            <StatusDot tone={"pending" satisfies PortalVerificationTone} />
+            {tierLabel}
+          </strong>
+          <small>Shell badge. Not a computed rank or live KYC result.</small>
         </article>
       </section>
 
@@ -391,8 +489,8 @@ function DealerHome({
           <section className={styles.card} aria-labelledby="open-signals-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Open Flares</p>
-                <h2 id="open-signals-title">Signals on this book</h2>
+                <p>Signals desk</p>
+                <h2 id="open-signals-title">Open Flares · Rescue here</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
                 Open Signals desk →
@@ -406,111 +504,51 @@ function DealerHome({
                 href={deskLinks?.signals?.href}
               />
             ) : (
-              <SignalTable rows={tableRows} signalsHref={deskLinks?.signals?.href} />
+              <SignalTable
+                rows={tableRows}
+                signalsHref={deskLinks?.signals?.href}
+                sandboxBusy={sandboxBusy}
+                onRescue={onRescue}
+              />
             )}
           </section>
         </div>
 
         <aside className={styles.bentoRail}>
-          <section className={styles.card} aria-labelledby="payout-rail-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Payouts</p>
-                <h2 id="payout-rail-title">Accrued, not paid</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.payouts}>
-                Open ledger →
-              </DeskControl>
-            </header>
-            {payouts.length === 0 ? (
-              <EmptyState
-                title="No payouts on book"
-                body="Reserve at this shop makes the lot ours. The shop is not paid yet. Customer still pays AmmoSync only."
-              />
-            ) : (
-              <ul className={styles.activityList}>
-                {payouts.slice(0, 4).map((row) => (
-                  <li key={row.id}>
-                    <div>
-                      <strong>{row.status.replaceAll("_", " ")}</strong>
-                      <span>{row.boxes} boxes</span>
-                    </div>
-                    <p>{money(row.amountCents)} · not a bank transfer</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="tier-rail-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Tier status</p>
-                <h2 id="tier-rail-title">{tierLabel}</h2>
-              </div>
-            </header>
-            <article className={styles.verifyBadge} data-tone="pending">
-              <StatusDot tone={"pending" satisfies PortalVerificationTone} />
-              <div>
-                <span>You are here (default)</span>
-                <strong>{tierLabel}</strong>
-                <p>Membership stores CONSUMER|DEALER only. This badge is not a computed rank or live KYC result.</p>
-              </div>
-            </article>
-            <ul className={styles.linkList} style={{ marginTop: 12 }}>
-              <li>
-                <DeskControl link={deskLinks?.tiers}>Tiers overview</DeskControl>
-              </li>
-              <li>
-                <DeskControl link={deskLinks?.map}>Dealer map</DeskControl>
-              </li>
-              <li>
-                <DeskControl link={deskLinks?.claim}>Claim a location</DeskControl>
-              </li>
-            </ul>
-          </section>
-
-          <section className={styles.card} aria-labelledby="hub-pickup-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Hub pickup</p>
-                <h2 id="hub-pickup-title">Four Peaks FP-*</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.buy}>
-                Open Dealer Buy →
-              </DeskControl>
-            </header>
-            <p className={styles.emptyCopy}>
-              Wholesale pickup from Arizona / Wyoming / Florida / Georgia / California.
-              This is not the client Deliver desk. Carrier dispatch is off.
-            </p>
-            <EmptyState
-              title="Pickup stays on Dealer Buy"
-              body="Open Dealer Buy to pick up from a live hub. Customers never see this rail."
-              actionLabel="Open Dealer Buy desk"
-              href={deskLinks?.buy?.href}
-            />
-          </section>
-
-          <section className={styles.card} aria-labelledby="dealer-quick-actions-title">
+          <section className={styles.swapCard} aria-labelledby="dealer-quick-actions-title">
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="dealer-quick-actions-title">Sandbox paths</h2>
+                <h2 id="dealer-quick-actions-title">Rescue, buy, batch</h2>
               </div>
             </header>
+            {payouts[0] ? (
+              <p className={styles.emptyCopy}>
+                Latest ledger {money(payouts[0].amountCents)} · {payouts[0].status}. Not a bank transfer.
+              </p>
+            ) : (
+              <p className={styles.emptyCopy}>
+                No accrued payouts on this book. Rescue of a customer Flare writes the ledger.
+              </p>
+            )}
+            <button type="button" className={styles.primaryButton} disabled={sandboxBusy} onClick={onRescueNext}>
+              Rescue a Flare
+            </button>
+            <DeskControl className={styles.ghostButton} link={deskLinks?.buy}>
+              Dealer Buy
+            </DeskControl>
             <div className={styles.quickActions}>
-              <DeskControl link={deskLinks?.signals}>
-                Rescue a Flare
+              <DeskControl link={deskLinks?.batch}>
+                Bulk Batch
+              </DeskControl>
+              <DeskControl link={deskLinks?.payouts}>
+                Payouts
+              </DeskControl>
+              <DeskControl link={deskLinks?.tiers}>
+                Tiers
               </DeskControl>
               <DeskControl link={deskLinks?.signals}>
                 List stock for shops
-              </DeskControl>
-              <DeskControl link={deskLinks?.buy}>
-                Hub pickup
-              </DeskControl>
-              <DeskControl link={deskLinks?.consign}>
-                Create consign lot
               </DeskControl>
               <button type="button" disabled={sandboxBusy} onClick={onRequestPayout}>
                 <span>Request payout</span>
@@ -527,14 +565,18 @@ function DealerHome({
 function SignalTable({
   rows,
   signalsHref,
+  sandboxBusy,
+  onRescue,
 }: {
   rows: DealerSignalRow[];
   signalsHref?: string;
+  sandboxBusy?: boolean;
+  onRescue?: (row: DealerSignalRow) => void;
 }) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
-        <caption className={styles.srOnly}>Open Flares. Rescue happens on the Signals desk.</caption>
+        <caption className={styles.srOnly}>Open Flares. Rescue posts TAKE to Signals in sandbox.</caption>
         <thead>
           <tr>
             <th>Flare</th>
@@ -556,9 +598,15 @@ function SignalTable({
               <td><span className={styles.pill}>{row.status.replaceAll("_", " ")}</span></td>
               <td>
                 <div className={styles.rowActions}>
-                  <DeskControl link={signalsHref ? { href: signalsHref } : undefined}>
-                    {`${signalAction(row.source)} on Signals`}
-                  </DeskControl>
+                  {row.status === "OPEN" && onRescue ? (
+                    <button type="button" disabled={sandboxBusy} onClick={() => onRescue(row)}>
+                      {signalAction(row.source)}
+                    </button>
+                  ) : (
+                    <DeskControl link={signalsHref ? { href: signalsHref } : undefined}>
+                      {`${signalAction(row.source)} on Signals`}
+                    </DeskControl>
+                  )}
                 </div>
               </td>
             </tr>
@@ -572,11 +620,15 @@ function SignalTable({
 function SignalsPanel({
   signals,
   deskLink,
-  onFailClosed,
+  sandboxBusy,
+  onRescue,
+  onRescueNext,
 }: {
   signals: DealerSignalRow[];
   deskLink?: PortalDeskLink;
-  onFailClosed: (action: string) => void;
+  sandboxBusy: boolean;
+  onRescue: (row: DealerSignalRow) => void;
+  onRescueNext: () => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby="signals-panel-title">
@@ -586,9 +638,9 @@ function SignalsPanel({
           <h2 id="signals-panel-title">Four signal lanes</h2>
         </div>
         <div className={styles.headerActions}>
-          <DeskControl className={styles.ghostButton} link={deskLink}>
+          <button type="button" className={styles.ghostButton} disabled={sandboxBusy} onClick={onRescueNext}>
             Rescue a Flare
-          </DeskControl>
+          </button>
           <DeskControl className={styles.textLink} link={deskLink}>
             Open Signals desk →
           </DeskControl>
@@ -607,7 +659,12 @@ function SignalsPanel({
           body="When a customer cannot find a SKU, a Customer Flare from Release a Flare lands here. Empty books stay empty."
         />
       ) : (
-        <SignalTable rows={signals} signalsHref={deskLink?.href} />
+        <SignalTable
+          rows={signals}
+          signalsHref={deskLink?.href}
+          sandboxBusy={sandboxBusy}
+          onRescue={onRescue}
+        />
       )}
     </section>
   );

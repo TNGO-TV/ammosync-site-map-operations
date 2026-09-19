@@ -196,6 +196,8 @@ export function OperationsDashboardHome({
       accountEmail={email}
       signOutHref={signOutHref}
       environmentMode="DEMO"
+      variant="portal"
+      allowSandboxWrites
       dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
       feeds={feedRows}
       providerChecks={checks}

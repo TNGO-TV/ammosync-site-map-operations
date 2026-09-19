@@ -42,7 +42,12 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(dash, /Nearest-shop routing is not live/);
   assert.match(dash, /rescueActionLabel/);
   assert.match(dash, /\/api\/dealer\/payouts\/request/);
-  assert.match(dash, /Hub pickup/);
+  assert.match(dash, /\/api\/dealer\/signals/);
+  assert.match(dash, /action: "TAKE"/);
+  assert.match(dash, /toggleCollapsed|Collapse/);
+  assert.match(dash, /Open Flares/);
+  assert.match(dash, /Accrued payouts/);
+  assert.match(dash, /Book badge/);
   assert.doesNotMatch(dash, /Pay the shop|pay-the-shop/);
   assert.doesNotMatch(dash, /dealer-pool/);
   assert.doesNotMatch(dash, /Deposit Ammo/);
@@ -51,7 +56,10 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);
 
   assert.match(chrome, /"Payouts"/);
+  assert.match(chrome, /PortalDashboardShell/);
+  assert.match(chrome, /Dealer portal/);
   assert.doesNotMatch(chrome, /Pay the shop/);
+  assert.doesNotMatch(chrome, /href="\/app"/);
 
   assert.match(css, /--navy: #12243a/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
@@ -62,10 +70,12 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(loader, /\/api\/dealer\/signals/);
   assert.match(loader, /\/api\/dealer\/payouts/);
   assert.match(loader, /\/api\/model\?audience=DEALER/);
+  assert.match(loader, /allowSandboxWrites/);
   assert.doesNotMatch(loader, /method: "POST"/);
 
   assert.match(preview, /notFound\(\)/);
   assert.match(preview, /PLACEHOLDER LAYOUT/);
+  assert.match(preview, /variant="embedded"/);
   assert.match(preview, /amountCents: 0/);
   assert.match(preview, /source: "CUSTOMER_SEARCH"/);
   assert.match(preview, /source: "DEALER_OFFER"/);
@@ -89,13 +99,14 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.doesNotMatch(checkpoint, /Pay the shop ledger/i);
 });
 
-test("operations dashboard is a light shell with fail-closed stubs", async () => {
+test("operations dashboard is a light shell with wired sandbox actions", async () => {
   const dash = await readRel("app/operations-dashboard.tsx");
   const home = await readRel("app/operations/page.tsx");
   const loader = await readRel("app/operations/operations-dashboard-home.tsx");
   const preview = await readRel("app/dev/operations-dashboard-shell/page.tsx");
   const layout = await readRel("app/operations/layout.tsx");
   const chrome = await readRel("app/operations/operations-layout-chrome.tsx");
+  const shell = await readRel("app/portal-dashboard-shell.tsx");
 
   assert.match(dash, /PRODUCTION real-money capture must remain impossible/);
   assert.match(dash, /failClosedMessage/);
@@ -106,8 +117,19 @@ test("operations dashboard is a light shell with fail-closed stubs", async () =>
   assert.match(dash, /label: "Feeds"/);
   assert.match(dash, /label: "Provider tests"/);
   assert.match(dash, /label: "Research capture"/);
+  assert.match(dash, /label: "Central node"/);
+  assert.match(dash, /\/api\/feeds\?channel=NEWS&all=1/);
+  assert.match(dash, /\/api\/operations\/provider-tests/);
+  assert.match(dash, /method: "POST"/);
+  assert.match(dash, /This shell does not publish/);
+  assert.match(dash, /Feeds health/);
+  assert.match(dash, /Portal health/);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
-  assert.doesNotMatch(dash, /method: "POST"/);
+  assert.doesNotMatch(dash, /\/api\/app\/sandbox/);
+  assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);
+
+  assert.match(shell, /toggleCollapsed/);
+  assert.match(shell, /Collapse/);
 
   assert.match(home, /requireOwnerUser\("\/operations"\)/);
   assert.match(home, /OperationsDashboardHome/);
@@ -115,14 +137,17 @@ test("operations dashboard is a light shell with fail-closed stubs", async () =>
   assert.match(loader, /\/api\/feeds\?channel=NEWS&all=1/);
   assert.match(loader, /\/api\/operations\/provider-tests/);
   assert.match(loader, /\/api\/operations\/research-captures/);
+  assert.match(loader, /allowSandboxWrites/);
   assert.doesNotMatch(loader, /method: "POST"/);
 
   assert.match(preview, /notFound\(\)/);
   assert.match(preview, /PLACEHOLDER LAYOUT/);
+  assert.match(preview, /variant="embedded"/);
 
   assert.match(layout, /Owner operations/);
   assert.match(layout, /\/operations\/research-capture/);
   assert.match(chrome, /pathname === "\/operations"/);
+  assert.match(chrome, /PortalDashboardShell/);
 });
 
 test("portal hosts still map dealers and operations entry paths", async () => {

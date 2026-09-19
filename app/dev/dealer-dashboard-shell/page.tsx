@@ -23,6 +23,7 @@ export default async function DealerDashboardShellPreviewPage() {
       accountDisplayName="Preview FFL"
       accountEmail="preview@localhost"
       environmentMode="DEMO"
+      variant="embedded"
       dataLabel="PLACEHOLDER LAYOUT — not a live book"
       signals={[
         {

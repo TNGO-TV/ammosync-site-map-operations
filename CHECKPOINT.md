@@ -1,40 +1,44 @@
-# CHECKPOINT — Client portal CX bento (2026-09-19)
+# CHECKPOINT — Dealer + Ops CX parity (2026-09-19)
 
 Paste this file into a new thread.
 
 Repo: `zenascapetown-code/ammosync-site-map-operations`
 
 ## Status
-**Client `/app` chrome matches Jonathan’s 2026-09-19 CX brief.** One milestone. Not merged. Not deployed.
-Sandbox Stripe + Delivery from PR #43 stay wired. Tervory slots stay **planned**.
+**Dealer `/dealer` and operations `/operations` chrome match the client CX bento.** One milestone. Not merged. Not deployed.
+Client portal CX from PR #44 stays intact. Sandbox Stripe + Delivery from PR #43 stay wired. Tervory slots stay **planned**.
 Do not enable PRODUCTION real-money capture from this pack.
 Do not dispatch a real carrier.
 
-## What landed (client portal only)
-- Layout follows the BITWISE screenshot **structure only**: left rail, vault-as-portfolio hero in the center, action pills + Trade/Group Buy card on the right. OpenAI-style airy modular cards. shadcn-like table/sidebar/stat blocks.
-- Map: Portfolio → Vault. Send/Receive → Deposit Ammo + Request Delivery. Quick Swap → Create Trade Offer + Group Buy.
-- 3-second strip: Account value · Vault rounds · honest verification badge. Credit is a quiet line, not a fourth KPI.
-- Verification is never a fake `VERIFIED`. Labels stay `Member active` / `Verification needed` / `Read-only preview` / `Shell badge` until identity-provider sandbox exists.
-- Center vault hero: book value, allocation donut (navy family, not BITWISE accents), then caliber / qty / status / value table with Request Release / Request Delivery on rows. Market stream under it, or honest empty.
-- Right rail: one Quick Actions card — Group Buy progress, Create Trade Offer, Open Group Buy, then Deposit / Delivery / Place order / Release a Flare / Request Release.
-- Left nav: collapsible client-only sidebar. Never dealer routes.
-- Desk chrome (`PathChrome`, Place order) uses the same sidebar. Desk workflows are not rewritten.
-- Local layout preview: `/dev/dashboard-shell` (localhost only) still uses placeholder lots with `$0` book values.
-- **ZERO purple.** BITWISE is layout only. Client chrome uses existing navy (`#12243a` / `#1b3658`), find-dot red (`--bad: #b42318`), and neutrals only.
+## What landed (dealer + ops chrome)
+- Same structural language as client: collapsible left nav, 3-second KPI strip, center primary desk, right quick actions.
+- Dealer nav is dealer-only: Dashboard · Signals · Dealer Buy · Bulk Batch · Payouts · Tiers. Secondary: Consign · POS · Dealer map. Never `/app`.
+- Dealer 3-second strip: Open Flares · Accrued payouts · honest book badge (`Verified` / shell — not a live KYC rank). Consign is a quiet line, not a fourth KPI.
+- Ops nav: Dashboard · Feeds · Provider tests · Research capture · Central node.
+- Ops 3-second strip: Feeds health · Provider tests · Portal health. Research queue is a quiet line.
+- Desk chrome (`DealerChrome`, operations layout) uses the same sidebar. Desk workflows are not rewritten.
+- Local layout previews stay localhost-only: `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell` (placeholder rows, `$0`, embedded — Rescue / refresh / provider-test do not POST).
+- **ZERO purple.** Navy `#12243a` / `#1b3658`, find-dot red (`--bad: #b42318`), neutrals only.
+
+## Shell action independence (sandbox)
+- Dealer **Rescue a Flare** posts `POST /api/dealer/signals` `{ action: "TAKE", signalId }` on the signed-in `/dealer` book. CUSTOMER_SEARCH → `RESERVED` + accrued payout. Other open rows → `TAKEN`. Empty books stay empty. Preview / placeholder ids fail closed.
+- Ops **Refresh feeds** GETs `/api/feeds?channel=NEWS&all=1`. Reloads the NEWS store. Does not publish.
+- Ops **Run provider test** POSTs `/api/operations/provider-tests` (existing saved-response revalidation). Missing owner session / keys fail closed honestly. No upstream quota spend.
+- Research capture still does not POST ciphertext from the shell.
 
 ## What is still stub / honest-empty
-- Empty vault / empty tape / empty Group Buy show copy, not invented liquidity or money.
+- Empty Signals / empty feeds / empty provider report show copy, not invented liquidity, money, or headlines.
 - Identity-provider sandbox for a live KYC/FFL badge is not connected.
-- PRODUCTION Stripe capture stays off. Deposit Ammo is test Checkout or honest 503.
+- PRODUCTION Stripe capture stays off. Client Deposit Ammo is test Checkout or honest 503.
 - Request Delivery / Request Release write hub-custody sandbox events. Carrier dispatch is off.
-- Trade stream reads existing exchange listings / shelf rows. It does not invent a live order book.
-- Dealer portal, operations portal, Custom Nation, Tervory engines are out of scope this milestone.
+- Payment to you is not live. Request payout records a sandbox ledger note. Status stays ACCRUED.
+- Custom Nation, Tervory engines, nearest-shop routing stay out of this pack.
 
 ## Status (sandbox wire — still true)
 **Portal pages wired to sandbox adapters.** Not a vendor finish.
 Stripe and Delivery are **sandbox**. Tervory slots stay **planned**.
 
-PR #42 (Flare/Rescue vocab) and PR #41 (central node) are already on `main`.
+PR #44 (client CX), PR #43 (sandbox Stripe/Delivery), PR #42 (Flare/Rescue vocab), and PR #41 (central node) are already on `main`.
 
 ## Vocabulary lock — Jonathan 2026-09-19
 Flare = client or dealer looking for product (demand sent out).
@@ -87,24 +91,25 @@ Rescue = when someone takes it or supplies to fulfill.
 ### 6. Dealers — status `sandbox`
 - Module: `lib/central-node/dealers.ts` + `lib/dealer-payout-sandbox.ts`. Audience `dealer`. `customerVisible: false`.
 - Desks stay dealer-portal-only: Signals, Rescue a Flare, Bulk Batch (`/dealer/bulk-batch`), Payouts.
+- **Rescue** from the dealer shell posts TAKE on `/api/dealer/signals` (DEALER only).
 - **Request payout** posts `POST /api/dealer/payouts/request` (DEALER only). Ledger stays `ACCRUED`. Not a bank transfer.
 - Graph series use audience `dealer`. `seriesForAudience(..., "client")` never includes them.
 - Do not: mix onto `/app`. Customer pays AmmoSync only. Shop never checkout.
 - Display names on the dealer board stay Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
 
 ## What this pack ships
-- Delivery catalog status promoted planned → sandbox, with hub/custody event series.
-- Client shell Deposit Ammo / Request Delivery / Request Release hit sandbox APIs. Sandbox banners. No DEMO fake success that claims live money.
-- Dealer Request payout and hub pickup stay on `/dealer` only.
-- Ops `/operations` and `/operations/central-node` show live sandbox health + series once events exist.
-- Durable sandbox event log: `central_node_sandbox_events` (optional D1).
-- Tests: audience split, no PRODUCTION capture, Flare/Rescue labels intact.
+- Dealer and operations CX bento chrome (collapsible nav, 3-second strip, center desk, right actions).
+- Dealer shell Rescue hits the existing Signals TAKE API in sandbox.
+- Ops shell feed refresh + provider-test trigger hit existing APIs. Fail closed if the owner session or keys are missing.
+- Client portal CX from #44 stays intact. Sandbox Stripe/Delivery from #43 stay wired.
+- Tests: audience split, no PRODUCTION capture, Flare/Rescue labels intact, dealer/ops shells.
 
 ## What already landed (do not rewrite)
-- **Client shell** (PR #38): `clients.ammosync.com` → `/app`.
+- **Client shell** (PR #38 + #44): `clients.ammosync.com` → `/app` CX bento.
 - **Dealer + operations dashboard shells** (PR #39): `dealers.ammosync.com` → `/dealer`; `operations.ammosync.com` → `/operations`.
 - **Vocab + links cleanup** (PR #42): one Flare/Rescue vocabulary, working shell links, hard client/dealer split.
 - **Central node registry** (PR #41): `lib/central-node/` + `/operations/central-node`.
+- **Sandbox Stripe/Delivery** (PR #43): client Deposit / Delivery / Release adapters.
 - Existing desks stay: `/dealer/signals`, `/dealer/buy`, `/dealer/consign`,
   `/dealer/bulk-batch`, `/dealer/payouts`, `/dealer/pos`, `/dealer/tiers`,
   `/dealer-map`, `/dealer-map/claim`, `/operations/feeds`,
@@ -123,18 +128,18 @@ Rescue = when someone takes it or supplies to fulfill.
 ## What works in sandbox
 1. Deposit Ammo opens Stripe **test** Checkout when a test key is on the Worker. Graph `checkout_events` records the attempt. PRODUCTION capture stays off.
 2. Request Delivery / Request Release write Four Peaks hub-custody sandbox events and feed `custody_to_deliver`. Request Delivery then opens `/app/deliver`.
-3. Dealer Request payout records a sandbox note against accrued Rescue rows. Status stays ACCRUED. Not a bank transfer.
-4. Ops central-node board shows Stripe/Delivery sandbox health and series from those events.
-5. Audience split: client APIs refuse dealer-only members; payout APIs stay on `/dealer`.
+3. Dealer Rescue from the `/dealer` shell posts TAKE. Customer Flare → RESERVED + accrued payout. Other open rows → TAKEN.
+4. Dealer Request payout records a sandbox note against accrued Rescue rows. Status stays ACCRUED. Not a bank transfer.
+5. Ops Refresh feeds reloads NEWS rows. Run provider test revalidates the saved diagnostics report. Missing owner session fails closed.
+6. Ops central-node board shows Stripe/Delivery sandbox health and series from those events.
+7. Audience split: client APIs refuse dealer-only members; payout and TAKE APIs stay on `/dealer`.
 
 ## What still needs real keys / carrier
 1. A Worker test key for Stripe Checkout to actually open. Without it, Deposit Ammo returns an honest 503. No fake success.
 2. A real warehouse/carrier adapter before any lot leaves live custody. This stub does not dispatch.
 3. Identity-provider sandbox for the client verification badge.
-4. Signal-response from the dealer *shell* (Rescue already works on `/dealer/signals`; the shell only links there).
-5. Provider-test / feed refresh POSTs from the operations shell (desks exist; this pack only links to them).
-6. Tervory / Custom Nation / Market Lab engines stay off this Worker until each reserved slot attaches.
-7. Live payout to a shop. Payment to you is not live.
+4. Live payout to a shop. Payment to you is not live.
+5. Tervory / Custom Nation / Market Lab engines stay off this Worker until each reserved slot attaches.
 
 ## Test
 Owner: `/operations/central-node` shows six connections, sandbox Stripe + Delivery graphs (empty until events), FP-* hubs, three Tervory slots.
@@ -147,12 +152,21 @@ Walk Dashboard → Place order → Vault → Group Buy → Trade → Deliver.
 Release a Flare on an empty-hub SKU. Confirm no `/dealer` link in client chrome.
 Click Deposit Ammo: Stripe test Checkout or an honest missing-key message. Never a DEMO fake success that claims live money.
 Click Request Delivery / Request Release: sandbox hub-custody notice. Carrier dispatch is off.
+
 Sign in on `dealers.ammosync.com` or `/dealer`.
 Walk Dashboard → Signals → Dealer Buy → Bulk Batch → Payouts → Tiers.
+Confirm the collapsible dealer-only sidebar. Confirm the 3-second strip.
 Confirm lanes read Customer Flare / Listed for shops / Shop Flare / Sold from our vault.
-Rescue on Signals. Confirm Payouts is the ledger, not a Pay the shop storefront.
+Rescue on the dashboard table or Rescue a Flare: TAKE posts. Confirm Payouts is the ledger, not a Pay the shop storefront.
 Request payout: sandbox note, ledger stays ACCRUED.
+
+Sign in on `operations.ammosync.com` or `/operations`.
+Walk Dashboard → Feeds → Provider tests → Research capture → Central node.
+Click Refresh feeds: NEWS store reloads or an honest owner-session error. Does not publish.
+Click Run provider test: saved-response revalidation or an honest missing-key / session error.
+
 Local layout previews stay localhost-only: `/dev/dashboard-shell`,
 `/dev/dealer-dashboard-shell`, `/dev/operations-dashboard-shell`,
 `/dev/central-node-shell`.
 The client preview is the CX bento (placeholder lots, honest `$0` values, Shell badge — not VERIFIED).
+The dealer and ops previews are the same family (placeholder rows, honest empty money, embedded — no TAKE / no provider POST).

@@ -22,6 +22,7 @@ export default async function OperationsDashboardShellPreviewPage() {
       operatorName="Preview ops"
       accountEmail="preview@localhost"
       environmentMode="DEMO"
+      variant="embedded"
       dataLabel="PLACEHOLDER LAYOUT — not a live book"
       feeds={[
         {
@@ -57,6 +58,7 @@ export default async function OperationsDashboardShellPreviewPage() {
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },
         researchCapture: { href: OPERATIONS_DESK_HREFS.researchCapture },
+        centralNode: { href: OPERATIONS_DESK_HREFS.centralNode },
       }}
     />
   );
