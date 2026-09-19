@@ -16,6 +16,7 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   const preview = await readRel("app/dev/dealer-dashboard-shell/page.tsx");
   const checkpoint = await readRel("CHECKPOINT.md");
   const chrome = await readRel("app/dealer/dealer-chrome.tsx");
+  const shell = await readRel("app/portal-dashboard-shell.tsx");
   const payoutRequest = await readRel("app/api/dealer/payouts/request/route.ts");
 
   assert.match(dash, /PRODUCTION capture stays off/);
@@ -44,7 +45,6 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(dash, /\/api\/dealer\/payouts\/request/);
   assert.match(dash, /\/api\/dealer\/signals/);
   assert.match(dash, /action: "TAKE"/);
-  assert.match(dash, /toggleCollapsed|Collapse/);
   assert.match(dash, /Open Flares/);
   assert.match(dash, /Accrued payouts/);
   assert.match(dash, /Book badge/);
@@ -56,6 +56,8 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);
 
   assert.match(chrome, /"Payouts"/);
+  assert.match(shell, /toggleCollapsed/);
+  assert.match(shell, /Collapse/);
   assert.match(chrome, /PortalDashboardShell/);
   assert.match(chrome, /Dealer portal/);
   assert.doesNotMatch(chrome, /Pay the shop/);
