@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 const OWNER_NAV = [
   { href: "/operations", label: "Hub" },
+  { href: "/operations/central-node", label: "Central node" },
   { href: "/operations/research-capture", label: "Research capture" },
   { href: "/operations/provider-tests", label: "Provider tests" },
   { href: "/operations/feeds", label: "Feeds" },
