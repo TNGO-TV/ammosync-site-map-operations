@@ -135,7 +135,6 @@ export type CustomerDashboardProps = {
   onStored: () => void;
   onAccount: () => void;
   onActivity: () => void;
-  onIntelligence: () => void;
   onHotDeal: (id: string) => void;
   onRange: () => void;
   onGroupBuy: () => void;
