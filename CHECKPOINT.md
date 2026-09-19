@@ -50,7 +50,12 @@ Rescue = when someone takes it or supplies to fulfill.
   or dealer sell signals.
 - No Custom Nation. No Tervory / Market Lab engines in this pack.
 
-## Remaining sandbox-wire gaps (next pack)
+## Remaining sandbox-wire gaps
+**Separate milestone. Do not start from this PR.** Jonathan named the next
+work as central-node / Stripe / Delivery / Tervory feed pipelines. This pack
+stops at vocab + links.
+
+Parked for that later pack (not this one):
 1. Payment-provider sandbox (Stripe test / PaymentCo sandbox) for Deposit Ammo,
    trade-offer funds, and dealer Request payout. Keep PRODUCTION captures blocked.
 2. Delivery / warehouse sandbox for Request Release (Request Delivery already
@@ -60,6 +65,7 @@ Rescue = when someone takes it or supplies to fulfill.
    `/dealer/signals`; the shell only links there).
 5. Provider-test / feed refresh POSTs from the operations shell (desks exist;
    this pack only links to them).
+6. Tervory / Custom Nation / Market Lab engines stay off this Worker.
 
 ## Test
 Sign in on `clients.ammosync.com` or `/app`.
