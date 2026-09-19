@@ -1,0 +1,63 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { OperationsDashboard, OPERATIONS_DESK_HREFS } from "@/app/operations-dashboard";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Operations dashboard shell preview · AmmoSync",
+  robots: { index: false, follow: false },
+};
+
+function isLocalHost(host: string) {
+  const hostname = host.split(",")[0].trim().split(":")[0].toLowerCase();
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+export default async function OperationsDashboardShellPreviewPage() {
+  const host = (await headers()).get("host") ?? "";
+  if (!isLocalHost(host)) notFound();
+
+  return (
+    <OperationsDashboard
+      operatorName="Preview ops"
+      accountEmail="preview@localhost"
+      environmentMode="DEMO"
+      dataLabel="PLACEHOLDER LAYOUT — not a live book"
+      feeds={[
+        {
+          id: "placeholder-feed",
+          status: "DRAFT",
+          slug: "placeholder-layout",
+          title: "Placeholder feed row",
+          source: "AMMOSYNC",
+        },
+      ]}
+      providerChecks={[
+        {
+          id: "placeholder-check",
+          label: "Shell badge",
+          state: "WARNING",
+          detail: "Placeholder layout only. Not a live provider result.",
+        },
+      ]}
+      providerLabel="Placeholder provider"
+      captureQueued={0}
+      captures={[]}
+      portalHealthLabel="Shell"
+      portalHealthDetail="Placeholder layout only. Launch-readiness is not live here."
+      notices={[
+        {
+          id: "placeholder-notice",
+          title: "Shell only",
+          detail: "No PRODUCTION capture. No feed publish.",
+          tone: "pending",
+        },
+      ]}
+      deskLinks={{
+        feeds: { href: OPERATIONS_DESK_HREFS.feeds },
+        providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },
+        researchCapture: { href: OPERATIONS_DESK_HREFS.researchCapture },
+      }}
+    />
+  );
+}

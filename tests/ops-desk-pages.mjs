@@ -52,20 +52,28 @@ export async function assertConsumerHomeDesks() {
 }
 
 export async function assertDealerHubDesks() {
-  const dealer = await readRel("app/dealer/page.tsx");
-  assert.match(dealer, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.match(dealer, /AudienceShell/);
-  assert.match(dealer, /title="Dealer dashboard"/);
+  const page = await readRel("app/dealer/page.tsx");
+  const home = await readRel("app/dealer/dealer-dashboard-home.tsx");
+  const dash = await readRel("app/dealer-dashboard.tsx");
+  const source = `${page}\n${home}\n${dash}`;
+  assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
+  assert.match(page, /DealerDashboardHome/);
+  assert.doesNotMatch(page, /AudienceShell/);
   for (const href of ["/dealer/signals", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer-map", "/dealer-map/claim"]) {
-    assert.match(dealer, new RegExp(`href: "${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+    assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
-  assert.match(dealer, /label: "SIGNALS"/);
-  assert.match(dealer, /label: "BUY"/);
-  assert.match(dealer, /label: "BATCH"/);
-  assert.match(dealer, /label: "CONSIGN"/);
-  assert.match(dealer, /label: "MAP"/);
-  assert.match(dealer, /label: "CLAIM"/);
-  assert.doesNotMatch(dealer, /label: "POOL"/);
-  assert.doesNotMatch(dealer, /\/dealer\/group-buy/);
-  assert.doesNotMatch(dealer, /\/dealer\/requests"/);
+  assert.match(dash, /label: "Dashboard"/);
+  assert.match(dash, /label: "Signals"/);
+  assert.match(dash, /label: "Buy"/);
+  assert.match(dash, /label: "Bulk Batch"/);
+  assert.match(dash, /label: "Payouts"/);
+  assert.match(dash, /label: "Tiers"/);
+  assert.match(dash, /Respond to signal/);
+  assert.match(dash, /Create consign lot/);
+  assert.match(dash, /Request payout/);
+  assert.match(dash, /Payment to you is not live/);
+  assert.doesNotMatch(dash, /Dealer Pool/);
+  assert.doesNotMatch(source, /\/dealer\/group-buy/);
+  assert.doesNotMatch(page, /\/dealer\/requests"/);
+  assert.doesNotMatch(home, /method: "POST"/);
 }

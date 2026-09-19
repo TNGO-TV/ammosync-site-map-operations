@@ -36,10 +36,11 @@ test("marketing landing links to /dealers", async () => {
 
 test("dealer page still gates DEALER; operations still requireOwnerUser", async () => {
   const dealer = await readFile(new URL("app/dealer/page.tsx", root), "utf8");
+  const dash = await readFile(new URL("app/dealer-dashboard.tsx", root), "utf8");
   const ops = await readFile(new URL("app/operations/page.tsx", root), "utf8");
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
-  assert.match(dealer, /href: "\/dealer-map"/);
+  assert.match(dash, /\/dealer-map/);
   assert.match(ops, /requireOwnerUser\("\/operations"\)/);
 });
 
