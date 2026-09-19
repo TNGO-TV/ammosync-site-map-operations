@@ -1,0 +1,140 @@
+.board {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.lede {
+  margin: 0;
+  max-width: 46rem;
+  color: #a9bbd0;
+  line-height: 1.5;
+}
+
+.title {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3b42a;
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules li {
+  border: 1px solid #2a3a4f;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.78rem;
+  color: #c9d7ea;
+  background: #121a24;
+}
+
+.grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  border: 1px solid #2a3a4f;
+  border-radius: 0.75rem;
+  background: #121a24;
+  padding: 1rem 1.05rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.card h2,
+.card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.card p {
+  margin: 0;
+  color: #9eb2c9;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.status {
+  justify-self: start;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.planned {
+  color: #c9d7ea;
+  background: #1b2634;
+}
+
+.sandbox {
+  color: #12243a;
+  background: #f3b42a;
+}
+
+.live {
+  color: #102016;
+  background: #7dcea0;
+}
+
+.graph {
+  border: 1px dashed #2a3a4f;
+  border-radius: 0.55rem;
+  min-height: 5.5rem;
+  padding: 0.55rem 0.65rem;
+  background: #0d141c;
+}
+
+.graph svg {
+  display: block;
+  width: 100%;
+  height: 3.2rem;
+}
+
+.graphEmpty {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: #8aa0b8;
+}
+
+.hubs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hubs li {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  border: 1px solid #2a3a4f;
+  border-radius: 0.4rem;
+  padding: 0.28rem 0.5rem;
+  color: #e8eef7;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.15rem;
+}
