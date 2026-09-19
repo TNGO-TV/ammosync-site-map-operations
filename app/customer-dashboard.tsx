@@ -1,7 +1,7 @@
 "use client";
 
 import "./globals.css";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ClientPortalChrome, type ClientPortalNavItem } from "./client-portal-chrome";
 import styles from "./customer-dashboard.module.css";
@@ -253,7 +253,7 @@ function DeskControl({
   className,
 }: {
   link?: DashboardDeskLink;
-  children: string;
+  children: ReactNode;
   className?: string;
 }) {
   if (!link?.href && !link?.onClick) return null;
@@ -686,6 +686,70 @@ function DashboardHome({
         </article>
       </section>
 
+      
+      <section className={styles.explore} aria-labelledby="explore-title">
+        <header className={styles.exploreHead}>
+          <div>
+            <p className={styles.exploreEyebrow}>Then explore</p>
+            <h2 id="explore-title">Opportunities on AmmoSync</h2>
+            <p className={styles.exploreLede}>
+              Live shelf, Flares, Group Buy, and Trade — come back for the next win, not another order form.
+            </p>
+          </div>
+        </header>
+        <ul className={styles.exploreGrid}>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+              <span>Live shelf</span>
+              <strong>Place order</strong>
+              <small>Buy lots into vault or pickup. Secondary to your holdings.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+              <span>Flare</span>
+              <strong>Release a Flare</strong>
+              <small>No stock at the hub? Post demand. Not a purchase.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
+              <span>Group Buy</span>
+              <strong>Join a roster</strong>
+              <small>All commit. All confirm. Volume without a giant crowd.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
+              <span>Trade</span>
+              <strong>Create a trade offer</strong>
+              <small>Vault to vault. Verified. No meetup.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <Link className={styles.exploreCard} href="/news">
+              <span>Market Lab</span>
+              <strong>Read the brief</strong>
+              <small>Powder watch first — then the shelf.</small>
+            </Link>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
+              <span>Deliver</span>
+              <strong>Request delivery</strong>
+              <small>Sandbox hub custody. Carrier dispatch off.</small>
+            </DeskControl>
+          </li>
+        </ul>
+        <nav className={styles.ecosystem} aria-label="Whole client ecosystem">
+          <span>Also here</span>
+          <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Vault</DeskControl>
+          <DeskControl className={styles.ecoLink} link={deskLinks?.range ?? { href: CUSTOMER_DESK_HREFS.range }}>RangeSync</DeskControl>
+          <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.buyback}>Buyback</Link>
+          <Link className={styles.ecoLink} href={deskLinks?.account?.href ?? CUSTOMER_DESK_HREFS.account}>Account</Link>
+        </nav>
+      </section>
+
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
           <VaultPanel
@@ -752,7 +816,7 @@ function DashboardHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="quick-actions-title">Trade and Group Buy</h2>
+                <h2 id="quick-actions-title">Next actions</h2>
               </div>
             </header>
             {liveGroupBuys[0] ? (
