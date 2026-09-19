@@ -1,7 +1,24 @@
 "use client";
 
 import "./globals.css";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import styles from "./customer-dashboard.module.css";
+
+/**
+ * Customer dashboard SHELL (clients.ammosync.com → /app).
+ *
+ * This milestone is layout + navigation only. Quick actions are fail-closed
+ * UI stubs. They must not authorize, capture, or dispatch.
+ *
+ * NEXT MILESTONE — live/sandbox function wiring:
+ *   - Payment-provider sandbox (Stripe test / PaymentCo sandbox) for deposit
+ *     and trade-offer funds movement. Never flip PRODUCTION real-money capture
+ *     from this shell.
+ *   - Delivery / warehouse sandbox for Request Delivery and Request Release.
+ *   - Identity-provider sandbox for the compliance badge (today: membership
+ *     book status only — not a live KYC result).
+ */
 
 export type DashboardHotDeal = {
   id: string;
@@ -26,10 +43,66 @@ export type DashboardActivity = {
   status?: string;
 };
 
+export type DashboardNavId = "dashboard" | "vault" | "groups" | "trade" | "compliance";
+
+export type DashboardVaultLot = {
+  id: string;
+  manufacturer: string;
+  productName: string;
+  caliber: string;
+  specification: string;
+  packSize: number;
+  mpn: string;
+  sealedBoxes: number;
+  availableBoxes: number;
+  reservedBoxes: number;
+  marketReferenceCents: number;
+  status: string;
+};
+
+export type DashboardGroupBuy = {
+  id: string;
+  title: string;
+  caliber: string;
+  manufacturer: string;
+  committedBoxes: number;
+  openingThresholdBoxes: number;
+  boxesRemaining: number;
+  offerPricePerBoxCents: number;
+  status: string;
+  experienceLabel: string;
+};
+
+export type DashboardQuoteRow = {
+  id: string;
+  side: "bid" | "ask";
+  manufacturer: string;
+  productName: string;
+  mpn: string;
+  caliber: string;
+  quantityBoxes: number;
+  unitPriceCents: number;
+  status: string;
+  ownedByMe?: boolean;
+};
+
+export type DashboardVerification = {
+  tone: "verified" | "pending" | "blocked" | "preview";
+  label: string;
+  detail: string;
+};
+
+export type DashboardDeskLink = {
+  href?: string;
+  onClick?: () => void;
+};
+
 export type CustomerDashboardProps = {
   audience: "CONSUMER" | "DEALER";
   accountDisplayName: string;
   customerName: string;
+  accountEmail?: string;
+  signOutHref?: string;
   storedMarketCents: number;
   storeCreditCents: number;
   cashPendingCents: number;
@@ -37,6 +110,22 @@ export type CustomerDashboardProps = {
   activeBuybacks: number;
   hotDeals: DashboardHotDeal[];
   recentActivity: DashboardActivity[];
+  vaultLots?: DashboardVaultLot[];
+  groupBuys?: DashboardGroupBuy[];
+  quoteRows?: DashboardQuoteRow[];
+  verification?: DashboardVerification;
+  environmentMode?: "DEMO" | "PILOT" | "PRODUCTION";
+  dataLabel?: string;
+  variant?: "portal" | "embedded";
+  deskLinks?: {
+    vault?: DashboardDeskLink;
+    groups?: DashboardDeskLink;
+    trade?: DashboardDeskLink;
+    account?: DashboardDeskLink;
+    buy?: DashboardDeskLink;
+    deliver?: DashboardDeskLink;
+    range?: DashboardDeskLink;
+  };
   onShop: () => void;
   onStored: () => void;
   onAccount: () => void;
@@ -47,11 +136,40 @@ export type CustomerDashboardProps = {
   onGroupBuy: () => void;
 };
 
+export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
+  id: DashboardNavId;
+  label: string;
+}> = [
+  { id: "dashboard", label: "Dashboard" },
+  { id: "vault", label: "Vault" },
+  { id: "groups", label: "Group Buys" },
+  { id: "trade", label: "Trade" },
+  { id: "compliance", label: "Compliance" },
+];
+
+export const CUSTOMER_DESK_HREFS = {
+  buy: "/app/buy",
+  groups: "/app/group-buy",
+  range: "/app/range",
+  trade: "/app/trade",
+  buyback: "/app/buyback",
+  deliver: "/app/deliver",
+  vault: "/app/vault",
+  account: "/app/account",
+} as const;
+
+export const DASHBOARD_SHELL_NOTICE =
+  "Shell only. No money moved. Next milestone wires payment-provider and delivery sandboxes. PRODUCTION capture stays off.";
+
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 2,
 });
+
+const roundsFormat = new Intl.NumberFormat("en-US");
+
+const ALLOCATION_COLORS = ["#1b3658", "#3d6b8a", "#2f6f5e", "#8a6a2f", "#5c6b7a"];
 
 function money(cents: number) {
   return currency.format(cents / 100);
@@ -61,16 +179,117 @@ function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
 }
 
-function trendArrow(direction: DashboardHotDeal["trendDirection"]) {
-  if (direction === "up") return "↗";
-  if (direction === "down") return "↘";
-  return "→";
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "AS";
+}
+
+function lotRounds(lot: DashboardVaultLot) {
+  return Math.max(0, lot.sealedBoxes) * Math.max(0, lot.packSize);
+}
+
+export function vaultRoundCount(lots: DashboardVaultLot[]) {
+  return lots.reduce((total, lot) => total + lotRounds(lot), 0);
+}
+
+function failClosedMessage(action: string) {
+  return `${action} is a UI stub. ${DASHBOARD_SHELL_NOTICE}`;
+}
+
+function defaultVerification(
+  audience: "CONSUMER" | "DEALER",
+): DashboardVerification {
+  return {
+    tone: "pending",
+    label: "Not confirmed",
+    detail: `${audience === "DEALER" ? "Dealer" : "Member"} verification is a shell badge until the identity-provider sandbox is wired. This is not a live KYC result.`,
+  };
+}
+
+function DeskControl({
+  link,
+  children,
+  className,
+}: {
+  link?: DashboardDeskLink;
+  children: string;
+  className?: string;
+}) {
+  if (!link?.href && !link?.onClick) return null;
+  if (link.href) {
+    return (
+      <Link className={className} href={link.href} onClick={link.onClick}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button className={className} type="button" onClick={link.onClick}>
+      {children}
+    </button>
+  );
+}
+
+function NavIcon({ id }: { id: DashboardNavId }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const };
+  if (id === "dashboard") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
+        <rect x="13" y="3" width="8" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
+        <rect x="13" y="10" width="8" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
+      </svg>
+    );
+  }
+  if (id === "vault") {
+    return (
+      <svg {...common}>
+        <rect x="4" y="7" width="16" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M8 7V5.5A4 4 0 0 1 16 5.5V7" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="13.5" r="1.6" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === "groups") {
+    return (
+      <svg {...common}>
+        <circle cx="9" cy="9" r="3" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="16" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M4.5 18c.6-2.6 2.6-4 4.5-4s3.9 1.4 4.5 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M13.5 18c.4-1.6 1.6-2.6 3-2.6 1.5 0 2.6 1 3 2.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === "trade") {
+    return (
+      <svg {...common}>
+        <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3-3M7 17l3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M12 3 5 6.2v5.3c0 4.2 2.8 7.6 7 8.5 4.2-.9 7-4.3 7-8.5V6.2L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9.2 12.2 11 14l3.8-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function StatusDot({ tone }: { tone: DashboardVerification["tone"] | "empty" | "open" | "ask" | "bid" }) {
+  return <i className={`${styles.statusDot} ${styles[`tone-${tone}`]}`} aria-hidden />;
 }
 
 export function CustomerDashboard({
   audience,
   accountDisplayName,
   customerName,
+  accountEmail,
+  signOutHref,
   storedMarketCents,
   storeCreditCents,
   cashPendingCents,
@@ -78,6 +297,14 @@ export function CustomerDashboard({
   activeBuybacks,
   hotDeals,
   recentActivity,
+  vaultLots = [],
+  groupBuys = [],
+  quoteRows = [],
+  verification,
+  environmentMode = "DEMO",
+  dataLabel,
+  variant = "portal",
+  deskLinks,
   onShop,
   onStored,
   onAccount,
@@ -87,264 +314,776 @@ export function CustomerDashboard({
   onRange,
   onGroupBuy,
 }: CustomerDashboardProps) {
-  const totalPositionCents =
-    storedMarketCents + storeCreditCents + cashPendingCents + cashAvailableCents;
+  const [nav, setNav] = useState<DashboardNavId>("dashboard");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const resolvedVerification = verification ?? defaultVerification(audience);
+  const rounds = vaultRoundCount(vaultLots);
+  const liveGroupBuys = groupBuys.filter((item) => item.status === "OPEN" || item.status === "LOCKED" || item.status === "ACCEPTING");
+  const bookLabel = dataLabel
+    ?? (environmentMode === "DEMO" ? "DEMO account book" : `${environmentMode} account book`);
+
+  const allocation = useMemo(() => {
+    const byCaliber = new Map<string, number>();
+    for (const lot of vaultLots) {
+      const value = lotRounds(lot);
+      if (value <= 0) continue;
+      byCaliber.set(lot.caliber, (byCaliber.get(lot.caliber) ?? 0) + value);
+    }
+    const total = [...byCaliber.values()].reduce((sum, value) => sum + value, 0);
+    const slices = [...byCaliber.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .reduce<Array<{ label: string; value: number; pct: number; start: number; end: number; color: string }>>(
+        (acc, [label, value], index) => {
+          const pct = total > 0 ? (value / total) * 100 : 0;
+          const start = acc.at(-1)?.end ?? 0;
+          return [...acc, {
+            label,
+            value,
+            pct,
+            start,
+            end: start + pct,
+            color: ALLOCATION_COLORS[index % ALLOCATION_COLORS.length],
+          }];
+        },
+        [],
+      );
+    return { total, slices };
+  }, [vaultLots]);
+
+  const donutStyle = allocation.slices.length > 0
+    ? {
+        background: `conic-gradient(${allocation.slices
+          .map((slice) => `${slice.color} ${slice.start}% ${slice.end}%`)
+          .join(", ")})`,
+      }
+    : undefined;
+
+  function failClosed(action: string) {
+    // LIVE/sandbox hook: replace this notice with sandbox-only provider calls.
+    // PRODUCTION real-money capture must remain impossible from this shell.
+    setNotice(failClosedMessage(action));
+  }
+
+  function openNav(id: DashboardNavId) {
+    setNav(id);
+    setMobileNavOpen(false);
+  }
+
+  const navLabel = CUSTOMER_DASHBOARD_NAV.find((item) => item.id === nav)?.label ?? "Dashboard";
 
   return (
-    <section className={styles.dashboard} aria-labelledby="dashboard-title">
-      <div className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.kicker}>YOUR AMMO, IN SYNC</p>
-          <h1 id="dashboard-title">
-            Good to see you, <em>{firstName(customerName)}.</em>
-          </h1>
-          <p className={styles.heroText}>
-            {audience === "DEALER"
-              ? "Buy verified case quantities at dealer terms, combine purchasing power through Dealer Pool, and manage commercial inventory from one account."
-              : "Buy at the right price, join transparent Community Buys, hold securely, or turn stored inventory into AmmoSync Credit."}
-          </p>
-          <div className={styles.heroActions}>
-            <button className={styles.primaryButton} type="button" onClick={onShop}>
-              Shop inventory <span aria-hidden="true">→</span>
-            </button>
-            <button className={styles.secondaryButton} type="button" onClick={onStored}>
-              Manage stored ammo
-            </button>
-            <button className={styles.secondaryButton} type="button" onClick={onGroupBuy}>
-              Open {audience === "DEALER" ? "Dealer Pool" : "Community Buy"}
-            </button>
+    <div className={styles.shell} data-dashboard-shell="true" data-environment={environmentMode}>
+      <aside className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ""}`}>
+        <div className={styles.brandBlock}>
+          <span className={styles.brandMark} aria-hidden />
+          <div>
+            <strong>AmmoSync</strong>
+            <small>Client portal</small>
           </div>
         </div>
+        <p className={styles.navKicker}>Main menu</p>
+        <nav className={styles.sideNav} aria-label="Client dashboard">
+          {CUSTOMER_DASHBOARD_NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={nav === item.id ? styles.navActive : undefined}
+              aria-current={nav === item.id ? "page" : undefined}
+              onClick={() => openNav(item.id)}
+            >
+              <NavIcon id={item.id} />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className={styles.sideFooter}>
+          <p className={styles.shellBadge}><StatusDot tone="pending" /> Shell only · capture off</p>
+          {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
+        </div>
+      </aside>
 
-        <aside className={styles.positionCard} aria-label="Total account position">
-          <div className={styles.positionHeading}>
-            <span>ACCOUNT POSITION</span>
-            <span className={styles.livePill}><i aria-hidden="true" /> {audience} DEMO</span>
-          </div>
-          <strong>{money(totalPositionCents)}</strong>
-          <p>{accountDisplayName} · stored market value plus wallet balances</p>
-          <div className={styles.positionFooter}>
-            <span>
-              <small>ACTIVE BUYBACKS</small>
-              <b>{activeBuybacks}</b>
-            </span>
-            <button type="button" onClick={onAccount}>View wallet ledger →</button>
-          </div>
-        </aside>
-      </div>
+      {mobileNavOpen ? (
+        <button
+          type="button"
+          className={styles.navScrim}
+          aria-label="Close menu"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      ) : null}
 
-      <div className={styles.balanceGrid} aria-label="Account balances">
-        <article>
-          <div className={styles.balanceIcon} aria-hidden="true">▦</div>
-          <div>
-            <span>STORED MARKET VALUE</span>
-            <strong>{money(storedMarketCents)}</strong>
-            <small>Indicative value of stored positions</small>
+      <div className={styles.mainColumn}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarLead}>
+            <button
+              type="button"
+              className={styles.menuButton}
+              aria-label="Open menu"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+            <p className={styles.breadcrumb}>Overview / {navLabel}</p>
           </div>
-        </article>
-        <article>
-          <div className={`${styles.balanceIcon} ${styles.amberIcon}`} aria-hidden="true">◆</div>
-          <div>
-            <span>AMMOSYNC CREDIT</span>
-            <strong>{money(storeCreditCents)}</strong>
-            <small>Available now for AmmoSync purchases</small>
+          <div className={styles.topbarMeta}>
+            <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
+            <button type="button" className={styles.accountChip} onClick={onAccount}>
+              <b>{initials(customerName)}</b>
+              <span>
+                <strong>{accountDisplayName}</strong>
+                <small>{accountEmail || (audience === "DEALER" ? "Dealer book" : "Member book")}</small>
+              </span>
+            </button>
           </div>
-        </article>
-        <article>
-          <div className={styles.balanceIcon} aria-hidden="true">◷</div>
-          <div>
-            <span>CASH PAYOUT PENDING</span>
-            <strong>{money(cashPendingCents)}</strong>
-            <small>Subject to review and payout schedule</small>
-          </div>
-        </article>
-        <article>
-          <div className={`${styles.balanceIcon} ${styles.greenIcon}`} aria-hidden="true">↓</div>
-          <div>
-            <span>AVAILABLE TO WITHDRAW</span>
-            <strong>{money(cashAvailableCents)}</strong>
-            <small>Eligible demo-account cash balance</small>
-          </div>
-        </article>
-      </div>
+        </header>
 
-      <div className={styles.contentGrid}>
-        <section className={styles.dealsSection} aria-labelledby="hot-deals-title">
-          <header className={styles.sectionHeader}>
-            <div>
-              <p>{audience === "DEALER" ? "COMMERCIAL QUANTITIES" : "PRICED TO MOVE"}</p>
-              <h2 id="hot-deals-title">{audience === "DEALER" ? "Dealer Offers" : "Hot Deals"}</h2>
-            </div>
-            <button type="button" onClick={onShop}>View all inventory →</button>
-          </header>
+        {notice ? (
+          <div className={styles.notice} role="status">
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice(null)}>Dismiss</button>
+          </div>
+        ) : null}
 
-          {hotDeals.length > 0 ? (
-            <div className={styles.dealGrid}>
-              {hotDeals.slice(0, 3).map((deal, index) => {
-                const savings = audience === "CONSUMER" && deal.marketPriceCents
-                  ? Math.max(0, deal.marketPriceCents - deal.priceCents)
-                  : 0;
-                return (
-                  <article className={styles.dealCard} key={deal.id}>
-                    <div className={styles.dealTopline}>
-                      <span>{index === 0 ? "FEATURED" : audience === "DEALER" ? "DEALER OFFER" : "HOT DEAL"}</span>
-                      {deal.inventoryLabel ? <small>{deal.inventoryLabel}</small> : null}
-                    </div>
-                    <p className={styles.brandName}>{deal.brand}</p>
-                    <h3>{deal.productLine}</h3>
-                    <p className={styles.productIdentity}>
-                      {deal.caliber} · {deal.specification} · {deal.packSize}-round box
-                    </p>
-                    <dl className={styles.skuLine}>
-                      <div><dt>SKU / MPN</dt><dd>{deal.sku}</dd></div>
-                    </dl>
-                    <div className={styles.priceLine}>
-                      <div>
-                        <small>{audience === "DEALER" ? "PRICE / BOX" : "YOUR PRICE"}</small>
-                        <strong>{money(deal.priceCents)}{audience === "DEALER" ? " / box" : ""}</strong>
-                      </div>
-                      {audience === "CONSUMER" && deal.marketPriceCents ? (
-                        <div className={styles.marketPrice}>
-                          <small>DEMO MARKET REF.</small>
-                          <s>{money(deal.marketPriceCents)}</s>
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className={styles.dealFooter}>
-                      <span className={styles.trendSignal}>
-                        <b aria-hidden="true">{trendArrow(deal.trendDirection)}</b>
-                        {deal.trendLabel}
-                      </span>
-                      {savings > 0 ? <span>Save {money(savings)}</span> : null}
-                    </div>
-                    <button type="button" onClick={() => onHotDeal(deal.id)}>
-                      View deal <span aria-hidden="true">→</span>
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className={styles.emptyState}>
-              <strong>Fresh offers are being prepared.</strong>
-              <span>Explore the complete demo inventory in the meantime.</span>
-              <button type="button" onClick={onShop}>Browse inventory</button>
-            </div>
-          )}
+        <div className={styles.content}>
+          {nav === "dashboard" ? (
+            <DashboardHome
+              audience={audience}
+              customerName={customerName}
+              storedMarketCents={storedMarketCents}
+              storeCreditCents={storeCreditCents}
+              cashPendingCents={cashPendingCents}
+              cashAvailableCents={cashAvailableCents}
+              activeBuybacks={activeBuybacks}
+              rounds={rounds}
+              verification={resolvedVerification}
+              allocation={allocation}
+              donutStyle={donutStyle}
+              vaultLots={vaultLots}
+              liveGroupBuys={liveGroupBuys}
+              groupBuys={groupBuys}
+              hotDeals={hotDeals}
+              quoteRows={quoteRows}
+              deskLinks={deskLinks}
+              onShop={onShop}
+              onStored={onStored}
+              onGroupBuy={onGroupBuy}
+              onHotDeal={onHotDeal}
+              onFailClosed={failClosed}
+            />
+          ) : null}
+
+          {nav === "vault" ? (
+            <VaultPanel
+              lots={vaultLots}
+              onFailClosed={failClosed}
+              deskLink={deskLinks?.vault}
+              onStored={onStored}
+            />
+          ) : null}
+
+          {nav === "groups" ? (
+            <GroupBuyPanel
+              groupBuys={groupBuys}
+              deskLink={deskLinks?.groups}
+              onGroupBuy={onGroupBuy}
+            />
+          ) : null}
+
+          {nav === "trade" ? (
+            <TradePanel
+              quoteRows={quoteRows}
+              hotDeals={hotDeals}
+              deskLink={deskLinks?.trade}
+              onHotDeal={onHotDeal}
+              onFailClosed={failClosed}
+            />
+          ) : null}
+
+          {nav === "compliance" ? (
+            <CompliancePanel
+              verification={resolvedVerification}
+              recentActivity={recentActivity}
+              cashPendingCents={cashPendingCents}
+              cashAvailableCents={cashAvailableCents}
+              onActivity={onActivity}
+              onAccount={onAccount}
+              deskLink={deskLinks?.account}
+            />
+          ) : null}
+
           <p className={styles.disclosure}>
-            {audience === "DEALER" ? "Dealer offers" : "Hot Deals"}, availability, market references and buying activity are seeded
-            demonstration data until verified supplier and transaction feeds are connected.
+            Book values are the signed-in account ledger, or an honest empty state.
+            Quick actions do not capture payment or dispatch freight.
+            RangeSync remains on the existing desk.
+            {" "}
+            <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
+              Open RangeSync desk
+            </DeskControl>
+            {" · "}
+            <button type="button" onClick={onIntelligence}>Market intelligence</button>
           </p>
-        </section>
-
-        <aside className={styles.activityPanel} aria-labelledby="activity-title">
-          <header>
-            <div>
-              <p>ACCOUNT LEDGER</p>
-              <h2 id="activity-title">Latest activity</h2>
-            </div>
-            <button type="button" onClick={onActivity}>View all</button>
-          </header>
-          {recentActivity.length > 0 ? (
-            <ol className={styles.activityList}>
-              {recentActivity.slice(0, 5).map((item) => (
-                <li key={item.id}>
-                  <i aria-hidden="true" />
-                  <div>
-                    <div className={styles.activityTitle}>
-                      <strong>{item.title}</strong>
-                      {item.status ? <span>{item.status}</span> : null}
-                    </div>
-                    <p>{item.detail}</p>
-                    <time>{item.timestamp}</time>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className={styles.emptyActivity}>Your verified account events will appear here.</p>
-          )}
-        </aside>
+        </div>
       </div>
 
-      <section className={styles.trendSection} aria-labelledby="trend-title">
-        <header className={styles.sectionHeader}>
-          <div>
-            <p>DEMAND PULSE</p>
-            <h2 id="trend-title">What buyers are watching</h2>
-          </div>
-          <button type="button" onClick={onIntelligence}>Open Market Intelligence →</button>
-        </header>
-        <div className={styles.trendGrid}>
-          <article className={styles.trendFeature}>
-            <div className={styles.trendLabel}>
-              <span>AMMOSYNC BUYING ACTIVITY</span>
-              <b>SEEDED DEMO</b>
-            </div>
-            <strong>9mm range ammunition leads demo demand</strong>
-            <p>
-              The current working dataset shows training loads drawing the most interest,
-              with price and immediately available inventory driving selection.
-            </p>
-            <div className={styles.barChart} aria-label="Seeded demonstration demand: 9mm 82 percent, 5.56 NATO 61 percent, 22 LR 47 percent">
-              <span><b style={{ width: "82%" }} /><i>9mm</i><em>82</em></span>
-              <span><b style={{ width: "61%" }} /><i>5.56</i><em>61</em></span>
-              <span><b style={{ width: "47%" }} /><i>.22 LR</i><em>47</em></span>
-            </div>
-          </article>
-          <article className={styles.marketSignal}>
-            <div className={styles.trendLabel}>
-              <span>BROADER MARKET SIGNAL</span>
-              <b>SEEDED DEMO</b>
-            </div>
-            <strong>Supply appears stable in the pilot model</strong>
-            <p>
-              This is an illustrative signal—not a live forecast or executable price.
-              Verified retailer, distributor and manufacturer feeds will replace it.
-            </p>
-            <button type="button" onClick={onIntelligence}>See methodology and sources →</button>
-          </article>
+      {variant === "portal" ? (
+        <nav className={styles.mobileNav} aria-label="Client dashboard mobile">
+          {CUSTOMER_DASHBOARD_NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={nav === item.id ? styles.navActive : undefined}
+              onClick={() => openNav(item.id)}
+            >
+              <NavIcon id={item.id} />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
+function DashboardHome({
+  audience,
+  customerName,
+  storedMarketCents,
+  storeCreditCents,
+  cashPendingCents,
+  cashAvailableCents,
+  activeBuybacks,
+  rounds,
+  verification,
+  allocation,
+  donutStyle,
+  vaultLots,
+  liveGroupBuys,
+  groupBuys,
+  hotDeals,
+  quoteRows,
+  deskLinks,
+  onShop,
+  onStored,
+  onGroupBuy,
+  onHotDeal,
+  onFailClosed,
+}: {
+  audience: "CONSUMER" | "DEALER";
+  customerName: string;
+  storedMarketCents: number;
+  storeCreditCents: number;
+  cashPendingCents: number;
+  cashAvailableCents: number;
+  activeBuybacks: number;
+  rounds: number;
+  verification: DashboardVerification;
+  allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; color: string }> };
+  donutStyle?: { background: string };
+  vaultLots: DashboardVaultLot[];
+  liveGroupBuys: DashboardGroupBuy[];
+  groupBuys: DashboardGroupBuy[];
+  hotDeals: DashboardHotDeal[];
+  quoteRows: DashboardQuoteRow[];
+  deskLinks?: CustomerDashboardProps["deskLinks"];
+  onShop: () => void;
+  onStored: () => void;
+  onGroupBuy: () => void;
+  onHotDeal: (id: string) => void;
+  onFailClosed: (action: string) => void;
+}) {
+  return (
+    <>
+      <div className={styles.welcomeRow}>
+        <div>
+          <h1>Welcome back, {firstName(customerName)}</h1>
+          <p>Vault, group buys, trade, and compliance in one task board. Functions wire next through sandboxes — not DEMO theater money.</p>
         </div>
+        <div className={styles.welcomeActions}>
+          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Request Delivery")}>
+            Request Delivery
+          </button>
+          <button type="button" className={styles.primaryButton} onClick={() => onFailClosed("Deposit Ammo")}>
+            Deposit Ammo
+          </button>
+        </div>
+      </div>
+
+      <section className={styles.kpiRow} aria-label="Account snapshot">
+        <article>
+          <span>Vault value</span>
+          <strong>{money(storedMarketCents)}</strong>
+          <small>Indicative book of sealed lots. Not withdrawable cash.</small>
+        </article>
+        <article>
+          <span>Vault rounds</span>
+          <strong>{roundsFormat.format(rounds)}</strong>
+          <small>{vaultLots.length === 0 ? "Vault is empty." : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`}</small>
+        </article>
+        <article>
+          <span>Verification</span>
+          <strong className={styles[`text-${verification.tone}`]}>
+            <StatusDot tone={verification.tone} />
+            {verification.label}
+          </strong>
+          <small>{verification.detail}</small>
+        </article>
+        <article>
+          <span>AmmoSync credit</span>
+          <strong>{money(storeCreditCents)}</strong>
+          <small>
+            {audience === "DEALER" ? "Dealer credit on this book." : "Spends on AmmoSync only."}
+            {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open.` : ""}
+            {cashPendingCents + cashAvailableCents > 0
+              ? ` Pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}.`
+              : ""}
+          </small>
+        </article>
       </section>
 
-      <section className={styles.lifecycle} aria-labelledby="lifecycle-title">
-        <header>
-          <p>ONE CONNECTED PLATFORM</p>
-          <h2 id="lifecycle-title">Every round has a next move.</h2>
-          <span>Explore the complete AmmoSync lifecycle from purchase to range.</span>
-        </header>
-        <div className={styles.lifecycleGrid}>
-          <button type="button" onClick={onShop}>
-            <b>01</b><strong>Buy</strong><span>Live stock, sourced inventory and Hot Deals.</span><i>→</i>
-          </button>
-          <button type="button" onClick={onStored}>
-            <b>02</b><strong>Store</strong><span>Track every sealed box and its indicative value.</span><i>→</i>
-          </button>
-          <button type="button" onClick={onStored}>
-            <b>03</b><strong>Trade or buy back</strong><span>Move stored inventory into another product, AmmoSync Credit or a reviewed cash payout.</span><i>→</i>
-          </button>
-          <button type="button" onClick={onRange}>
-            <b>04</b><strong>Send to a range</strong><span>Allocate stored inventory to a participating location.</span><i>→</i>
-          </button>
-        </div>
-      </section>
+      <div className={styles.bento}>
+        <div className={styles.bentoPrimary}>
+          <section className={styles.card} aria-labelledby="vault-allocation-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Vault allocation</p>
+                <h2 id="vault-allocation-title">Sealed rounds by caliber</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.vault ?? { onClick: onStored }}>
+                Open vault desk →
+              </DeskControl>
+            </header>
+            {allocation.total > 0 ? (
+              <div className={styles.allocation}>
+                <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
+                  <div>
+                    <strong>{roundsFormat.format(allocation.total)}</strong>
+                    <span>rounds</span>
+                  </div>
+                </div>
+                <ul>
+                  {allocation.slices.map((slice) => (
+                    <li key={slice.label}>
+                      <i style={{ background: slice.color }} aria-hidden />
+                      <span>{slice.label}</span>
+                      <b>{roundsFormat.format(slice.value)}</b>
+                      <em>{Math.round(slice.pct)}%</em>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <EmptyState
+                title="No lots in vault"
+                body="Buy into storage and lots will allocate here. Nothing is invented for empty books."
+                actionLabel="Open Buy desk"
+                onAction={onShop}
+                href={deskLinks?.buy?.href}
+              />
+            )}
+          </section>
 
-      <section className={styles.pillars} aria-labelledby="pillars-title">
-        <header className={styles.sectionHeader}>
-          <div>
-            <p>THE AMMOSYNC DIFFERENCE</p>
-            <h2 id="pillars-title">Built around how ammunition moves</h2>
-          </div>
-        </header>
-        <div className={styles.pillarGrid}>
-          <article><span>⌕</span><strong>Find any SKU</strong><p>Search by brand, SKU, calibre or specification—even when it is not yet in AmmoSync stock.</p></article>
-          <article><span>⇄</span><strong>Trade &amp; Buyback</strong><p>Move stored inventory into another product, AmmoSync Credit or a reviewed cash payout.</p></article>
-          <article><span>◎</span><strong>RangeSync</strong><p>Plan a range visit and route eligible stored ammunition to a participating location.</p></article>
-          <article><span>◇</span><strong>{audience === "DEALER" ? "Dealer Pool" : "Community Buy"}</strong><p>Join transparent volume offers that unlock when committed box quantities reach the stated threshold.</p></article>
-          <article><span>✓</span><strong>AmmoSync Tested</strong><p>Discover exact products reviewed using a disclosed methodology, lot and test platform.</p></article>
-          <article><span>⌁</span><strong>Market Intelligence</strong><p>Compare observed prices, availability and trends with visible sources and confidence.</p></article>
+          <section className={styles.card} aria-labelledby="market-stream-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Market / trading stream</p>
+                <h2 id="market-stream-title">Book tape · not executable</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.trade}>
+                Open trade desk →
+              </DeskControl>
+            </header>
+            {hotDeals.length > 0 || quoteRows.length > 0 ? (
+              <ul className={styles.stream}>
+                {quoteRows.slice(0, 4).map((row) => (
+                  <li key={`q-${row.id}`}>
+                    <span className={row.side === "ask" ? styles.ask : styles.bid}>{row.side}</span>
+                    <div>
+                      <strong>{row.manufacturer} {row.productName}</strong>
+                      <small>{row.caliber} · {row.quantityBoxes} box{row.quantityBoxes === 1 ? "" : "es"} · {row.mpn}</small>
+                    </div>
+                    <b>{money(row.unitPriceCents)}</b>
+                  </li>
+                ))}
+                {hotDeals.slice(0, 4).map((deal) => (
+                  <li key={deal.id}>
+                    <span className={styles.tape}>tape</span>
+                    <button type="button" onClick={() => onHotDeal(deal.id)}>
+                      <strong>{deal.brand} {deal.productLine}</strong>
+                      <small>{deal.caliber} · {deal.sku} · {deal.trendLabel}</small>
+                    </button>
+                    <b>{money(deal.priceCents)}</b>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                title="No market tape yet"
+                body="When listings or shelf rows exist on this account book, they appear here. Placeholder prices are not shown."
+              />
+            )}
+          </section>
         </div>
-      </section>
+
+        <aside className={styles.bentoRail}>
+          <section className={styles.card} aria-labelledby="live-groups-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Live group buys</p>
+                <h2 id="live-groups-title">{audience === "DEALER" ? "Dealer Pool" : "Community Buy"}</h2>
+              </div>
+            </header>
+            {liveGroupBuys.length > 0 ? (
+              <ul className={styles.groupList}>
+                {liveGroupBuys.slice(0, 3).map((campaign) => (
+                  <li key={campaign.id}>
+                    <GroupBuyTile campaign={campaign} compact />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                title={groupBuys.length === 0 ? "No live group buys" : "No open campaigns"}
+                body="Open campaigns on this account will show progress here."
+                actionLabel="Open group buy desk"
+                onAction={onGroupBuy}
+                href={deskLinks?.groups?.href}
+              />
+            )}
+          </section>
+
+          <section className={styles.card} aria-labelledby="quick-actions-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Quick actions</p>
+                <h2 id="quick-actions-title">Fail-closed stubs</h2>
+              </div>
+            </header>
+            <div className={styles.quickActions}>
+              <button type="button" onClick={() => onFailClosed("Deposit Ammo")}>
+                <span>Deposit Ammo</span>
+                <small>Payment-provider sandbox next. No capture today.</small>
+              </button>
+              <button type="button" onClick={() => onFailClosed("Request Delivery")}>
+                <span>Request Delivery</span>
+                <small>Delivery sandbox next. No freight dispatch today.</small>
+              </button>
+              <button type="button" onClick={() => onFailClosed("Create Trade Offer")}>
+                <span>Create Trade Offer</span>
+                <small>Exchange sandbox next. No listing posted today.</small>
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function VaultPanel({
+  lots,
+  onFailClosed,
+  deskLink,
+  onStored,
+}: {
+  lots: DashboardVaultLot[];
+  onFailClosed: (action: string) => void;
+  deskLink?: DashboardDeskLink;
+  onStored: () => void;
+}) {
+  return (
+    <section className={styles.card} aria-labelledby="vault-table-title">
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Vault</p>
+          <h2 id="vault-table-title">Sealed lots</h2>
+        </div>
+        <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onStored }}>
+          Open vault desk →
+        </DeskControl>
+      </header>
+      {lots.length === 0 ? (
+        <EmptyState
+          title="Vault is empty"
+          body="No sealed lots on this account book. Request Release and Request Delivery stay fail-closed until the delivery sandbox is wired."
+        />
+      ) : (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <caption className={styles.srOnly}>Vault lots with fail-closed release and delivery actions</caption>
+            <thead>
+              <tr>
+                <th>Lot</th>
+                <th>Caliber</th>
+                <th>Boxes</th>
+                <th>Rounds</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lots.map((lot) => (
+                <tr key={lot.id}>
+                  <td>
+                    <strong>{lot.manufacturer} {lot.productName}</strong>
+                    <small>{lot.mpn} · {lot.specification} · {lot.packSize}-rd</small>
+                  </td>
+                  <td>{lot.caliber}</td>
+                  <td>{lot.sealedBoxes} <small>free {lot.availableBoxes} · reserved {lot.reservedBoxes}</small></td>
+                  <td>{roundsFormat.format(lotRounds(lot))}</td>
+                  <td><span className={styles.pill}>{lot.status.replaceAll("_", " ")}</span></td>
+                  <td>
+                    <div className={styles.rowActions}>
+                      <button type="button" onClick={() => onFailClosed(`Request Release · ${lot.mpn}`)}>Request Release</button>
+                      <button type="button" onClick={() => onFailClosed(`Request Delivery · ${lot.mpn}`)}>Request Delivery</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
+  );
+}
+
+function GroupBuyPanel({
+  groupBuys,
+  deskLink,
+  onGroupBuy,
+}: {
+  groupBuys: DashboardGroupBuy[];
+  deskLink?: DashboardDeskLink;
+  onGroupBuy: () => void;
+}) {
+  return (
+    <section className={styles.card} aria-labelledby="group-tiles-title">
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Group buys</p>
+          <h2 id="group-tiles-title">Campaign progress</h2>
+        </div>
+        <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onGroupBuy }}>
+          Open group buy desk →
+        </DeskControl>
+      </header>
+      {groupBuys.length === 0 ? (
+        <EmptyState
+          title="No group buy campaigns"
+          body="When a Community Buy or Dealer Pool is on this book, progress tiles land here. Joining still happens on the existing desk."
+        />
+      ) : (
+        <div className={styles.groupGrid}>
+          {groupBuys.map((campaign) => (
+            <GroupBuyTile key={campaign.id} campaign={campaign} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function GroupBuyTile({ campaign, compact }: { campaign: DashboardGroupBuy; compact?: boolean }) {
+  const target = Math.max(campaign.openingThresholdBoxes, 1);
+  const pct = Math.min(100, Math.round((campaign.committedBoxes / target) * 100));
+  return (
+    <article className={compact ? styles.groupTileCompact : styles.groupTile}>
+      <div className={styles.groupTopline}>
+        <span>{campaign.experienceLabel}</span>
+        <b>{campaign.status}</b>
+      </div>
+      <strong>{campaign.title}</strong>
+      <p>{campaign.manufacturer} · {campaign.caliber} · {money(campaign.offerPricePerBoxCents)} / box</p>
+      <div className={styles.progress} aria-label={`${pct}% of ${target} box threshold`}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      <small>{campaign.committedBoxes} of {target} boxes · {campaign.boxesRemaining} remaining</small>
+    </article>
+  );
+}
+
+function TradePanel({
+  quoteRows,
+  hotDeals,
+  deskLink,
+  onHotDeal,
+  onFailClosed,
+}: {
+  quoteRows: DashboardQuoteRow[];
+  hotDeals: DashboardHotDeal[];
+  deskLink?: DashboardDeskLink;
+  onHotDeal: (id: string) => void;
+  onFailClosed: (action: string) => void;
+}) {
+  const asks = quoteRows.filter((row) => row.side === "ask");
+  const bids = quoteRows.filter((row) => row.side === "bid");
+  return (
+    <section className={styles.card} aria-labelledby="quote-list-title">
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Trade</p>
+          <h2 id="quote-list-title">Bid / ask list</h2>
+        </div>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create Trade Offer")}>
+            Create Trade Offer
+          </button>
+          <DeskControl className={styles.textLink} link={deskLink}>
+            Open trade desk →
+          </DeskControl>
+        </div>
+      </header>
+      <div className={styles.quoteGrid}>
+        <QuoteColumn title="Asks" rows={asks} empty="No asks on this book." />
+        <QuoteColumn title="Bids" rows={bids} empty="No bids posted. The book does not invent counterparties." />
+      </div>
+      {hotDeals.length > 0 ? (
+        <ul className={styles.stream}>
+          {hotDeals.slice(0, 3).map((deal) => (
+            <li key={deal.id}>
+              <span className={styles.tape}>shelf</span>
+              <button type="button" onClick={() => onHotDeal(deal.id)}>
+                <strong>{deal.brand} {deal.productLine}</strong>
+                <small>{deal.caliber} · {deal.sku}</small>
+              </button>
+              <b>{money(deal.priceCents)}</b>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function QuoteColumn({ title, rows, empty }: { title: string; rows: DashboardQuoteRow[]; empty: string }) {
+  return (
+    <div className={styles.quoteCol}>
+      <h3>{title}</h3>
+      {rows.length === 0 ? <p className={styles.emptyCopy}>{empty}</p> : (
+        <ul>
+          {rows.map((row) => (
+            <li key={row.id}>
+              <span className={row.side === "ask" ? styles.ask : styles.bid}>{row.side}</span>
+              <div>
+                <strong>{row.manufacturer} {row.mpn}</strong>
+                <small>{row.caliber} · {row.quantityBoxes} box{row.quantityBoxes === 1 ? "" : "es"}{row.ownedByMe ? " · yours" : ""}</small>
+              </div>
+              <b>{money(row.unitPriceCents)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CompliancePanel({
+  verification,
+  recentActivity,
+  cashPendingCents,
+  cashAvailableCents,
+  onActivity,
+  onAccount,
+  deskLink,
+}: {
+  verification: DashboardVerification;
+  recentActivity: DashboardActivity[];
+  cashPendingCents: number;
+  cashAvailableCents: number;
+  onActivity: () => void;
+  onAccount: () => void;
+  deskLink?: DashboardDeskLink;
+}) {
+  const steps = [
+    { title: "Account", state: "on book", note: "Google session and purchasing membership." },
+    { title: "Identity", state: "sandbox later", note: "Identity-provider sandbox is the next wiring milestone." },
+    { title: "Eligibility", state: "policy on desk", note: "Age/state rules stay on the existing buy desk." },
+    { title: "Ledger", state: "read-only", note: "Timeline below is account activity, or empty if none." },
+  ];
+  return (
+    <section className={styles.card} aria-labelledby="compliance-title">
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Compliance</p>
+          <h2 id="compliance-title">Verification and ledger</h2>
+        </div>
+        <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onAccount }}>
+          Open account desk →
+        </DeskControl>
+      </header>
+      <div className={styles.complianceGrid}>
+        <article className={styles.verifyBadge} data-tone={verification.tone}>
+          <StatusDot tone={verification.tone} />
+          <div>
+            <span>Verification badge</span>
+            <strong>{verification.label}</strong>
+            <p>{verification.detail}</p>
+          </div>
+        </article>
+        <article className={styles.ledgerSummary}>
+          <span>Cash on book</span>
+          <p>Pending {money(cashPendingCents)} · Available {money(cashAvailableCents)}</p>
+          <small>Withdraw rails attach with PaymentCo sandbox later. This shell does not send payouts.</small>
+        </article>
+      </div>
+      <ol className={styles.timeline}>
+        {steps.map((step) => (
+          <li key={step.title}>
+            <b>{step.title}</b>
+            <em>{step.state}</em>
+            <p>{step.note}</p>
+          </li>
+        ))}
+      </ol>
+      <header className={styles.cardHeader}>
+        <div>
+          <p>Ledger / timeline stub</p>
+          <h3>Latest account events</h3>
+        </div>
+        <button type="button" className={styles.textLink} onClick={onActivity}>View activity</button>
+      </header>
+      {recentActivity.length > 0 ? (
+        <ol className={styles.activityList}>
+          {recentActivity.slice(0, 8).map((item) => (
+            <li key={item.id}>
+              <div>
+                <strong>{item.title}</strong>
+                {item.status ? <span>{item.status}</span> : null}
+              </div>
+              <p>{item.detail}</p>
+              <time>{item.timestamp}</time>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className={styles.emptyCopy}>No ledger events on this account yet.</p>
+      )}
+    </section>
+  );
+}
+
+function EmptyState({
+  title,
+  body,
+  actionLabel,
+  onAction,
+  href,
+}: {
+  title: string;
+  body: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  href?: string;
+}) {
+  return (
+    <div className={styles.emptyState}>
+      <strong>{title}</strong>
+      <p>{body}</p>
+      {href ? <Link href={href}>{actionLabel}</Link> : actionLabel && onAction ? (
+        <button type="button" onClick={onAction}>{actionLabel}</button>
+      ) : null}
+    </div>
   );
 }

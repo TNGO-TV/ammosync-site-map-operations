@@ -32,19 +32,23 @@ export async function assertOpsOwnerGated() {
 
 export async function assertConsumerHomeDesks() {
   const home = await readRel("app/app/page.tsx");
+  const dash = await readRel("app/customer-dashboard.tsx");
+  const loader = await readRel("app/app/customer-dashboard-home.tsx");
+  const source = `${home}\n${dash}\n${loader}`;
   assert.match(home, /requireAudienceAccess\("CONSUMER", "\/app"\)/);
-  assert.match(home, /AudienceShell/);
-  assert.match(home, /title="Your AmmoSync home"/);
+  assert.match(home, /CustomerDashboardHome/);
+  assert.doesNotMatch(home, /AudienceShell/);
   for (const href of ["/app/buy", "/app/group-buy", "/app/trade", "/app/buyback", "/app/deliver", "/app/vault", "/app/account"]) {
-    assert.match(home, new RegExp(`href: "${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+    assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
-  assert.match(home, /label: "BUY"/);
-  assert.match(home, /label: "GROUP BUY"/);
-  assert.match(home, /label: "TRADE"/);
-  assert.match(home, /label: "BUYBACK"/);
-  assert.match(home, /label: "DELIVER"/);
-  assert.match(home, /label: "VAULT"/);
-  assert.match(home, /label: "ACCOUNT"/);
+  assert.match(dash, /label: "Dashboard"/);
+  assert.match(dash, /label: "Vault"/);
+  assert.match(dash, /label: "Group Buys"/);
+  assert.match(dash, /label: "Trade"/);
+  assert.match(dash, /label: "Compliance"/);
+  assert.match(dash, /Deposit Ammo/);
+  assert.match(dash, /Request Delivery/);
+  assert.match(dash, /Create Trade Offer/);
 }
 
 export async function assertDealerHubDesks() {
