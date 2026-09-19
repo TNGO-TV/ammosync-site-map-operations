@@ -53,19 +53,48 @@ export async function assertConsumerHomeDesks() {
 
 export async function assertDealerHubDesks() {
   const dealer = await readRel("app/dealer/page.tsx");
+  const dash = await readRel("app/dealer-dashboard.tsx");
+  const loader = await readRel("app/dealer/dealer-dashboard-home.tsx");
+  const source = `${dealer}\n${dash}\n${loader}`;
   assert.match(dealer, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.match(dealer, /AudienceShell/);
-  assert.match(dealer, /title="Dealer dashboard"/);
-  for (const href of ["/dealer/signals", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer-map", "/dealer-map/claim"]) {
-    assert.match(dealer, new RegExp(`href: "${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+  assert.match(dealer, /DealerDashboardHome/);
+  assert.doesNotMatch(dealer, /AudienceShell/);
+  for (const href of ["/dealer/signals", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer/payouts", "/dealer-map", "/dealer-map/claim"]) {
+    assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
-  assert.match(dealer, /label: "SIGNALS"/);
-  assert.match(dealer, /label: "BUY"/);
-  assert.match(dealer, /label: "BATCH"/);
-  assert.match(dealer, /label: "CONSIGN"/);
-  assert.match(dealer, /label: "MAP"/);
-  assert.match(dealer, /label: "CLAIM"/);
-  assert.doesNotMatch(dealer, /label: "POOL"/);
-  assert.doesNotMatch(dealer, /\/dealer\/group-buy/);
+  assert.match(dash, /label: "Dashboard"/);
+  assert.match(dash, /label: "Signals"/);
+  assert.match(dash, /label: "Buy"/);
+  assert.match(dash, /label: "Consign"/);
+  assert.match(dash, /label: "Group Buys"/);
+  assert.match(dash, /label: "Payouts"/);
+  assert.match(dash, /label: "POS \/ Tiers"/);
+  assert.match(dash, /Respond to signal/);
+  assert.match(dash, /Create consign lot/);
+  assert.match(dash, /Request payout/);
+  assert.doesNotMatch(source, /label: "POOL"/);
+  assert.doesNotMatch(source, /\/dealer\/group-buy/);
   assert.doesNotMatch(dealer, /\/dealer\/requests"/);
+  assert.doesNotMatch(dash, /\/dealer\/requests"/);
+}
+
+export async function assertOpsHubDesks() {
+  const ops = await readRel("app/operations/page.tsx");
+  const dash = await readRel("app/operations-dashboard.tsx");
+  const loader = await readRel("app/operations/operations-dashboard-home.tsx");
+  const source = `${ops}\n${dash}\n${loader}`;
+  assert.match(ops, /requireOwnerUser\("\/operations"\)/);
+  assert.match(ops, /OperationsDashboardHome/);
+  assert.doesNotMatch(ops, /PublicDemoExperience/);
+  for (const href of ["/operations/feeds", "/operations/provider-tests", "/operations/research-capture"]) {
+    assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  assert.match(dash, /label: "Dashboard"/);
+  assert.match(dash, /label: "Feeds"/);
+  assert.match(dash, /label: "Provider tests"/);
+  assert.match(dash, /label: "Research capture"/);
+  assert.match(dash, /label: "Portal health"/);
+  assert.match(dash, /Publish feed draft/);
+  assert.match(dash, /Revalidate provider evidence/);
+  assert.match(dash, /Queue research capture/);
 }

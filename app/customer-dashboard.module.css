@@ -76,6 +76,7 @@
 }
 
 .sideNav button,
+.sideNav a,
 .mobileNav button {
   display: flex;
   align-items: center;
@@ -90,9 +91,11 @@
   text-align: left;
   font-size: 14px;
   font-weight: 650;
+  text-decoration: none;
 }
 
 .sideNav button:hover,
+.sideNav a:hover,
 .mobileNav button:hover {
   background: rgba(27, 54, 88, 0.06);
 }
@@ -886,6 +889,14 @@
     padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: #fff;
+  }
+
+  .mobileNav[data-items="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mobileNav[data-items="7"] {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
   .mobileNav button {

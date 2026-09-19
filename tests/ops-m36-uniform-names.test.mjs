@@ -19,10 +19,10 @@ test("Group Buy commit refuses the dealer campaign", async () => {
 
 test("Signals URL matches the name", async () => {
   const chrome = await readRel("app/dealer/dealer-chrome.tsx");
-  const home = await readRel("app/dealer/page.tsx");
+  const home = await readRel("app/dealer-dashboard.tsx");
   const page = await readRel("app/dealer/signals/page.tsx");
   assert.match(chrome, /\/dealer\/signals/);
-  assert.match(home, /href: "\/dealer\/signals"/);
+  assert.match(home, /\/dealer\/signals/);
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer\/signals"\)/);
 });
 

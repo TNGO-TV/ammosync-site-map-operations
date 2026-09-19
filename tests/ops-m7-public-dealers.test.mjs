@@ -39,7 +39,8 @@ test("dealer page still gates DEALER; operations still requireOwnerUser", async 
   const ops = await readFile(new URL("app/operations/page.tsx", root), "utf8");
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
-  assert.match(dealer, /href: "\/dealer-map"/);
+  const dealerDash = await readFile(new URL("app/dealer-dashboard.tsx", root), "utf8");
+  assert.match(dealerDash, /\/dealer-map/);
   assert.match(ops, /requireOwnerUser\("\/operations"\)/);
 });
 

@@ -13,7 +13,7 @@ test("live allocation warehouse stays Arizona", async () => {
 });
 
 test("parked product is not trained as live", async () => {
-  const dealerHome = await readRel("app/dealer/page.tsx");
+  const dealerHome = await readRel("app/dealer-dashboard.tsx");
   const dealerBuy = await readRel("app/dealer/buy/dealer-buy-desk.tsx");
   const shelf = await readRel("app/public-shelf.tsx");
   assert.match(dealerHome, /Payment to you is not live/);
@@ -25,6 +25,6 @@ test("parked product is not trained as live", async () => {
 test("dealer hub helper matches the live BATCH desk", async () => {
   const helper = await readRel("tests/ops-desk-pages.mjs");
   assert.match(helper, /\/dealer\/bulk-batch/);
-  assert.match(helper, /label: "BATCH"/);
+  assert.match(helper, /label: "Group Buys"/);
   assert.doesNotMatch(helper, /label: "POOL"/);
 });

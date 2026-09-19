@@ -34,7 +34,7 @@ test("consumer and dealer shells use audience access and link to operations", as
   assert.match(consumer, /CustomerDashboardHome|Consumer dashboard|Dashboard · AmmoSync/);
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
-  assert.match(dealer, /Dealer dashboard/);
+  assert.match(dealer, /Dealer dashboard|DealerDashboardHome/);
 
   assert.match(shell, /\/operations/);
   assert.match(shell, /membership|Owner privilege/);
