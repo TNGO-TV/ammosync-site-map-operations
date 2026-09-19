@@ -131,6 +131,7 @@ export type CustomerDashboardProps = {
     range?: DashboardDeskLink;
   };
   onShop: () => void;
+  onIntelligence: () => void;
   onStored: () => void;
   onAccount: () => void;
   onActivity: () => void;
@@ -380,10 +381,10 @@ export function CustomerDashboard({
   sandbox,
   deskLinks,
   onShop,
+  onIntelligence,
   onStored,
   onAccount,
   onActivity,
-  onIntelligence,
   onHotDeal,
   onRange,
   onGroupBuy,
@@ -527,6 +528,7 @@ export function CustomerDashboard({
         hotDeals={hotDeals}
         quoteRows={quoteRows}
         deskLinks={deskLinks}
+        onIntelligence={onIntelligence}
         onShop={onShop}
         onStored={onStored}
         onGroupBuy={onGroupBuy}
@@ -588,6 +590,7 @@ function DashboardHome({
   quoteRows,
   deskLinks,
   onShop,
+  onIntelligence,
   onStored,
   onGroupBuy,
   onHotDeal,
@@ -613,6 +616,7 @@ function DashboardHome({
   quoteRows: DashboardQuoteRow[];
   deskLinks?: CustomerDashboardProps["deskLinks"];
   onShop: () => void;
+  onIntelligence: () => void;
   onStored: () => void;
   onGroupBuy: () => void;
   onHotDeal: (id: string) => void;
@@ -699,6 +703,13 @@ function DashboardHome({
         </header>
         <ul className={styles.exploreGrid}>
           <li>
+            <Link className={styles.exploreCard} href="/news" onClick={onIntelligence}>
+              <span>Signals</span>
+              <strong>Live market signals</strong>
+              <small>Trends and briefs first — open for chart + facts.</small>
+            </Link>
+          </li>
+          <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
               <span>Live shelf</span>
               <strong>Place order</strong>
@@ -725,13 +736,6 @@ function DashboardHome({
               <strong>Create a trade offer</strong>
               <small>Vault to vault. Verified. No meetup.</small>
             </DeskControl>
-          </li>
-          <li>
-            <Link className={styles.exploreCard} href="/news">
-              <span>Market Lab</span>
-              <strong>Read the brief</strong>
-              <small>Powder watch first — then the shelf.</small>
-            </Link>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
