@@ -410,9 +410,10 @@
 
 .allocation {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: 168px minmax(180px, 280px);
+  gap: 28px;
   align-items: center;
+  justify-content: start;
 }
 
 .donut {
