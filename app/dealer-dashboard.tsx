@@ -142,6 +142,31 @@ function money(cents: number) {
   return currency.format(cents / 100);
 }
 
+const LANE_ORDER = ["CUSTOMER_SEARCH", "DEALER_OFFER", "DEALER_NEED", "CONSUMER_ORDER"] as const;
+const LANE_COLORS = ["#1b3658", "#3d6b8a", "#2f6f5e", "#8a6a2f"];
+
+function laneAllocation(rows: DealerSignalRow[]) {
+  const open = rows.filter((row) => row.status === "OPEN");
+  const total = open.length;
+  let start = 0;
+  const slices = LANE_ORDER.map((source, index) => {
+    const value = open.filter((row) => row.source === source).length;
+    const pct = total > 0 ? (value / total) * 100 : 0;
+    const slice = {
+      source,
+      label: sourceLabel(source),
+      value,
+      pct,
+      start,
+      end: start + pct,
+      color: LANE_COLORS[index % LANE_COLORS.length],
+    };
+    start += pct;
+    return slice;
+  }).filter((slice) => total === 0 || slice.value > 0);
+  return { total, slices };
+}
+
 function sourceLabel(source: string) {
   return signalSourceLabel(source);
 }
@@ -423,6 +448,14 @@ function DealerHome({
   onRescueNext: () => void;
 }) {
   const tableRows = signals.filter((row) => row.status === "OPEN").slice(0, 8);
+  const lanes = laneAllocation(signals);
+  const donutStyle = lanes.total > 0
+    ? {
+        background: `conic-gradient(${lanes.slices
+          .map((slice) => `${slice.color} ${slice.start}% ${slice.end}%`)
+          .join(", ")})`,
+      }
+    : undefined;
   return (
     <>
       <div className={styles.welcomeRow}>
@@ -486,23 +519,55 @@ function DealerHome({
 
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
-          <section className={styles.card} aria-labelledby="open-signals-title">
+          <section className={styles.heroCard} aria-labelledby="open-signals-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Signals desk</p>
+                <p>Signals</p>
                 <h2 id="open-signals-title">Open Flares · Rescue here</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
                 Open Signals desk →
               </DeskControl>
             </header>
+            <div className={styles.vaultHero}>
+              <div>
+                <span>Open Flares</span>
+                <strong>{lanes.total}</strong>
+                <small>
+                  {lanes.total === 0
+                    ? "Empty book. Nothing is invented."
+                    : "Four lanes. Rescue posts TAKE. Customers never see this board."}
+                </small>
+              </div>
+              {lanes.total > 0 ? (
+                <div className={styles.allocation}>
+                  <div className={styles.donut} style={donutStyle} role="img" aria-label="Open Flares by lane">
+                    <div>
+                      <strong>{lanes.total}</strong>
+                      <span>open</span>
+                    </div>
+                  </div>
+                  <ul>
+                    {lanes.slices.map((slice) => (
+                      <li key={slice.source}>
+                        <i style={{ background: slice.color }} aria-hidden />
+                        <span>{slice.label}</span>
+                        <b>{slice.value}</b>
+                        <em>{Math.round(slice.pct)}%</em>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className={styles.emptyCopy}>
+                  Customer Flare, Listed for shops, Shop Flare, and Sold from our vault land here. Empty stays empty.
+                </p>
+              )}
+            </div>
             {tableRows.length === 0 ? (
-              <EmptyState
-                title="No open Flares"
-                body="Customer Flare, Listed for shops, Shop Flare, and Sold from our vault land here from the signed-in book. Nothing is invented for empty books. Customers never see this board."
-                actionLabel="Open Signals desk"
-                href={deskLinks?.signals?.href}
-              />
+              <p className={styles.emptyCopy}>
+                No open Flares on this book. Open Signals to wait for the next one.
+              </p>
             ) : (
               <SignalTable
                 rows={tableRows}
@@ -510,6 +575,36 @@ function DealerHome({
                 sandboxBusy={sandboxBusy}
                 onRescue={onRescue}
               />
+            )}
+          </section>
+
+          <section className={styles.card} aria-labelledby="payout-stream-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Payouts tape</p>
+                <h2 id="payout-stream-title">Accrued · not a bank transfer</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.payouts}>
+                Open ledger →
+              </DeskControl>
+            </header>
+            {payouts.length === 0 ? (
+              <p className={styles.emptyCopy}>
+                No accrued rows. Rescue of a customer Flare writes the ledger. Payment to you is not live.
+              </p>
+            ) : (
+              <ul className={styles.stream}>
+                {payouts.slice(0, 6).map((row) => (
+                  <li key={row.id}>
+                    <span className={styles.tape}>{row.status}</span>
+                    <div>
+                      <strong>{row.boxes} boxes</strong>
+                      <small>{row.createdAt || "Accrued"} · not a bank transfer</small>
+                    </div>
+                    <b>{money(row.amountCents)}</b>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </div>
@@ -682,8 +777,8 @@ function BuyConsignPanel({
   onFailClosed: (action: string) => void;
 }) {
   return (
-    <div className={styles.bento}>
-      <section className={styles.card} aria-labelledby="buy-panel-title">
+    <div className={styles.bentoPrimary}>
+      <section className={styles.heroCard} aria-labelledby="buy-panel-title">
         <header className={styles.cardHeader}>
           <div>
             <p>Dealer Buy</p>
@@ -786,16 +881,13 @@ function BatchPanel({
           href={deskLink?.href}
         />
       ) : (
-        <div className={styles.groupGrid}>
+        <div className={styles.frameGrid}>
           {batches.map((campaign) => {
             const target = Math.max(campaign.openingThresholdBoxes, 1);
             const pct = Math.min(100, Math.round((campaign.committedBoxes / target) * 100));
             return (
-              <article key={campaign.id} className={styles.groupTile}>
-                <div className={styles.groupTopline}>
-                  <span>Bulk Batch</span>
-                  <b>{campaign.status}</b>
-                </div>
+              <article key={campaign.id} className={styles.frameTile}>
+                <span>Bulk Batch · {campaign.status}</span>
                 <strong>{campaign.title}</strong>
                 <div className={styles.progress} aria-label={`${pct}% of ${target} box threshold`}>
                   <span style={{ width: `${pct}%` }} />
@@ -901,15 +993,15 @@ function TiersPanel({
           Open tiers overview →
         </DeskControl>
       </header>
-      <ol className={styles.timeline}>
+      <div className={styles.frameGrid}>
         {TIER_LADDER.map((tier) => (
-          <li key={tier.name}>
-            <b>{tier.name}</b>
-            <em>{tier.name === tierLabel ? "you are here" : "ladder"}</em>
+          <article key={tier.name} className={styles.frameTile}>
+            <span>{tier.name === tierLabel ? "you are here" : "ladder"}</span>
+            <strong>{tier.name}</strong>
             <p>{tier.note}</p>
-          </li>
+          </article>
         ))}
-      </ol>
+      </div>
       <ul className={styles.linkList} style={{ marginTop: 16 }}>
         <li>
           <DeskControl link={deskLinks?.tiers}>Tiers overview</DeskControl>

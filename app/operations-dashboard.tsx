@@ -476,23 +476,65 @@ function OpsHome({
 
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
+          <section className={styles.heroCard} aria-labelledby="ops-central-node-title">
+            <header className={styles.cardHeader}>
+              <div>
+                <p>Central node</p>
+                <h2 id="ops-central-node-title">Sandbox health</h2>
+              </div>
+              <DeskControl className={styles.textLink} link={deskLinks?.centralNode}>
+                Open board →
+              </DeskControl>
+            </header>
+            <div className={styles.vaultHero}>
+              <div>
+                <span>Portal health</span>
+                <strong className={styles[`text-${healthTone}`]}>
+                  <StatusDot tone={healthTone} />
+                  {portalHealthLabel}
+                </strong>
+                <small>{portalHealthDetail}</small>
+              </div>
+              <p className={styles.emptyCopy}>
+                Stripe and Delivery are sandbox. Tervory slots stay planned. No live money. This shell does not publish.
+              </p>
+            </div>
+            {centralNode.length === 0 ? (
+              <p className={styles.emptyCopy}>
+                Connection frames stay empty until the owner snapshot returns. Nothing is invented.
+              </p>
+            ) : (
+              <div className={styles.frameGrid}>
+                {centralNode.map((row) => (
+                  <article key={row.id} className={styles.frameTile}>
+                    <span>{row.status}</span>
+                    <strong>{row.label}</strong>
+                    <p>{row.summary}</p>
+                    <small>
+                      {row.ok ? "ok" : "not ready"}
+                      {` · ${row.seriesCount} point${row.seriesCount === 1 ? "" : "s"}`}
+                      {row.honesty ? ` · ${row.honesty}` : ""}
+                    </small>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
           <section className={styles.card} aria-labelledby="ops-activity-title">
             <header className={styles.cardHeader}>
               <div>
-                <p>Ops activity / feeds</p>
-                <h2 id="ops-activity-title">NEWS channel</h2>
+                <p>NEWS tape</p>
+                <h2 id="ops-activity-title">Feeds · not a scrapbook</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.feeds}>
                 Open Feeds desk →
               </DeskControl>
             </header>
             {feeds.length === 0 ? (
-              <EmptyState
-                title="No feed activity"
-                body="Published and draft NEWS rows from the signed-in owner book appear here. Empty stays empty."
-                actionLabel="Open Feeds desk"
-                href={deskLinks?.feeds?.href}
-              />
+              <p className={styles.emptyCopy}>
+                No NEWS rows on this book. Empty stays empty. Refresh reloads the store. This shell does not publish.
+              </p>
             ) : (
               <ul className={styles.stream}>
                 {feeds.slice(0, 8).map((row) => (
@@ -505,38 +547,6 @@ function OpsHome({
                       <small>{row.slug} · {row.source}</small>
                     </div>
                     <b>{row.publishedAt ? row.publishedAt.slice(0, 10) : "—"}</b>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={styles.card} aria-labelledby="ops-central-node-title">
-            <header className={styles.cardHeader}>
-              <div>
-                <p>Central node</p>
-                <h2 id="ops-central-node-title">Sandbox health</h2>
-              </div>
-              <DeskControl className={styles.textLink} link={deskLinks?.centralNode}>
-                Open board →
-              </DeskControl>
-            </header>
-            {centralNode.length === 0 ? (
-              <EmptyState
-                title="Central node unread"
-                body="Stripe, Delivery, Tervory, and Dealers health land here from the owner snapshot. Tervory slots stay planned."
-                actionLabel="Open central node"
-                href={deskLinks?.centralNode?.href}
-              />
-            ) : (
-              <ul className={styles.activityList}>
-                {centralNode.map((row) => (
-                  <li key={row.id}>
-                    <div>
-                      <strong>{row.label} · {row.status}</strong>
-                      <span>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}{row.honesty ? ` · ${row.honesty}` : ""}</span>
-                    </div>
-                    <p>{row.summary}</p>
                   </li>
                 ))}
               </ul>
@@ -763,7 +773,7 @@ function CentralNodePanel({
   deskLink?: PortalDeskLink;
 }) {
   return (
-    <section className={styles.card} aria-labelledby="central-node-panel-title">
+    <section className={styles.heroCard} aria-labelledby="central-node-panel-title">
       <header className={styles.cardHeader}>
         <div>
           <p>Central node</p>
@@ -777,24 +787,20 @@ function CentralNodePanel({
         Stripe and Delivery are sandbox. Tervory slots stay planned. Graphs stay empty or sandbox — never live money.
       </p>
       {rows.length === 0 ? (
-        <EmptyState
-          title="Central node unread"
-          body="Owner snapshot health lands here. This shell does not invent series points."
-          actionLabel="Open central node"
-          href={deskLink?.href}
-        />
+        <p className={styles.emptyCopy}>
+          Owner snapshot health lands here. This shell does not invent series points.
+        </p>
       ) : (
-        <ul className={styles.activityList}>
+        <div className={styles.frameGrid}>
           {rows.map((row) => (
-            <li key={row.id}>
-              <div>
-                <strong>{row.label} · {row.status}</strong>
-                <span>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}</span>
-              </div>
+            <article key={row.id} className={styles.frameTile}>
+              <span>{row.status}</span>
+              <strong>{row.label}</strong>
               <p>{row.summary}</p>
-            </li>
+              <small>{row.ok ? "ok" : "not ready"} · {row.seriesCount} point{row.seriesCount === 1 ? "" : "s"}</small>
+            </article>
           ))}
-        </ul>
+        </div>
       )}
     </section>
   );

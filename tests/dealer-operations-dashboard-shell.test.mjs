@@ -48,6 +48,9 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(dash, /Open Flares/);
   assert.match(dash, /Accrued payouts/);
   assert.match(dash, /Book badge/);
+  assert.match(dash, /heroCard/);
+  assert.match(dash, /laneAllocation/);
+  assert.doesNotMatch(dash, /<img |background-image:/i);
   assert.doesNotMatch(dash, /Pay the shop|pay-the-shop/);
   assert.doesNotMatch(dash, /dealer-pool/);
   assert.doesNotMatch(dash, /Deposit Ammo/);
@@ -64,6 +67,10 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.doesNotMatch(chrome, /href="\/app"/);
 
   assert.match(css, /--navy: #12243a/);
+  assert.match(css, /Quality lock/);
+  assert.match(css, /overflow-wrap: anywhere/);
+  assert.match(css, /frameGrid/);
+  assert.match(css, /frameTile/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
 
   assert.match(home, /DealerDashboardHome/);
@@ -126,6 +133,10 @@ test("operations dashboard is a light shell with wired sandbox actions", async (
   assert.match(dash, /This shell does not publish/);
   assert.match(dash, /Feeds health/);
   assert.match(dash, /Portal health/);
+  assert.match(dash, /heroCard/);
+  assert.match(dash, /frameGrid/);
+  assert.match(dash, /not a scrapbook/);
+  assert.doesNotMatch(dash, /<img |background-image:/i);
   assert.doesNotMatch(dash, /sk_live_|sk_test_|STRIPE_SECRET|PAYMENTCO_SECRET/);
   assert.doesNotMatch(dash, /\/api\/app\/sandbox/);
   assert.doesNotMatch(dash, /#6d28d9|#7c3aed|#8b5cf6/i);

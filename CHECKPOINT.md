@@ -10,8 +10,15 @@ Client portal CX from PR #44 stays intact. Sandbox Stripe + Delivery from PR #43
 Do not enable PRODUCTION real-money capture from this pack.
 Do not dispatch a real carrier.
 
+## Quality bar — Jonathan 2026-09-19
+Custom Nation’s live UI (WordPress white tiles, uneven photos, scattered news) is the anti-pattern.
+Craft reference: [bkfc.com](https://www.bkfc.com/) — uniform frames, one hero, strong hierarchy, titles stay in canvas. **Not a BKFC clone.** AmmoSync stays navy `#12243a` / `#1b3658`.
+Dealer and ops use the same disciplined bento as client PR #44: hero + tape + one action rail. No scrapbook grids. No random image sizes. No empty white-tile chrome. No photos on these shells.
+
 ## What landed (dealer + ops chrome)
-- Same structural language as client: collapsible left nav, 3-second KPI strip, center primary desk, right quick actions.
+- Same structural language as client: collapsible left nav, 3-second KPI strip, center **hero** desk, right quick actions.
+- Dealer hero: Open Flares count + lane donut (Customer Flare / Listed for shops / Shop Flare / Sold from our vault) + Rescue table. Payouts tape under it.
+- Ops hero: Portal health + equal connection frames. NEWS tape under it. Not a second pile of white tiles.
 - Dealer nav is dealer-only: Dashboard · Signals · Dealer Buy · Bulk Batch · Payouts · Tiers. Secondary: Consign · POS · Dealer map. Never `/app`.
 - Dealer 3-second strip: Open Flares · Accrued payouts · honest book badge (`Verified` / shell — not a live KYC rank). Consign is a quiet line, not a fourth KPI.
 - Ops nav: Dashboard · Feeds · Provider tests · Research capture · Central node.

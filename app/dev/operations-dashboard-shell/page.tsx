@@ -54,6 +54,26 @@ export default async function OperationsDashboardShellPreviewPage() {
           tone: "pending",
         },
       ]}
+      centralNode={[
+        {
+          id: "stripe",
+          label: "Stripe",
+          status: "sandbox",
+          ok: true,
+          summary: "Placeholder frame. PRODUCTION capture off.",
+          seriesCount: 0,
+          honesty: "sandbox",
+        },
+        {
+          id: "delivery",
+          label: "Delivery",
+          status: "sandbox",
+          ok: true,
+          summary: "Placeholder frame. Carrier dispatch off.",
+          seriesCount: 0,
+          honesty: "sandbox",
+        },
+      ]}
       deskLinks={{
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },

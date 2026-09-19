@@ -403,6 +403,73 @@
   font-size: 13px;
 }
 
+/* Quality lock — BKFC craft, not clone: titles stay in frame, equal tiles, no scrapbook. */
+.shell h1,
+.shell h2,
+.cardHeader h2,
+.heroCard h2 {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.welcomeRow > div,
+.cardHeader > div,
+.heroCard,
+.bentoPrimary,
+.bentoRail,
+.tableWrap {
+  min-width: 0;
+}
+
+.kpiRow article {
+  min-height: 118px;
+}
+
+.frameGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.frameTile {
+  min-height: 120px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfd;
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+}
+
+.frameTile > span {
+  display: block;
+  color: #7b8794;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.frameTile strong,
+.frameTile b,
+.frameTile p {
+  overflow-wrap: anywhere;
+}
+
+.frameTile p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.frameTile small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .kpiRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1115,7 +1182,8 @@
 
   .quoteGrid,
   .allocation,
-  .complianceGrid {
+  .complianceGrid,
+  .frameGrid {
     grid-template-columns: 1fr;
   }
 
