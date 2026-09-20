@@ -65,6 +65,7 @@ export function MarketingLanding({
             src={heroImage}
             alt="Sealed lots at the AmmoSync vault"
             priority
+            unoptimized
             sizes="(max-width: 1040px) 92vw, 44vw"
           />
         </figure>
