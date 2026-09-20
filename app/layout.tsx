@@ -5,7 +5,7 @@ import "./theme-premium.css";
 const siteUrl = "https://ammosync.com";
 const siteTitle = "AmmoSync | If it exists we will find it.";
 const siteDescription =
-  "Live U.S. ammunition prices. Vault or pickup. Group buy, trade, and buyback on the same lots.";
+  "Public demo shelf — vault or pickup. Group buy, trade, and buyback on the same lots.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
