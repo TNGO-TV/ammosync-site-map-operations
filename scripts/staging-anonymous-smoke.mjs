@@ -10,7 +10,7 @@ const BASE =
   (process.env.STAGING_BASE_URL || "").replace(/\/$/, "") ||
   "https://ammosync-site-staging.zenas-capetown.workers.dev";
 
-/** @typedef {{ path: string, expect: '200' | '307-sign-in' | 'auth-google' | '307-join-sign-in' }} Case */
+/** @typedef {{ path: string, expect: '200' | '307-sign-in' | 'auth-google' | '307-join-sign-in' | '307-to' | '308-to', to?: string }} Case */
 
 /** @type {Case[]} */
 const CASES = [
@@ -24,13 +24,16 @@ const CASES = [
   { path: "/app/trade", expect: "307-sign-in" },
   { path: "/app/buyback", expect: "307-sign-in" },
   { path: "/app/deliver", expect: "307-sign-in" },
-  { path: "/app/store", expect: "307-sign-in" },
+  { path: "/app/vault", expect: "307-sign-in" },
+  { path: "/app/store", expect: "307-to", to: "/app/vault" },
   { path: "/dealer", expect: "307-sign-in" },
   { path: "/dealer/tiers", expect: "307-sign-in" },
   { path: "/dealer/questionnaire", expect: "307-sign-in" },
   { path: "/dealer/pos", expect: "307-sign-in" },
-  { path: "/dealer/group-buy", expect: "307-sign-in" },
-  { path: "/dealer/requests", expect: "307-sign-in" },
+  { path: "/dealer/bulk-batch", expect: "307-sign-in" },
+  { path: "/dealer/signals", expect: "307-sign-in" },
+  { path: "/dealer/group-buy", expect: "308-to", to: "/dealer/bulk-batch" },
+  { path: "/dealer/requests", expect: "308-to", to: "/dealer/signals" },
   { path: "/dealer-map/claim", expect: "307-sign-in" },
   { path: "/operations", expect: "307-sign-in" },
   { path: "/auth/sign-in", expect: "auth-google" },
@@ -77,6 +80,34 @@ function evaluate(c, status, location) {
         };
       }
       return { ok: true, detail: `307 → ${location}` };
+    case "307-to": {
+      if (status !== 307) {
+        return { ok: false, detail: `got ${status}, want 307 → ${c.to}` };
+      }
+      if (!location) return { ok: false, detail: "307 missing Location" };
+      let url;
+      try { url = new URL(location, BASE); } catch {
+        return { ok: false, detail: `bad Location=${location}` };
+      }
+      if (url.pathname !== c.to) {
+        return { ok: false, detail: `307 Location=${location}, want ${c.to}` };
+      }
+      return { ok: true, detail: `307 → ${location}` };
+    }
+    case "308-to": {
+      if (status !== 308) {
+        return { ok: false, detail: `got ${status}, want 308 → ${c.to}` };
+      }
+      if (!location) return { ok: false, detail: "308 missing Location" };
+      let url;
+      try { url = new URL(location, BASE); } catch {
+        return { ok: false, detail: `bad Location=${location}` };
+      }
+      if (url.pathname !== c.to) {
+        return { ok: false, detail: `308 Location=${location}, want ${c.to}` };
+      }
+      return { ok: true, detail: `308 → ${location}` };
+    }
     case "auth-google": {
       if (status !== 302 && status !== 307) {
         return { ok: false, detail: `got ${status}, want 302/307 → google` };
