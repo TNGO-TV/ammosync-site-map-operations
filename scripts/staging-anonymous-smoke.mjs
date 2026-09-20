@@ -10,7 +10,7 @@ const BASE =
   (process.env.STAGING_BASE_URL || "").replace(/\/$/, "") ||
   "https://ammosync-site-staging.zenas-capetown.workers.dev";
 
-/** @typedef {{ path: string, expect: '200' | '307-sign-in' | 'auth-google' | '307-join-sign-in' }} Case */
+/** @typedef {{ path: string, expect: '200' | '200-branded-sign-in' | '307-sign-in' | 'auth-google' | '307-join-sign-in' }} Case */
 
 /** @type {Case[]} */
 const CASES = [
@@ -33,7 +33,8 @@ const CASES = [
   { path: "/dealer/requests", expect: "307-sign-in" },
   { path: "/dealer-map/claim", expect: "307-sign-in" },
   { path: "/operations", expect: "307-sign-in" },
-  { path: "/auth/sign-in", expect: "auth-google" },
+  { path: "/auth/sign-in", expect: "200-branded-sign-in" },
+  { path: "/auth/sign-in/google", expect: "auth-google" },
   { path: "/join", expect: "307-join-sign-in" },
 ];
 
@@ -60,12 +61,28 @@ function signInLocationOk(path, location) {
  * @param {Case} c
  * @param {number} status
  * @param {string | null} location
+ * @param {string} body
  */
-function evaluate(c, status, location) {
+function evaluate(c, status, location, body) {
   switch (c.expect) {
     case "200":
       if (status === 200) return { ok: true, detail: "200" };
       return { ok: false, detail: `got ${status}, want 200` };
+    case "200-branded-sign-in": {
+      if (status !== 200) {
+        return { ok: false, detail: `got ${status}, want 200 branded sign-in` };
+      }
+      if (!/Continue with Google/i.test(body)) {
+        return { ok: false, detail: "200 but missing Continue with Google CTA" };
+      }
+      if (!/ammosync-mark\.svg/i.test(body)) {
+        return { ok: false, detail: "200 but missing ammosync-mark.svg" };
+      }
+      if (!/\/auth\/sign-in\/google/i.test(body)) {
+        return { ok: false, detail: "200 but missing /auth/sign-in/google CTA href" };
+      }
+      return { ok: true, detail: "200 branded sign-in" };
+    }
     case "307-sign-in":
       if (status !== 307) {
         return { ok: false, detail: `got ${status}, want 307 → sign-in` };
@@ -118,7 +135,11 @@ async function runCase(c) {
     headers: { Accept: "text/html,application/xhtml+xml,*/*" },
   });
   const location = res.headers.get("location");
-  const result = evaluate(c, res.status, location);
+  let body = "";
+  if (c.expect === "200-branded-sign-in" || c.expect === "200") {
+    body = await res.text();
+  }
+  const result = evaluate(c, res.status, location, body);
   return {
     path: c.path,
     status: res.status,
@@ -153,13 +174,13 @@ async function main() {
   }
 
   console.log(
-    `${pad("RESULT", 6)}  ${pad("PATH", 22)}  ${pad("STATUS", 6)}  DETAIL`,
+    `${pad("RESULT", 6)}  ${pad("PATH", 28)}  ${pad("STATUS", 6)}  DETAIL`,
   );
-  console.log(`${"-".repeat(6)}  ${"-".repeat(22)}  ${"-".repeat(6)}  ${"-".repeat(48)}`);
+  console.log(`${"-".repeat(6)}  ${"-".repeat(28)}  ${"-".repeat(6)}  ${"-".repeat(48)}`);
   for (const r of rows) {
     const mark = r.ok ? "PASS" : "FAIL";
     console.log(
-      `${pad(mark, 6)}  ${pad(r.path, 22)}  ${pad(r.status, 6)}  ${r.detail}`,
+      `${pad(mark, 6)}  ${pad(r.path, 28)}  ${pad(r.status, 6)}  ${r.detail}`,
     );
   }
 
