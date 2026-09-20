@@ -437,6 +437,10 @@ export function CustomerDashboard({
       setNotice(sandboxPreviewMessage(action));
       return;
     }
+    if (action === "Request Release" && !lot) {
+      setNotice("Pick a sealed lot in Vault, then Request Release. Carrier dispatch is off.");
+      return;
+    }
     setSandboxBusy(action);
     try {
       if (action === "Deposit Ammo") {
