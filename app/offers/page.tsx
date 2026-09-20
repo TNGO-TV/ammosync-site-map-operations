@@ -39,7 +39,7 @@ export default async function OffersPage({
       <main className={styles.main}>
         <p className={styles.eyebrow}>Live shelf</p>
         <h1>
-          If it exists we will find it.
+          Buy Ammo Smarter. Trade It Easier.
         </h1>
         <p className={styles.lede}>
           Sealed boxes on Four Peaks warehouses. Price is the box price. Buy opens the

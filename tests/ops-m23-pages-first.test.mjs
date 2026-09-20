@@ -7,7 +7,7 @@ const root = new URL("../", import.meta.url);
 
 test("marketing landing is a live shelf, not a brochure", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
-  assert.match(landing, /If it exists/);
+  assert.match(landing, /Buy Ammo Smarter/);
   assert.match(landing, /PublicShelf/);
   assert.match(landing, /href="\/app\/buy"/);
   assert.doesNotMatch(landing, /href="\/dealer"/);

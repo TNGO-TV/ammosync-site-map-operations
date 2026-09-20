@@ -509,7 +509,7 @@ export function PublicDemoExperience() {
           <p className={styles.heroNote}><i /> Offers are ranked by price and availability—not advertising spend.</p>
         </div>
         <aside className={styles.heroVisual} aria-label="Illustrative AmmoSync offer">
-          <Image src={heroImage} alt="Sealed ammunition cartons arranged in a clean, secure fulfillment setting" priority sizes="(max-width: 1040px) 90vw, 46vw" />
+          <Image src={heroImage} alt="Sealed ammunition cartons arranged in a clean, secure fulfillment setting" priority sizes="(max-width: 1040px) 90vw, 46vw" unoptimized />
           <div className={styles.heroVisualScrim} />
           <div className={styles.heroSignalCard}>
             <small>ILLUSTRATIVE 9MM TRAINING OFFER</small>

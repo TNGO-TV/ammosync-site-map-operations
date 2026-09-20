@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readRel } from "./ops-desk-pages.mjs";
 
-test("public share cards describe the live machine, not a preview", async () => {
+test("public share cards use AmmoSync voice and honest demo-shelf copy", async () => {
   const layout = await readRel("app/layout.tsx");
-  assert.match(layout, /Live U\.S\. ammunition prices/);
-  assert.match(layout, /If it exists we will find it/);
   assert.match(layout, /Buy Ammo Smarter\. Trade It Easier/);
+  assert.match(layout, /Public demo shelf/);
+  assert.doesNotMatch(layout, /If it exists we will find it/);
+  assert.doesNotMatch(layout, /Live U\.S\. ammunition prices/);
   assert.doesNotMatch(layout, /Preview the fair-pricing/);
   assert.doesNotMatch(layout, /being built for U\.S\. buyers/);
   assert.doesNotMatch(layout, /import "\.\/globals\.css"/);

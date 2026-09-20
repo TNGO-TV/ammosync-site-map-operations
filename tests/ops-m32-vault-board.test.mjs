@@ -4,7 +4,9 @@ import { readRel } from "./ops-desk-pages.mjs";
 
 test("homepage uses the vault photo as a direct img", async () => {
   const landing = await readRel("app/marketing-landing.tsx");
-  assert.match(landing, /If it exists/);
+  assert.match(landing, /Buy Ammo Smarter/);
+  assert.match(landing, /Trade It Easier/);
+  assert.doesNotMatch(landing, /If it exists we will find it/);
   assert.match(landing, /PublicShelf/);
   assert.match(landing, /ammosync-home-hero\.png/);
   assert.match(landing, /<img/);
