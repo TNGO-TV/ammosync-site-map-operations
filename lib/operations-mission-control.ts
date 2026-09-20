@@ -22,7 +22,7 @@ export type MissionControlBook = {
 };
 
 export const OPERATIONS_MISSION_CONTROL: MissionControlBook = {
-  asOf: "2026-09-20T20:46:00+02:00",
+  asOf: "2026-09-20T21:20:00+02:00",
   worker: "ammosync-site-staging",
   panels: [
     {
@@ -47,7 +47,7 @@ export const OPERATIONS_MISSION_CONTROL: MissionControlBook = {
       status: "2026-09-20 20:46 SAST",
       tone: "pending",
       detail:
-        "Anonymous probe on ammosync-site-staging: / /dealers /assets /dealer-map = 200. /app /dealer /operations /join = 307 → /auth/sign-in. /auth/sign-in still 302 → Google (M37 branded page is PR #55, not on main).",
+        "Anonymous probe on ammosync-site-staging: / /dealers /assets /dealer-map = 200. /app /dealer /operations /join = 307 → /auth/sign-in. #55 branded sign-in is on main (c7e1aa16). Worker deploy of that page is Command — this book does not claim staging already serves the branded 200.",
     },
     {
       id: "open-prs",
@@ -55,7 +55,7 @@ export const OPERATIONS_MISSION_CONTROL: MissionControlBook = {
       status: "HOLD · Jonathan merge",
       tone: "pending",
       detail:
-        "Land-now stack still open on main: #55 branded sign-in, #59 robots/favicon, #57 dealer tier honesty, #61 security headers, #62 OG demo shelf. Also open: #54 vault NaN, #56 release-requires-lot, #58 smoke renames, #60 marketing aliases, #46 homepage. Site thread does not merge.",
+        "On main already: #59 #57 #61 #62 #54 #56 #58 #60 #64 #55. Open Site: #65 Mission Control restore-and-splice (this PR), then #46 homepage rebase. Site thread does not merge.",
     },
   ],
 };
