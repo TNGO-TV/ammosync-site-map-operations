@@ -27,6 +27,18 @@ test("public /dealers page exists without auth gates", async () => {
   assert.match(css, /\.page|\.ctaPrimary|\.teaser/);
 });
 
+test("public /dealers uses AmmoSync voice — no Tervory, no invented FFL counts", async () => {
+  const page = await readFile(new URL("app/dealers/page.tsx", root), "utf8");
+  assert.match(page, /AmmoSync/);
+  assert.match(page, /ATF/);
+  assert.match(page, /enrichment in progress/i);
+  assert.match(page, /Grey until claimed/);
+  assert.doesNotMatch(page, /Tervory/i);
+  assert.doesNotMatch(page, /76,?000/);
+  assert.doesNotMatch(page, /If it exists we will find it/);
+  assert.doesNotMatch(page, /live FFL count|live network of/i);
+});
+
 test("marketing landing stays a client surface", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
   assert.match(landing, /Release a Flare/);

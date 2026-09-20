@@ -6,7 +6,7 @@ import styles from "./dealers.module.css";
 export const metadata = {
   title: "Dealer network · AmmoSync",
   description:
-    "Every U.S. FFL starts as an ATF name and address. Claim turns the shop green. Tervory enriches the rest.",
+    "ATF publishes U.S. FFL names and premise addresses. Claim turns the shop green on the AmmoSync map. Enrichment is in progress — not a live field on every pin.",
 };
 
 const JOIN_DEALER_HREF = audienceJoinPath("DEALER", "/dealer");
@@ -34,11 +34,11 @@ export default function DealersNetworkPage() {
         <section className={styles.hero} aria-labelledby="dealers-hero-title">
           <p className={styles.eyebrow}>Dealer network</p>
           <h1 id="dealers-hero-title">
-            76,000 FFLs. <em>Grey until claimed. Green on the network.</em>
+            Grey until claimed. <em>Green on the network.</em>
           </h1>
           <p className={styles.lede}>
             ATF publishes every U.S. FFL each month as a company name and a premise address. That is the public file.
-            Tervory walks that list state by state and learns website, phone, and email first. People, owners, and associates come after.
+            AmmoSync starts from that list. Website, phone, and email are enrichment in progress — not a live field on every pin tonight.
             When a shop claims the listing, the pin goes green and the dealer is on AmmoSync.
           </p>
           <div className={styles.ctaRow}>
@@ -72,7 +72,7 @@ export default function DealersNetworkPage() {
               </p>
             </li>
             <li>
-              <strong>ATF first, Tervory next</strong>
+              <strong>ATF first, enrichment next</strong>
               <p>
                 The registry starts as name and address. Phone, web, and email are enrichment in progress — not a live field on every pin tonight.
               </p>
