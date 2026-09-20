@@ -195,12 +195,22 @@ function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
 }
 
+function finiteNonNeg(value: unknown) {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Boxes × pack size; bad/missing numbers never become NaN in the UI. */
 function lotRounds(lot: DashboardVaultLot) {
-  return Math.max(0, lot.sealedBoxes) * Math.max(0, lot.packSize);
+  return finiteNonNeg(lot.sealedBoxes) * finiteNonNeg(lot.packSize);
 }
 
 export function vaultRoundCount(lots: DashboardVaultLot[]) {
   return lots.reduce((total, lot) => total + lotRounds(lot), 0);
+}
+
+function formatRounds(value: number) {
+  return Number.isFinite(value) ? roundsFormat.format(value) : "0";
 }
 
 function failClosedMessage(action: string) {
@@ -401,7 +411,7 @@ export function CustomerDashboard({
     const byCaliber = new Map<string, number>();
     for (const lot of vaultLots) {
       const value = lotRounds(lot);
-      if (value <= 0) continue;
+      if (!Number.isFinite(value) || value <= 0) continue;
       byCaliber.set(lot.caliber, (byCaliber.get(lot.caliber) ?? 0) + value);
     }
     const total = [...byCaliber.values()].reduce((sum, value) => sum + value, 0);
@@ -435,6 +445,10 @@ export function CustomerDashboard({
     }
     if (variant !== "portal" || !purchasingAccountId) {
       setNotice(sandboxPreviewMessage(action));
+      return;
+    }
+    if (action === "Request Release" && !lot) {
+      setNotice("Pick a sealed lot in Vault, then Request Release. Carrier dispatch is off.");
       return;
     }
     setSandboxBusy(action);
@@ -676,8 +690,14 @@ function DashboardHome({
         </article>
         <article>
           <span>Vault rounds</span>
-          <strong>{roundsFormat.format(rounds)}</strong>
-          <small>{vaultLots.length === 0 ? "Vault is empty." : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`}</small>
+          <strong>{formatRounds(rounds)}</strong>
+          <small>{
+            vaultLots.length === 0
+              ? "Vault is empty."
+              : rounds > 0
+                ? `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`
+                : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · pack size missing or zero — rounds not counted`
+          }</small>
         </article>
         <article>
           <span>Verification</span>
@@ -906,13 +926,13 @@ function VaultPanel({
         <div>
           <span>Account value</span>
           <strong>{money(storedMarketCents)}</strong>
-          <small>{roundsFormat.format(rounds)} rounds · indicative book, not cash</small>
+          <small>{formatRounds(rounds)} rounds · indicative book, not cash</small>
         </div>
         {allocation.total > 0 ? (
           <div className={styles.allocation}>
             <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
               <div>
-                <strong>{roundsFormat.format(allocation.total)}</strong>
+                <strong>{formatRounds(allocation.total)}</strong>
                 <span>rounds</span>
               </div>
             </div>
@@ -921,14 +941,16 @@ function VaultPanel({
                 <li key={slice.label}>
                   <i style={{ background: slice.color }} aria-hidden />
                   <span>{slice.label}</span>
-                  <b>{roundsFormat.format(slice.value)}</b>
+                  <b>{formatRounds(slice.value)}</b>
                   <em>{Math.round(slice.pct)}%</em>
                 </li>
               ))}
             </ul>
           </div>
-        ) : (
+        ) : lots.length === 0 ? (
           <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
+        ) : (
+          <p className={styles.emptyCopy}>Lots are on the book, but countable rounds are 0 (missing or zero pack size). Nothing is invented.</p>
         )}
       </div>
       {lots.length === 0 ? (
