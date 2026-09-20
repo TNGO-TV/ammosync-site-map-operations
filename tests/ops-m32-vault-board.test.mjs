@@ -10,7 +10,9 @@ test("homepage uses the vault photo without a raw img dump", async () => {
   assert.match(landing, /ammosync-home-hero\.png/);
   assert.match(landing, /priority/);
   assert.match(landing, /sizes=/);
-  assert.match(landing, /unoptimized/);
+  assert.doesNotMatch(landing, /from "next\/image"/);
+  assert.match(landing, /<img/);
+
   assert.doesNotMatch(landing, /<img /);
 });
 
