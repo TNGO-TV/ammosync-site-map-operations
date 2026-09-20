@@ -972,9 +972,9 @@ function PayoutsPanel({
 const TIER_LADDER = [
   { name: "Verified", note: "Default entry label. FFL/business confirmation." },
   { name: "Buying Group", note: "Commercial profile current. Allocated opportunities." },
-  { name: "Connected", note: "Live sales & inventory data. Alerts and replenishment." },
+  { name: "Connected", note: "Future unlock. Sales & inventory feeds, alerts, replenishment — not live on this shell." },
   { name: "Performance", note: "Future unlock. Scoring, POS, and bank wiring stay out of scope here." },
-  { name: "Strategic", note: "Full live-data participation. Forecasting programmes." },
+  { name: "Strategic", note: "Future unlock. Full live-data participation and forecasting — not live on this shell." },
 ] as const;
 
 function TiersPanel({

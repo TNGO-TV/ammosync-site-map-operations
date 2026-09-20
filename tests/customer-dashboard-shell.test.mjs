@@ -98,3 +98,17 @@ test("portal host still maps clients.ammosync.com to /app", async () => {
   const hosts = await readRel("lib/portal-hosts.ts");
   assert.match(hosts, /"clients\.ammosync\.com".*entryPath: "\/app"/);
 });
+
+test("vault rounds never render NaN when pack size is missing", async () => {
+  const dash = await readRel("app/customer-dashboard.tsx");
+  const store = await readRel("lib/commerce-store.ts");
+  const loader = await readRel("app/app/customer-dashboard-home.tsx");
+  assert.match(dash, /function finiteNonNeg/);
+  assert.match(dash, /function formatRounds/);
+  assert.match(dash, /pack size missing or zero/);
+  assert.match(dash, /Lots are on the book, but countable rounds are 0/);
+  assert.match(dash, /!Number\.isFinite\(value\) \|\| value <= 0/);
+  assert.doesNotMatch(dash, /Math\.max\(0, lot\.sealedBoxes\) \* Math\.max\(0, lot\.packSize\)/);
+  assert.match(store, /const packSizeRaw = Number\(row\.packSize\)/);
+  assert.match(loader, /const packSizeRaw = Number\(position\.packSize\)/);
+});

@@ -894,18 +894,33 @@ export async function getCommerceModel(memberId: string, purchasingAccount: Purc
 
   const positions = positionsResult.results.map((row) => {
     const sealedBoxes = Number(row.sealedBoxes);
+    const packSizeRaw = Number(row.packSize);
+    const packSize = Number.isFinite(packSizeRaw) && packSizeRaw > 0 ? packSizeRaw : 0;
     const totalCostCents = Number(row.totalCostCents);
+    const indexPriceCents = Number(row.indexPriceCents);
+    const buybackReservedBoxes = Number(row.buybackReservedBoxes);
+    const exchangeReservedBoxes = Number(row.exchangeReservedBoxes);
     return {
       ...row,
-      sealedBoxes,
-      totalCostCents,
-      indexPriceCents: Number(row.indexPriceCents),
-      averageCostCents: calculateAverageCostCents(totalCostCents, sealedBoxes),
-      marketReferenceCents: Number(row.indexPriceCents) * sealedBoxes,
-      buybackReservedBoxes: Number(row.buybackReservedBoxes),
-      exchangeReservedBoxes: Number(row.exchangeReservedBoxes),
-      reservedBoxes: Number(row.buybackReservedBoxes) + Number(row.exchangeReservedBoxes),
-      availableForBuybackBoxes: Math.max(0, sealedBoxes - Number(row.buybackReservedBoxes) - Number(row.exchangeReservedBoxes)),
+      sealedBoxes: Number.isFinite(sealedBoxes) ? sealedBoxes : 0,
+      packSize,
+      totalCostCents: Number.isFinite(totalCostCents) ? totalCostCents : 0,
+      indexPriceCents: Number.isFinite(indexPriceCents) ? indexPriceCents : 0,
+      averageCostCents: calculateAverageCostCents(
+        Number.isFinite(totalCostCents) ? totalCostCents : 0,
+        Number.isFinite(sealedBoxes) ? sealedBoxes : 0,
+      ),
+      marketReferenceCents: (Number.isFinite(indexPriceCents) ? indexPriceCents : 0) * (Number.isFinite(sealedBoxes) ? sealedBoxes : 0),
+      buybackReservedBoxes: Number.isFinite(buybackReservedBoxes) ? buybackReservedBoxes : 0,
+      exchangeReservedBoxes: Number.isFinite(exchangeReservedBoxes) ? exchangeReservedBoxes : 0,
+      reservedBoxes: (Number.isFinite(buybackReservedBoxes) ? buybackReservedBoxes : 0)
+        + (Number.isFinite(exchangeReservedBoxes) ? exchangeReservedBoxes : 0),
+      availableForBuybackBoxes: Math.max(
+        0,
+        (Number.isFinite(sealedBoxes) ? sealedBoxes : 0)
+          - (Number.isFinite(buybackReservedBoxes) ? buybackReservedBoxes : 0)
+          - (Number.isFinite(exchangeReservedBoxes) ? exchangeReservedBoxes : 0),
+      ),
     };
   });
 
