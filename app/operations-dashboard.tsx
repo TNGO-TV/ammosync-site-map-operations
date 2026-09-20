@@ -19,6 +19,10 @@ import {
   type PortalNavItem,
   type PortalVerificationTone,
 } from "./portal-dashboard-shell";
+import {
+  OperationsMissionControlPanels,
+  type MissionControlPanelView,
+} from "./operations-mission-control-panels";
 
 /**
  * Operations dashboard SHELL (operations.ammosync.com → /operations).
@@ -87,6 +91,7 @@ export type OperationsDashboardProps = {
   portalHealthDetail?: string;
   notices?: OpsNotice[];
   centralNode?: OpsConnectionHealth[];
+  missionControl?: ReadonlyArray<MissionControlPanelView>;
   variant?: "portal" | "embedded";
   allowSandboxWrites?: boolean;
   deskLinks?: {
@@ -142,6 +147,7 @@ export function OperationsDashboard({
   portalHealthDetail = "Portal health is unread until launch-readiness loads.",
   notices = [],
   centralNode = [],
+  missionControl = [],
   variant = "portal",
   allowSandboxWrites = false,
   deskLinks,
@@ -317,6 +323,7 @@ export function OperationsDashboard({
           feeds={feedRows}
           notices={notices}
           centralNode={centralNode}
+          missionControl={missionControl}
           deskLinks={deskLinks}
           sandboxBusy={sandboxBusy}
           onRefreshFeeds={() => void refreshFeeds()}
@@ -381,6 +388,7 @@ function OpsHome({
   feeds,
   notices,
   centralNode,
+  missionControl,
   deskLinks,
   sandboxBusy,
   onRefreshFeeds,
@@ -400,6 +408,7 @@ function OpsHome({
   feeds: OpsFeedRow[];
   notices: OpsNotice[];
   centralNode: OpsConnectionHealth[];
+  missionControl: ReadonlyArray<MissionControlPanelView>;
   deskLinks?: OperationsDashboardProps["deskLinks"];
   sandboxBusy: boolean;
   onRefreshFeeds: () => void;
@@ -482,6 +491,8 @@ function OpsHome({
 
       <div className={styles.bento}>
         <div className={styles.bentoPrimary}>
+          {/* Mission Control — Four honest panels. Hermes is not attached. */}
+          <OperationsMissionControlPanels panels={missionControl} />
           <section className={styles.heroCard} aria-labelledby="ops-central-node-title">
             <header className={styles.cardHeader}>
               <div>

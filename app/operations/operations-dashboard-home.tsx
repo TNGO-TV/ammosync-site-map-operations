@@ -10,6 +10,7 @@ import {
   type OpsNotice,
   type OpsConnectionHealth,
 } from "@/app/operations-dashboard";
+import { OPERATIONS_MISSION_CONTROL } from "@/lib/operations-mission-control";
 import { readJson } from "../app/path-api";
 
 type FeedsPayload = {
@@ -208,6 +209,7 @@ export function OperationsDashboardHome({
       portalHealthDetail={portalHealthDetail}
       notices={notices}
       centralNode={connectionRows}
+      missionControl={OPERATIONS_MISSION_CONTROL.panels}
       deskLinks={{
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },

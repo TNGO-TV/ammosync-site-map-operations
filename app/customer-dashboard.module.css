@@ -13,6 +13,11 @@
   --warn: #b45309;
   --bad: #b42318;
   --info: #2563a8;
+  /* Contrast hotfix — same CTA tokens as buy desk (ink on amber) */
+  --amber: #f3b42a;
+  --cta: #f3b42a;
+  --cta-ink: #07080a;
+  --cta-border: #c48a12;
   --shadow: 0 1px 2px rgba(18, 36, 58, 0.04), 0 8px 24px rgba(18, 36, 58, 0.05);
   --sidebar: 248px;
   min-height: 100vh;
@@ -320,11 +325,12 @@
 .disclosure button {
   border: 0;
   padding: 0;
-  color: var(--navy-2);
+  color: #07080a;
   background: transparent;
   cursor: pointer;
   font-weight: 750;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .content {
@@ -378,23 +384,24 @@
 }
 
 .primaryButton {
-  border: 1px solid var(--navy);
-  color: #fff;
-  background: var(--navy);
+  border: 1px solid var(--cta-border);
+  color: var(--cta-ink);
+  background: var(--cta);
 }
 
 .ghostButton {
-  border: 1px solid var(--line);
-  color: var(--navy);
+  border: 1px solid #152033;
+  color: #07080a;
   background: #fff;
 }
 
 .primaryButton:hover {
-  background: var(--navy-2);
+  filter: brightness(1.04);
 }
 
 .ghostButton:hover {
-  border-color: var(--navy-3);
+  background: #f4f6f8;
+  border-color: #07080a;
 }
 
 .creditLine {
@@ -801,7 +808,7 @@
   cursor: pointer;
   text-align: left;
   text-decoration: none;
-  color: inherit;
+  color: var(--ink);
   font-weight: 750;
 }
 
@@ -863,9 +870,10 @@
 .rowActions button {
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid #152033;
   border-radius: 9px;
   background: #fff;
+  color: #07080a;
   cursor: pointer;
   font-size: 12px;
   font-weight: 700;
@@ -974,12 +982,18 @@
 
 .emptyState button,
 .emptyState a {
-  margin-top: 6px;
-  color: var(--navy-2);
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #07080a;
   font-weight: 750;
   text-decoration: none;
-  background: none;
-  border: 0;
+  background: #fff;
+  border: 1px solid #152033;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -1253,4 +1267,111 @@
   .sidebar {
     transition: none;
   }
+}
+
+
+/* Explore opportunities — after positions, before deep bento */
+.explore {
+  margin: 8px 0 18px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line, rgba(255,255,255,0.12));
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(27, 54, 88, 0.35), rgba(18, 36, 58, 0.2));
+}
+.exploreHead {
+  margin-bottom: 14px;
+}
+.exploreEyebrow {
+  margin: 0 0 6px;
+  color: var(--amber, #f3b42a);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.exploreHead h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--bone, #f4f1ea);
+}
+.exploreLede {
+  margin: 8px 0 0;
+  max-width: 40rem;
+  color: var(--muted, #a8b4c4);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.exploreGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+.exploreCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 100%;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line, rgba(255,255,255,0.12));
+  border-radius: 2px;
+  background: rgba(12, 24, 41, 0.55);
+  color: #f4f1ea;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.exploreCard:hover {
+  border-color: rgba(243, 180, 42, 0.45);
+  background: rgba(27, 54, 88, 0.55);
+}
+.exploreCard span {
+  color: var(--amber, #f3b42a);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.exploreCard strong {
+  color: var(--bone, #f4f1ea);
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+.exploreCard small {
+  color: var(--muted, #a8b4c4);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ecosystem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft, rgba(255,255,255,0.08));
+  font-size: 12px;
+  color: var(--muted, #a8b4c4);
+}
+.ecosystem > span {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.ecoLink {
+  color: var(--bone, #f4f1ea);
+  text-decoration: none;
+  font-weight: 650;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+.ecoLink:hover {
+  color: var(--amber, #f3b42a);
 }

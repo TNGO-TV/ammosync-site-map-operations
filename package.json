@@ -23,7 +23,8 @@
     "verify:release": "npm run check:release",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate",
-    "smoke:staging": "node scripts/staging-anonymous-smoke.mjs"
+    "smoke:staging": "node scripts/staging-anonymous-smoke.mjs",
+    "smoke:stripe-loop": "node scripts/stripe-test-loop.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",

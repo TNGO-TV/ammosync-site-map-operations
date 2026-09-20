@@ -1,7 +1,7 @@
 "use client";
 
 import "./globals.css";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ClientPortalChrome, type ClientPortalNavItem } from "./client-portal-chrome";
 import styles from "./customer-dashboard.module.css";
@@ -131,10 +131,10 @@ export type CustomerDashboardProps = {
     range?: DashboardDeskLink;
   };
   onShop: () => void;
+  onIntelligence: () => void;
   onStored: () => void;
   onAccount: () => void;
   onActivity: () => void;
-  onIntelligence: () => void;
   onHotDeal: (id: string) => void;
   onRange: () => void;
   onGroupBuy: () => void;
@@ -146,8 +146,8 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
   href: string;
 }> = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
-  { id: "buy", label: "Place order", href: "/app/buy" },
   { id: "vault", label: "Vault", href: "/app/vault" },
+  { id: "buy", label: "Place order", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
   { id: "trade", label: "Trade", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
@@ -195,12 +195,22 @@ function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
 }
 
+function finiteNonNeg(value: unknown) {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Boxes × pack size; bad/missing numbers never become NaN in the UI. */
 function lotRounds(lot: DashboardVaultLot) {
-  return Math.max(0, lot.sealedBoxes) * Math.max(0, lot.packSize);
+  return finiteNonNeg(lot.sealedBoxes) * finiteNonNeg(lot.packSize);
 }
 
 export function vaultRoundCount(lots: DashboardVaultLot[]) {
   return lots.reduce((total, lot) => total + lotRounds(lot), 0);
+}
+
+function formatRounds(value: number) {
+  return Number.isFinite(value) ? roundsFormat.format(value) : "0";
 }
 
 function failClosedMessage(action: string) {
@@ -253,7 +263,7 @@ function DeskControl({
   className,
 }: {
   link?: DashboardDeskLink;
-  children: string;
+  children: ReactNode;
   className?: string;
 }) {
   if (!link?.href && !link?.onClick) return null;
@@ -380,10 +390,10 @@ export function CustomerDashboard({
   sandbox,
   deskLinks,
   onShop,
+  onIntelligence,
   onStored,
   onAccount,
   onActivity,
-  onIntelligence,
   onHotDeal,
   onRange,
   onGroupBuy,
@@ -401,7 +411,7 @@ export function CustomerDashboard({
     const byCaliber = new Map<string, number>();
     for (const lot of vaultLots) {
       const value = lotRounds(lot);
-      if (value <= 0) continue;
+      if (!Number.isFinite(value) || value <= 0) continue;
       byCaliber.set(lot.caliber, (byCaliber.get(lot.caliber) ?? 0) + value);
     }
     const total = [...byCaliber.values()].reduce((sum, value) => sum + value, 0);
@@ -435,6 +445,10 @@ export function CustomerDashboard({
     }
     if (variant !== "portal" || !purchasingAccountId) {
       setNotice(sandboxPreviewMessage(action));
+      return;
+    }
+    if (action === "Request Release" && !lot) {
+      setNotice("Pick a sealed lot in Vault, then Request Release. Carrier dispatch is off.");
       return;
     }
     setSandboxBusy(action);
@@ -527,6 +541,7 @@ export function CustomerDashboard({
         hotDeals={hotDeals}
         quoteRows={quoteRows}
         deskLinks={deskLinks}
+        onIntelligence={onIntelligence}
         onShop={onShop}
         onStored={onStored}
         onGroupBuy={onGroupBuy}
@@ -588,6 +603,7 @@ function DashboardHome({
   quoteRows,
   deskLinks,
   onShop,
+  onIntelligence,
   onStored,
   onGroupBuy,
   onHotDeal,
@@ -613,6 +629,7 @@ function DashboardHome({
   quoteRows: DashboardQuoteRow[];
   deskLinks?: CustomerDashboardProps["deskLinks"];
   onShop: () => void;
+  onIntelligence: () => void;
   onStored: () => void;
   onGroupBuy: () => void;
   onHotDeal: (id: string) => void;
@@ -633,8 +650,8 @@ function DashboardHome({
     <>
       <div className={styles.welcomeRow}>
         <div>
-          <h1>Welcome back, {firstName(customerName)}</h1>
-          <p>Vault, counts, and status at a glance. One-click Deposit, Delivery, or Trade.</p>
+          <h1>Your positions</h1>
+          <p>Vault holdings and status first. Place order is a separate desk when you need the shelf.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button
@@ -673,8 +690,14 @@ function DashboardHome({
         </article>
         <article>
           <span>Vault rounds</span>
-          <strong>{roundsFormat.format(rounds)}</strong>
-          <small>{vaultLots.length === 0 ? "Vault is empty." : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`}</small>
+          <strong>{formatRounds(rounds)}</strong>
+          <small>{
+            vaultLots.length === 0
+              ? "Vault is empty."
+              : rounds > 0
+                ? `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`
+                : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · pack size missing or zero — rounds not counted`
+          }</small>
         </article>
         <article>
           <span>Verification</span>
@@ -684,6 +707,70 @@ function DashboardHome({
           </strong>
           <small>{verification.detail}</small>
         </article>
+      </section>
+
+      
+      <section className={styles.explore} aria-labelledby="explore-title">
+        <header className={styles.exploreHead}>
+          <div>
+            <p className={styles.exploreEyebrow}>Then explore</p>
+            <h2 id="explore-title">Opportunities on AmmoSync</h2>
+            <p className={styles.exploreLede}>
+              Live shelf, Flares, Group Buy, and Trade — come back for the next win, not another order form.
+            </p>
+          </div>
+        </header>
+        <ul className={styles.exploreGrid}>
+          <li>
+            <Link className={styles.exploreCard} href="/news" onClick={onIntelligence}>
+              <span>Signals</span>
+              <strong>Live market signals</strong>
+              <small>Trends and briefs first — open for chart + facts.</small>
+            </Link>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+              <span>Live shelf</span>
+              <strong>Place order</strong>
+              <small>Buy lots into vault or pickup. Secondary to your holdings.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+              <span>Flare</span>
+              <strong>Release a Flare</strong>
+              <small>No stock at the hub? Post demand. Not a purchase.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
+              <span>Group Buy</span>
+              <strong>Join a roster</strong>
+              <small>All commit. All confirm. Volume without a giant crowd.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
+              <span>Trade</span>
+              <strong>Create a trade offer</strong>
+              <small>Vault to vault. Verified. No meetup.</small>
+            </DeskControl>
+          </li>
+          <li>
+            <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
+              <span>Deliver</span>
+              <strong>Request delivery</strong>
+              <small>Sandbox hub custody. Carrier dispatch off.</small>
+            </DeskControl>
+          </li>
+        </ul>
+        <nav className={styles.ecosystem} aria-label="Whole client ecosystem">
+          <span>Also here</span>
+          <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Vault</DeskControl>
+          <DeskControl className={styles.ecoLink} link={deskLinks?.range ?? { href: CUSTOMER_DESK_HREFS.range }}>RangeSync</DeskControl>
+          <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.buyback}>Buyback</Link>
+          <Link className={styles.ecoLink} href={deskLinks?.account?.href ?? CUSTOMER_DESK_HREFS.account}>Account</Link>
+        </nav>
       </section>
 
       <div className={styles.bento}>
@@ -752,7 +839,7 @@ function DashboardHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Quick actions</p>
-                <h2 id="quick-actions-title">Trade and Group Buy</h2>
+                <h2 id="quick-actions-title">Next actions</h2>
               </div>
             </header>
             {liveGroupBuys[0] ? (
@@ -839,13 +926,13 @@ function VaultPanel({
         <div>
           <span>Account value</span>
           <strong>{money(storedMarketCents)}</strong>
-          <small>{roundsFormat.format(rounds)} rounds · indicative book, not cash</small>
+          <small>{formatRounds(rounds)} rounds · indicative book, not cash</small>
         </div>
         {allocation.total > 0 ? (
           <div className={styles.allocation}>
             <div className={styles.donut} style={donutStyle} role="img" aria-label="Vault allocation by caliber">
               <div>
-                <strong>{roundsFormat.format(allocation.total)}</strong>
+                <strong>{formatRounds(allocation.total)}</strong>
                 <span>rounds</span>
               </div>
             </div>
@@ -854,14 +941,16 @@ function VaultPanel({
                 <li key={slice.label}>
                   <i style={{ background: slice.color }} aria-hidden />
                   <span>{slice.label}</span>
-                  <b>{roundsFormat.format(slice.value)}</b>
+                  <b>{formatRounds(slice.value)}</b>
                   <em>{Math.round(slice.pct)}%</em>
                 </li>
               ))}
             </ul>
           </div>
-        ) : (
+        ) : lots.length === 0 ? (
           <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
+        ) : (
+          <p className={styles.emptyCopy}>Lots are on the book, but countable rounds are 0 (missing or zero pack size). Nothing is invented.</p>
         )}
       </div>
       {lots.length === 0 ? (
