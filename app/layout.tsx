@@ -5,14 +5,14 @@ import "./theme-premium.css";
 const siteUrl = "https://ammosync.com";
 const siteTitle = "AmmoSync | If it exists we will find it.";
 const siteDescription =
-  "Live U.S. ammunition prices. Vault or pickup. Group buy, trade, and buyback on the same lots.";
+  "Public demo shelf — vault or pickup. Group buy, trade, and buyback on the same lots.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
   applicationName: "AmmoSync",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }], shortcut: "/favicon.svg" },
   openGraph: {
     type: "website",
     url: siteUrl,
