@@ -2,7 +2,7 @@
  * Honest Mission Control book for /operations.
  *
  * This is a snapshot book, not a live Hermes pane and not a live GitHub poll.
- * Do not mark Hermes attached. Do not claim Stripe live. Do not invent smoke.
+ * Do not invent a live agent. Do not claim Stripe live. Do not invent smoke.
  */
 
 export type MissionControlTone = "blocked" | "pending" | "verified";
