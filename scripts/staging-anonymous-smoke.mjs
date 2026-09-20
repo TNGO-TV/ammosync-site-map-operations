@@ -10,7 +10,7 @@ const BASE =
   (process.env.STAGING_BASE_URL || "").replace(/\/$/, "") ||
   "https://ammosync-site-staging.zenas-capetown.workers.dev";
 
-/** @typedef {{ path: string, expect: '200' | '200-branded-sign-in' | '307-sign-in' | 'auth-google' | '307-join-sign-in' | '307-to' | '308-to', to?: string }} Case */
+/** @typedef {{ path: string, expect: '200' | '307-sign-in' | 'auth-google' | '307-join-sign-in' | '307-to' | '308-to', to?: string }} Case */
 
 /** @type {Case[]} */
 const CASES = [
@@ -36,8 +36,7 @@ const CASES = [
   { path: "/dealer/requests", expect: "308-to", to: "/dealer/signals" },
   { path: "/dealer-map/claim", expect: "307-sign-in" },
   { path: "/operations", expect: "307-sign-in" },
-  { path: "/auth/sign-in", expect: "200-branded-sign-in" },
-  { path: "/auth/sign-in/google", expect: "auth-google" },
+  { path: "/auth/sign-in", expect: "auth-google" },
   { path: "/join", expect: "307-join-sign-in" },
 ];
 
@@ -56,7 +55,6 @@ function signInLocationOk(path, location) {
   if (url.pathname !== "/auth/sign-in") return false;
   const returnTo = url.searchParams.get("return_to");
   if (!returnTo) return false;
-  // Live claim may append default query (id/state/license) onto return_to.
   return returnTo === path || returnTo.startsWith(path + "?");
 }
 
@@ -64,28 +62,12 @@ function signInLocationOk(path, location) {
  * @param {Case} c
  * @param {number} status
  * @param {string | null} location
- * @param {string} body
  */
-function evaluate(c, status, location, body) {
+function evaluate(c, status, location) {
   switch (c.expect) {
     case "200":
       if (status === 200) return { ok: true, detail: "200" };
       return { ok: false, detail: `got ${status}, want 200` };
-    case "200-branded-sign-in": {
-      if (status !== 200) {
-        return { ok: false, detail: `got ${status}, want 200 branded sign-in` };
-      }
-      if (!/Continue with Google/i.test(body)) {
-        return { ok: false, detail: "200 but missing Continue with Google CTA" };
-      }
-      if (!/ammosync-mark\\.svg/i.test(body)) {
-        return { ok: false, detail: "200 but missing ammosync-mark.svg" };
-      }
-      if (!/\\/auth\\/sign-in\\/google/i.test(body)) {
-        return { ok: false, detail: "200 but missing /auth/sign-in/google CTA href" };
-      }
-      return { ok: true, detail: "200 branded sign-in" };
-    }
     case "307-sign-in":
       if (status !== 307) {
         return { ok: false, detail: `got ${status}, want 307 → sign-in` };
@@ -129,7 +111,7 @@ function evaluate(c, status, location, body) {
       if (status !== 302 && status !== 307) {
         return { ok: false, detail: `got ${status}, want 302/307 → google` };
       }
-      if (!location || !/accounts\\.google\\.com/i.test(location)) {
+      if (!location || !/accounts\.google\.com/i.test(location)) {
         return {
           ok: false,
           detail: `Location=${location ?? "(none)"}, want accounts.google.com`,
@@ -166,11 +148,7 @@ async function runCase(c) {
     headers: { Accept: "text/html,application/xhtml+xml,*/*" },
   });
   const location = res.headers.get("location");
-  let body = "";
-  if (c.expect === "200-branded-sign-in" || c.expect === "200") {
-    body = await res.text();
-  }
-  const result = evaluate(c, res.status, location, body);
+  const result = evaluate(c, res.status, location);
   return {
     path: c.path,
     status: res.status,
@@ -187,7 +165,7 @@ function pad(s, n) {
 
 async function main() {
   console.log(`Anonymous staging smoke — base ${BASE}`);
-  console.log(`(redirect: manual; STAGING_BASE_URL overrides)\\n`);
+  console.log(`(redirect: manual; STAGING_BASE_URL overrides)\n`);
 
   const rows = [];
   for (const c of CASES) {
@@ -205,19 +183,19 @@ async function main() {
   }
 
   console.log(
-    `${pad("RESULT", 6)}  ${pad("PATH", 28)}  ${pad("STATUS", 6)}  DETAIL`,
+    `${pad("RESULT", 6)}  ${pad("PATH", 22)}  ${pad("STATUS", 6)}  DETAIL`,
   );
-  console.log(`${"-".repeat(6)}  ${"-".repeat(28)}  ${"-".repeat(6)}  ${"-".repeat(48)}`);
+  console.log(`${"-".repeat(6)}  ${"-".repeat(22)}  ${"-".repeat(6)}  ${"-".repeat(48)}`);
   for (const r of rows) {
     const mark = r.ok ? "PASS" : "FAIL";
     console.log(
-      `${pad(mark, 6)}  ${pad(r.path, 28)}  ${pad(r.status, 6)}  ${r.detail}`,
+      `${pad(mark, 6)}  ${pad(r.path, 22)}  ${pad(r.status, 6)}  ${r.detail}`,
     );
   }
 
   const failed = rows.filter((r) => !r.ok);
   console.log(
-    `\\n${rows.length - failed.length}/${rows.length} passed${failed.length ? `; ${failed.length} failed` : ""}`,
+    `\n${rows.length - failed.length}/${rows.length} passed${failed.length ? `; ${failed.length} failed` : ""}`,
   );
   if (failed.length) process.exit(1);
 }
