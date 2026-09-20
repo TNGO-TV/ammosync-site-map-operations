@@ -4,7 +4,7 @@ import { OperationsDashboardHome } from "./operations-dashboard-home";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Operations · AmmoSync",
+  title: "Mission Control · Operations · AmmoSync",
   robots: { index: false, follow: false },
 };
 

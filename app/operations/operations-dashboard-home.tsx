@@ -66,6 +66,34 @@ type ReadinessPayload = {
   }>;
 };
 
+/** Honest Phase 0 desk. Hermes is a VPS process — this Worker must not fake it up. */
+const MISSION_CONTROL: OpsNotice[] = [
+  {
+    id: "mc-hermes",
+    title: "Hermes",
+    detail: "Not attached. No hermes-ammosync on this Worker. Stand it on the ZA VPS under /srv/ammosync, not /srv/tervory.",
+    tone: "pending",
+  },
+  {
+    id: "mc-stripe",
+    title: "Stripe",
+    detail: "TEST / sandbox. PRODUCTION capture off. Live cash is not a test tool.",
+    tone: "verified",
+  },
+  {
+    id: "mc-smoke",
+    title: "Last smoke",
+    detail: "None recorded on this desk yet.",
+    tone: "pending",
+  },
+  {
+    id: "mc-prs",
+    title: "Open land stack",
+    detail: "HOLD #54–#62 and homepage #46. Command merges. This desk does not merge.",
+    tone: "pending",
+  },
+];
+
 export function OperationsDashboardHome({
   operatorName,
   email,
@@ -141,16 +169,16 @@ export function OperationsDashboardHome({
 
   const blockedGates = (readiness?.operationalGates ?? []).filter((gate) => gate.status !== "READY");
   const notices: OpsNotice[] = useMemo(() => {
-    const rows: OpsNotice[] = (readiness?.operationalGates ?? [])
-      .filter((gate) => gate.status !== "READY")
-      .slice(0, 5)
-      .map((gate) => ({
+    const rows: OpsNotice[] = [...MISSION_CONTROL];
+    for (const gate of (readiness?.operationalGates ?? []).filter((item) => item.status !== "READY").slice(0, 5)) {
+      rows.push({
         id: gate.key,
         title: gate.label,
         detail: gate.evidence,
-        tone: "blocked" as const,
-      }));
-    if (rows.length === 0 && readiness?.readyForPilot) {
+        tone: "blocked",
+      });
+    }
+    if (rows.length === MISSION_CONTROL.length && readiness?.readyForPilot) {
       rows.push({
         id: "ready",
         title: "Launch gates ready",
@@ -198,7 +226,7 @@ export function OperationsDashboardHome({
       environmentMode="DEMO"
       variant="portal"
       allowSandboxWrites
-      dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
+      dataLabel={loadError ? "Book unavailable — empty shell" : "Mission Control · sandbox"}
       feeds={feedRows}
       providerChecks={checks}
       providerLabel={provider?.provider || "Provider"}
