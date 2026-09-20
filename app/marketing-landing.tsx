@@ -6,7 +6,7 @@ import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
-  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Live shelf. Vault or warehouse pickup. No stock? Release a Flare." },
+  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Demo shelf. Vault or warehouse pickup. No stock? Release a Flare." },
   { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
   { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
   { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
@@ -15,7 +15,7 @@ const PATHS = [
 ] as const;
 
 const PILLARS = [
-  { title: "Live shelf", body: "Real lots ranked for buyers — not ad spend." },
+  { title: "Demo shelf", body: "Seeded catalog lots ranked for buyers — not ad spend." },
   { title: "Vault custody", body: "Sealed boxes held for you with exact cost basis." },
   { title: "Trade & deliver", body: "Move vaulted lots without a meetup or stranger ship." },
 ] as const;
@@ -45,7 +45,7 @@ export function MarketingLanding({
         </Link>
         <nav className={styles.headerNav} aria-label="Marketing">
           <Link href="/news">News</Link>
-          <Link href="/offers">Live shelf</Link>
+          <Link href="/offers">Demo shelf</Link>
           <a href="#how">How it works</a>
           <Link href={ownerSignInPath("/app")} className={styles.headerCta}>
             Sign in
@@ -61,11 +61,11 @@ export function MarketingLanding({
             <span className={styles.heroLine2}>Trade It Easier.</span>
           </h1>
           <p className={styles.lede}>
-            AmmoSync is the central place for live ammo lots, vault custody, group buy,
+            AmmoSync is the central place for demo ammo lots, vault custody, group buy,
             trade, and delivery — one checkout to AmmoSync, held lots you can move later.
           </p>
           <ul className={styles.heroFacts} aria-label="What you do here">
-            <li>Morning Market Lab brief → live shelf</li>
+            <li>Morning Market Lab brief → demo shelf</li>
             <li>Vault sealed lots with exact cost basis</li>
             <li>Trade or deliver without ad-weighted search noise</li>
           </ul>
@@ -144,7 +144,7 @@ export function MarketingLanding({
             </Link>
           </div>
         </div>
-        <div className={styles.briefShelf} aria-label="Live shelf">
+        <div className={styles.briefShelf} aria-label="Demo shelf">
           <p className={styles.sectionEyebrow}>Then the shelf</p>
           <PublicShelf query={query} caliber={caliber} action="/" />
         </div>
@@ -198,7 +198,7 @@ export function MarketingLanding({
         <span>
           <Link href="/news">News</Link>
           {" · "}
-          <Link href="/offers">Live shelf</Link>
+          <Link href="/offers">Demo shelf</Link>
           {" · "}
           <Link href="/app/buy">Place order</Link>
         </span>
