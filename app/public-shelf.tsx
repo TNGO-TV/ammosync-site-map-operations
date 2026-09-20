@@ -25,7 +25,7 @@ export function PublicShelf({
   });
 
   return (
-    <section className={styles.board} aria-label="Live shelf">
+    <section className={styles.board} aria-label="Public demo shelf">
       <form className={styles.seek} method="GET" action={action}>
         <label>
           Find ammo
@@ -100,6 +100,7 @@ export function PublicShelf({
       </div>
 
       <p className={styles.warehouses}>
+        Seeded demo shelf — not live U.S. prices and not live production stock.
         Four Peaks warehouses: Arizona · Wyoming · Florida · Georgia · California.
         Network map is catalog display. Allocation still runs from Four Peaks Arizona until hub stock is live.
       </p>

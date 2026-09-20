@@ -29,7 +29,7 @@ export function NewsBrief({ brief }: { brief: MarketLabBrief }) {
         </Link>
         <nav className={styles.headerNav} aria-label="Brief">
           <Link href="/news">Market Lab</Link>
-          <Link href="/offers">Live shelf</Link>
+          <Link href="/offers">Demo shelf</Link>
           <Link href={SIGN_IN_HREF} className={styles.headerCta}>
             Sign in
           </Link>
