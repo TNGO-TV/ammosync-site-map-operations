@@ -2,18 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readRel } from "./ops-desk-pages.mjs";
 
-test("homepage uses the vault photo without a raw img dump", async () => {
+test("homepage uses the vault photo as a direct img", async () => {
   const landing = await readRel("app/marketing-landing.tsx");
-  assert.match(landing, /Buy Ammo Smarter/);
-  assert.match(landing, /Trade It Easier/);
-  assert.doesNotMatch(landing, /If it exists we will find it/);
+  assert.match(landing, /If it exists/);
   assert.match(landing, /PublicShelf/);
-  assert.match(landing, /from "next\/image"/);
   assert.match(landing, /ammosync-home-hero\.png/);
-  assert.match(landing, /priority/);
-  assert.match(landing, /sizes=/);
-  assert.match(landing, /unoptimized/);
-  assert.doesNotMatch(landing, /<img /);
+  assert.match(landing, /<img/);
+  assert.doesNotMatch(landing, /from "next\/image"/);
 });
 
 test("consumer Buy desk notice is on the dark surface", async () => {

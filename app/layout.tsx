@@ -3,20 +3,20 @@ import "./base.css";
 import "./theme-premium.css";
 
 const siteUrl = "https://ammosync.com";
-const siteTitle = "AmmoSync | Buy Ammo Smarter. Trade It Easier.";
+const siteTitle = "AmmoSync | If it exists we will find it.";
 const siteDescription =
-  "Live U.S. ammunition lots with vault custody, group buy, trade, and delivery. Not an ad-weighted search page.";
+  "Public demo shelf — vault or pickup. Group buy, trade, and buyback on the same lots.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
   applicationName: "AmmoSync",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }], shortcut: "/favicon.svg" },
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: siteTitle,
+    title: "AmmoSync | Buy Ammo Smarter. Trade It Easier.",
     description: siteDescription,
     siteName: "AmmoSync",
     images: [
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: siteTitle,
+    title: "AmmoSync | Buy Ammo Smarter. Trade It Easier.",
     description: siteDescription,
     images: ["/og-v2.png"],
   },
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#0c1829",
+  themeColor: "#07080a",
   width: "device-width",
   initialScale: 1,
 };
