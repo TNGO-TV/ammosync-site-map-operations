@@ -137,20 +137,24 @@ export function CustomerDashboardHome({
   }, []);
 
   const vaultLots: DashboardVaultLot[] = useMemo(() => (
-    (model?.positions ?? []).map((position) => ({
-      id: position.productId,
-      manufacturer: position.manufacturer,
-      productName: position.productName,
-      caliber: position.caliber,
-      specification: position.specification,
-      packSize: position.packSize,
-      mpn: position.mpn,
-      sealedBoxes: position.sealedBoxes,
-      availableBoxes: position.availableForBuybackBoxes ?? 0,
-      reservedBoxes: position.reservedBoxes ?? 0,
-      marketReferenceCents: position.marketReferenceCents,
-      status: position.status,
-    }))
+    (model?.positions ?? []).map((position) => {
+      const packSizeRaw = Number(position.packSize);
+      const sealedRaw = Number(position.sealedBoxes);
+      return {
+        id: position.productId,
+        manufacturer: position.manufacturer,
+        productName: position.productName,
+        caliber: position.caliber,
+        specification: position.specification,
+        packSize: Number.isFinite(packSizeRaw) && packSizeRaw > 0 ? packSizeRaw : 0,
+        mpn: position.mpn,
+        sealedBoxes: Number.isFinite(sealedRaw) ? sealedRaw : 0,
+        availableBoxes: Number(position.availableForBuybackBoxes ?? 0) || 0,
+        reservedBoxes: Number(position.reservedBoxes ?? 0) || 0,
+        marketReferenceCents: Number(position.marketReferenceCents) || 0,
+        status: position.status,
+      };
+    })
   ), [model]);
 
   const groupBuys: DashboardGroupBuy[] = useMemo(() => (
