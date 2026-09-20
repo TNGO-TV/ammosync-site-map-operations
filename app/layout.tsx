@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: siteTitle,
   description: siteDescription,
   applicationName: "AmmoSync",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }], shortcut: "/favicon.svg" },
   openGraph: {
     type: "website",
     url: siteUrl,
