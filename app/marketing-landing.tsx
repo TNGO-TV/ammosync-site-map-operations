@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
 import { getMarketLabBrief } from "@/lib/market-lab-feed";
@@ -61,12 +60,13 @@ export function MarketingLanding({
           </div>
         </div>
         <figure className={styles.heroVisual}>
-          <Image
-            src={heroImage}
+          <img
+            src={typeof heroImage === "string" ? heroImage : heroImage.src}
             alt="Sealed lots at the AmmoSync vault"
-            priority
-            unoptimized
-            sizes="(max-width: 1040px) 92vw, 44vw"
+            width={typeof heroImage === "string" ? undefined : heroImage.width}
+            height={typeof heroImage === "string" ? undefined : heroImage.height}
+            decoding="async"
+            fetchPriority="high"
           />
         </figure>
       </section>
