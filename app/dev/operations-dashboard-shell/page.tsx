@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { OperationsDashboard, OPERATIONS_DESK_HREFS } from "@/app/operations-dashboard";
+import { OPERATIONS_MISSION_CONTROL } from "@/lib/operations-mission-control";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -110,6 +111,7 @@ export default async function OperationsDashboardShellPreviewPage() {
           honesty: "sandbox",
         },
       ]}
+      missionControl={OPERATIONS_MISSION_CONTROL.panels}
       deskLinks={{
         feeds: { href: OPERATIONS_DESK_HREFS.feeds },
         providerTests: { href: OPERATIONS_DESK_HREFS.providerTests },
