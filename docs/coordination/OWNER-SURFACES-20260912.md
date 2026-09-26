@@ -19,4 +19,4 @@
 
 ## Boundaries
 - Cloudflare Worker + D1/R2: site edge only (`wrangler.jsonc` sole bindings owner).
-- Tervory / Market Lab / Tiger learning engines: ZA VPS. Not AmmoSync compute home. Worker may proxy, not absorb. See `docs/COMPANY.md`.
+- Tervory / Market Lab / Tiger learning engines: ZA VPS. Not the AmmoSync product deploy. Worker may proxy, not absorb. See `docs/COMPANY.md`.

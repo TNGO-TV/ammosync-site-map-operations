@@ -4,7 +4,7 @@
 **CoS thread:** AmmoSync CoS Fresh (current). Prior CoS threads: keep quiet.  
 **Do NOT re-ask Jonathan for locks.** Load MASTER first.
 
-**AmmoSync home (current):** AmmoSync is not Tervory, and the ZA VPS is not AmmoSync HQ. Compute home is US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. See `docs/COMPANY.md`. The ZA Hermes map below is the 2026-09-20 Tervory/cog lock only.
+**AmmoSync home (current):** build in Africa/ZA. The finished product deploys to US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. See `docs/COMPANY.md`. AmmoSync is not Tervory, and the ZA VPS is not AmmoSync HQ. The ZA Hermes map below is the 2026-09-20 Tervory/cog lock only.
 
 ## Master locks (canonical)
 - `/workspace/ammosync-checkpoints/new-chats/00-HARD-LOCK-MASTER-2026-09-20.md`
@@ -17,7 +17,7 @@
 - NO CROSSOVER: ML ≠ Base ≠ Tiger ≠ Infra ≠ Site ≠ Ops ≠ CN (own container/memory/Telegram each).
 - Terminal = workspace; Telegram = phone only; Notion = notes only. Tervory Mission Control is for Tervory cogs, not AmmoSync company home.
 - Questions only to Jonathan (billing / BotFather / merge / 2FA / live proof). No status spam / no echo commands.
-- US browser (2026-09-20, Tervory/Tiger): FUCK OFF. No 05f until he re-opens. That line does not put AmmoSync HQ on the ZA VPS. AmmoSync compute home is US Hostinger. See `docs/COMPANY.md`.
+- US browser (2026-09-20, Tervory/Tiger): FUCK OFF. No 05f until he re-opens. That line does not put AmmoSync HQ on the ZA VPS. Build in Africa/ZA; the finished product deploys to US Hostinger. See `docs/COMPANY.md`.
 - Usage cut: Day STOPs **priority:false**; Codex model-id hunt **STOPPED**.
 - **Super Grok Bot burn:** Day bots burning Super Grok / Cursor usage on scrapes or soft series = failure. Coordinate/STOP only.
 - Ordered still open: openai-codex OAuth (auth logged-in, smoke FAIL) + Obsidian agent brain (tgz on laptop, NOT installed yet).

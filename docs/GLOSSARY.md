@@ -1,6 +1,6 @@
 # AmmoSync glossary — 17 Sep 2026
 
-Company / home: [`COMPANY.md`](COMPANY.md). This list is AmmoSync site language. Tervory is a separate label and does not own AmmoSync.
+Company / home: [`COMPANY.md`](COMPANY.md). This list is AmmoSync site language. Tervory (divisions) is a separate company and does not own AmmoSync.
 
 One vocabulary. Page name = URL = API. Do not invent synonyms.
 If a name is not on this list, it is not live language.

@@ -2,10 +2,10 @@
 
 **Status:** plan for Jonathan approval. No apex DNS cut in this document.
 **Owner:** Ops Web (site + Cloudflare + VPS layout only). Does **not** own Tervory Base / Tiger / Market Lab learning engines.
-**Home (current):** [`docs/COMPANY.md`](../COMPANY.md). AmmoSync compute home is US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. `41.222.36.225` below is the ZA Tervory box. It is not AmmoSync HQ. Tervory does not own AmmoSync. Do not rename live `ammosync-site-staging`.
+**Home (current):** [`docs/COMPANY.md`](../COMPANY.md). Build in Africa/ZA. The finished AmmoSync product deploys to US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. `41.222.36.225` below is the ZA Tervory box. It is not AmmoSync HQ. Tervory does not own AmmoSync. Do not rename live `ammosync-site-staging`.
 
 ## Goal
-One Cloudflare Worker edge for the AmmoSync website, with app-owned Google owner login, public demo isolated from live money. Tervory / Tiger / Market Lab stay on the ZA VPS. That box is not AmmoSync compute home.
+One Cloudflare Worker edge for the AmmoSync website, with app-owned Google owner login, public demo isolated from live money. Tervory / Tiger / Market Lab stay on the ZA VPS. That box is not the AmmoSync product deploy.
 
 ## Three layers (do not blur)
 
@@ -23,7 +23,7 @@ One Cloudflare Worker edge for the AmmoSync website, with app-owned Google owner
 - Binding/secrets ownership: Worker secrets + `wrangler.jsonc` only (see `CF-STAGING-OWNERSHIP-20260912.md`).
 
 ### 3. Engines (VPS — other pillars own implementation)
-- The 2026-09-12 plan named Linux VPS `41.222.36.225` under `/srv/ammosync/...` as the engine host. That address is the ZA Tervory box, not AmmoSync compute home. Current home: [`docs/COMPANY.md`](../COMPANY.md). **Never** Jonathan’s laptop.
+- The 2026-09-12 plan named Linux VPS `41.222.36.225` under `/srv/ammosync/...` as the engine host. That address is the ZA Tervory box, not the AmmoSync product deploy. Build stays in Africa/ZA. Current home: [`docs/COMPANY.md`](../COMPANY.md). **Never** Jonathan’s laptop.
 - Site Worker may **proxy** bounded, authenticated requests to VPS engines; it must not absorb Tervory/Tiger/Market Lab learning work.
 - Known services (Ops observes, does not rewrite): tervory-api / worker / https, market-lab observer/collector; Tiger unit may be absent.
 

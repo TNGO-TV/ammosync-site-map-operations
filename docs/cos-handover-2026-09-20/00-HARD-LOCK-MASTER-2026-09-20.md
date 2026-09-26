@@ -1,7 +1,7 @@
 # HARD LOCK MASTER — Jonathan 2026-09-20
 # Day owners + CoS: READ THIS. Do not ask Jonathan to repeat. Re-asking = burning his Grok usage.
 
-**AmmoSync home (current):** this product is AmmoSync, not Tervory. Compute home is US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. See `docs/COMPANY.md`. ZA Hermes lines below are the 2026-09-20 Tervory/cog lock. They do not make the ZA VPS AmmoSync HQ. Tervory does not own AmmoSync.
+**AmmoSync home (current):** build in Africa/ZA. The finished product deploys to US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. See `docs/COMPANY.md`. This product is AmmoSync, not Tervory. ZA Hermes lines below are the 2026-09-20 Tervory/cog lock. They do not make the ZA VPS AmmoSync HQ. Tervory does not own AmmoSync.
 
 ## Independence
 - Own Hermes on ZA = own Cursor. No Cursor Cloud Agents except last-resort hard ships.
@@ -38,7 +38,7 @@
 
 ## US browser (2026-09-20)
 - Jonathan HARD (Tervory/Tiger browser, 2026-09-20): **FUCK OFF with US browser.** No 05f deploy until he re-opens. That order does not place AmmoSync HQ on the ZA VPS.
-- AmmoSync compute home is US Hostinger `ammosync-us-boston`. See `docs/COMPANY.md`.
+- Build in Africa/ZA. The finished AmmoSync product deploys to US Hostinger `ammosync-us-boston`. See `docs/COMPANY.md`.
 - Tiger's 2026-09-20 path stayed on ZA; honest LEARNED on WAF. No Browserbase rent.
 
 ## Billing / Hermes chat (2026-09-20)
@@ -93,7 +93,7 @@
 
 ## Super Grok / Cursor usage burn (2026-09-20)
 - Burning **Super Grok Bot** or Cursor Day threads on scrapes / soft probes / harvest = failure.
-- Day = coordinate + STOP + hold merges. Hermes (ZA VPS) executes that Tervory lock. Not AmmoSync compute home.
+- Day = coordinate + STOP + hold merges. Hermes (ZA VPS) executes that Tervory lock. Not the AmmoSync product deploy.
 - Prefer VPS git push of handovers over Cursor Cloud Agents.
 
 ## Base DE / RI (2026-09-20)

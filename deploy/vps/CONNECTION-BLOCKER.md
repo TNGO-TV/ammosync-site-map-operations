@@ -1,6 +1,6 @@
 # Site-to-VPS HTTPS prerequisite
 
-`41.222.36.225` in this note is the ZA Tervory box. It is not AmmoSync compute home. See [`docs/COMPANY.md`](../../docs/COMPANY.md).
+`41.222.36.225` in this note is the ZA Tervory box. It is not the AmmoSync product deploy. See [`docs/COMPANY.md`](../../docs/COMPANY.md).
 
 Latest owner authorization permits a NEW dedicated authenticated backend DNS/HTTPS
 connection. Existing website records, AmmoSync.com and audience settings must

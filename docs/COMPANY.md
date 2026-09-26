@@ -4,26 +4,27 @@ This repository is **AmmoSync** only.
 
 Tagline: Buy Ammo Smarter. Trade It Easier.
 
-## Compute home
+## Where work lives
+
+Build in Africa / ZA. Deploy the finished AmmoSync product to the US server.
 
 | | |
 | --- | --- |
-| Product | AmmoSync |
-| Host | US Hostinger |
-| Box | `ammosync-us-boston` |
+| Build | Africa / ZA |
+| Deploy | US Hostinger `ammosync-us-boston` |
 | Address | `2.25.250.28` |
 | Paths | `/srv/ammosync/` |
 
-Foundation only. Hermes and Chromium are outside this note.
+The US box receives the finished product. It is foundation for that deploy. Hermes and Chromium are outside this note.
 
-## Separate labels
+## Companies
 
-| Label | Home |
+| Company | |
 | --- | --- |
-| AmmoSync | This repo. US Hostinger `ammosync-us-boston`. |
-| Tervory | ZA VPS. Separate label. Does not own AmmoSync. Not AmmoSync HQ. |
-| TNGo (including Shot Bonus) | Separate label. |
-| Africa Ops (Custom Nation, Lokd) | Separate label. |
+| AmmoSync | This repo. Built in Africa / ZA. Finished product deployed to US Hostinger. |
+| Tervory (divisions) | Separate company. Stays on the ZA VPS. Does not own AmmoSync. Not AmmoSync HQ. |
+| TNGo | Separate company. Includes Shot Bonus. |
+| Africa Ops | Separate company. Custom Nation, Lokd. |
 
 ## Edge
 
