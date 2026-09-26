@@ -14,4 +14,4 @@ No workarounds or dual half-alive configs. One owner per concern.
 Workers Builds runs `npx wrangler deploy` against generated `dist/server/wrangler.json` merged with user `wrangler.jsonc`. Duplicate `DB` / `RESEARCH_EVIDENCE` entries fail deploy.
 
 ## Out of lane
-Tervory Base / Tiger / Market Lab learning engines stay on the VPS. This repo is site + Cloudflare edge only.
+Tervory Base / Tiger / Market Lab stay on the ZA VPS. That box is not AmmoSync HQ. This repo is AmmoSync only; the site edge stays on Cloudflare. Do not rename the live Worker `ammosync-site-staging`. See `docs/COMPANY.md`.

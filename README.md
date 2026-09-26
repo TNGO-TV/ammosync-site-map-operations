@@ -1,5 +1,7 @@
 # AmmoSync Working Model
 
+This repo is **AmmoSync** only (Buy Ammo Smarter. Trade It Easier.). It is not Tervory. Compute home is US Hostinger `ammosync-us-boston` (`2.25.250.28`), paths `/srv/ammosync/`. See [`docs/COMPANY.md`](docs/COMPANY.md).
+
 The recovered AmmoSync implementation includes persistent commerce, custody,
 buyback and Vault Exchange workflows for the Arizona pilot. It is intentionally
 fail-closed: the default `DEMO` runtime may generate only test references, while

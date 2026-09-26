@@ -1,5 +1,7 @@
 # One hosting-administrator handoff: dedicated Tervory HTTPS backend
 
+`41.222.36.225` is the ZA Tervory box. It is not AmmoSync compute home. See [`docs/COMPANY.md`](../../../docs/COMPANY.md).
+
 The owner has explicitly authorized a NEW authenticated backend DNS/HTTPS route.
 Existing AmmoSync website DNS, AmmoSync.com, audience settings and writers must
 remain unchanged. This request does not authorize any database migration or

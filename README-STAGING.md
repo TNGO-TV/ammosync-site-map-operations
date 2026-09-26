@@ -11,7 +11,8 @@ Deploy: Cloudflare Workers Builds on GitHub `main` (this repo).
 | Worker name, account, D1, R2, `workers_dev` | `wrangler.jsonc` only |
 | Cloudflare Vite plugin config | `vite.config.ts` → `configPath: "./wrangler.jsonc"` |
 | Google owner auth routes / session | `app/auth/*`, `lib/owner-*` |
-| Engine runtimes (Tervory / Market Lab / Tiger) | Linux VPS — not this Worker |
+| Engine runtimes (Tervory / Market Lab / Tiger) | ZA VPS — not this Worker, and not AmmoSync compute home |
+| AmmoSync compute home | US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/` — see `docs/COMPANY.md` |
 | ChatGPT Sites / `.openai/hosting.json` project | **Abandoned** — binding names kept for docs only; no Sites deploy |
 
 Do not re-introduce D1/R2 into a second config file. Workers Builds merges configs and fails on duplicate binding names.
@@ -28,7 +29,7 @@ Do not re-introduce D1/R2 into a second config file. Workers Builds merges confi
 - `AMMOSYNC_OWNER_EMAILS` (use `zenas.capetown@gmail.com`)
 - `AMMOSYNC_OWNER_AUTH_OAI_FALLBACK` (default **DISABLED** / unset; ChatGPT Sites + OAI dual-read retired — only honor explicit `ENABLED`)
 
-Source of truth for values: VPS `/srv/ammosync/private-data/owner-auth.env` (and box-secrets card keys `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AMMOSYNC_AUTH_SECRET`). Never paste secrets into chat.
+Values live at `/srv/ammosync/private-data/owner-auth.env`. That path prefix is the AmmoSync compute home in `docs/COMPANY.md`. The ZA Tervory box is not HQ. Card key names only: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AMMOSYNC_AUTH_SECRET`. Never paste secrets into chat.
 
 Google OAuth redirect for soak: `https://ammosync-site-staging.zenas-capetown.workers.dev/auth/callback`
 (also keep `https://ammosync.co.za/auth/callback` for later apex — no DNS cut until Jonathan OK).

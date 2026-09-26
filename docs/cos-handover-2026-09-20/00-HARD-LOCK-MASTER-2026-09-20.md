@@ -1,13 +1,15 @@
 # HARD LOCK MASTER — Jonathan 2026-09-20
 # Day owners + CoS: READ THIS. Do not ask Jonathan to repeat. Re-asking = burning his Grok usage.
 
+**AmmoSync home (current):** this product is AmmoSync, not Tervory. Compute home is US Hostinger `ammosync-us-boston` (`2.25.250.28`), `/srv/ammosync/`. See `docs/COMPANY.md`. ZA Hermes lines below are the 2026-09-20 Tervory/cog lock. They do not make the ZA VPS AmmoSync HQ. Tervory does not own AmmoSync.
+
 ## Independence
 - Own Hermes on ZA = own Cursor. No Cursor Cloud Agents except last-resort hard ships.
 - Success = Jonathan works when CoS + CA usage = 0.
 - Multi-model on Hermes: Gemini + ChatGPT API + xAI (Pro app ≠ API credits).
 
 ## Surfaces
-- Tervory website **backend / Data centre** = his everything hub (viz all state enrichment; font/layout/copy polish ordered).
+- Tervory website backend / data centre is Tervory's own enrichment surface (font/layout/copy polish was ordered there). It is not AmmoSync's company home.
 - **Terminal** = workspace. One **own chat/pane per cog**.
 - **Telegram** = phone only — NOT workspace.
 - **Notion** = mind map / notes ONLY — fuck all to do with building/coding.
@@ -35,8 +37,9 @@
 - CoS consolidates any proof he asked for. Re-asking locks or restating the same board = burning usage = failure.
 
 ## US browser (2026-09-20)
-- Jonathan HARD: **FUCK OFF with US browser.** No US VPS buy. No 05f deploy until he re-opens.
-- Tiger = ZA-owned path only; honest LEARNED on WAF. No Browserbase rent.
+- Jonathan HARD (Tervory/Tiger browser, 2026-09-20): **FUCK OFF with US browser.** No 05f deploy until he re-opens. That order does not place AmmoSync HQ on the ZA VPS.
+- AmmoSync compute home is US Hostinger `ammosync-us-boston`. See `docs/COMPANY.md`.
+- Tiger's 2026-09-20 path stayed on ZA; honest LEARNED on WAF. No Browserbase rent.
 
 ## Billing / Hermes chat (2026-09-20)
 - No spam credit/top-up questions (xAI/Gemini API $). Terminals may stay dark.
@@ -64,13 +67,13 @@
 - Unauthorized DE/RI owned-first = fuck-up. Parked. Do not resume without Jonathan go.
 
 ## Hermes does the work (2026-09-20 ~09:48 PT)
-- Jonathan HARD: **Hermes** (ZA VPS) does scrapes / soft probes / harvest / heavy loops — **NOT** premium Cursor/Grok Day bots.
+- Jonathan HARD: **Hermes** (ZA VPS) does scrapes / soft probes / harvest / heavy loops for that Tervory lock — **NOT** premium Cursor/Grok Day bots. The ZA VPS is not AmmoSync HQ.
 - Day threads = coordinate, brief, STOP, hold merges. Burning Cursor usage on bot execution = failure.
 - Base owned-first + Tiger soft-series on Day bots = STOPPED. Resume only via Hermes when he unlocks.
 
 ## Telegram / BotFather (2026-09-20 ~10:06 PT)
 - Jonathan HARD: **fuck BotFather** — not the path.
-- Control route = **Tervory** (Mission Control / Data centre) + **laptop terminal** per cog.
+- 2026-09-20 cog control was Tervory Mission Control for Tervory cogs, plus a laptop terminal per cog. Not AmmoSync company home.
 - Telegram stays optional phone convenience for ML only; do NOT ping him to create 4 more bots.
 
 ## Market Lab closed = zero Day-bot burn (2026-09-20 ~10:07 PT)
@@ -90,7 +93,7 @@
 
 ## Super Grok / Cursor usage burn (2026-09-20)
 - Burning **Super Grok Bot** or Cursor Day threads on scrapes / soft probes / harvest = failure.
-- Day = coordinate + STOP + hold merges. Hermes (ZA VPS) executes.
+- Day = coordinate + STOP + hold merges. Hermes (ZA VPS) executes that Tervory lock. Not AmmoSync compute home.
 - Prefer VPS git push of handovers over Cursor Cloud Agents.
 
 ## Base DE / RI (2026-09-20)

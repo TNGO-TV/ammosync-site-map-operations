@@ -1,5 +1,7 @@
 # Real VPS runtime — 8 September 2026
 
+This note records the 8 September 2026 runtime on the ZA box (`dev.ammosync.co.za`). That box is Tervory's. It is not AmmoSync HQ. Current company and compute home: [`docs/COMPANY.md`](../../docs/COMPANY.md).
+
 Implemented directly on `dev.ammosync.co.za` as `ammosync`. The persistent runtime
 root is `/srv/ammosync/runtime/migration-20260908`. No SSH setup or completed
 preservation transfer was repeated. See the authoritative completion receipt at
