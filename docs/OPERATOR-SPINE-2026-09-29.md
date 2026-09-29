@@ -11,7 +11,7 @@ Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do n
 | 1 | Tisan Hermes up, learning in its box only | **Done 2026-09-29T11:34:48Z** |
 | 2 | Cline CLI on ZA, Tisan workspace only, DeepSeek via Tank | **This pass** |
 | 3 | `tervory` CLI requires a face name; refuse pull-all | **This pass** |
-| 4 | DeerFlow under Market Lab only | Wait — after 1–3 |
+| 4 | DeerFlow under Market Lab only | Wait — after Tank credit list |
 | 5 | Base 5+5 school | Wait — not this pass |
 | 6 | Radix computers for spawn | Wait — after spine |
 | 7 | Slim `/app` to a scoreboard | Wait — no Worker deploy |
@@ -53,6 +53,10 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 ## Observed, not acted on (Boston)
 
 `tervory-base-search.service` on Boston is **inactive / not-found** at 2026-09-29T11:35Z (was Idaho's harvest unit). Tiger runner is inactive. Boston `hermes-tiger` still exited. **No restart. No signal. No Base 5+5 school.** Task 5 stays waiting until the owner says Idaho is done **and** school is the next go.
+
+## Tank credit (before phase two)
+
+Owner wiring when funded: Market Lab → Perplexity only; Tisan/Base/Radix/Tiger → all Tank models. List: `docs/TANK-MODELS-RECOMMEND-2026-09-29.md`. No paid smokes from here.
 
 ## Not this pass
 

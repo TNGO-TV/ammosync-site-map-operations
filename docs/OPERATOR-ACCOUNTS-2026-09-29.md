@@ -26,8 +26,13 @@ Not a spawn. Isolation: Cline workspace = Tisan only. DeerFlow = Market Lab only
 
 ## Log in and check credit (existing accounts)
 
-- https://platform.deepseek.com/ — off-peak enrichment + Cline BYOK
+Do not open a second key. Do not approve $100 “test” authorisations. See `docs/TANK-MODELS-RECOMMEND-2026-09-29.md`.
+
+- https://platform.deepseek.com/ — **empty today** (Tisan Cline `Insufficient Balance`). Off-peak + Cline BYOK
 - Perplexity API dashboard — Market Lab only
+- https://aistudio.google.com/ — Gemini / Google AI (one key; Vertex off)
+- https://platform.openai.com/ — API seats (set a low monthly cap). ChatGPT/Codex OAuth is the ChatGPT plan, not a second API key
+- https://console.x.ai/ — Grok OAuth + API. Prepaid only; no connection-test holds
 - GitHub — already in
 - Cloudflare — already in
 
