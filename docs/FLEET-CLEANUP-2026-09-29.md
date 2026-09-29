@@ -30,9 +30,9 @@ Boston and ZA copies of that JSON share SHA256 `a132595786376ba903f159651a70bfad
 | 2 ZA ML / Radix / Tisan skills + memory | **Homes stay on ZA.** Skills trees + Hermes learning tars + Market Lab sqlite/ingest are in the ZA origin backup and (once the pull finishes) on Boston as `*-from-za`. Not merged into Boston live homes. | ZA live; backups dual |
 | 3 Cline + DeerFlow in Skills File | **In git.** Seed bodies + catalog. Not on live tervory.com until Worker deploy. Cline tool DBs snapshotted on ZA. | Tisan PR; ZA sqlite backup |
 | 4 Hermes skills in library | **In git.** `hermes-mission`, `hermes-closed-box`, `hermes-teach-one`. Same deploy gate. | Tisan PR |
-| 5 Dual-VPS Tervory source backup | **Local origin backups done.** Boston→ZA copy done. ZA→Boston copy in progress. Not a clone of every LOKD/shot-bonus/tngo tree. | `/srv/tervory/backups/` |
+| 5 Dual-VPS Tervory source backup | **Done for Tervory trees.** Origin + cross copies on both boxes. Not a clone of every LOKD/shot-bonus/tngo tree. | `/srv/tervory/backups/` |
 | 6 Honest launch breakdown on tervory.com | **In git, not live.** `/where-we-are` is **404** on production until wrangler deploy. `/app/launch` is owner-gated. | Tisan PR |
-| 7 Dual-VPS secrets copy | **Local origin backups done (0700).** Boston secrets landed on ZA as `secrets-2026-09-29-from-boston`. ZA→Boston secrets copy follows the source pull. Nothing printed or committed. | `/srv/tervory/backups/secrets-2026-09-29*` |
+| 7 Dual-VPS secrets copy | **Done (0700).** Boston 14 secret files on both boxes; ZA 42 secret files on both boxes. Nothing printed or committed. | `/srv/tervory/backups/secrets-2026-09-29*` |
 
 Tisan PR: https://github.com/zenascapetown-code/tervory-tisan/pull/40
 Tisan branch: `cursor/fleet-cleanup-launch-0407`.
@@ -67,10 +67,10 @@ ZA origin `/srv/tervory/backups/source-2026-09-29/` (~4.3G) plus `secrets-2026-0
 - Hermes learning tars (Tisan, Radix, Market Lab, Tiger, Base engine, site) in `learning-hermes/*.tgz` mode 600
 - `/srv/tervory/secrets` into the secrets tree only
 
-Cross copies:
+Cross copies finished 2026-09-29T06:36:33Z:
 
-- ZA holds `source-2026-09-29-from-boston` and `secrets-2026-09-29-from-boston`
-- Boston `source-2026-09-29-from-za` / `secrets-2026-09-29-from-za` started 2026-09-29T06:29:31Z
+- ZA: `source-2026-09-29-from-boston` (128M) and `secrets-2026-09-29-from-boston` (14 files)
+- Boston: `source-2026-09-29-from-za` (4.3G) and `secrets-2026-09-29-from-za` (42 files)
 
 Not dual-copied (inventoried, left on home box): LOKD clones, tngo trees, Custom Nation 21G, Shot Bonus candidate farms, ZA `runtime/cloudflare-dev`.
 
