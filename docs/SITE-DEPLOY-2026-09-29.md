@@ -8,17 +8,17 @@ Owner named wrangler-deploy of GitHub Tisan `cursor/slim-app-0407`. Closing the 
 | --- | --- |
 | Worker | `tervory-site` id `8480b801af654c6fb20b4a34c86dd1f5` |
 | Account | `d7000a5708fdeb67be6e21ee40e9105e` |
-| Version | `a86f2cd4-cd63-487c-a1b1-dd73886e3224` |
-| Source | ZA `/srv/tervory/workspaces/tisan` = GitHub `cursor/slim-app-0407` `8be13c9` |
+| Version | `861eeeb5-b615-4044-a3da-fd63de1de3f3` (control room). Earlier slim-app scoreboard was `a86f2cd4-cd63-487c-a1b1-dd73886e3224`. |
+| Source | ZA `/srv/tervory/workspaces/tisan` = GitHub `cursor/control-room-0407` `0dbf92e` (stacked on slim-app). |
 | Command | `npx wrangler deploy` (wrangler 4.34.0). Token from `/srv/tervory/secrets/cloudflare_api_token`. Value not printed. |
 | Not used | `tervory deploy tisan` (still refused) |
-| PR | Tisan **#44** still draft. Do not merge unless asked. |
+| PR | Tisan **#44** and **#45** still draft. Do not merge unless asked. |
 
 Bindings kept: KV `JOBS`, R2 `UPLOADS` / `SKALA` / `SKILLS_LIBRARY`. Existing Worker secrets were not rewritten.
 
 ## `/app`
 
-Exact signed-in `/app` is the standing-truth scoreboard (`id="mc-scoreboard"`). Fleet desks stay recovered. Harvest tile copy: Idaho runs ZA owned-first; Boston ladder stopped; Utah sealed; `nationalDbWrite` false. No `data-live-probed="true"`.
+Exact signed-in `/app` is the control room (`id="mc-control-room"`) with standing-truth tiles (`id="mc-scoreboard"`). Fleet desks stay recovered. Harvest tile copy: Idaho runs ZA owned-first; Boston ladder stopped; Utah sealed; `nationalDbWrite` false. No `data-live-probed="true"`. Market Lab ingest on this page accepts code, markdown, links, PDF, Word, and video.
 
 Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 
@@ -33,7 +33,7 @@ Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 
 Signed-in scoreboard needs the owner session. Live Worker bundle contains `mc-scoreboard`, `Idaho runs ZA owned-first`, `Boston ladder stopped`, `withSkalaName`.
 
-Tisan tests: 114 pass, 0 fail. Typecheck clean.
+Tisan tests: 122 pass, 0 fail. Typecheck clean.
 
 ## Left running
 
@@ -42,4 +42,4 @@ Tisan tests: 114 pass, 0 fail. Typecheck clean.
 
 ## Still locked
 
-Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Do not wrangler-deploy from the archived `mc-notes` tree. Do not start Browser/Artisan. Do not spawn African/Euro. Do not merge Tisan PR **#44** unless asked.
+Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Do not wrangler-deploy from the archived `mc-notes` tree. Do not start Browser/Artisan. Do not spawn African/Euro. Do not merge Tisan PR **#44** or **#45**, or Market Lab PR **#10**, unless asked.
