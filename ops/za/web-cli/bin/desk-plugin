@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Plugin map for the website owner desk. Prints folders; does not print secrets.
+set -euo pipefail
+ROOT="${TERVORY_ROOT:-/srv/tervory}"
+id="${1:-}"
+map() {
+  case "$1" in
+    site|github|cloudflare|tisan|za) echo "$ROOT/workspaces/tisan" ;;
+    skala) echo "$ROOT/skala" ;;
+    market-lab) echo "$ROOT/workspaces/market-lab" ;;
+    radix) echo "$ROOT/workspaces/radix" ;;
+    base|boston) echo "/srv/ammosync/workspaces/tervory-engine" ;;
+    *) return 1 ;;
+  esac
+}
+if [[ -z "$id" ]]; then
+  cat <<EOF
+plugins (cwd on this box)
+  site / github / cloudflare / tisan   $(map site)
+  skala                                $(map skala)
+  market-lab                           $(map market-lab)
+  radix                                $(map radix)
+  base                                 $(map base)
+This shell lives on ZA. Boston radio records the box; it does not move this PTY.
+EOF
+  exit 0
+fi
+cwd="$(map "$id")" || { echo "unknown plugin: $id" >&2; exit 1; }
+printf '%s\n' "$cwd"

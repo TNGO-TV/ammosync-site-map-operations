@@ -17,7 +17,7 @@ The Market Lab ingestion funnel did not disappear. It was built 19 Sep (`0ed3418
 Tisan `cursor/web-cli-0407` (`6c3e8db`) wrangler-deployed to Worker `tervory-site` version `a207f2d1-72ae-4f86-b9b9-4b3bdf11700a` (PR **#46**, merged to `main` `682d1a3`). Earlier control-room version was `861eeeb5` from `cursor/control-room-0407`.
 
 1. Control room (standing-truth tiles stay).
-2. Terminal — VSCodium-styled `tervory` CLI (`POST /api/cli/run`) plus existing mission chat (`/api/projects`) to instruct one named agent.
+2. Terminal — real bash PTY on ZA (`#cr-xterm`, `wss://tervory.com/api/cli/pty`) plus one-shot `POST /api/cli/run`. Plugin explorer changes folder. Existing mission chat (`/api/projects`) still instructs one named agent.
 3. Boston or ZA box choice (recorded in the page; this Worker does not SSH or probe).
 4. Market Lab ingest — the same Upload + Go funnel. File, website list, or notes.
 5. Learning Centre — Skala add/teach, plus **Begin file-type training** onto Market Lab only.

@@ -1,0 +1,20 @@
+[Unit]
+Description=Tervory owner desk PTY (website terminal)
+After=network.target
+ConditionPathExists=/srv/tervory/runtime/web-cli/pty-server.py
+ConditionPathExists=/srv/tervory/secrets/job_snapshot_token
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/tervory/runtime/web-cli
+Environment=TERVORY_ROOT=/srv/tervory
+Environment=WEB_CLI_PTY_HOST=127.0.0.1
+Environment=WEB_CLI_PTY_PORT=8780
+Environment=JOB_SNAPSHOT_TOKEN_FILE=/srv/tervory/secrets/job_snapshot_token
+UMask=0077
+ExecStart=/usr/bin/python3 /srv/tervory/runtime/web-cli/pty-server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

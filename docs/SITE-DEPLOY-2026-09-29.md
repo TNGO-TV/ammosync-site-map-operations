@@ -18,7 +18,7 @@ Bindings kept: KV `JOBS`, R2 `UPLOADS` / `SKALA` / `SKILLS_LIBRARY`. Existing Wo
 
 ## `/app`
 
-Exact signed-in `/app` is the control room (`id="mc-control-room"`) with standing-truth tiles (`id="mc-scoreboard"`) and the VSCodium-styled CLI (`id="cr-vscodium"`, `POST /api/cli/run`). Fleet desks stay recovered. Harvest tile copy: Idaho leftover 0 on ZA; owned-first shifts to Boston; Utah sealed; `nationalDbWrite` false. No `data-live-probed="true"`. Market Lab ingest on this page accepts code, markdown, links, PDF, Word, and video.
+Exact signed-in `/app` is the control room (`id="mc-control-room"`) with standing-truth tiles (`id="mc-scoreboard"`) and a real bash PTY (`id="cr-xterm"`, `POST /api/cli/run` one-shot). Fleet desks stay recovered. Harvest tile copy: Idaho leftover 0 on ZA; owned-first shifts to Boston; Utah sealed; `nationalDbWrite` false. No `data-live-probed="true"`. Market Lab ingest on this page accepts code, markdown, links, PDF, Word, and video.
 
 Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 
@@ -33,7 +33,7 @@ Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 
 Signed-in scoreboard needs the owner session. Live Worker bundle contains `mc-scoreboard`, `Idaho runs ZA owned-first`, `Boston ladder stopped`, `withSkalaName`.
 
-Tisan tests: 127 pass, 0 fail. Typecheck clean. Unsigned `POST /api/cli/run` is 401.
+Tisan tests: 127 pass, 0 fail. Typecheck clean. Unsigned `POST /api/cli/run` is 401. `/api/cli/pty` unsigned is 401.
 
 ## Left running
 

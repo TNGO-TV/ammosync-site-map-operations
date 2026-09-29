@@ -1,0 +1,68 @@
+{
+	admin unix//srv/ammosync/runtime/migration-20260908/backend-https/state/admin.sock
+	persist_config off
+	auto_https disable_redirects
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 0
+			write 0
+			idle 120s
+		}
+	}
+	log default {
+		level ERROR
+	}
+}
+
+https://tervory-api.ammosync.co.za {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	header -Server
+	route {
+		@browser header Origin *
+		respond @browser "Browser requests are not supported" 403
+		@api path /v1 /v1/*
+		reverse_proxy @api 127.0.0.1:8808 {
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 125s
+			}
+		}
+		# Owner desk PTY + exec. Worker proxy strips Origin. Token auth on the sidecar.
+		@desk path /job-snapshot/api/cli/pty* /job-snapshot/api/cli/exec /job-snapshot/api/cli/exec/* /job-snapshot/api/cli/plugins /job-snapshot/api/cli/plugins/*
+		handle @desk {
+			uri strip_prefix /job-snapshot
+			reverse_proxy 127.0.0.1:8780 {
+				header_up -Cookie
+				header_up -Origin
+				header_up -Proxy-Authorization
+				flush_interval -1
+				transport http {
+					dial_timeout 3s
+					read_timeout 0s
+					write_timeout 0s
+				}
+			}
+		}
+		# Infra M4: Job Snapshot API edge (localhost:8793 only; token auth on /api/*)
+		handle_path /job-snapshot/* {
+			reverse_proxy 127.0.0.1:8793 {
+				header_up -Cookie
+				header_up -Proxy-Authorization
+				transport http {
+					dial_timeout 3s
+					response_header_timeout 30s
+				}
+			}
+		}
+		respond "Not found" 404
+	}
+}
