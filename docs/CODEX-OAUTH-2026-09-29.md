@@ -18,12 +18,17 @@ Live ChatGPT Codex catalog (GET `.../codex/models?client_version=99.0.0`) no lon
 
 Boston `hermes-auth.json` still has `active_provider: openai-codex` with no provider payloads. Do not fix Boston from this note.
 
-## Proof (allowed)
+## Proof (29 Sep 2026 21:57Z, catalog GET only)
 
-- Host `providers` includes `openai-codex`; `active_provider` still `xai-oauth`.
-- JWT not expired; plan `pro`.
-- Catalog GET HTTP 200 and `gpt-6-sol` in the slug list.
-- Tisan/Tiger containers still list `openai-codex` without a restart.
+- Host `~/.hermes/auth.json` 2688 → 7205 bytes, mode 600. Backup `auth.json.bak-pre-codex-20260929T215742Z`.
+- `providers` includes `openai-codex`. Pool still has copilot, deepseek, xai-oauth, plus openai-codex.
+- `active_provider` still `xai-oauth`. Host Hermes default model still `deepseek-v4-pro`.
+- JWT not expired (`2026-10-02T12:01:41Z`), ChatGPT plan `pro`.
+- Catalog GET HTTP 200, 10 slugs including `gpt-6-sol`. `gpt-5.4` absent.
+- `hermes auth status openai-codex` → `logged in`. `hermes auth list` shows Codex `oauth` `device_code` alongside copilot, deepseek, xai-oauth.
+- Tisan and Tiger containers still list `openai-codex` + `xai-oauth` (not restarted).
+- Live Tank catalogs + radix CLI seat model patched to `gpt-6-sol`.
+- Drive ingest pin still `38bd815`. Boston harvest ladder unit still inactive. No Tiger signal. No paid completion.
 
 ## Run on ZA
 
