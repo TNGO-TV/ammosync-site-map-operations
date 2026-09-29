@@ -1,0 +1,8 @@
+# Cline on Tisan may see the engineering tree. It must not see closed-box learning
+# or other faces. Keep this file at /srv/tervory/workspaces/tisan/.clineignore
+hermes/
+hermes/data/
+hermes/data/**
+**/.env
+**/.env.*
+**/secrets/**

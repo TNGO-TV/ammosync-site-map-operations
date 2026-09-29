@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Cline for Tisan only. DeepSeek from Tank. Never hermes/data. Never another face.
+set -euo pipefail
+
+CLINE="${TERVORY_CLINE:-/srv/tervory/tools/cline}"
+ROOT="${TERVORY_TISAN_ROOT:-/srv/tervory/workspaces/tisan}"
+CONFIG="${TERVORY_CLINE_TISAN_DATA:-/srv/tervory/runtime/cline-tisan}"
+DATA="$CONFIG/data"
+
+die() { echo "cline-tisan: $*" >&2; exit 1; }
+
+[[ -x "$CLINE" ]] || die "missing Cline CLI at $CLINE"
+[[ -d "$ROOT" ]] || die "missing Tisan workspace at $ROOT"
+mkdir -p "$CONFIG" "$DATA"
+chmod 700 "$CONFIG" "$DATA" 2>/dev/null || true
+
+# Refuse any attempt to point Cline at another face or at Hermes learning.
+for arg in "$@"; do
+  case "$arg" in
+    */hermes/data|*/hermes/data/*|/srv/tervory/workspaces/radix*|/srv/ammosync/workspaces/tervory-engine*|/srv/tervory/workspaces/tervory-tiger*|/srv/tervory/hermes/market-lab*)
+      die "refuse: Cline stays in Tisan engineering tree, never hermes/data or another face ($arg)"
+      ;;
+  esac
+done
+
+if [[ "${PWD}" == *"/hermes/data"* ]]; then
+  die "refuse: current directory is a Hermes home"
+fi
+
+exec "$CLINE" \
+  --cwd "$ROOT" \
+  --config "$CONFIG" \
+  --data-dir "$DATA" \
+  -P deepseek \
+  "$@"
