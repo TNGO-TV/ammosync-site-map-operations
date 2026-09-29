@@ -14,11 +14,11 @@ The Market Lab ingestion funnel did not disappear. It was built 19 Sep (`0ed3418
 
 ## What `/app` is now
 
-Tisan `cursor/live-desk-0407` (`5c14897`) wrangler-deployed to Worker `tervory-site` version `f9841b2c-3771-4e58-9df0-96ae83cff81d` (PR **#47**). Google `/auth/callback` is `src/auth.ts` so a token-exchange throw is HTML 502, not JSON `service_unavailable`. Earlier live-desk version was `6cdf7e86` from `c4bedaf`. Earlier website-CLI version was `a207f2d1` from `cursor/web-cli-0407` (PR **#46**).
+Tisan `cursor/site-instruct-0407` (`dfb9cf3`) wrangler-deployed to Worker `tervory-site` version `c1bfa388-c590-4021-9ec6-bf6c827dbf01` (draft PR **#48**). Earlier `main` land was PR **#47** (`83416f0` / `b8ad3930`). Google `/auth/callback` is `src/auth.ts`. Receipt: `docs/SITE-FIVE-2026-09-29.md`.
 
 1. Control room (standing-truth tiles stay).
-2. Terminal — real bash PTY on ZA (`#cr-xterm`, `wss://tervory.com/api/cli/pty`) plus one-shot `POST /api/cli/run`. Plugin explorer changes folder. Existing mission chat (`/api/projects`) still instructs one named agent.
-3. Boston or ZA box choice (recorded in the page; this Worker does not SSH or probe).
+2. Terminal — real bash PTY on ZA (`#cr-xterm`, `wss://tervory.com/api/cli/pty`) plus one-shot `POST /api/cli/run`. Boston radio is a real route: 503 `boston_desk_unavailable` until `JOB_SNAPSHOT_BOSTON_BASE_URL` is a Worker-reachable HTTPS edge. Instruct is `POST /api/instruct` (Codex OAuth on running Tisan).
+3. Boston or ZA box choice (Boston exec does not fake a ZA cwd).
 4. Market Lab ingest — the same Upload + Go funnel. File, website list, or notes.
 5. Learning Centre — Skala add/teach, plus **Begin file-type training** onto Market Lab only.
 
