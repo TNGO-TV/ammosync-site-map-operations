@@ -34,4 +34,4 @@ Market Lab engine (`pnpm market-lab:learn`) now starts reading those types: quot
 
 ## Still locked
 
-Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Idaho leftover 0 is parked on ZA; owned-first runs on Boston (AK started). Do not restart Boston `tervory-base-search.service`. Do not start Browser/Artisan. Do not merge leftover Tisan ticket-studio PRs. Codex OAuth is Tank ChatGPT Pro (`openai-codex` → `gpt-6-sol`); not Tervory.com Google login; no paid completion.
+Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Idaho leftover 0 is parked on ZA; owned-first runs on Boston (AK started). Do not restart Boston `tervory-base-search.service`. Do not start Browser/Artisan. Do not merge leftover Tisan ticket-studio PRs. Codex OAuth is the default Tank/Hermes seat (`openai-codex` → `gpt-6-sol`); not Tervory.com Google login; no paid completion. Market Lab stays Perplexity.

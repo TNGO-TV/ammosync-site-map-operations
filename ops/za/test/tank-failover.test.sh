@@ -39,6 +39,7 @@ const cfg = {
   }])),
   tank: {
     auto: { enabled: false },
+    defaultSeat: plan.defaultSeat || 'codex-oauth',
     seats,
     routes: {},
     failover: plan.faces,
@@ -50,11 +51,21 @@ fs.mkdirSync(cfg.runtimeRoot);
 fs.writeFileSync(configPath, JSON.stringify(cfg));
 const loaded = loadConfig(configPath);
 
+const unnamed = pickSeat(loaded, 'tisan');
+if (unnamed.id !== 'codex-oauth' || unnamed.provider !== 'openai-codex' || unnamed.model !== 'gpt-6-sol') {
+  console.error('tisan default seat', unnamed); process.exit(1);
+}
+if (unnamed.failover[0] !== 'deepseek-flash') {
+  console.error('codex failover next', unnamed.failover); process.exit(1);
+}
 let threw = false;
-try { pickSeat(loaded, 'tisan'); } catch (e) {
+try { pickSeat(loaded, 'market-lab'); } catch (e) {
   threw = /AUTO is off/.test(e.message);
 }
-if (!threw) { console.error('expected AUTO off without a named seat'); process.exit(1); }
+if (!threw) { console.error('market-lab must not default to Codex'); process.exit(1); }
+try { pickSeat(loaded, 'tisan', { seat: 'auto' }); console.error('explicit auto still refused'); process.exit(1); } catch (e) {
+  if (!/AUTO is off/.test(e.message)) { console.error(e.message); process.exit(1); }
+}
 
 const picked = pickSeat(loaded, 'tisan', { seat: 'deepseek-flash' });
 if (picked.id !== 'deepseek-flash') { console.error('selected seat'); process.exit(1); }
@@ -68,6 +79,9 @@ if (ml.failover.join(',') !== 'perplexity-sonar-pro,perplexity-sonar-reasoning')
 if (failoverIds(loaded, 'market-lab').some((id) => !id.startsWith('perplexity'))) {
   console.error('market-lab must only list Perplexity', failoverIds(loaded, 'market-lab')); process.exit(1);
 }
+if (failoverIds(loaded, 'tisan')[0] !== 'codex-oauth') {
+  console.error('tisan preferred seat', failoverIds(loaded, 'tisan')); process.exit(1);
+}
 if (failoverIds(loaded, 'tisan').some((id) => id.startsWith('perplexity'))) {
   console.error('tisan must not list Perplexity'); process.exit(1);
 }
@@ -79,10 +93,9 @@ pass "AUTO off, named seat, failover next, ML=Perplexity only"
 
 grep -q "AUTO is off" "$ROOT/bin/tervory" || fail "tervory models/send must say AUTO is off"
 grep -q "next model on the list" "$ROOT/bin/tervory" || fail "tervory must carry failover note"
-if grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'provider="openai-codex"'; then
-  fail "pick_seat still auto-picks Codex"
-fi
-pass "tervory CLI no longer auto-picks Codex"
+grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'provider="openai-codex"' || fail "pick_seat must default to Codex OAuth"
+grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'model="gpt-6-sol"' || fail "pick_seat must default to gpt-6-sol"
+pass "tervory CLI defaults unnamed jobs to Codex OAuth"
 
 grep -q '"model": "gpt-6-sol"' "$ROOT/config/tank-seats.json" || fail "codex-oauth seat must name live gpt-6-sol"
 if grep -q '"model": "gpt-5.4"' "$ROOT/config/tank-seats.json"; then

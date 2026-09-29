@@ -35,6 +35,7 @@ for s in plan['seats']:
     })
 c['tank']={
     'auto': {'enabled': False, 'note': plan['auto']['note']},
+    'defaultSeat': plan.get('defaultSeat') or 'codex-oauth',
     'seats': seats,
     'routes': {},
     'failover': plan['faces'],

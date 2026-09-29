@@ -68,6 +68,9 @@ dest = {
 }
 merged = mod.merge_codex(source, dest)
 assert merged["active_provider"] == "xai-oauth", merged["active_provider"]
+defaulted = mod.merge_codex(source, dest, active_provider="openai-codex")
+assert defaulted["active_provider"] == "openai-codex", defaulted["active_provider"]
+assert defaulted["credential_pool"]["xai-oauth"][0]["id"] == "keep-xai"
 assert "openai-codex" in merged["providers"]
 assert merged["providers"]["openai-codex"]["tokens"]["access_token"] == "TEST_ACCESS_TOKEN_DO_NOT_LEAK"
 assert merged["credential_pool"]["copilot"][0]["id"] == "keep-copilot"
@@ -119,13 +122,36 @@ assert mod.patch_catalog_model(cat_path, "gpt-6-sol") is True
 patched = json.loads(cat_path.read_text())
 assert patched["models"][0]["model"] == "gpt-6-sol"
 assert patched["models"][1]["model"] == "deepseek-flash"
+sample = '''model:
+  # default: "leave-comment"
+  default: "deepseek-v4-pro"
+  provider: "deepseek"
+  base_url: https://api.deepseek.com
+other:
+  provider: "keep-me"
+'''
+rewritten, changed = mod.set_hermes_config_defaults(sample)
+assert changed is True
+assert 'default: "gpt-6-sol"' in rewritten
+assert 'provider: "openai-codex"' in rewritten
+assert 'base_url: https://chatgpt.com/backend-api/codex' in rewritten
+assert '# default: "leave-comment"' in rewritten
+assert 'provider: "keep-me"' in rewritten
 print("ok")
 PY
-pass "merge keeps xAI, copies Codex, never prints tokens"
+pass "merge keeps xAI unless default is named; never prints tokens"
 
-if grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'provider="openai-codex"'; then
-  fail "pick_seat still auto-picks Codex"
-fi
-pass "tervory CLI still does not auto-pick Codex"
+grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'provider="openai-codex"' || fail "pick_seat must default to Codex"
+pass "tervory CLI defaults to Codex OAuth"
+grep -q '"defaultSeat": "codex-oauth"' "$PLAN" || fail "tank-seats missing defaultSeat"
+python3 - "$PLAN" <<'PY' || fail "codex first on tank faces"
+import json, sys
+plan=json.loads(open(sys.argv[1]).read())
+for face in ("tisan","base","radix","tiger"):
+    assert plan["faces"][face][0]=="codex-oauth", face
+assert plan["faces"]["market-lab"][0].startswith("perplexity")
+print("ok")
+PY
+pass "Codex is preferred Tank seat; Market Lab stays Perplexity"
 
 echo "all tests passed"

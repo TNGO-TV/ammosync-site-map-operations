@@ -107,7 +107,20 @@ export function pickSeat(config,name,{seat,complexity='standard',kind='general'}
   if(!['simple','standard','complex'].includes(complexity) || !['general','code','research'].includes(kind)) throw new Error('Invalid job complexity or kind');
   const autoOn=config.tank.auto?.enabled===true;
   const list=failoverIds(config,name);
-  if(!seat || seat==='auto') {
+  if(!seat) {
+    const fallback=config.tank.defaultSeat;
+    if(fallback && fallback!=='auto') {
+      const s=config.tank.seats.find(x=>x.id===fallback);
+      if(s?.enabled && s.workers.includes(name)) {
+        const idx=list.indexOf(s.id);
+        const next=idx>=0 ? list.slice(idx+1) : list.filter(id=>id!==s.id);
+        return {id:s.id,provider:s.provider,model:s.model,kind,complexity,reason:'owner default',failover:next,note:FAILOVER_NOTE};
+      }
+    }
+    if(!autoOn) throw new Error('AUTO is off; name a tank seat. '+FAILOVER_NOTE);
+    seat='auto';
+  }
+  if(seat==='auto') {
     if(!autoOn) throw new Error('AUTO is off; name a tank seat. '+FAILOVER_NOTE);
     const candidates=config.tank.routes[kind+':'+complexity]??list;
     for(const id of candidates) {

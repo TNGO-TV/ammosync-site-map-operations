@@ -1,33 +1,29 @@
 # Codex OAuth live — 29 September 2026
 
-ChatGPT Pro Codex OAuth (`openai-codex` / Tank seat `codex-oauth`) is Tank fuel on ZA. This is **not** Tervory.com Google login and **not** a paid Grok smoke.
+ChatGPT Pro Codex OAuth (`openai-codex` / Tank seat `codex-oauth` → `gpt-6-sol`) is Tank fuel on ZA and is the **default** Hermes/Tank seat. This is **not** Tervory.com Google login and **not** a paid Grok smoke.
 
 ## What was wrong
 
-`/srv/tervory/secrets/hermes-auth.json` already held `openai-codex` (ChatGPT Pro, last refresh 2026-09-22, JWT unexpired). Tisan `hermes-tisan` `/root/.hermes/auth.json` and Tiger `hermes-tiger` `/root/.hermes/auth.json` already had the same pair (`openai-codex` + `xai-oauth`, active `xai-oauth`).
+`/srv/tervory/secrets/hermes-auth.json` already held `openai-codex` (ChatGPT Pro, last refresh 2026-09-22, JWT unexpired). Tisan `hermes-tisan` `/root/.hermes/auth.json` and Tiger `hermes-tiger` `/root/.hermes/auth.json` already had the same pair (`openai-codex` + `xai-oauth`).
 
-Host Hermes CLI (`/home/ammosync/.hermes/auth.json`) had **empty** `providers` and no `credential_pool.openai-codex`. Naming the Codex seat from the host CLI could not see the OAuth tokens.
+Host Hermes CLI (`/home/ammosync/.hermes/auth.json`) had **empty** `providers` and no `credential_pool.openai-codex`. Naming the Codex seat from the host CLI could not see the OAuth tokens. After the merge, `active_provider` and `config.yaml` still defaulted to xAI / DeepSeek until the owner named Codex as default.
 
-Live ChatGPT Codex catalog (GET `.../codex/models?client_version=99.0.0`) no longer lists `gpt-5.4`. Hermes static defaults now lead with `gpt-6-sol`. Tank still named `gpt-5.4`.
+Live ChatGPT Codex catalog (GET `.../codex/models?client_version=99.0.0`) no longer lists `gpt-5.4`. Hermes static defaults lead with `gpt-6-sol`.
 
 ## What this pass did
 
-1. Merge `providers.openai-codex` and `credential_pool.openai-codex` from Tank secrets into host `~/.hermes/auth.json`. Backup first. Do **not** change `active_provider` (stays `xai-oauth`). Do **not** overwrite copilot / deepseek / xai-oauth pool rows.
-2. Point Tank seat `codex-oauth` at live catalog slug `gpt-6-sol` (Hermes default that the account catalog still lists). AUTO stays off. `pick_seat` still does not auto-pick Codex.
+1. Merge `providers.openai-codex` and `credential_pool.openai-codex` from Tank secrets into host `~/.hermes/auth.json`. Backup first. Do **not** overwrite copilot / deepseek / xai-oauth pool rows.
+2. Owner default: `active_provider` is `openai-codex`. Host `config.yaml` `model.default` is `gpt-6-sol`, `provider` is `openai-codex`, `base_url` is the Codex backend. Tisan/Tiger running containers match. Tank `defaultSeat` is `codex-oauth` first on Tisan/Base/Radix/Tiger. Market Lab stays Perplexity. AUTO stays off (no rotation). `pick_seat` / unnamed Tisan jobs use Codex.
 3. Catalog GET only. No chat/completions. No $100 connection-test.
 
-Boston `hermes-auth.json` still has `active_provider: openai-codex` with no provider payloads. Do not fix Boston from this note.
+Boston `hermes-auth.json` still has `active_provider: openai-codex` with no provider payloads. Do not fix Boston from this note. Cline-tisan stays pinned to DeepSeek (`-P deepseek`).
 
-## Proof (29 Sep 2026 21:57Z, catalog GET only)
+## Proof (29 Sep 2026 21:57Z merge; default follow-up same night)
 
-- Host `~/.hermes/auth.json` 2688 → 7205 bytes, mode 600. Backup `auth.json.bak-pre-codex-20260929T215742Z`.
-- `providers` includes `openai-codex`. Pool still has copilot, deepseek, xai-oauth, plus openai-codex.
-- `active_provider` still `xai-oauth`. Host Hermes default model still `deepseek-v4-pro`.
+- Host `~/.hermes/auth.json` includes `openai-codex`. Pool still has copilot, deepseek, xai-oauth, plus openai-codex.
 - JWT not expired (`2026-10-02T12:01:41Z`), ChatGPT plan `pro`.
 - Catalog GET HTTP 200, 10 slugs including `gpt-6-sol`. `gpt-5.4` absent.
-- `hermes auth status openai-codex` → `logged in`. `hermes auth list` shows Codex `oauth` `device_code` alongside copilot, deepseek, xai-oauth.
-- Tisan and Tiger containers still list `openai-codex` + `xai-oauth` (not restarted).
-- Live Tank catalogs + radix CLI seat model patched to `gpt-6-sol`.
+- `hermes auth status openai-codex` → `logged in`.
 - Drive ingest pin still `38bd815`. Boston harvest ladder unit still inactive. No Tiger signal. No paid completion.
 
 ## Run on ZA

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tervory — Mission Control CLI for Tervory AI.
-# One tank. AUTO is off. Name a seat; failover is next on the list.
+# One tank. AUTO is off. Default seat is Codex OAuth (gpt-6-sol); failover is next on the list.
 # Five workers never share skills or memory.
 set -euo pipefail
 
@@ -376,12 +376,12 @@ attach_plugins() {
 }
 
 pick_seat() {
-  if [[ -n "$model" || -n "$provider" ]]; then
-    echo "picked  ${provider:-}  ${model:-}"
-    echo "note    If the selected model has no funds or does not connect, Tank switches to the next model on the list."
-    return
+  if [[ -z "$model" && -z "$provider" ]]; then
+    provider="openai-codex"
+    model="gpt-6-sol"
   fi
-  die "AUTO is off; name a tank seat (--model / --provider). If the selected model has no funds or does not connect, Tank switches to the next model on the list"
+  echo "picked  ${provider:-}  ${model:-}"
+  echo "note    If the selected model has no funds or does not connect, Tank switches to the next model on the list."
 }
 
 cmd_run() {

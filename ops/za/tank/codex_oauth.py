@@ -6,7 +6,7 @@ Host Hermes CLI reads `/home/ammosync/.hermes/auth.json`, which can lag.
 
 This merge:
 - copies `providers.openai-codex` and `credential_pool.openai-codex`
-- leaves `active_provider` alone (xAI stays selected unless the owner names Codex)
+- optionally sets `active_provider` to `openai-codex` when the owner names Codex as default
 - does not overwrite copilot / deepseek / xai-oauth pool rows
 - never prints tokens
 
@@ -26,9 +26,11 @@ from typing import Any
 
 PROVIDER = "openai-codex"
 LIVE_MODEL = "gpt-6-sol"
+CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex"
 CATALOG_URL = "https://chatgpt.com/backend-api/codex/models?client_version=99.0.0"
 DEFAULT_SOURCE = Path("/srv/tervory/secrets/hermes-auth.json")
 DEFAULT_DEST = Path.home() / ".hermes" / "auth.json"
+DEFAULT_CONFIG = Path.home() / ".hermes" / "config.yaml"
 LIVE_CATALOGS = [
     Path("/srv/tervory/runtime/tank/catalog.tisan.phase-two.json"),
     Path("/srv/tervory/runtime/tank/catalog.base.5a4f90f.json"),
@@ -55,7 +57,12 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     os.chmod(path, 0o600)
 
 
-def merge_codex(source: dict[str, Any], dest: dict[str, Any]) -> dict[str, Any]:
+def merge_codex(
+    source: dict[str, Any],
+    dest: dict[str, Any],
+    *,
+    active_provider: str | None = None,
+) -> dict[str, Any]:
     src_providers = source.get("providers") or {}
     if not isinstance(src_providers, dict) or PROVIDER not in src_providers:
         raise SystemExit("source missing providers.openai-codex")
@@ -78,8 +85,9 @@ def merge_codex(source: dict[str, Any], dest: dict[str, Any]) -> dict[str, Any]:
 
     out.setdefault("version", source.get("version", dest.get("version", 1)))
     out["updated_at"] = _now()
-    # Never steal the default seat. AUTO stays off.
-    if "active_provider" in dest:
+    if active_provider:
+        out["active_provider"] = active_provider
+    elif "active_provider" in dest:
         out["active_provider"] = dest["active_provider"]
     elif "active_provider" not in out:
         out["active_provider"] = dest.get("active_provider")
@@ -201,39 +209,113 @@ def catalog_get(token: str, url: str = CATALOG_URL) -> dict[str, Any]:
     return {"http": status, "slugs": slugs, "error": None}
 
 
-def patch_catalog_model(path: Path, model: str = LIVE_MODEL) -> bool:
+def set_hermes_config_defaults(
+    text: str,
+    model: str = LIVE_MODEL,
+    provider: str = PROVIDER,
+    base_url: str = CODEX_BASE_URL,
+) -> tuple[str, bool]:
+    """Rewrite the first uncommented model.default / provider / base_url only."""
+    lines = text.splitlines(keepends=True)
+    in_model = False
+    seen = {"default": False, "provider": False, "base_url": False}
+    changed = False
+    out: list[str] = []
+    replacements = {
+        "default": f'default: "{model}"',
+        "provider": f'provider: "{provider}"',
+        "base_url": f"base_url: {base_url}",
+    }
+    for line in lines:
+        raw = line[:-1] if line.endswith("\n") else line
+        nl = "\n" if line.endswith("\n") else ""
+        stripped = raw.strip()
+        if raw and not raw[0].isspace() and stripped.endswith(":") and not stripped.startswith("#"):
+            in_model = stripped == "model:"
+        key = stripped.split(":", 1)[0] if stripped and not stripped.startswith("#") else ""
+        if in_model and key in seen and not seen[key]:
+            indent = raw[: len(raw) - len(raw.lstrip())]
+            line = f"{indent}{replacements[key]}{nl}"
+            seen[key] = True
+            changed = True
+        out.append(line)
+    return "".join(out), changed
+
+
+def prefer_codex_faces(plan: dict[str, Any], seat_id: str = "codex-oauth") -> dict[str, Any]:
+    out = deepcopy(plan)
+    out["defaultSeat"] = seat_id
+    for face, ids in list((out.get("faces") or {}).items()):
+        if face == "market-lab" or not isinstance(ids, list) or seat_id not in ids:
+            continue
+        out["faces"][face] = [seat_id] + [i for i in ids if i != seat_id]
+    return out
+
+
+def _reorder_failover(mapping: dict[str, Any], seat_id: str) -> bool:
+    changed = False
+    for face, ids in list(mapping.items()):
+        if face == "market-lab" or not isinstance(ids, list) or seat_id not in ids:
+            continue
+        new_ids = [seat_id] + [i for i in ids if i != seat_id]
+        if new_ids != ids:
+            mapping[face] = new_ids
+            changed = True
+    return changed
+
+
+def patch_catalog_model(path: Path, model: str = LIVE_MODEL, default_seat: str = "codex-oauth") -> bool:
     if not path.exists():
         return False
     data = json.loads(path.read_text())
     changed = False
     if path.name == "tank-seats.json":
+        preferred = prefer_codex_faces(data, default_seat)
+        if preferred != data:
+            data = preferred
+            changed = True
         for seat in data.get("seats") or []:
-            if seat.get("id") == "codex-oauth":
-                if seat.get("model") != model:
-                    seat["model"] = model
-                    changed = True
+            if seat.get("id") == "codex-oauth" and seat.get("model") != model:
+                seat["model"] = model
+                changed = True
     elif path.name == "tervory-cli.json":
-        for seat in (data.get("tank") or {}).get("seats") or []:
-            if seat.get("id") == "codex-oauth":
-                if seat.get("model") != model:
-                    seat["model"] = model
-                    changed = True
+        tank = data.setdefault("tank", {})
+        if tank.get("defaultSeat") != default_seat:
+            tank["defaultSeat"] = default_seat
+            changed = True
+        failover = tank.get("failover")
+        if isinstance(failover, dict) and _reorder_failover(failover, default_seat):
+            changed = True
+        for seat in tank.get("seats") or []:
+            if seat.get("id") == "codex-oauth" and seat.get("model") != model:
+                seat["model"] = model
+                changed = True
     else:
+        if data.get("defaultSeat") != default_seat:
+            data["defaultSeat"] = default_seat
+            changed = True
+        failover = data.get("failover")
+        if isinstance(failover, dict) and _reorder_failover(failover, default_seat):
+            changed = True
         for item in data.get("models") or []:
-            if item.get("id") == "codex-oauth":
-                if item.get("model") != model:
-                    item["model"] = model
-                    changed = True
+            if item.get("id") == "codex-oauth" and item.get("model") != model:
+                item["model"] = model
+                changed = True
     if changed:
         write_json(path, data)
     return changed
 
 
-def apply_host(source_path: Path, dest_path: Path, do_backup: bool = True) -> dict[str, Any]:
+def apply_host(
+    source_path: Path,
+    dest_path: Path,
+    do_backup: bool = True,
+    active_provider: str | None = None,
+) -> dict[str, Any]:
     source = load_json(source_path)
     dest = load_json(dest_path) if dest_path.exists() else {}
     bak = backup(dest_path) if do_backup and dest_path.exists() else None
-    merged = merge_codex(source, dest)
+    merged = merge_codex(source, dest, active_provider=active_provider)
     write_json(dest_path, merged)
     report = {
         "source": str(source_path),
@@ -246,6 +328,41 @@ def apply_host(source_path: Path, dest_path: Path, do_backup: bool = True) -> di
     return report
 
 
+def apply_config(config_path: Path, model: str = LIVE_MODEL) -> dict[str, Any]:
+    if not config_path.exists():
+        return {"path": str(config_path), "changed": False, "missing": True}
+    bak = backup(config_path)
+    text = config_path.read_text()
+    rewritten, changed = set_hermes_config_defaults(text, model=model)
+    if changed:
+        tmp = config_path.with_suffix(config_path.suffix + ".tmp")
+        tmp.write_text(rewritten)
+        os.chmod(tmp, config_path.stat().st_mode & 0o777)
+        tmp.replace(config_path)
+    return {"path": str(config_path), "changed": changed, "backup": str(bak), "missing": False}
+
+
+def set_active_only(path: Path, provider: str = PROVIDER) -> dict[str, Any]:
+    if not path.exists():
+        return {"path": str(path), "changed": False, "missing": True}
+    data = load_json(path)
+    before = data.get("active_provider")
+    if before == provider:
+        return {"path": str(path), "changed": False, "missing": False, "active_provider": provider}
+    bak = backup(path)
+    data["active_provider"] = provider
+    data["updated_at"] = _now()
+    write_json(path, data)
+    return {
+        "path": str(path),
+        "changed": True,
+        "missing": False,
+        "backup": str(bak),
+        "before": before,
+        "active_provider": provider,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Merge Codex OAuth into host Hermes auth.json")
     p.add_argument("--source", type=Path, default=Path(os.environ.get("CODEX_AUTH_SOURCE", str(DEFAULT_SOURCE))))
@@ -253,13 +370,26 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-backup", action="store_true")
     p.add_argument("--catalog", action="store_true", help="GET Codex models catalog (no completion)")
     p.add_argument("--patch-live-catalogs", action="store_true")
+    p.add_argument("--set-default", action="store_true", help="Make openai-codex the active/default provider")
+    p.add_argument("--config", type=Path, default=Path(os.environ.get("CODEX_AUTH_CONFIG", str(DEFAULT_CONFIG))))
     p.add_argument("--model", default=LIVE_MODEL)
     args = p.parse_args(argv)
 
     if not args.source.exists():
         print(json.dumps({"error": "source_missing", "path": str(args.source)}))
         return 1
-    report = apply_host(args.source, args.dest, do_backup=not args.no_backup)
+    report = apply_host(
+        args.source,
+        args.dest,
+        do_backup=not args.no_backup,
+        active_provider=PROVIDER if args.set_default else None,
+    )
+    if args.set_default:
+        report["secrets_active"] = set_active_only(args.source, PROVIDER)
+        if args.config.exists():
+            report["config"] = apply_config(args.config, model=args.model)
+        else:
+            report["config"] = {"path": str(args.config), "changed": False, "missing": True}
     if args.catalog:
         token = access_token(load_json(args.dest))
         cat = catalog_get(token)
@@ -278,11 +408,14 @@ def main(argv: list[str] | None = None) -> int:
                 patched.append(str(path))
         report["patched_catalogs"] = patched
         report["seat_model"] = args.model
+        report["default_seat"] = "codex-oauth"
     print(json.dumps(report, indent=2))
     after = report["after"]["openai-codex"]
     jwt = after.get("jwt") or {}
     if not after.get("present") or not after.get("has_access") or jwt.get("expired"):
         return 2
+    if args.set_default and report["after"].get("active_provider") != PROVIDER:
+        return 4
     if args.catalog and report.get("catalog", {}).get("http") != 200:
         return 3
     return 0
