@@ -19,7 +19,7 @@ grep -q "tisan-mc-notes-2026-09-21-20260929T1726Z" "$NOTE" || fail "note names a
 pass "stale-tree note records the swap"
 
 grep -q "cursor/slim-app-0407" "$SCORE" || fail "scoreboard doc names slim-app"
-grep -q "Do **not** wrangler-deploy from ZA" "$SCORE" || fail "scoreboard doc keeps wrangler lock"
+grep -Fq "Do **not** wrangler-deploy from ZA" "$SCORE" || fail "scoreboard doc keeps wrangler lock"
 if grep -q "still \`mc-notes-2026-09-21\`" "$SCORE"; then
   fail "scoreboard doc still claims mc-notes is the live checkout"
 fi
