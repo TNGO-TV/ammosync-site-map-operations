@@ -58,7 +58,7 @@ Tisan git `cursor/slim-app-0407` PR **#44**. Exact `/app` is a standing-truth sc
 
 ## Observed, not acted on (Boston)
 
-`tervory-base-search.service` on Boston was **inactive / not-found** at 2026-09-29T11:35Z in an earlier probe; a later SSH check the same day saw harvest PID **567319** still running. Tiger runner is not signalled. **No Base 5+5 school run.** Curriculum is prepared in `docs/BASE-5PLUS5-SCHOOL-2026-09-29.md`.
+`tervory-base-search.service` on Boston was **inactive / not-found** at 2026-09-29T11:35Z in an earlier probe; harvest PID **567319** was still running later the same day and at the 2026-09-29T14:34:55Z re-check (`ffl-state-rollout-ladder-id-2026-09-29`, elapsed ~12h34m). Tiger runner is not signalled. **No Base 5+5 school run.** Curriculum is prepared in `docs/BASE-5PLUS5-SCHOOL-2026-09-29.md`.
 
 ## Tank (phase two — funds not a blocker)
 

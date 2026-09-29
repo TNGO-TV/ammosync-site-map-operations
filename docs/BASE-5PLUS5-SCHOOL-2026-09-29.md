@@ -10,6 +10,8 @@ Idaho still owns Boston harvest (`tervory-base-search.service`, PID **567319**, 
 - Do not signal Tiger.
 - Do not copy Boston Base Hermes home onto ZA.
 
+Re-checked 2026-09-29T14:34:55Z: PID **567319** still running `ffl-state-rollout-ladder-id-2026-09-29`. systemd unit inactive; the process is still Idaho’s. Not taken.
+
 ## What 5+5 is
 
 Five Skala methods taught onto **Boston Base only**, then five ride-along states on that same box after Idaho is done.
