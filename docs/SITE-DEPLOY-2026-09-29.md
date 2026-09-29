@@ -8,11 +8,11 @@ Owner named wrangler-deploy of GitHub Tisan `cursor/slim-app-0407`. Closing the 
 | --- | --- |
 | Worker | `tervory-site` id `8480b801af654c6fb20b4a34c86dd1f5` |
 | Account | `d7000a5708fdeb67be6e21ee40e9105e` |
-| Version | `a207f2d1-72ae-4f86-b9b9-4b3bdf11700a` (website CLI). Earlier control room was `861eeeb5-b615-4044-a3da-fd63de1de3f3`. Slim-app scoreboard was `a86f2cd4-cd63-487c-a1b1-dd73886e3224`. |
-| Source | ZA `/srv/tervory/workspaces/tisan` = GitHub `cursor/web-cli-0407` `6c3e8db` (merged to `main` PR **#46**). |
+| Version | `6cdf7e86-3df4-40eb-9dd2-61692e1904c8` |
+| Source | GitHub Tisan `cursor/live-desk-0407` (`c4bedaf`), Tisan PR **#47** |
 | Command | `npx wrangler deploy` (wrangler 4.34.0). Token from `/srv/tervory/secrets/cloudflare_api_token`. Value not printed. |
 | Not used | `tervory deploy tisan` (still refused) |
-| PR | Tisan **#43**, **#44**, **#45**, **#46** and Market Lab **#10** are merged. |
+| PR | Tisan **#47** (live desk, open). **#43–#46** and Market Lab **#10** are merged. |
 
 Bindings kept: KV `JOBS`, R2 `UPLOADS` / `SKALA` / `SKILLS_LIBRARY`. Existing Worker secrets were not rewritten.
 
@@ -31,9 +31,7 @@ Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 | `https://tervory.com/` | 200 |
 | workers.dev `/healthz` | 200 same JSON |
 
-Signed-in scoreboard needs the owner session. Live Worker bundle contains `mc-scoreboard`, `Idaho runs ZA owned-first`, `Boston ladder stopped`, `withSkalaName`.
-
-Tisan tests: 127 pass, 0 fail. Typecheck clean. Unsigned `POST /api/cli/run` is 401. `/api/cli/pty` unsigned is 401.
+Signed-in scoreboard needs the owner session. Live Worker version `6cdf7e86-3df4-40eb-9dd2-61692e1904c8` from Tisan `cursor/live-desk-0407`. Unsigned `POST /api/cli/run` and `GET /api/cli/pty` are 401. `/xterm.js` is 200.
 
 ## Left running
 
