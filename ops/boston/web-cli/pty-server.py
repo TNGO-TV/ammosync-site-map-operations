@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Owner desk PTY + exec. Bind localhost. Bearer = job snapshot token. No secrets in logs."""
+"""Boston owner desk PTY + exec. Bind localhost. Bearer = job snapshot token.
+
+This shell lives on Boston (Base, Tiger, Shot Bonus, AmmoSync, TNGo).
+It is not a ZA Tisan copy. No secrets in logs. Does not start harvest.
+"""
 from __future__ import annotations
 
 import base64
@@ -27,14 +31,11 @@ MAX_EXEC = 1_048_576
 EXEC_TIMEOUT = 180
 
 PLUGINS = (
-    "site",
-    "github",
-    "cloudflare",
-    "tisan",
-    "skala",
-    "market-lab",
-    "radix",
     "base",
+    "tiger",
+    "shot-bonus",
+    "ammosync",
+    "tngo",
 )
 
 _sessions = 0
@@ -56,18 +57,14 @@ def token_path() -> Path:
 
 
 def cwd_map() -> dict[str, Path]:
-    r = root()
+    ammosync = Path("/srv/ammosync/workspaces")
     return {
-        "za": r / "workspaces" / "tisan",
-        "tisan": r / "workspaces" / "tisan",
-        "site": r / "workspaces" / "tisan",
-        "github": r / "workspaces" / "tisan",
-        "cloudflare": r / "workspaces" / "tisan",
-        "market-lab": r / "workspaces" / "market-lab",
-        "skala": r / "skala",
-        "radix": r / "workspaces" / "radix",
-        "base": Path("/srv/ammosync/workspaces/tervory-engine"),
-        "boston": Path("/srv/ammosync/workspaces/tervory-engine"),
+        "boston": ammosync / "tervory-engine",
+        "base": ammosync / "tervory-engine",
+        "tiger": Path("/srv/tervory/workspaces/tervory-tiger"),
+        "shot-bonus": ammosync / "shot-bonus-main-deploy-boston-20260926",
+        "ammosync": ammosync,
+        "tngo": ammosync / "tngo-odoo-integration",
     }
 
 
@@ -96,13 +93,14 @@ def ws_accept(key: str) -> str:
 
 
 def cwd_for(plugin: str, box: str) -> Path:
-    key = (plugin or box or "za").strip().lower()
     mapping = cwd_map()
-    path = mapping.get(key) or mapping["za"]
+    key = (plugin or box or "base").strip().lower()
+    if key in ("za", "tisan", "site", "market-lab", "radix", "skala"):
+        key = "base"
+    path = mapping.get(key) or mapping["base"]
     if path.is_dir():
         return path
-    fallback = root() / "workspaces" / "tisan"
-    return fallback if fallback.is_dir() else root()
+    return mapping["base"] if mapping["base"].is_dir() else root()
 
 
 def owner_env(cwd: Path, box: str, plugin: str) -> dict[str, str]:
@@ -117,7 +115,7 @@ def owner_env(cwd: Path, box: str, plugin: str) -> dict[str, str]:
     env["TERVORY_PLUGIN"] = plugin
     env["TERVORY_DESK"] = "1"
     path = env.get("PATH", "/usr/bin:/bin")
-    extra = "/srv/tervory/workspaces/radix/bin:/srv/tervory/runtime/web-cli/bin"
+    extra = "/srv/tervory/runtime/web-cli/bin"
     if extra not in path:
         env["PATH"] = extra + ":" + path
     env["PWD"] = str(cwd)
@@ -189,10 +187,9 @@ def bash_session(sock: socket.socket, cwd: Path, box: str, plugin: str, cols: in
         os._exit(1)
     set_winsize(fd, rows, cols)
     banner = (
-        f"Tervory owner desk — real bash on ZA ({cwd}).\n"
-        "Anything bash can run, this panel can run. tervory is on PATH.\n"
-        "Plugins change folder: site github cloudflare tisan skala market-lab radix base.\n"
-        "Boston radio records the box; this shell lives on ZA.\n\n"
+        f"Tervory owner desk — real bash on Boston ({cwd}).\n"
+        "Base, Tiger, Shot Bonus, AmmoSync, and TNGo live here. This is not a ZA copy.\n"
+        "Plugins change folder: base tiger shot-bonus ammosync tngo.\n\n"
     )
     try:
         send_frame(
@@ -288,16 +285,16 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         if path in ("/health", "/"):
-            self._json(200, b'{"ok":true,"service":"tervory-web-cli-pty"}')
+            self._json(200, b'{"ok":true,"service":"tervory-web-cli-pty","box":"boston"}')
             return
         if path == "/api/cli/plugins":
             if not self._auth():
                 return
             items = []
             for name in PLUGINS:
-                cwd = cwd_for(name, "za")
+                cwd = cwd_for(name, "boston")
                 items.append({"id": name, "cwd": str(cwd)})
-            self._json(200, json.dumps({"ok": True, "plugins": items}).encode())
+            self._json(200, json.dumps({"ok": True, "box": "boston", "plugins": items}).encode())
             return
         if path != "/api/cli/pty":
             self._json(404, b'{"error":"not_found"}')
@@ -313,8 +310,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         qs = parse_qs(parsed.query)
-        box = (qs.get("box") or ["za"])[0]
-        plugin = (qs.get("plugin") or ["site"])[0]
+        box = (qs.get("box") or ["boston"])[0]
+        plugin = (qs.get("plugin") or ["base"])[0]
         try:
             cols = int((qs.get("cols") or ["100"])[0] or 100)
             rows = int((qs.get("rows") or ["28"])[0] or 28)
@@ -364,8 +361,8 @@ class Handler(BaseHTTPRequestHandler):
         if not line.strip() or len(line) > 8000 or "\x00" in line:
             self._json(400, b'{"error":"invalid_line"}')
             return
-        box = str(body.get("box") or "za")
-        plugin = str(body.get("plugin") or "site")
+        box = str(body.get("box") or "boston")
+        plugin = str(body.get("plugin") or "base")
         cwd = cwd_for(plugin, box)
         env = owner_env(cwd, box, plugin)
         try:
