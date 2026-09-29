@@ -1,0 +1,320 @@
+#!/usr/bin/env bash
+# Base harvest the way the 19 states actually ran:
+# slice ATF → owned-first → leftover 0 → park → CLEAN → remainder-board columns → next.
+# No data-centre upload. No Brave. No Places. nationalDbWrite stays false.
+# Utah and Arizona stay sealed. DE/RI are not auto-started.
+set -euo pipefail
+
+ENG="${BASE_ENG:-/srv/ammosync/workspaces/tervory-engine}"
+ATF_DIR="${BASE_ATF_DIR:-/srv/ammosync/migration/20260908/atf-originals-from-laptop}"
+ATF_MASTER="${BASE_ATF_MASTER:-$ATF_DIR/0826-ffl-list.csv}"
+CHECKPOINTS="${BASE_CHECKPOINTS:-/srv/tervory/checkpoints}"
+BOARD="${BASE_BOARD:-/srv/tervory/runtime/scorecards/remainder-board.json}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+LIB="$(cd "$HERE/../lib" && pwd)/base-owned-first.py"
+[[ -f "$LIB" ]] || LIB="/srv/tervory/workspaces/radix/lib/base-owned-first.py"
+
+USAGE='base-owned-first <command>
+
+  slice <ST>           write the ATF state CSV
+  start <ST>           slice (if needed) and keep-awake owned-first --resume
+  status <ST>          process / SMOKE / leftover / watch
+  conclude <ST>        leftover 0 → park → CLEAN → allocate columns
+  next                 print the next unsealed state not on the board
+  ladder <ST>          start ST; when leftover is 0, allocate then start next
+  stop <ST>            stop this state'\''s watch by recorded PID
+
+Brave off. Places off. nationalDbWrite false. No laptop CSV upload.
+'
+
+die() { echo "base-owned-first: $*" >&2; exit 1; }
+
+need_st() {
+  local st="${1:-}"
+  [[ "$st" =~ ^[A-Za-z]{2}$ ]] || die "name a two-letter state"
+  st="${st^^}"
+  case "$st" in
+    UT) die "refuse: Utah is sealed" ;;
+    AZ) die "refuse: Arizona is sealed" ;;
+  esac
+  printf '%s' "$st"
+}
+
+day_now() { date -u +%Y-%m-%d; }
+
+paths_for() {
+  local st="$1"
+  local day="${2:-$(day_now)}"
+  OUT="$CHECKPOINTS/${day}-base-m23-${st,,}-owned-first"
+  PARK="$CHECKPOINTS/${day}-base-m23-${st,,}-owned-first-parked"
+  FEED="$CHECKPOINTS/${day}-${st,,}-site-feed"
+  IN_CSV="$ATF_DIR/0826-ffl-list-${st,,}.csv"
+  WATCH_PID="$OUT/watch.pid"
+}
+
+latest_out() {
+  local st="$1"
+  local d
+  d="$(ls -1d "$CHECKPOINTS"/*-base-m23-${st,,}-owned-first 2>/dev/null | grep -v parked | sort | tail -1 || true)"
+  if [[ -n "$d" ]]; then
+    printf '%s' "$d"
+    return 0
+  fi
+  paths_for "$st"
+  printf '%s' "$OUT"
+}
+
+node_for_out() {
+  local out="$1"
+  ps -u ammosync -o pid=,cmd= 2>/dev/null | awk -v out="$out" '
+    $0 ~ /owned-first\.mjs/ && $0 ~ out { print $1; exit }
+  '
+}
+
+watch_alive() {
+  local pidfile="$1"
+  [[ -f "$pidfile" ]] || return 1
+  local pid
+  pid="$(cat "$pidfile" 2>/dev/null || true)"
+  [[ -n "$pid" ]] || return 1
+  [[ -d "/proc/$pid" ]] || return 1
+  return 0
+}
+
+write_watch() {
+  local st="$1" out="$2" in_csv="$3" ladder="${4:-0}"
+  cat >"$out/watch.sh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+ENG=$(printf '%q' "$ENG")
+IN=$(printf '%q' "$in_csv")
+STU=$(printf '%q' "$st")
+OUT=$(printf '%q' "$out")
+LIB=$(printf '%q' "$LIB")
+LADDER=$(printf '%q' "$ladder")
+BIN=$(printf '%q' "$HERE/base-owned-first")
+WATCH="\$OUT/watch.log"
+LIMIT=99999
+cd "\$ENG"
+while true; do
+  if pgrep -a -x node | grep -F "owned-first.mjs" | grep -F "\$OUT" >/dev/null; then
+    echo "\$(date -Is) running" >>"\$WATCH"
+  else
+    echo "\$(date -Is) dead — start/resume" >>"\$WATCH"
+    set +e
+    node scripts/owned-first.mjs --in "\$IN" --state "\$STU" --limit "\$LIMIT" --out "\$OUT" --resume >>"\$OUT/run.log" 2>&1
+    ec=\$?
+    set -e
+    echo "\$(date -Is) node exited \$ec" >>"\$WATCH"
+    left=1
+    if [[ -f "\$OUT/accepted.json" ]]; then
+      set +e
+      python3 "\$LIB" leftover --dir "\$OUT" --csv "\$IN" --state "\$STU" --write-left "\$OUT/left.txt"
+      lc=\$?
+      set -e
+      if [[ "\$lc" -eq 0 ]]; then left=0; fi
+    fi
+    if [[ "\$left" -eq 0 ]]; then
+      echo "\$(date -Is) DONE leftover=0" >>"\$WATCH"
+      cat >"\$OUT/DONE.md" <<MD
+# DONE — leftover 0
+Watch stopped. Park + CLEAN + remainder-board columns. No data-centre upload.
+MD
+      if [[ "\$LADDER" == "1" && -x "\$BIN" ]]; then
+        "\$BIN" conclude "\$STU" --start-next >>"\$WATCH" 2>&1 || true
+      fi
+      exit 0
+    fi
+  fi
+  sleep 20
+done
+EOF
+  chmod +x "$out/watch.sh"
+}
+
+cmd_slice() {
+  local st
+  st="$(need_st "${1:-}")"
+  python3 "$LIB" slice --state "$st" --master "$ATF_MASTER" --out "$ATF_DIR/0826-ffl-list-${st,,}.csv"
+}
+
+cmd_start() {
+  local st ladder="${LADDER:-0}"
+  st="$(need_st "${1:-}")"
+  shift || true
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --ladder) ladder=1 ;;
+      --start-next) ladder=1 ;;
+      *) die "usage: start <ST> [--ladder]" ;;
+    esac
+    shift
+  done
+  [[ -x "$ENG/scripts/owned-first.mjs" ]] || die "missing $ENG/scripts/owned-first.mjs"
+  [[ -f "$ATF_MASTER" ]] || die "missing ATF master $ATF_MASTER"
+  paths_for "$st"
+  mkdir -p "$OUT"
+  if [[ ! -f "$IN_CSV" ]]; then
+    python3 "$LIB" slice --state "$st" --master "$ATF_MASTER" --out "$IN_CSV"
+  fi
+  local existing
+  existing="$(node_for_out "$OUT" || true)"
+  if [[ -n "$existing" ]]; then
+    echo "already running pid=$existing out=$OUT"
+    exit 0
+  fi
+  if watch_alive "$WATCH_PID"; then
+    echo "watch already pid=$(cat "$WATCH_PID") out=$OUT"
+    exit 0
+  fi
+  write_watch "$st" "$OUT" "$IN_CSV" "$ladder"
+  nohup "$OUT/watch.sh" >/dev/null 2>&1 &
+  echo $! >"$WATCH_PID"
+  echo "WATCH_PID=$(cat "$WATCH_PID") OUT=$OUT"
+  sleep 5
+  local node_pid
+  node_pid="$(node_for_out "$OUT" || true)"
+  if [[ -n "$node_pid" ]]; then
+    echo "NODE_PID=$node_pid"
+  else
+    echo "node not up yet — see $OUT/run.log"
+  fi
+  [[ -f "$OUT/run.log" ]] && tail -n 6 "$OUT/run.log" || true
+}
+
+cmd_status() {
+  local st
+  st="$(need_st "${1:-}")"
+  local out
+  out="$(latest_out "$st")"
+  paths_for "$st"
+  OUT="$out"
+  WATCH_PID="$OUT/watch.pid"
+  IN_CSV="$ATF_DIR/0826-ffl-list-${st,,}.csv"
+  echo "=== process ==="
+  local np
+  np="$(node_for_out "$OUT" || true)"
+  if [[ -n "$np" ]]; then echo "node $np owned-first $OUT"; else echo "node dead"; fi
+  if watch_alive "$WATCH_PID"; then echo "watch $(cat "$WATCH_PID")"; else echo "watch dead"; fi
+  echo "=== smoke ==="
+  cat "$OUT/SMOKE.md" 2>/dev/null || echo "no SMOKE"
+  echo "=== leftover ==="
+  if [[ -f "$OUT/accepted.json" && -f "$IN_CSV" ]]; then
+    python3 "$LIB" leftover --dir "$OUT" --csv "$IN_CSV" --state "$st" --write-left "$OUT/left.txt" || true
+  else
+    echo "no accepted.json yet"
+  fi
+  echo "=== log ==="
+  tail -n 5 "$OUT/run.log" 2>/dev/null || echo "no run.log"
+  echo "=== watch ==="
+  tail -n 6 "$OUT/watch.log" 2>/dev/null || echo "no watch.log"
+}
+
+cmd_stop() {
+  local st
+  st="$(need_st "${1:-}")"
+  local out pid
+  out="$(latest_out "$st")"
+  paths_for "$st"
+  OUT="$out"
+  WATCH_PID="$OUT/watch.pid"
+  if watch_alive "$WATCH_PID"; then
+    pid="$(cat "$WATCH_PID")"
+    kill "$pid" 2>/dev/null || true
+    sleep 1
+    if [[ -d "/proc/$pid" ]]; then kill -9 "$pid" 2>/dev/null || true; fi
+    echo "stopped watch $pid"
+  else
+    echo "no watch pid"
+  fi
+  local np
+  np="$(node_for_out "$OUT" || true)"
+  if [[ -n "$np" ]]; then
+    kill "$np" 2>/dev/null || true
+    sleep 1
+    if [[ -d "/proc/$np" ]]; then kill -9 "$np" 2>/dev/null || true; fi
+    echo "stopped node $np"
+  fi
+}
+
+cmd_conclude() {
+  local st start_next=0
+  st="$(need_st "${1:-}")"
+  shift || true
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --start-next) start_next=1 ;;
+      *) die "usage: conclude <ST> [--start-next]" ;;
+    esac
+    shift
+  done
+  local out
+  out="$(latest_out "$st")"
+  paths_for "$st"
+  OUT="$out"
+  IN_CSV="$ATF_DIR/0826-ffl-list-${st,,}.csv"
+  PARK="${OUT}-parked"
+  [[ -d "$OUT" ]] || die "no run dir $OUT"
+  local np
+  np="$(node_for_out "$OUT" || true)"
+  [[ -z "$np" ]] || die "still running pid=$np"
+  python3 "$LIB" leftover --dir "$OUT" --csv "$IN_CSV" --state "$st" --write-left "$OUT/left.txt" || {
+    echo "not done"
+    cat "$OUT/SMOKE.md" 2>/dev/null || true
+    exit 0
+  }
+  local left
+  left="$(cat "$OUT/left.txt")"
+  echo "LEFT=$left"
+  [[ "$left" == "0" ]] || { echo "not done"; cat "$OUT/SMOKE.md"; exit 0; }
+
+  if watch_alive "$OUT/watch.pid"; then
+    kill "$(cat "$OUT/watch.pid")" 2>/dev/null || true
+  fi
+
+  mkdir -p "$PARK" "$FEED"
+  cp -a "$OUT/." "$PARK/"
+  cd "$ENG"
+  node scripts/owned-first-clean.mjs --dir "$PARK"
+  cat "$PARK/CLEAN.md"
+  python3 "$LIB" allocate --state "$st" --park "$PARK" --board "$BOARD" --feed "$FEED/${st,,}-own-site.csv"
+  echo "allocated $st to remainder-board columns (no data-centre upload)"
+  if [[ "$start_next" -eq 1 ]]; then
+    local nxt
+    nxt="$(python3 "$LIB" next --master "$ATF_MASTER" --board "$BOARD" | awk '{print $2}')"
+    if [[ -n "$nxt" && "$nxt" != "none" ]]; then
+      echo "starting next $nxt"
+      LADDER=1 cmd_start "$nxt" --ladder
+    else
+      echo "no next unsealed state"
+    fi
+  fi
+}
+
+cmd_next() {
+  python3 "$LIB" next --master "$ATF_MASTER" --board "$BOARD"
+}
+
+cmd_ladder() {
+  local st
+  st="$(need_st "${1:-}")"
+  LADDER=1 cmd_start "$st" --ladder
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+  case "$cmd" in
+    help|-h|--help) printf '%s' "$USAGE" ;;
+    slice) cmd_slice "$@" ;;
+    start) cmd_start "$@" ;;
+    status) cmd_status "$@" ;;
+    conclude) cmd_conclude "$@" ;;
+    next) cmd_next "$@" ;;
+    ladder) cmd_ladder "$@" ;;
+    stop) cmd_stop "$@" ;;
+    *) die "unknown command: $cmd" ;;
+  esac
+}
+
+main "$@"

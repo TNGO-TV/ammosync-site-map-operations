@@ -1,6 +1,6 @@
 # Base 5+5 school — prepared, not running (29 Sep 2026)
 
-Idaho still owns Boston harvest (`tervory-base-search.service`, PID **567319**, release `ffl-state-rollout-ladder-id-2026-09-29`). This note prepares the school. It does **not** start it.
+Idaho harvest is ZA `owned-first` (`docs/BASE-OWNED-FIRST-2026-09-29.md`). Boston ladder unit stays stopped. This note prepares the school. It does **not** start it.
 
 ## Locks
 
@@ -28,7 +28,7 @@ Ride-along states: pick five **unsealed** remainder states after Idaho leaves th
 
 ## When it runs
 
-When Idaho is no longer driving PID 567319 **and** the owner says school is the next go. Until then this file is the curriculum pin.
+When the owner says school is the next go, after Idaho leftover is 0 and on the board. Until then this file is the curriculum pin.
 
 This pass **concludes preparation only**. It does not Teach onto Boston Base. It does not take the harvest unit.
 

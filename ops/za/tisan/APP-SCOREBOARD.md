@@ -8,7 +8,7 @@ Target scoreboard (signed-in `/app`), one screen:
 
 | Tile | Truth |
 | --- | --- |
-| Harvest | Boston PID 567319 still Idaho’s. Utah sealed. `nationalDbWrite` false. Ops standing — the Worker does not probe the box. |
+| Harvest | Idaho runs ZA `owned-first` (same 19-state method). Boston ladder unit stopped. Utah sealed. `nationalDbWrite` false. No data-centre upload. |
 | Tanks | Tisan / Base / Market Lab / Radix runners. AUTO off. Failover = next on the list if no funds or no connect. No ZA Tiger tank. |
 | Market Lab | Perplexity only. DeerFlow under that tree. |
 | Skala | `/app/skala`. Teach one named box. |

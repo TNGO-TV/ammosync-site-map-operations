@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Owned-first harvest helpers. No docker. No keys. No live SSH.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BIN="$ROOT/bin/base-owned-first"
+LIB="$ROOT/lib/base-owned-first.py"
+STUB="$(mktemp -d)"
+trap 'rm -rf "$STUB"' EXIT
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+pass() { echo "PASS: $*"; }
+
+chmod +x "$BIN" "$LIB"
+
+if "$BIN" start UT >/tmp/base-of-ut.err 2>&1; then
+  fail "start UT must die"
+fi
+grep -q "Utah is sealed" /tmp/base-of-ut.err || fail "UT seal text"
+pass "Utah is sealed"
+
+if "$BIN" start AZ >/tmp/base-of-az.err 2>&1; then
+  fail "start AZ must die"
+fi
+grep -q "Arizona is sealed" /tmp/base-of-az.err || fail "AZ seal text"
+pass "Arizona is sealed"
+
+if grep -E 'pkill -f' "$BIN"; then
+  fail "wrapper must not pkill -f"
+fi
+pass "no pkill -f"
+
+# Slice + leftover + allocate against temp files.
+MASTER="$STUB/atf.csv"
+cat >"$MASTER" <<'CSV'
+BUSINESS_NAME,PREMISE_STREET,PREMISE_CITY,PREMISE_STATE,PREMISE_ZIP_CODE,VOICE_PHONE
+A Shop,1 Main,Boise,ID,83702,2085550001
+A Shop,1 Main,Boise,ID,83702,2085550001
+B Shop,2 Oak,Boise,ID,83702,2085550002
+C Shop,3 Pine,Salt Lake,UT,84101,8015550003
+D Shop,4 Elm,Dover,DE,19901,3025550004
+CSV
+
+id_rows=$(python3 "$LIB" slice --state ID --master "$MASTER" --out "$STUB/id.csv" | awk '{print $2}')
+[[ "$id_rows" == "3" ]] || fail "slice should keep 3 ID lines including CSV dupe, got $id_rows"
+pass "slice keeps ID rows including duplicate CSV line"
+
+if python3 "$LIB" slice --state UT --master "$MASTER" --out "$STUB/ut.csv" >/tmp/base-of-slice-ut.err 2>&1; then
+  fail "slice UT must die"
+fi
+grep -q "sealed" /tmp/base-of-slice-ut.err || fail "slice UT sealed"
+pass "slice refuses Utah"
+
+RUN="$STUB/run"
+mkdir -p "$RUN"
+python3 - <<PY
+import json
+from pathlib import Path
+p=Path("$RUN")
+acc=[{"businessName":"A Shop","premiseStreet":"1 Main","premiseCity":"Boise","premiseState":"ID","ownedFirst":{"url":"https://a.example"}}]
+rej=[{"businessName":"B Shop","premiseStreet":"2 Oak","premiseCity":"Boise","premiseState":"ID"}]
+(p/"accepted.json").write_text(json.dumps(acc))
+(p/"rejected.json").write_text(json.dumps(rej))
+PY
+if python3 "$LIB" leftover --dir "$RUN" --csv "$STUB/id.csv" --state ID --write-left "$STUB/left"; then
+  left=$(cat "$STUB/left")
+  [[ "$left" == "0" ]] || fail "leftover should be 0, got $left"
+else
+  fail "leftover 0 should exit 0"
+fi
+pass "leftover 0 when unique keys are done (CSV dupe ignored)"
+
+python3 - <<PY
+import json
+from pathlib import Path
+p=Path("$RUN")
+# drop B so leftover is 1
+rej=[]
+(p/"rejected.json").write_text(json.dumps(rej))
+PY
+if python3 "$LIB" leftover --dir "$RUN" --csv "$STUB/id.csv" --state ID --write-left "$STUB/left"; then
+  fail "leftover >0 must exit 2"
+fi
+[[ "$(cat "$STUB/left")" == "1" ]] || fail "left should be 1"
+pass "leftover 1 does not look finished"
+
+# Allocate must keep UT and not set nationalDbWrite.
+BOARD="$STUB/board.json"
+python3 - <<PY
+import json
+from pathlib import Path
+Path("$BOARD").write_text(json.dumps({
+  "ok": True,
+  "kind": "remainder-board",
+  "builtAt": "2026-09-29T01:51:51.078Z",
+  "nationalDbWrite": False,
+  "totals": {"finishedOwnSite": 339, "remainderNoWebsite": 757, "remainderUnsureLeads": 217, "states": 1},
+  "rows": [{"state":"UT","jobId":"upload-ut","finishedOwnSite":339,"remainderNoWebsite":757,"remainderUnsureLeads":217,
+            "hasWebsite":339,"hasPhone":339,"hasEmail":228,"onlyOne":0,
+            "checkpointPath":"/srv/tervory/checkpoints/ut-parked","cleanedAt":"2026-09-29T01:51:02.980Z",
+            "finishedAt":"2026-09-29T01:51:45.800Z"}]
+}, indent=2))
+park=Path("$STUB/park")
+park.mkdir()
+acc=[{"businessName":"A Shop","premiseStreet":"1 Main","premiseCity":"Boise","premiseState":"ID",
+      "voicePhone":"2085550001","ownedFirst":{"url":"https://a.example","contacts":{"emails":["a@x"]}}}]
+(park/"accepted.json").write_text(json.dumps(acc))
+(park/"clean-report.json").write_text(json.dumps({
+  "afterAccepted": 1,
+  "rejectedUnchanged": 1,
+  "leads": 0,
+  "cleanedAt": "2026-09-29T18:00:00.000Z",
+}))
+PY
+BASE_OWNED_FIRST_SKIP_R2=1 BASE_HANDOFFS="$STUB/handoffs" python3 "$LIB" allocate --state ID --park "$STUB/park" --board "$BOARD" --job-id allocate-id-test --feed "$STUB/id-own-site.csv"
+python3 - <<PY
+import json
+from pathlib import Path
+b=json.loads(Path("$BOARD").read_text())
+assert b["nationalDbWrite"] is False
+states=[r["state"] for r in b["rows"]]
+assert "UT" in states, states
+assert "ID" in states, states
+assert b["totals"]["states"]==2
+idrow=next(r for r in b["rows"] if r["state"]=="ID")
+assert idrow["finishedOwnSite"]==1
+assert idrow["remainderNoWebsite"]==1
+assert idrow["jobId"]=="allocate-id-test"
+print("board ok", states, b["totals"])
+PY
+pass "allocate adds ID columns and keeps Utah; nationalDbWrite false"
+
+if BASE_OWNED_FIRST_SKIP_R2=1 BASE_HANDOFFS="$STUB/handoffs" python3 "$LIB" allocate --state UT --park "$STUB/park" --board "$BOARD" >/tmp/base-of-alloc-ut.err 2>&1; then
+  fail "allocate UT must die"
+fi
+grep -q "Utah is sealed" /tmp/base-of-alloc-ut.err || fail "allocate UT seal"
+pass "allocate refuses Utah"
+
+python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT none" || {
+  # DE is in master but SKIP_NEXT; UT sealed; ID now on board → none
+  out="$(python3 "$LIB" next --master "$MASTER" --board "$BOARD")"
+  echo "next out: $out"
+  [[ "$out" == "NEXT none" ]] || fail "next should skip DE and sealed/done, got $out"
+}
+pass "next skips DE/RI and sealed/done states"
+
+# Drop ID from board: next should be ID
+python3 - <<PY
+import json
+from pathlib import Path
+b=json.loads(Path("$BOARD").read_text())
+b["rows"]=[r for r in b["rows"] if r["state"]!="ID"]
+Path("$BOARD").write_text(json.dumps(b, indent=2))
+PY
+python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT ID" || fail "next should be ID"
+pass "next picks Idaho when it is the remaining unsealed state"
+
+echo "all tests passed"
