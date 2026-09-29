@@ -1,0 +1,20 @@
+{
+  "folders": [
+    {
+      "name": "Market Lab",
+      "path": "/srv/tervory/workspaces/market-lab"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/hermes/data": true
+    },
+    "search.exclude": {
+      "**/hermes/data": true
+    },
+    "terminal.integrated.cwd": "/srv/tervory/workspaces/market-lab"
+  },
+  "extensions": {
+    "unwantedRecommendations": ["saoudrizwan.claude-dev"]
+  }
+}

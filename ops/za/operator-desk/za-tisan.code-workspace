@@ -1,0 +1,20 @@
+{
+  "folders": [
+    {
+      "name": "Tisan",
+      "path": "/srv/tervory/workspaces/tisan"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/hermes/data": true
+    },
+    "search.exclude": {
+      "**/hermes/data": true
+    },
+    "terminal.integrated.cwd": "/srv/tervory/workspaces/tisan"
+  },
+  "extensions": {
+    "recommendations": ["saoudrizwan.claude-dev"]
+  }
+}

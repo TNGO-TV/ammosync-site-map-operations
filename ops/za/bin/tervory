@@ -34,6 +34,7 @@ USAGE='tervory <command>
   tank save <worker>           copy that face'\''s Hermes login into Tank only
   models                       named Tank seats (AUTO is off; failover is next on the list)
   computers                    read-only Radix computers ledger (spawn is refused)
+  desk                         VSCodium map (open /srv on SSH: za or boston)
 
 Workers: tisan | base | tiger | radix | market-lab
 
@@ -515,6 +516,57 @@ for c in data.get("computers", []):
 PY
 }
 
+cmd_desk() {
+  local action="${1:-}"
+  case "$action" in
+    ""|map) ;;
+    check) ;;
+    *) die "usage: tervory desk [check]" ;;
+  esac
+  if [[ "$action" == "check" && "${PWD}" == *"/hermes/data"* ]]; then
+    die "refuse: current directory is a Hermes home"
+  fi
+  echo "VSCodium is the window. The house is the VPS you opened."
+  echo "Bottom-left must read SSH: za or SSH: boston — then open /srv/…"
+  echo
+  echo "ZA  (SSH: za)"
+  echo "  Tisan / Cline     /srv/tervory/workspaces/tisan"
+  echo "  Skala             /srv/tervory/skala"
+  echo "  Market Lab        /srv/tervory/workspaces/market-lab"
+  echo "  Desk files        /srv/tervory/runtime/operator-desk"
+  echo "  Cline             /srv/tervory/workspaces/radix/bin/cline-tisan"
+  echo
+  echo "Boston  (SSH: boston)  look only"
+  echo "  Do not take Idaho harvest. Do not signal Tiger."
+  echo
+  echo "Laptop holds VSCodium + SSH key + config. No Tervory clones."
+  echo "Cline extension: install on SSH: za, not Install Local. Skip ClinePass."
+  if [[ "$action" != "check" ]]; then
+    return 0
+  fi
+  if [[ -d "$TISAN_ROOT" ]]; then
+    echo "tisan folder      present  $TISAN_ROOT"
+  else
+    echo "tisan folder      missing  $TISAN_ROOT"
+  fi
+  if [[ -x "$RADIX_ROOT/bin/cline-tisan" ]]; then
+    echo "cline-tisan       present"
+  else
+    echo "cline-tisan       missing"
+  fi
+  if [[ -d "$HOME/.vscodium-server" ]]; then
+    echo "vscodium-server   connected at least once"
+  else
+    echo "vscodium-server   not on this account yet"
+  fi
+  if [[ -d /srv/tervory/runtime/operator-desk ]]; then
+    echo "operator-desk     present  /srv/tervory/runtime/operator-desk"
+  else
+    echo "operator-desk     missing"
+  fi
+  echo "desk check ok"
+}
+
 cmd_connect() {
   if on_box; then
     echo "on the box  $(hostname)"
@@ -567,6 +619,7 @@ main() {
     providers) cmd_providers "$@" ;;
     tank) cmd_tank "$@" ;;
     computers) cmd_computers "$@" ;;
+    desk) cmd_desk "$@" ;;
     connect) cmd_connect "$@" ;;
     *) die "unknown command: $cmd" ;;
   esac

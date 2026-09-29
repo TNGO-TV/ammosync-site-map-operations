@@ -1,0 +1,29 @@
+# Laptop ~/.ssh/config — interface only.
+# Copy this file on the laptop. Replace IdentityFile with YOUR key.
+# Do not put Tank keys, Cline sessions, or Tervory clones on the laptop.
+
+Host boston
+  HostName 2.25.250.28
+  User ammosync
+  IdentityFile ~/.ssh/YOUR_LAPTOP_KEY
+  IdentitiesOnly yes
+  ServerAliveInterval 30
+
+# Direct ZA — laptop pubkeys already on the box
+# (authorized_keys comments: ammosync-new-laptop, ammosync-laptop-terminal-20260920).
+Host za
+  HostName 41.222.36.225
+  User ammosync
+  IdentityFile ~/.ssh/YOUR_LAPTOP_KEY
+  IdentitiesOnly yes
+  ServerAliveInterval 30
+
+# ZA via Boston if direct ZA is refused.
+# IdentityFile here is the hop key, not a Tank secret.
+Host za-hop
+  HostName 41.222.36.225
+  User ammosync
+  ProxyJump boston
+  IdentityFile ~/.ssh/YOUR_HOP_KEY
+  IdentitiesOnly yes
+  ServerAliveInterval 30

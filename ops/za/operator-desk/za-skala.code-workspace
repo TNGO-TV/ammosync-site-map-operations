@@ -1,0 +1,14 @@
+{
+  "folders": [
+    {
+      "name": "Skala",
+      "path": "/srv/tervory/skala"
+    }
+  ],
+  "settings": {
+    "terminal.integrated.cwd": "/srv/tervory/skala"
+  },
+  "extensions": {
+    "unwantedRecommendations": ["saoudrizwan.claude-dev"]
+  }
+}
