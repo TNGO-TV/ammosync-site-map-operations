@@ -24,7 +24,7 @@
     {"id": "openai-gpt-4.1", "provider": "openai", "model": "gpt-4.1", "label": "OpenAI 4.1"},
     {"id": "openai-gpt-5-mini", "provider": "openai", "model": "gpt-5-mini", "label": "OpenAI 5 mini"},
     {"id": "openai-api", "provider": "openai", "model": "gpt-4o", "label": "OpenAI 4o"},
-    {"id": "codex-oauth", "provider": "openai-codex", "model": "gpt-5.4", "label": "Codex OAuth"},
+    {"id": "codex-oauth", "provider": "openai-codex", "model": "gpt-6-sol", "label": "Codex OAuth"},
     {"id": "grok-oauth", "provider": "xai-oauth", "model": "grok-4.20-beta-latest", "label": "Grok OAuth"},
     {"id": "grok-api", "provider": "xai", "model": "grok-4.20-beta-latest", "label": "Grok API"}
   ]

@@ -84,4 +84,10 @@ if grep -A20 "^pick_seat" "$ROOT/bin/tervory" | grep -q 'provider="openai-codex"
 fi
 pass "tervory CLI no longer auto-picks Codex"
 
+grep -q '"model": "gpt-6-sol"' "$ROOT/config/tank-seats.json" || fail "codex-oauth seat must name live gpt-6-sol"
+if grep -q '"model": "gpt-5.4"' "$ROOT/config/tank-seats.json"; then
+  fail "codex-oauth still names stale gpt-5.4"
+fi
+pass "codex-oauth seat model is live catalog slug"
+
 echo "all tests passed"

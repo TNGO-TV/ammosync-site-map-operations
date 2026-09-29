@@ -10,7 +10,7 @@ Owner asked before phase two (Market Lab / DeerFlow). **No paid probe.** Grok al
 | --- | --- | --- |
 | xAI OAuth | `hermes-auth.json` provider `xai-oauth` (tokens present, last refresh 2026-09-22) | `grok-oauth` → `grok-4.20-beta-latest` |
 | xAI API key | `XAI_API_KEY` + `/srv/tervory/hermes/secrets/xai_api_key` | `grok-api` → same model |
-| Codex OAuth | `hermes-auth.json` provider `openai-codex` (tokens present, last refresh 2026-09-22) | `codex-oauth` → `gpt-5.4` (Tisan runner catalog only) |
+| Codex OAuth | `hermes-auth.json` provider `openai-codex` (tokens present). Host Hermes CLI also holds the same provider after the 29 Sep merge. | `codex-oauth` → `gpt-6-sol` (live ChatGPT catalog; `gpt-5.4` is gone) |
 | Codex / OpenAI API | `OPENAI_API_KEY` (no separate `CODEX_API_KEY` file; this **is** the API path) | `openai-api` `gpt-4o`; `openai-gpt-4.1`; `openai-gpt-4.1-mini`; `openai-gpt-5-mini` |
 | Gemini + Google AI | `GEMINI_API_KEY` and `GOOGLE_API_KEY` are the **same** AI Studio key. Vertex is off. | `gemini` `gemini-2.5-pro` (stale label “not configured” — key is there); `gemini-flash` (`gemini-3.8-flash` on the Tisan runner; `gemini-2.5-flash` on operational tank) |
 | DeepSeek | `DEEPSEEK_API_KEY` | `deepseek-flash`, `deepseek-v4-pro` |
@@ -45,7 +45,7 @@ No new vendors. Top up in this order:
 - DeepSeek Flash + V4 Pro
 - Gemini Flash (live id) + Gemini Pro
 - OpenAI API: 4.1-mini (cheap code), 4.1, 5-mini, 4o
-- Codex OAuth `gpt-5.4`
+- Codex OAuth `gpt-6-sol`
 - Grok OAuth + Grok API (`grok-4.20-beta-latest`)
 
 AUTO stays **off** until you say AUTO. Off-peak enrichment prefers DeepSeek Flash. If a **selected** model has no funds or does not connect, Tank switches to the next model on that face’s list.
