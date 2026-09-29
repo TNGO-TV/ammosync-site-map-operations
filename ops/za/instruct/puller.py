@@ -57,11 +57,33 @@ def running(name: str) -> bool:
         return False
 
 
+def hermes_home(container: str) -> str:
+    """Use the container HERMES_HOME. /root/.hermes is not this image's auth home."""
+    try:
+        out = subprocess.check_output(
+            ["docker", "inspect", "-f", "{{range .Config.Env}}{{println .}}{{end}}", container],
+            text=True,
+            timeout=10,
+        )
+    except Exception:
+        return "/opt/data"
+    for line in out.splitlines():
+        if line.startswith("HERMES_HOME="):
+            value = line.split("=", 1)[1].strip()
+            return value or "/opt/data"
+    return "/opt/data"
+
+
 def answer(prompt: str, container: str) -> str:
+    home = hermes_home(container)
     cmd = [
         "docker",
         "exec",
         "-i",
+        "-e",
+        f"HERMES_HOME={home}",
+        "-w",
+        home,
         container,
         "hermes",
         "-z",
