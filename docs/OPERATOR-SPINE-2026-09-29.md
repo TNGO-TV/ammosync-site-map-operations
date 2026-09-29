@@ -51,6 +51,7 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 - `tank save <worker>` copies that face's Hermes login into Tank only. It no longer writes that login onto the other four boxes.
 - `status` with no face is a **read-only** list. `status tisan` is one box.
 - `computers` is **read-only**. It prints `ops/za/radix/computers.json` (live: `/srv/tervory/workspaces/radix/runtime/computers.json`). `tervory computers spawn` dies. African/Euro stay not-spawned.
+- `desk` prints the VSCodium map. `desk check` refuses a Hermes home cwd.
 
 ## 7 — Slim `/app`
 
@@ -66,4 +67,6 @@ Market Lab → Perplexity only. Tisan/Base/Radix/Tiger → all Tank models. AUTO
 
 ## Not this pass
 
-African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger, website-backend design, VSCodium planning.
+African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger.
+
+Owner portal + VSCodium desk: `docs/TERVORY-OWNER-PORTAL-2026-09-29.md` and `docs/VSCODIUM-DESK-2026-09-29.md`.

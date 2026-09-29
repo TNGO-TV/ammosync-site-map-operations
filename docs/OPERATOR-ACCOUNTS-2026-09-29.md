@@ -22,7 +22,7 @@ Not a spawn. Isolation: Cline workspace = Tisan only. DeerFlow = Market Lab only
 ## Get on your laptop (interface only — no Tervory files)
 
 1. **VSCodium** — https://vscodium.com/ — the window. No signup. Do not install Microsoft VS Code unless you want their marketplace. Do not `git clone` Tervory onto the laptop.
-2. **Open Remote SSH** — Open VSX extension `jeanp413.open-remote-ssh` (Microsoft Remote-SSH often fails on VSCodium). Connect to **Boston** or **ZA** with the hop key you already use. Bottom-left must read `SSH: …`. Then open a `/srv/…` folder **on that box**. Tisan/Cline: ZA `/srv/tervory/workspaces/tisan`.
+2. **Open Remote SSH** — Open VSX extension `jeanp413.open-remote-ssh` (Microsoft Remote-SSH often fails on VSCodium). Connect to **Boston** or **ZA**. Laptop config example: `ops/laptop/ssh-config.example`. Bottom-left must read `SSH: …`. Then open a `/srv/…` folder **on that box**. Tisan/Cline: ZA `/srv/tervory/workspaces/tisan`. See `docs/VSCODIUM-DESK-2026-09-29.md`.
 3. **Cline** — run **on ZA**, not as a laptop store. Remote terminal: `/srv/tervory/workspaces/radix/bin/cline-tisan`. If you install the Cline extension, install it **on the SSH host**. Skip ClinePass / https://app.cline.bot. DeepSeek BYOK is Tank’s key (`https://api.deepseek.com`).
 4. **DeerFlow** — clone on **ZA**, Market Lab only. Never clone it onto the laptop. Live: `/srv/tervory/workspaces/market-lab/deer-flow`.
 

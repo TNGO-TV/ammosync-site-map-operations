@@ -31,6 +31,8 @@ Bottom-left of VSCodium must say you are on SSH (`SSH: boston` or `SSH: za`), no
 
 Then **File → Open Folder** and pick a path that starts with `/srv/…` on that box.
 
+Sorted 29 Sep 2026: both boxes already have `.vscodium-server`. Next is open `/srv/…` and install Cline **on SSH: za**. Detail: `docs/VSCODIUM-DESK-2026-09-29.md`. Live map on the box: `tervory desk`.
+
 Wrong: File → Open Folder on the laptop, then `git clone` Tervory there.
 Right: Remote-SSH to the chosen VPS, then open `/srv/tervory/workspaces/tisan` (ZA) already on the disk.
 
@@ -66,3 +68,5 @@ Live path (this pass): `/srv/tervory/workspaces/market-lab/deer-flow`. Runtime `
 ## Live site
 
 `tervory.com` is Cloudflare Worker `tervory-site`. Edit from GitHub `zenascapetown-code/tervory-tisan` while you are SSH’d if you have a checkout there — not from a laptop clone, and not from the stale ZA Tisan git on `mc-notes-2026-09-21`. Do not wrangler-deploy from that stale tree.
+
+Owner portal map: `docs/TERVORY-OWNER-PORTAL-2026-09-29.md`.
