@@ -1,0 +1,17 @@
+[Unit]
+Description=Tervory owner-instruct Hermes puller (Tisan and other running faces; never Tiger)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/tervory/runtime/instruct
+Environment=WEB_CLI_PTY_HOST=127.0.0.1
+Environment=HERMES_BRIDGE_TOKEN_FILE=/srv/tervory/secrets/hermes_bridge_token
+Environment=INSTRUCT_MODEL=gpt-6-sol
+Environment=INSTRUCT_PROVIDER=openai-codex
+ExecStart=/usr/bin/python3 /srv/tervory/runtime/instruct/puller.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

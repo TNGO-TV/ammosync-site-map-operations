@@ -1,0 +1,16 @@
+[Unit]
+Description=Tervory Boston owner desk PTY
+After=network.target
+
+[Service]
+Type=simple
+Environment=WEB_CLI_PTY_HOST=127.0.0.1
+Environment=WEB_CLI_PTY_PORT=8780
+Environment=TERVORY_ROOT=/srv/tervory
+Environment=JOB_SNAPSHOT_TOKEN_FILE=/srv/tervory/secrets/job_snapshot_token
+ExecStart=/usr/bin/python3 /srv/tervory/runtime/web-cli/pty-server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
