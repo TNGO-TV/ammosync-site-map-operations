@@ -37,7 +37,7 @@ Workers: tisan | base | tiger | radix | market-lab
 
 Actions that touch a box require a face name.
 Faces never share skills, memory, history, or logins.
-Library → Teach → one named box.
+Skala → Teach → one named box.
 '
 
 die() { echo "tervory: $*" >&2; exit 1; }

@@ -1,6 +1,6 @@
 # Operator spine — 29 September 2026
 
-Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. Library → Teach → one named box. Tank is fuel.
+Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. **Skala → Teach → one named box.** Tank is fuel.
 
 Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the stale ZA Tisan checkout; do not start Browser/Artisan; do not spawn African or Euro editions.
 
@@ -11,6 +11,7 @@ Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do n
 | 1 | Tisan Hermes up, learning in its box only | **Done 2026-09-29T11:34:48Z** |
 | 2 | Cline CLI on ZA, Tisan workspace only, DeepSeek via Tank | **This pass** |
 | 3 | `tervory` CLI requires a face name; refuse pull-all | **This pass** |
+| 3b | Rename Skills Library → **Skala** everywhere | **This pass** |
 | 4 | DeerFlow under Market Lab only | Wait — after Tank credit list |
 | 5 | Base 5+5 school | Wait — not this pass |
 | 6 | Radix computers for spawn | Wait — after spine |

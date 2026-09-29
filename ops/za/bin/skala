@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# skala — host store of methods. Separate from the seat tank.
+# Add a method you found. Teach it onto one worker.
+# Skills and memory never leave that worker after teach.
+# Isolation: Skala → Teach → one named box.
+set -euo pipefail
+
+LIB="${TERVORY_SKALA:-${TERVORY_SKILLS:-/srv/tervory/skala}}"
+
+USAGE='skala
+skala add <id> [file|url]
+skala show <id>
+skala teach <worker> <id>
+
+Workers: tisan | base | tiger | radix | market-lab
+Skala: /srv/tervory/skala/<id>/SKILL.md
+'
+
+die() { echo "skala: $*" >&2; exit 1; }
+
+container_of() {
+  case "$1" in
+    tisan) echo hermes-tisan ;;
+    base) echo hermes-base ;;
+    tiger) echo hermes-tiger ;;
+    radix) echo hermes-radix ;;
+    market-lab|ml) echo hermes-market-lab ;;
+    *) die "unknown worker: $1" ;;
+  esac
+}
+
+label_of() {
+  case "$1" in
+    hermes-tisan) echo Tisan ;;
+    hermes-base) echo Base ;;
+    hermes-tiger) echo Tiger ;;
+    hermes-radix) echo Radix ;;
+    hermes-market-lab) echo "Market Lab" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+norm_id() {
+  local raw="$1"
+  raw=$(printf '%s' "$raw" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9._-' '-')
+  raw=$(printf '%s' "$raw" | sed 's/--*/-/g; s/^-//; s/-$//')
+  [[ -n "$raw" ]] || die "need a skill name"
+  echo "$raw"
+}
+
+lib_file() {
+  echo "$LIB/$1/SKILL.md"
+}
+
+need_running() {
+  docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null | grep -q true \
+    || die "$1 is not running"
+}
+
+running() {
+  docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null | grep -q true
+}
+
+has_on() {
+  local box="$1" id="$2"
+  running "$box" || return 1
+  docker exec -u hermes "$box" test -f "/opt/data/.hermes/skills/${id}/SKILL.md" 2>/dev/null
+}
+
+who_has() {
+  local id="$1" box names=()
+  for box in hermes-tisan hermes-base hermes-tiger hermes-radix hermes-market-lab; do
+    if has_on "$box" "$id"; then
+      names+=("$(label_of "$box")")
+    fi
+  done
+  if [[ ${#names[@]} -eq 0 ]]; then
+    echo "-"
+  else
+    local IFS=","
+    echo "${names[*]}"
+  fi
+}
+
+cmd_list() {
+  echo "skala    $LIB"
+  if [[ ! -d "$LIB" ]]; then
+    echo "         empty"
+    return 0
+  fi
+  local dir id
+  printf '%-24s %s\n' "SKILL" "ON"
+  shopt -s nullglob
+  for dir in "$LIB"/*/SKILL.md; do
+    id=$(basename "$(dirname "$dir")")
+    printf '%-24s %s\n' "$id" "$(who_has "$id")"
+  done
+}
+
+fetch_into() {
+  local dest="$1" src="$2"
+  if [[ -z "$src" ]]; then
+    cat >"$dest"
+    return
+  fi
+  if [[ "$src" == http://* || "$src" == https://* ]]; then
+    command -v curl >/dev/null || die "curl not on PATH"
+    curl -fsSL --max-time 30 "$src" >"$dest" || die "could not fetch $src"
+    return
+  fi
+  [[ -f "$src" ]] || die "no file $src"
+  cp "$src" "$dest"
+}
+
+cmd_add() {
+  local id src dest tmp
+  [[ -n "${1:-}" ]] || die "usage: skala add <id> [file|url]"
+  id=$(norm_id "$1")
+  src="${2:-}"
+  mkdir -p "$LIB/$id"
+  dest=$(lib_file "$id")
+  tmp=$(mktemp)
+  fetch_into "$tmp" "$src"
+  if [[ ! -s "$tmp" ]]; then
+    rm -f "$tmp"
+    die "empty skill"
+  fi
+  if ! grep -q . "$tmp"; then
+    rm -f "$tmp"
+    die "empty skill"
+  fi
+  mv "$tmp" "$dest"
+  chmod 644 "$dest"
+  echo "added  $id"
+  echo "file   $dest"
+}
+
+cmd_show() {
+  local id dest
+  [[ -n "${1:-}" ]] || die "usage: skala show <id>"
+  id=$(norm_id "$1")
+  dest=$(lib_file "$id")
+  [[ -f "$dest" ]] || die "$id is not in Skala"
+  echo "skill  $id"
+  echo "file   $dest"
+  echo
+  cat "$dest"
+}
+
+cmd_teach() {
+  local cog id box dest
+  [[ -n "${1:-}" && -n "${2:-}" ]] || die "usage: skala teach <worker> <id>"
+  cog="$1"
+  id=$(norm_id "$2")
+  if [[ "$id" == "straighten-file" && "$cog" != "market-lab" && "$cog" != "ml" ]]; then
+    die "straighten-file is Market Lab only"
+  fi
+  dest=$(lib_file "$id")
+  [[ -f "$dest" ]] || die "$id is not in Skala — skala add $id first"
+  box=$(container_of "$cog")
+  need_running "$box"
+  docker exec -u hermes "$box" mkdir -p "/opt/data/.hermes/skills/${id}"
+  docker exec -u hermes -i "$box" tee "/opt/data/.hermes/skills/${id}/SKILL.md" <"$dest" >/dev/null
+  echo "Taught ${id} on ${box} only."
+}
+
+main() {
+  local cmd="${1:-}"
+  case "$cmd" in
+    ""|list)
+      cmd_list
+      ;;
+    add)
+      shift || true
+      cmd_add "$@"
+      ;;
+    show)
+      shift || true
+      cmd_show "$@"
+      ;;
+    teach)
+      shift || true
+      cmd_teach "$@"
+      ;;
+    help|-h|--help)
+      printf '%s' "$USAGE"
+      ;;
+    *)
+      die "unknown command: $cmd"
+      ;;
+  esac
+}
+
+main "$@"

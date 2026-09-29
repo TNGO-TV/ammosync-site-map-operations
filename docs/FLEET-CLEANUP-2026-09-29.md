@@ -16,8 +16,8 @@ Boston and ZA copies of that JSON share SHA256 `a132595786376ba903f159651a70bfad
 
 1. Tiger and Base entirely inside Boston, closed boxes, skills pack, mission-ready. Base keeps the current enrichment run.
 2. Market Lab, Radix, Tisan with skills and learning memory on ZA.
-3. Cline and DeerFlow ready to deploy inside the Skills File.
-4. Hermes skills filled in the skills library.
+3. Cline and DeerFlow ready to deploy inside **Skala**.
+4. Hermes skills filled in **Skala**.
 5. All source consolidated and backed up in full on **both** VPS locations.
 6. Complete honest breakdown on tervory.com of where we are on launching agents onto missions.
 7. All API keys and the secrets folder backed up on **both** VPS locations.
@@ -28,8 +28,8 @@ Boston and ZA copies of that JSON share SHA256 `a132595786376ba903f159651a70bfad
 | --- | --- | --- |
 | 1 Boston Tiger + Base closed boxes | **Not a live move.** Harvest + Tiger runner left running on Boston. Hermes `data/` copied into **backup trees only**. ZA `hermes-tiger` container still up. No ZA Tiger mission-tank. | Boston live; backups dual |
 | 2 ZA ML / Radix / Tisan skills + memory | **Homes stay on ZA.** Skills trees + Hermes learning tars + Market Lab sqlite/ingest are in the ZA origin backup and (once the pull finishes) on Boston as `*-from-za`. Not merged into Boston live homes. | ZA live; backups dual |
-| 3 Cline + DeerFlow in Skills File | **In git.** Seed bodies + catalog. Not on live tervory.com until Worker deploy. Cline tool DBs snapshotted on ZA. | Tisan PR; ZA sqlite backup |
-| 4 Hermes skills in library | **In git.** `hermes-mission`, `hermes-closed-box`, `hermes-teach-one`. Same deploy gate. | Tisan PR |
+| 3 Cline + DeerFlow in Skala | **In git.** Seed bodies + catalog. Not on live tervory.com until Worker deploy. Cline tool DBs snapshotted on ZA. | Tisan PR; ZA sqlite backup |
+| 4 Hermes methods in Skala | **In git.** `hermes-mission`, `hermes-closed-box`, `hermes-teach-one`. Same deploy gate. | Tisan PR |
 | 5 Dual-VPS Tervory source backup | **Done for Tervory trees.** Origin + cross copies on both boxes. Not a clone of every LOKD/shot-bonus/tngo tree. | `/srv/tervory/backups/` |
 | 6 Honest launch breakdown on tervory.com | **In git, not live.** `/where-we-are` is **404** on production until wrangler deploy. `/app/launch` is owner-gated. | Tisan PR |
 | 7 Dual-VPS secrets copy | **Done (0700).** Boston 14 secret files on both boxes; ZA 42 secret files on both boxes. Nothing printed or committed. | `/srv/tervory/backups/secrets-2026-09-29*` |
@@ -42,7 +42,7 @@ Tisan branch: `cursor/fleet-cleanup-launch-0407`.
 - Custom Nation / Shot Bonus / LOKD app data → Cloudflare D1 (+ R2). Not on these VPS sqlite files.
 - Business records → Odoo.
 - Tervory Base national picture → remainder-board JSON on ZA disk + R2 + job-snapshot edge. Not Postgres. `nationalDbWrite` stays false.
-- Also Tervory on Cloudflare: R2 `skills-library`, `tervory-uploads`. Face Workers keep their own R2/D1 bindings (`tervory-*-dev`). Those bindings were **not** exported from this pass.
+- Also Tervory on Cloudflare: R2 **Skala** (binding `SKALA`; bucket still physically `skills-library` until Cloudflare rename), `tervory-uploads`. Face Workers keep their own R2/D1 bindings (`tervory-*-dev`). Those bindings were **not** exported from this pass.
 
 ## Disk trees that were backed up (29 Sep)
 
