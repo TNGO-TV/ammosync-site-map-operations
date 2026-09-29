@@ -2,7 +2,7 @@
 
 Paste this file into a new thread. It supersedes `docs/HANDOVER-2026-09-29.md` for **where we froze**, not for every older harvest paragraph. Older locks still hold.
 
-**Git freeze (this ops repo):** branch `cursor/hard-save-0407`. Older backup branches stay. Do not delete them.
+**Git freeze (this ops repo):** branch `cursor/hard-save-0407` at `9381e0e`. Older backup branches stay. Do not delete them.
 
 **VPS copies:** `/srv/tervory/runtime/notes/` on both boxes. Re-hash after you copy: `sha256sum /srv/tervory/runtime/notes/HANDOVER-2026-09-29-23-HARD-SAVE.md`
 
