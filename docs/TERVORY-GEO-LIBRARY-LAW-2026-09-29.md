@@ -1,6 +1,6 @@
 # Tervory geography, data, and Skala law — 29 September 2026
 
-Owner statement. Not a deploy order. Idaho still holds Boston harvest. Do not signal Tiger. Do not spawn African or Euro editions until named.
+Owner statement. Not a deploy order. Idaho harvest may finish on ZA; after leftover 0 the owned-first box shifts to Boston (Base home). Do not signal Tiger. Do not spawn African or Euro editions until named.
 
 ## Hard isolation (unchanged)
 

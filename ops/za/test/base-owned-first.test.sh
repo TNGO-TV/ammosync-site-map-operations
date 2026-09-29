@@ -155,4 +155,8 @@ PY
 python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT ID" || fail "next should be ID"
 pass "next picks Idaho when it is the remaining unsealed state"
 
+grep -Fq "Idaho is the last ZA harvest" "$BIN" || fail "wrapper must stop ZA after Idaho"
+grep -Fq 'conclude ID' "$BIN" || fail "Idaho leftover 0 concludes without --start-next"
+pass "Idaho does not auto-start the next state on ZA"
+
 echo "all tests passed"

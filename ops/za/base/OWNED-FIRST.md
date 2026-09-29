@@ -4,6 +4,8 @@ The 19 states that already sit on the remainder board ran like this: slice the A
 
 The Boston Idaho unit was the wrong machine: `base-with-local-state.mjs` on `ID-unique-records.json` with an empty `extracted/` folder, `status.json` `EXTRACTION_FAILED` at 0 processed, process still up. Stop that user unit. Do not start it again.
 
+Idaho may finish this ZA run. It is the last ZA harvest. After leftover 0: park, CLEAN, remainder-board columns. **Do not start the next state on ZA.** Shift the owned-first box to Boston (Base home) and prove it there. If a Base file had to exist for harvest, it belongs on Boston. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md`.
+
 ## How it runs
 
 On ZA, engine `/srv/ammosync/workspaces/tervory-engine`:

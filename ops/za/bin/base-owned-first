@@ -3,6 +3,8 @@
 # slice ATF → owned-first → leftover 0 → park → CLEAN → remainder-board columns → next.
 # No data-centre upload. No Brave. No Places. nationalDbWrite stays false.
 # Utah and Arizona stay sealed. DE/RI are not auto-started.
+# Idaho is the last ZA harvest. After leftover 0, do not start the next
+# state here. Shift the owned-first box to Boston (Base home).
 set -euo pipefail
 
 ENG="${BASE_ENG:-/srv/ammosync/workspaces/tervory-engine}"
@@ -120,7 +122,10 @@ while true; do
 # DONE — leftover 0
 Watch stopped. Park + CLEAN + remainder-board columns. No data-centre upload.
 MD
-      if [[ "\$LADDER" == "1" && -x "\$BIN" ]]; then
+      if [[ "\$STU" == "ID" && -x "\$BIN" ]]; then
+        "\$BIN" conclude ID >>"\$WATCH" 2>&1 || true
+        echo "\$(date -Is) Idaho is the last ZA harvest. Do not start next here. Shift the owned-first box to Boston." >>"\$WATCH"
+      elif [[ "\$LADDER" == "1" && -x "\$BIN" ]]; then
         "\$BIN" conclude "\$STU" --start-next >>"\$WATCH" 2>&1 || true
       fi
       exit 0
@@ -280,6 +285,10 @@ cmd_conclude() {
   cat "$PARK/CLEAN.md"
   python3 "$LIB" allocate --state "$st" --park "$PARK" --board "$BOARD" --feed "$FEED/${st,,}-own-site.csv"
   echo "allocated $st to remainder-board columns (no data-centre upload)"
+  if [[ "$st" == "ID" ]]; then
+    echo "Idaho is the last ZA harvest. Do not start the next state here. Shift the owned-first box to Boston and prove it there."
+    return 0
+  fi
   if [[ "$start_next" -eq 1 ]]; then
     local nxt
     nxt="$(python3 "$LIB" next --master "$ATF_MASTER" --board "$BOARD" | awk '{print $2}')"
