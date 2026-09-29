@@ -2,7 +2,7 @@
 
 The laptop is the window. The site git already lives on ZA.
 
-Live Worker is Cloudflare `tervory-site`. This folder is GitHub Tisan `cursor/slim-app-0407`. Do **not** wrangler-deploy from this window until that go is named.
+Live Worker is Cloudflare `tervory-site` version `a86f2cd4-cd63-487c-a1b1-dd73886e3224` from this GitHub Tisan `cursor/slim-app-0407` (`8be13c9`). `tervory deploy tisan` still dies. Do **not** wrangler-deploy from the archived `mc-notes` tree.
 
 ## On the laptop (once)
 

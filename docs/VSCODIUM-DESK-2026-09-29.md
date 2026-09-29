@@ -23,7 +23,7 @@ Wrong: Explorer showing `/home/ammosync`.
 Wrong: Quick Open of `cline-tisan` (a file, not the site).
 Right: `SSH: ammosync-za` + workspace `za-site.code-workspace`.
 
-Hermes is hidden. Do not wrangler-deploy from this window. Live Worker is Cloudflare `tervory-site`.
+Hermes is hidden. Live Worker `tervory-site` is this Tisan checkout (`docs/SITE-DEPLOY-2026-09-29.md`). Do not wrangler-deploy from archived `mc-notes`.
 
 On the box: `tervory desk site`. `tervory desk check` refuses `hermes/data` and prints the Tisan git branch.
 

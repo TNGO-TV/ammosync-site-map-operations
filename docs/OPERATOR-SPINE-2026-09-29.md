@@ -2,7 +2,7 @@
 
 Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. **Skala → Teach → one named box.** Tank is fuel.
 
-Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from ZA Tisan; do not start Browser/Artisan; do not spawn African or Euro editions. The laptop is the interface only — work and store on the chosen VPS (`docs/LAPTOP-INTERFACE-2026-09-29.md`). ZA Tisan git is `cursor/slim-app-0407`; the dirty `mc-notes-2026-09-21` tree is archived (`ops/za/tisan/STALE-TREE-REMOVED.md`).
+Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the archived `mc-notes` tree; do not start Browser/Artisan; do not spawn African or Euro editions. The laptop is the interface only — work and store on the chosen VPS (`docs/LAPTOP-INTERFACE-2026-09-29.md`). ZA Tisan git is `cursor/slim-app-0407`; the dirty `mc-notes-2026-09-21` tree is archived (`ops/za/tisan/STALE-TREE-REMOVED.md`). Live Worker is this checkout (`docs/SITE-DEPLOY-2026-09-29.md`).
 
 ## List
 
@@ -15,7 +15,7 @@ Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do n
 | 4 | DeerFlow under Market Lab only | **This pass** |
 | 5 | Base 5+5 school | **Prepared** — harvest still Idaho’s. Curriculum pin only. |
 | 6 | Radix computers for spawn | **Ledger written** — `tervory computers` read-only; no African/Euro spawn |
-| 7 | Slim `/app` to a scoreboard | **Tisan git** `cursor/slim-app-0407` PR **#44** — no Worker deploy |
+| 7 | Slim `/app` to a scoreboard | **Live** Worker `tervory-site` `a86f2cd4` from `cursor/slim-app-0407` `8be13c9`. PR **#44** still draft. |
 
 ## 1 — Tisan Hermes
 
@@ -47,7 +47,7 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 
 - `pull`, `jobs`, `log`, `send`, `teach`, `open`, `deploy`, `tank save` require a worker.
 - `pull` without a face **dies**. It no longer git-pulls all five.
-- `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`. ZA Tisan is Hermes home plus that GitHub checkout, not the public Worker.
+- `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`. Use `npx wrangler deploy` from that checkout with the token file. `docs/SITE-DEPLOY-2026-09-29.md`.
 - `tank save <worker>` copies that face's Hermes login into Tank only. It no longer writes that login onto the other four boxes.
 - `status` with no face is a **read-only** list. `status tisan` is one box.
 - `computers` is **read-only**. It prints `ops/za/radix/computers.json` (live: `/srv/tervory/workspaces/radix/runtime/computers.json`). `tervory computers spawn` dies. African/Euro stay not-spawned.
@@ -55,7 +55,7 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 
 ## 7 — Slim `/app`
 
-Tisan git `cursor/slim-app-0407` PR **#44**. Exact `/app` is a standing-truth scoreboard. Live Worker unchanged. No wrangler deploy.
+Tisan git `cursor/slim-app-0407` PR **#44**. Exact `/app` is a standing-truth scoreboard. Live Worker version `a86f2cd4-cd63-487c-a1b1-dd73886e3224` (`docs/SITE-DEPLOY-2026-09-29.md`).
 
 ## Observed, not acted on (Boston)
 

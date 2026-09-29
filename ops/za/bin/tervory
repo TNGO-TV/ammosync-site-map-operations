@@ -533,7 +533,7 @@ cmd_desk() {
     echo "File → Open Workspace from File → /srv/tervory/runtime/operator-desk/za-site.code-workspace"
     echo "Explorer: tervory.com. Git: cursor/slim-app-0407. Terminal cwd is that folder."
     echo "Do not Open Folder /home/ammosync. Do not Quick Open cline-tisan."
-    echo "Do not wrangler-deploy from this window. Live Worker is Cloudflare tervory-site."
+    echo "Live Worker is Cloudflare tervory-site from this checkout. Do not wrangler-deploy from archived mc-notes."
     echo "Cline: /srv/tervory/workspaces/radix/bin/cline-tisan"
     return 0
   fi

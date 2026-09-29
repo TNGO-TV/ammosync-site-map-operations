@@ -19,7 +19,8 @@ grep -q "tisan-mc-notes-2026-09-21-20260929T1726Z" "$NOTE" || fail "note names a
 pass "stale-tree note records the swap"
 
 grep -q "cursor/slim-app-0407" "$SCORE" || fail "scoreboard doc names slim-app"
-grep -Fq "Do **not** wrangler-deploy from ZA" "$SCORE" || fail "scoreboard doc keeps wrangler lock"
+grep -Fq "Do **not** wrangler-deploy from the archived tree" "$SCORE" || fail "scoreboard doc keeps archived-tree wrangler lock"
+grep -q "a86f2cd4-cd63-487c-a1b1-dd73886e3224" "$SCORE" || fail "scoreboard doc names live Worker version"
 if grep -q "still \`mc-notes-2026-09-21\`" "$SCORE"; then
   fail "scoreboard doc still claims mc-notes is the live checkout"
 fi
