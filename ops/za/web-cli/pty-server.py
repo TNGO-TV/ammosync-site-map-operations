@@ -272,8 +272,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("content-type", "application/json")
         self.send_header("cache-control", "no-store")
+        self.send_header("content-length", str(len(payload)))
+        self.send_header("connection", "close")
         self.end_headers()
         self.wfile.write(payload)
+        self.close_connection = True
 
     def _auth(self) -> bool:
         if bearer_ok(self.headers.get("Authorization")):
