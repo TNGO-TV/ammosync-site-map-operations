@@ -8,8 +8,8 @@ Owner named wrangler-deploy of GitHub Tisan `cursor/slim-app-0407`. Closing the 
 | --- | --- |
 | Worker | `tervory-site` id `8480b801af654c6fb20b4a34c86dd1f5` |
 | Account | `d7000a5708fdeb67be6e21ee40e9105e` |
-| Version | `6cdf7e86-3df4-40eb-9dd2-61692e1904c8` |
-| Source | GitHub Tisan `cursor/live-desk-0407` (`c4bedaf`), Tisan PR **#47** |
+| Version | `f9841b2c-3771-4e58-9df0-96ae83cff81d` |
+| Source | GitHub Tisan `cursor/live-desk-0407` (`5c14897`), Tisan PR **#47** |
 | Command | `npx wrangler deploy` (wrangler 4.34.0). Token from `/srv/tervory/secrets/cloudflare_api_token`. Value not printed. |
 | Not used | `tervory deploy tisan` (still refused) |
 | PR | Tisan **#47** (live desk, open). **#43–#46** and Market Lab **#10** are merged. |
@@ -31,7 +31,7 @@ Nav rewrite: Skills → Skala (`withSkalaName`), Command → Scoreboard.
 | `https://tervory.com/` | 200 |
 | workers.dev `/healthz` | 200 same JSON |
 
-Signed-in scoreboard needs the owner session. Live Worker version `6cdf7e86-3df4-40eb-9dd2-61692e1904c8` from Tisan `cursor/live-desk-0407`. Unsigned `POST /api/cli/run` and `GET /api/cli/pty` are 401. `/xterm.js` is 200.
+Signed-in scoreboard needs the owner session. Live Worker version `f9841b2c-3771-4e58-9df0-96ae83cff81d` from Tisan `cursor/live-desk-0407` (`5c14897`). Google `/auth/*` is `src/auth.ts` (no `__Host-` nonce; fetch failures are HTML 502, not JSON `service_unavailable`). Unsigned `POST /api/cli/run` and `GET /api/cli/pty` are 401. `/xterm.js` is 200. Start a new Google sign-in from `/app` — a previous callback `code` cannot be reused.
 
 ## Left running
 

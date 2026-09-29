@@ -14,7 +14,7 @@ The Market Lab ingestion funnel did not disappear. It was built 19 Sep (`0ed3418
 
 ## What `/app` is now
 
-Tisan `cursor/live-desk-0407` (`c4bedaf`) wrangler-deployed to Worker `tervory-site` version `6cdf7e86-3df4-40eb-9dd2-61692e1904c8` (PR **#47**). Earlier website-CLI version was `a207f2d1` from `cursor/web-cli-0407` (PR **#46**).
+Tisan `cursor/live-desk-0407` (`5c14897`) wrangler-deployed to Worker `tervory-site` version `f9841b2c-3771-4e58-9df0-96ae83cff81d` (PR **#47**). Google `/auth/callback` is `src/auth.ts` so a token-exchange throw is HTML 502, not JSON `service_unavailable`. Earlier live-desk version was `6cdf7e86` from `c4bedaf`. Earlier website-CLI version was `a207f2d1` from `cursor/web-cli-0407` (PR **#46**).
 
 1. Control room (standing-truth tiles stay).
 2. Terminal — real bash PTY on ZA (`#cr-xterm`, `wss://tervory.com/api/cli/pty`) plus one-shot `POST /api/cli/run`. Plugin explorer changes folder. Existing mission chat (`/api/projects`) still instructs one named agent.
