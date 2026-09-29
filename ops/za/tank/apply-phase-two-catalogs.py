@@ -159,6 +159,11 @@ def main() -> None:
     if overlay.exists():
         shutil.rmtree(overlay)
     shutil.copytree(src_tank, overlay)
+    for p in [overlay, *overlay.rglob('*')]:
+        try:
+            os.chmod(p, 0o755 if p.is_dir() else 0o644)
+        except OSError:
+            pass
     tank_py = overlay / 'tank.py'
     tank_py.write_text(patch_tank_py(tank_py.read_text()))
     print('patched', tank_py)

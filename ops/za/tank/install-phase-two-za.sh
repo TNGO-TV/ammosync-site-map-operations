@@ -66,9 +66,9 @@ overlay=/srv/tervory/runtime/tank/phase-two-overlay/lib/tank/runner.py
 for unit in tisan market-lab radix base; do
   d="$HOME/.config/systemd/user/tervory-mission-tank-${unit}.service.d"
   mkdir -p "$d"
-  cat >"$d/40-phase-two-failover.conf" <<EOF
+  cat >"$d/40-phase-two-failover.conf" <<'EOF'
 [Service]
-Environment=TANK_RUNNER_PY=${overlay}
+Environment=TANK_RUNNER_PY=/srv/tervory/runtime/tank/phase-two-overlay/lib/tank/runner.py
 EOF
 done
 systemctl --user daemon-reload
