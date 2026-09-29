@@ -12,10 +12,10 @@ Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do n
 | 2 | Cline CLI on ZA, Tisan workspace only, DeepSeek via Tank | **This pass** |
 | 3 | `tervory` CLI requires a face name; refuse pull-all | **This pass** |
 | 3b | Rename Skills Library → **Skala** everywhere | **This pass** |
-| 4 | DeerFlow under Market Lab only | Wait — after Tank credit list |
-| 5 | Base 5+5 school | Wait — not this pass |
-| 6 | Radix computers for spawn | Wait — after spine |
-| 7 | Slim `/app` to a scoreboard | Wait — no Worker deploy |
+| 4 | DeerFlow under Market Lab only | **This pass** |
+| 5 | Base 5+5 school | Prepared — harvest still Idaho’s |
+| 6 | Radix computers for spawn | **This pass** (ledger; no African/Euro spawn) |
+| 7 | Slim `/app` to a scoreboard | Tisan git only — no Worker deploy |
 
 ## 1 — Tisan Hermes
 
@@ -53,12 +53,12 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 
 ## Observed, not acted on (Boston)
 
-`tervory-base-search.service` on Boston is **inactive / not-found** at 2026-09-29T11:35Z (was Idaho's harvest unit). Tiger runner is inactive. Boston `hermes-tiger` still exited. **No restart. No signal. No Base 5+5 school.** Task 5 stays waiting until the owner says Idaho is done **and** school is the next go.
+`tervory-base-search.service` on Boston was **inactive / not-found** at 2026-09-29T11:35Z in an earlier probe; a later SSH check the same day saw harvest PID **567319** still running. Tiger runner is not signalled. **No Base 5+5 school run.** Curriculum is prepared in `docs/BASE-5PLUS5-SCHOOL-2026-09-29.md`.
 
-## Tank credit (before phase two)
+## Tank (phase two — funds not a blocker)
 
-Owner wiring when funded: Market Lab → Perplexity only; Tisan/Base/Radix/Tiger → all Tank models. List: `docs/TANK-MODELS-RECOMMEND-2026-09-29.md`. No paid smokes from here.
+Market Lab → Perplexity only. Tisan/Base/Radix/Tiger → all Tank models. AUTO off. If a selected model has no funds or does not connect, next on the list. Detail: `docs/TANK-MODELS-RECOMMEND-2026-09-29.md` and `docs/PHASE-TWO-2026-09-29.md`.
 
 ## Not this pass
 
-DeerFlow, Radix computers, `/app` scoreboard, African/Euro spawn, wrangler deploy, other Hermes starts, sending Tisan a job.
+African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger.

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "auto": {
+    "enabled": false,
+    "note": "AUTO stays off until the owner turns it on. A job names a seat. If that seat has no funds or does not connect, Tank switches to the next model on the list. No paid probe."
+  },
+  "failoverOn": ["billing", "auth", "model", "no_connect", "insufficient_balance"],
+  "faces": {
+    "market-lab": ["perplexity-sonar", "perplexity-sonar-pro", "perplexity-sonar-reasoning"],
+    "tisan": ["deepseek-flash", "deepseek-v4-pro", "gemini-flash", "gemini", "openai-gpt-4.1-mini", "openai-gpt-4.1", "openai-gpt-5-mini", "openai-api", "codex-oauth", "grok-oauth", "grok-api"],
+    "base": ["deepseek-flash", "deepseek-v4-pro", "gemini-flash", "gemini", "openai-gpt-4.1-mini", "openai-gpt-4.1", "openai-gpt-5-mini", "openai-api", "codex-oauth", "grok-oauth", "grok-api"],
+    "radix": ["deepseek-flash", "deepseek-v4-pro", "gemini-flash", "gemini", "openai-gpt-4.1-mini", "openai-gpt-4.1", "openai-gpt-5-mini", "openai-api", "codex-oauth", "grok-oauth", "grok-api"],
+    "tiger": ["deepseek-flash", "deepseek-v4-pro", "gemini-flash", "gemini", "openai-gpt-4.1-mini", "openai-gpt-4.1", "openai-gpt-5-mini", "openai-api", "codex-oauth", "grok-oauth", "grok-api"]
+  },
+  "seats": [
+    {"id": "perplexity-sonar", "provider": "perplexity", "model": "sonar", "label": "Perplexity Sonar"},
+    {"id": "perplexity-sonar-pro", "provider": "perplexity", "model": "sonar-pro", "label": "Perplexity Sonar Pro"},
+    {"id": "perplexity-sonar-reasoning", "provider": "perplexity", "model": "sonar-reasoning", "label": "Perplexity Sonar Reasoning"},
+    {"id": "deepseek-flash", "provider": "deepseek", "model": "deepseek-flash", "label": "DeepSeek Flash"},
+    {"id": "deepseek-v4-pro", "provider": "deepseek", "model": "deepseek-v4-pro", "label": "DeepSeek V4 Pro"},
+    {"id": "gemini-flash", "provider": "google", "model": "gemini-3.8-flash", "label": "Gemini Flash"},
+    {"id": "gemini", "provider": "google", "model": "gemini-2.5-pro", "label": "Gemini Pro"},
+    {"id": "openai-gpt-4.1-mini", "provider": "openai", "model": "gpt-4.1-mini", "label": "OpenAI 4.1 mini"},
+    {"id": "openai-gpt-4.1", "provider": "openai", "model": "gpt-4.1", "label": "OpenAI 4.1"},
+    {"id": "openai-gpt-5-mini", "provider": "openai", "model": "gpt-5-mini", "label": "OpenAI 5 mini"},
+    {"id": "openai-api", "provider": "openai", "model": "gpt-4o", "label": "OpenAI 4o"},
+    {"id": "codex-oauth", "provider": "openai-codex", "model": "gpt-5.4", "label": "Codex OAuth"},
+    {"id": "grok-oauth", "provider": "xai-oauth", "model": "grok-4.20-beta-latest", "label": "Grok OAuth"},
+    {"id": "grok-api", "provider": "xai", "model": "grok-4.20-beta-latest", "label": "Grok API"}
+  ]
+}

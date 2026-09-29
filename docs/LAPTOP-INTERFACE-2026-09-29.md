@@ -10,7 +10,7 @@ The laptop is glass. It draws the window. It does not hold the house.
 | --- | --- | --- |
 | Tisan / Cline / site git that is Tisan’s home | **ZA** | `/srv/tervory/workspaces/tisan` |
 | Skala methods (add / show / Teach) | **ZA** | `/srv/tervory/skala` — then Teach onto **one** named box |
-| Market Lab (later, DeerFlow) | **ZA** | Market Lab tree only — not this week |
+| Market Lab (DeerFlow) | **ZA** | `/srv/tervory/workspaces/market-lab` — DeerFlow lives in that tree only |
 | Base / Tiger look | **Boston** | that face’s tree only. Do not drive Idaho harvest. Do not signal Tiger. |
 
 Isolation does not change: **Skala → Teach → one named box.** Opening both VPS as Remote SSH is fine. Opening both as one mixed Cline workspace is not.
@@ -60,6 +60,8 @@ DeepSeek can show connected and still refuse a turn until the wallet has credit.
 ## DeerFlow
 
 When that go comes: clone and run on **ZA**, Market Lab only. Never `git clone` DeerFlow onto the laptop.
+
+Live path (this pass): `/srv/tervory/workspaces/market-lab/deer-flow`. Runtime `/srv/tervory/runtime/deerflow-market-lab`. Wrapper `/srv/tervory/workspaces/radix/bin/deerflow-market-lab`. Perplexity from Tank. AUTO off; next model on the list if the selected seat has no funds or does not connect.
 
 ## Live site
 

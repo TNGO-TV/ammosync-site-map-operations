@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # tervory — Mission Control CLI for Tervory AI.
-# One tank. Auto or pick a model. Five workers never share skills or memory.
+# One tank. AUTO is off. Name a seat; failover is next on the list.
+# Five workers never share skills or memory.
 set -euo pipefail
 
 REMOTE_HOST="${TERVORY_SSH:-ammosync@41.222.36.225}"
@@ -31,7 +32,7 @@ USAGE='tervory <command>
   deploy <worker>              refused: live site is Cloudflare tervory-site
   tank                         key names on the box (no values)
   tank save <worker>           copy that face'\''s Hermes login into Tank only
-  models                       names you can use
+  models                       named Tank seats (AUTO is off; failover is next on the list)
 
 Workers: tisan | base | tiger | radix | market-lab
 
@@ -180,11 +181,25 @@ cmd_deploy() {
 }
 
 cmd_models() {
-  echo "Super Grok Heavy"
-  echo "Gemini"
-  echo "Code Pro 20x / Codex"
-  echo "Perplexity"
-  echo "Auto picks Codex if you do not pick"
+  echo "AUTO is off. Name a seat. If the selected model has no funds or does not connect, Tank switches to the next model on the list."
+  echo
+  echo "Market Lab (Perplexity only)"
+  echo "  perplexity-sonar"
+  echo "  perplexity-sonar-pro"
+  echo "  perplexity-sonar-reasoning"
+  echo
+  echo "Tisan / Base / Radix / Tiger (all Tank models; not Perplexity)"
+  echo "  deepseek-flash"
+  echo "  deepseek-v4-pro"
+  echo "  gemini-flash"
+  echo "  gemini"
+  echo "  openai-gpt-4.1-mini"
+  echo "  openai-gpt-4.1"
+  echo "  openai-gpt-5-mini"
+  echo "  openai-api"
+  echo "  codex-oauth"
+  echo "  grok-oauth"
+  echo "  grok-api"
 }
 
 cmd_open() {
@@ -361,11 +376,10 @@ attach_plugins() {
 pick_seat() {
   if [[ -n "$model" || -n "$provider" ]]; then
     echo "picked  ${provider:-}  ${model:-}"
+    echo "note    If the selected model has no funds or does not connect, Tank switches to the next model on the list."
     return
   fi
-  provider="openai-codex"
-  model="gpt-5-codex"
-  echo "auto    Codex"
+  die "AUTO is off; name a tank seat (--model / --provider). If the selected model has no funds or does not connect, Tank switches to the next model on the list"
 }
 
 cmd_run() {

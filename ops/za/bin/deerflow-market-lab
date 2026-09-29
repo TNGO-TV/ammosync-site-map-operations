@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# deerflow-market-lab — ByteDance DeerFlow, Market Lab only.
+# Clone and run live on ZA under the Market Lab tree. Never other faces. Never the laptop.
+set -euo pipefail
+
+ROOT="${TERVORY_DEERFLOW_ROOT:-/srv/tervory/workspaces/market-lab/deer-flow}"
+HOME_DIR="${DEER_FLOW_HOME:-/srv/tervory/runtime/deerflow-market-lab}"
+ENV_FILE="${TERVORY_DEERFLOW_ENV:-/srv/tervory/runtime/deerflow-market-lab/.env}"
+
+die() { echo "deerflow-market-lab: $*" >&2; exit 1; }
+
+refuse_other_face() {
+  local p="${1:-}"
+  case "$p" in
+    */hermes/data*|*/workspaces/tisan*|*/workspaces/radix*|*/workspaces/tervory-tiger*|*/ammosync/workspaces/tervory-engine*|*/workspaces/base*)
+      die "refuse other-face path: $p"
+      ;;
+  esac
+}
+
+refuse_other_face "$ROOT"
+refuse_other_face "$HOME_DIR"
+
+[[ -d "$ROOT" ]] || die "DeerFlow is not cloned at $ROOT"
+[[ -f "$ROOT/Makefile" && -d "$ROOT/backend" && -d "$ROOT/frontend" ]] || die "not a DeerFlow tree at $ROOT"
+
+export DEER_FLOW_HOME="$HOME_DIR"
+export DEER_FLOW_PROJECT_ROOT="$ROOT"
+if [[ -f "$ENV_FILE" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$ENV_FILE"
+  set +a
+fi
+
+cd "$ROOT"
+cmd="${1:-status}"
+shift || true
+case "$cmd" in
+  status)
+    echo "face     market-lab"
+    echo "root     $ROOT"
+    echo "home     $HOME_DIR"
+    echo "config   $([[ -f $ROOT/config.yaml ]] && echo on || echo missing)"
+    echo "env      $([[ -f $ENV_FILE ]] && echo on || echo missing)"
+    echo "AUTO     off  (named Perplexity seats; failover next on the list)"
+    echo "note     If the selected model has no funds or does not connect, switch to the next model on the list."
+    ;;
+  doctor) make doctor "$@" ;;
+  start) make docker-start "$@" ;;
+  stop) make docker-stop "$@" ;;
+  *) die "usage: deerflow-market-lab {status|doctor|start|stop}" ;;
+esac

@@ -2,7 +2,7 @@
 
 Owner asked before phase two (Market Lab / DeerFlow). **No paid probe.** Grok already burned a $100 card authorisation on Sunday to “test” a connection. This note is disk inventory plus a buy/top-up list. It is not a live wallet check except DeepSeek, which already returned `Insufficient Balance` from the Tisan Cline turn.
 
-**Wiring that waits until this list is funded (not started here):** Market Lab → Perplexity only. Tisan, Base, Radix, Tiger → every Tank model. Tisan is already a Tank worker; it is not on the full catalog yet.
+**Wiring (this pass, funds are not a blocker):** Market Lab → Perplexity only. Tisan, Base, Radix, Tiger → every Tank model. AUTO stays off. If a selected model has no funds or does not connect, Tank switches to the next model on the list. No paid probe.
 
 ## Already on ZA (do not open a second account)
 
@@ -48,7 +48,7 @@ No new vendors. Top up in this order:
 - Codex OAuth `gpt-5.4`
 - Grok OAuth + Grok API (`grok-4.20-beta-latest`)
 
-AUTO stays off until credit is in and you say AUTO. Off-peak enrichment prefers DeepSeek Flash.
+AUTO stays **off** until you say AUTO. Off-peak enrichment prefers DeepSeek Flash. If a **selected** model has no funds or does not connect, Tank switches to the next model on that face’s list.
 
 ## Do not add
 
@@ -60,6 +60,6 @@ AUTO stays off until credit is in and you say AUTO. Off-peak enrichment prefers 
 - Nous Portal paid (Hermes still warns it is not logged into Nous; Tank is fuel)
 - Any vendor “test transaction” or $100 auth hold
 
-## How phase two will treat money
+## How phase two treats money
 
-I will not call a paid chat/completions URL to prove a model is connected. Proof is: key present, catalog seat named, **you** see credit on the vendor dashboard. DeepSeek is the one exception already on record from the Cline turn.
+I will not call a paid chat/completions URL to prove a model is connected. Proof is: key present, catalog seat named, **you** see credit on the vendor dashboard. DeepSeek is the one exception already on record from the Cline turn. Connections are in place without waiting for wallets. You load funds when you are happy.

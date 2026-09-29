@@ -28,13 +28,17 @@ export function loadConfig(file) {
     if (fs.lstatSync(appFile).isSymbolicLink()) throw new Error('Unsafe GitHub App configuration');
     c.githubApp=JSON.parse(fs.readFileSync(appFile,'utf8'));
   }
-  c.tank ??= {seats:[],routes:{}};
+  c.tank ??= {seats:[],routes:{},auto:{enabled:false},failover:{}};
+  c.tank.auto ??= {enabled:false};
+  c.tank.failover ??= {};
+  if (c.tank.auto.enabled !== true) c.tank.auto.enabled = false;
   const seats = new Set();
   for (const s of c.tank.seats) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(s.id) || seats.has(s.id) || !s.provider || !s.model || !Array.isArray(s.workers) || s.workers.some(n=>!names.includes(n))) throw new Error('Invalid tank seat');
+    if (!/^[a-z0-9][a-z0-9.-]*$/.test(s.id) || seats.has(s.id) || !s.provider || !s.model || !Array.isArray(s.workers) || !s.workers.length || s.workers.some(n=>!names.includes(n))) throw new Error('Invalid tank seat');
     seats.add(s.id);
   }
-  for (const route of Object.values(c.tank.routes)) if (!Array.isArray(route) || route.some(id=>!seats.has(id))) throw new Error('Invalid tank route');
+  for (const route of Object.values(c.tank.routes||{})) if (!Array.isArray(route) || route.some(id=>!seats.has(id))) throw new Error('Invalid tank route');
+  for (const ids of Object.values(c.tank.failover)) if (!Array.isArray(ids) || ids.some(id=>!seats.has(id))) throw new Error('Invalid tank failover list');
   return c;
 }
 export function cleanEnv(extra = {}) {
@@ -88,13 +92,33 @@ export function isolationProblems(rows) {
   }
   return [...new Set(problems)];
 }
-export function pickSeat(config,name,{seat='auto',complexity='standard',kind='general'}={}) {
+const FAILOVER_NOTE='If the selected model has no funds or does not connect, switch to the next model on the list';
+
+export function failoverIds(config,name) {
+  worker(config,name);
+  const enabled=(config.tank.seats||[]).filter(s=>s.enabled && s.workers.includes(name));
+  const named=config.tank.failover?.[name];
+  const order=Array.isArray(named)&&named.length ? named : enabled.map(s=>s.id);
+  return order.filter(id=>enabled.some(s=>s.id===id));
+}
+
+export function pickSeat(config,name,{seat,complexity='standard',kind='general'}={}) {
   worker(config,name);
   if(!['simple','standard','complex'].includes(complexity) || !['general','code','research'].includes(kind)) throw new Error('Invalid job complexity or kind');
-  const candidates=seat==='auto' ? config.tank.routes[kind+':'+complexity]??[] : [seat];
-  for(const id of candidates) {
-    const s=config.tank.seats.find(s=>s.id===id);
-    if(s?.enabled && s.workers.includes(name)) return {id:s.id,provider:s.provider,model:s.model,kind,complexity,reason:seat==='auto'?'configured '+kind+':'+complexity+' route':'owner selection'};
+  const autoOn=config.tank.auto?.enabled===true;
+  const list=failoverIds(config,name);
+  if(!seat || seat==='auto') {
+    if(!autoOn) throw new Error('AUTO is off; name a tank seat. '+FAILOVER_NOTE);
+    const candidates=config.tank.routes[kind+':'+complexity]??list;
+    for(const id of candidates) {
+      const s=config.tank.seats.find(x=>x.id===id);
+      if(s?.enabled && s.workers.includes(name)) return {id:s.id,provider:s.provider,model:s.model,kind,complexity,reason:'configured '+kind+':'+complexity+' route',failover:list.filter(x=>x!==s.id),note:FAILOVER_NOTE};
+    }
+    throw new Error('No enabled tank seat for this worker and scope; configure a verified provider/model route');
   }
-  throw new Error('No enabled tank seat for this worker and scope; configure a verified provider/model route');
+  const s=config.tank.seats.find(x=>x.id===seat);
+  if(!s?.enabled || !s.workers.includes(name)) throw new Error('Named tank seat is not enabled for this worker');
+  const idx=list.indexOf(s.id);
+  const next=idx>=0 ? list.slice(idx+1) : list.filter(id=>id!==s.id);
+  return {id:s.id,provider:s.provider,model:s.model,kind,complexity,reason:'owner selection',failover:next,note:FAILOVER_NOTE};
 }

@@ -1,0 +1,51 @@
+# DeerFlow — Market Lab only. No other faces. No secrets in this file.
+# Live tree: /srv/tervory/workspaces/market-lab/deer-flow
+# Runtime:  /srv/tervory/runtime/deerflow-market-lab (mode 700)
+# Keys:     /srv/tervory/runtime/deerflow-market-lab/.env  (PERPLEXITY_API_KEY from Tank only)
+
+config_version: 50
+log_level: info
+token_usage:
+  enabled: true
+token_budget:
+  enabled: false
+recursion_limit: 100
+max_recursion_limit: 1000
+
+models:
+  - name: sonar
+    display_name: Perplexity Sonar
+    use: langchain_openai:ChatOpenAI
+    model: sonar
+    api_key: $PERPLEXITY_API_KEY
+    base_url: https://api.perplexity.ai
+    request_timeout: 600.0
+    max_retries: 2
+    max_tokens: 4096
+    temperature: 0.2
+    supports_vision: false
+  - name: sonar-pro
+    display_name: Perplexity Sonar Pro
+    use: langchain_openai:ChatOpenAI
+    model: sonar-pro
+    api_key: $PERPLEXITY_API_KEY
+    base_url: https://api.perplexity.ai
+    request_timeout: 600.0
+    max_retries: 2
+    max_tokens: 8192
+    temperature: 0.2
+    supports_vision: false
+  - name: sonar-reasoning
+    display_name: Perplexity Sonar Reasoning
+    use: langchain_openai:ChatOpenAI
+    model: sonar-reasoning
+    api_key: $PERPLEXITY_API_KEY
+    base_url: https://api.perplexity.ai
+    request_timeout: 600.0
+    max_retries: 2
+    max_tokens: 8192
+    temperature: 0.2
+    supports_vision: false
+
+# AUTO is off. Name a model. If that model has no funds or does not connect,
+# DeerFlow / Tank switch to the next model on this list: sonar → sonar-pro → sonar-reasoning.

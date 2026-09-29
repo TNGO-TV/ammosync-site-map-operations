@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "updated": "2026-09-29",
+  "note": "Radix computers for spawn. Each computer is one closed box. Isolation: Skala → Teach → one named box. Do not copy Hermes homes. Do not start African/Euro from this ledger. Do not signal Tiger. Do not steal Idaho harvest.",
+  "computers": [
+    {
+      "id": "boston-base",
+      "face": "base",
+      "edition": "boston",
+      "host": "ammosync-us-boston.hstgr.cloud",
+      "status": "live-harvest",
+      "spawn": false,
+      "hold": "Idaho owns tervory-base-search.service PID 567319. Do not take the unit. Do not reseal Utah."
+    },
+    {
+      "id": "boston-tiger",
+      "face": "tiger",
+      "edition": "boston",
+      "host": "ammosync-us-boston.hstgr.cloud",
+      "status": "live-runner",
+      "spawn": false,
+      "hold": "Do not signal Tiger. No ZA Tiger mission-tank."
+    },
+    {
+      "id": "za-market-lab",
+      "face": "market-lab",
+      "edition": "za",
+      "host": "dev.ammosync.co.za",
+      "status": "live",
+      "spawn": false,
+      "companions": ["deerflow-market-lab"]
+    },
+    {
+      "id": "za-radix",
+      "face": "radix",
+      "edition": "za",
+      "host": "dev.ammosync.co.za",
+      "status": "live",
+      "spawn": false
+    },
+    {
+      "id": "za-tisan",
+      "face": "tisan",
+      "edition": "za",
+      "host": "dev.ammosync.co.za",
+      "status": "live",
+      "spawn": false,
+      "companions": ["cline-tisan"]
+    },
+    {
+      "id": "za-african-base",
+      "face": "base",
+      "edition": "african",
+      "host": "dev.ammosync.co.za",
+      "status": "not-spawned",
+      "spawn": true,
+      "hold": "Empty memory. Teach from Skala. Do not copy Boston Base Hermes home. Not this pass."
+    },
+    {
+      "id": "za-african-tiger",
+      "face": "tiger",
+      "edition": "african",
+      "host": "dev.ammosync.co.za",
+      "status": "not-spawned",
+      "spawn": true,
+      "hold": "Empty memory. Teach from Skala. Do not start a ZA Tiger mission-tank until African Edition is named."
+    },
+    {
+      "id": "euro-base",
+      "face": "base",
+      "edition": "euro",
+      "host": null,
+      "status": "not-spawned",
+      "spawn": true,
+      "hold": "Euro VPS is December 2026. Do not create the host from this ledger."
+    },
+    {
+      "id": "euro-tiger",
+      "face": "tiger",
+      "edition": "euro",
+      "host": null,
+      "status": "not-spawned",
+      "spawn": true,
+      "hold": "Shot Bonus Europe ~February 2027. Do not geo-smash because we can."
+    }
+  ]
+}
