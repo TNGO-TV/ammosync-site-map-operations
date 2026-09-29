@@ -33,6 +33,7 @@ USAGE='tervory <command>
   tank                         key names on the box (no values)
   tank save <worker>           copy that face'\''s Hermes login into Tank only
   models                       named Tank seats (AUTO is off; failover is next on the list)
+  computers                    read-only Radix computers ledger (spawn is refused)
 
 Workers: tisan | base | tiger | radix | market-lab
 
@@ -468,6 +469,52 @@ cmd_log() {
   tail -n 80 "$file"
 }
 
+computers_file() {
+  if [[ -n "${TERVORY_COMPUTERS_JSON:-}" ]]; then
+    echo "$TERVORY_COMPUTERS_JSON"
+    return
+  fi
+  if [[ -f "$RADIX_ROOT/runtime/computers.json" ]]; then
+    echo "$RADIX_ROOT/runtime/computers.json"
+    return
+  fi
+  echo "$(cd "$(dirname "$0")/.." && pwd)/radix/computers.json"
+}
+
+cmd_computers() {
+  local action="${1:-list}"
+  case "$action" in
+    spawn|start|create)
+      die "refuse spawn: African and Euro editions are not this pass. Ledger only."
+      ;;
+    list|"")
+      ;;
+    *)
+      die "usage: tervory computers [list]   (read-only; spawn is refused)"
+      ;;
+  esac
+  local file
+  file=$(computers_file)
+  [[ -f "$file" ]] || die "no computers ledger at $file"
+  python3 - "$file" <<'PY'
+import json, sys
+path = sys.argv[1]
+data = json.load(open(path))
+print("Radix computers (ledger only; spawn is not this pass)")
+note = data.get("note") or ""
+if note:
+    print(note)
+print()
+print(f"{'ID':<22} {'FACE':<12} {'EDITION':<10} {'STATUS':<14} SPAWN")
+for c in data.get("computers", []):
+    spawn = "yes" if c.get("spawn") else "no"
+    print(f"{c.get('id',''):<22} {c.get('face',''):<12} {c.get('edition',''):<10} {c.get('status',''):<14} {spawn}")
+    hold = c.get("hold")
+    if hold:
+        print(f"  hold: {hold}")
+PY
+}
+
 cmd_connect() {
   if on_box; then
     echo "on the box  $(hostname)"
@@ -519,6 +566,7 @@ main() {
     log) cmd_log "$@" ;;
     providers) cmd_providers "$@" ;;
     tank) cmd_tank "$@" ;;
+    computers) cmd_computers "$@" ;;
     connect) cmd_connect "$@" ;;
     *) die "unknown command: $cmd" ;;
   esac

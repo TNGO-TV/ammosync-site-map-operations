@@ -82,6 +82,16 @@ if grep -A20 "^cmd_tank_save" "$BIN" | grep -q "put_auth_on"; then
 fi
 pass "tank save does not copy login across faces"
 
+out="$(run help 2>&1 || true)"
+echo "$out" | grep -q "computers" || fail "help should list computers"
+pass "help lists computers"
+
+if run computers spawn >/tmp/tervory-test-computers-spawn.err 2>&1; then
+  fail "computers spawn should die"
+fi
+grep -q "refuse spawn" /tmp/tervory-test-computers-spawn.err || fail "computers spawn refuse text"
+pass "computers spawn refused"
+
 if grep -A20 "^cmd_pull" "$BIN" | grep -q 'for w in "${workers[@]}"'; then
   fail "cmd_pull still loops all workers"
 fi
