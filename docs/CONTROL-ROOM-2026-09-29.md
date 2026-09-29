@@ -14,10 +14,10 @@ The Market Lab ingestion funnel did not disappear. It was built 19 Sep (`0ed3418
 
 ## What `/app` is now
 
-Tisan `cursor/control-room-0407` (`0dbf92e`) wrangler-deployed to Worker `tervory-site` version `861eeeb5-b615-4044-a3da-fd63de1de3f3`.
+Tisan `cursor/web-cli-0407` (`6c3e8db`) wrangler-deployed to Worker `tervory-site` version `a207f2d1-72ae-4f86-b9b9-4b3bdf11700a` (PR **#46**, merged to `main` `682d1a3`). Earlier control-room version was `861eeeb5` from `cursor/control-room-0407`.
 
 1. Control room (standing-truth tiles stay).
-2. Terminal — existing mission chat (`/api/projects`) to instruct one named agent.
+2. Terminal — VSCodium-styled `tervory` CLI (`POST /api/cli/run`) plus existing mission chat (`/api/projects`) to instruct one named agent.
 3. Boston or ZA box choice (recorded in the page; this Worker does not SSH or probe).
 4. Market Lab ingest — the same Upload + Go funnel. File, website list, or notes.
 5. Learning Centre — Skala add/teach, plus **Begin file-type training** onto Market Lab only.
@@ -30,8 +30,8 @@ Reader methods (Skala → Teach Market Lab only): `read-markdown`, `read-pdf`, `
 
 Sign in on `/app` and press **Begin file-type training** to add those methods to Skala and Teach them onto Market Lab only.
 
-Market Lab engine (`pnpm market-lab:learn`) now starts reading those types: quoted source, Word XML, listed URLs (recorded, not fetched here; citations use locator type `file` so the ladder can persist them), video containers without invented speech. PDF still uses the existing sealed parser. Draft: https://github.com/zenascapetown-code/tervory-market-lab/pull/10 — do not merge unless asked. ZA Drive collector stays on pinned `38bd815`; do not overlay PR #10 onto that tree.
+Market Lab engine (`pnpm market-lab:learn`) now starts reading those types: quoted source, Word XML, listed URLs (recorded, not fetched here; citations use locator type `file` so the ladder can persist them), video containers without invented speech. PDF still uses the existing sealed parser. GitHub `tervory-market-lab` `main` `b2f7adc` (PR **#10** squash-merged) is on ZA `/srv/tervory/workspaces/market-lab`. Drive collector stays on pinned `38bd815`; do not overlay that tree.
 
 ## Still locked
 
-Do not merge Tisan PR **#44** or **#45**, or Market Lab PR **#10**, unless asked. Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Idaho owned-first stays on ZA until leftover 0, then the box shifts to Boston. Do not start Browser/Artisan.
+Do not signal Tiger. Do not write `nationalDbWrite`. Do not reseal Utah. Idaho leftover 0 is parked on ZA; owned-first runs on Boston (AK started). Do not restart Boston `tervory-base-search.service`. Do not start Browser/Artisan. Do not merge leftover Tisan ticket-studio PRs.

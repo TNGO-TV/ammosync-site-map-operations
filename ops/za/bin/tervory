@@ -531,8 +531,8 @@ cmd_desk() {
     echo "VSCodium → Remote-SSH → ammosync-za (or za)."
     echo "Bottom-left must read SSH: ammosync-za or SSH: za — not a laptop path."
     echo "File → Open Workspace from File → /srv/tervory/runtime/operator-desk/za-site.code-workspace"
-    echo "Explorer: tervory.com. Git: cursor/slim-app-0407. Terminal cwd is that folder."
-    echo "Do not Open Folder /home/ammosync. Do not Quick Open cline-tisan."
+    echo "Explorer: tervory.com. Git: cursor/web-cli-0407. Terminal cwd is that folder."
+    echo "Website CLI is also https://tervory.com/app (signed in). Do not Open Folder /home/ammosync. Do not Quick Open cline-tisan."
     echo "Live Worker is Cloudflare tervory-site from this checkout. Do not wrangler-deploy from archived mc-notes."
     echo "Cline: /srv/tervory/workspaces/radix/bin/cline-tisan"
     return 0
@@ -548,8 +548,8 @@ cmd_desk() {
   echo "  Desk files        /srv/tervory/runtime/operator-desk"
   echo "  Cline             /srv/tervory/workspaces/radix/bin/cline-tisan"
   echo
-  echo "Boston  (SSH: boston / SSH: ammosync-boston)  look only"
-  echo "  Do not take Idaho harvest. Do not signal Tiger."
+  echo "Boston  (SSH: boston / SSH: ammosync-boston)  Base home"
+  echo "  Idaho leftover 0. Owned-first is on this box (AK). Do not restart Idaho on ZA. Do not signal Tiger."
   echo
   echo "Laptop holds VSCodium + SSH key + config. No Tervory clones."
   echo "Cline extension: install on SSH: za, not Install Local. Skip ClinePass."

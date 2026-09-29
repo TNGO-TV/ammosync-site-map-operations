@@ -30,7 +30,7 @@ echo "$out" | grep -q "ammosync-za" || fail "desk names ammosync-za"
 echo "$out" | grep -q "za-site.code-workspace" || fail "desk names site workspace"
 echo "$out" | grep -q "/srv/tervory/workspaces/tisan" || fail "desk names Tisan folder"
 echo "$out" | grep -q "cline-tisan" || fail "desk names Cline wrapper"
-echo "$out" | grep -q "Do not take Idaho harvest" || fail "desk names harvest lock"
+echo "$out" | grep -q "Idaho leftover 0" || fail "desk names leftover 0"
 if echo "$out" | grep -qi "BEGIN OPENSSH"; then
   fail "desk must not print keys"
 fi

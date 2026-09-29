@@ -11,4 +11,4 @@ In VSCodium (`SSH: za` or `SSH: ammosync-za`): **File → Open Workspace from Fi
 
 `SITE.md` is the click path. Do not add a multi-root workspace that mixes faces.
 
-Tisan git on that folder is `cursor/slim-app-0407` (`8be13c9`). If VSCodium still shows `mc-notes-2026-09-21`, reload the window. Live Worker is already this checkout. Do not wrangler-deploy from the archived `mc-notes` tree.
+Tisan git on that folder is `cursor/web-cli-0407` (`6c3e8db`). If VSCodium still shows `mc-notes-2026-09-21`, reload the window. Live Worker is already this checkout. Do not wrangler-deploy from the archived `mc-notes` tree. Website CLI is also https://tervory.com/app.

@@ -6,11 +6,11 @@ Geography is not a suggestion. Boston is home of **Base**, **Tiger**, **Shot Bon
 
 ## After Idaho
 
-Idaho may finish on ZA (PID 1521435, leftover was still open when this note was written). When leftover unique keys hit 0:
+Idaho leftover unique keys hit 0 on ZA (parked, CLEAN, remainder-board columns, no data-centre upload, `nationalDbWrite` false):
 
-1. Park, CLEAN, remainder-board columns — same as the 19 states. No data-centre upload. `nationalDbWrite` false.
-2. **Do not start the next state on ZA.** `base-owned-first` now refuses `--start-next` after ID.
-3. Move the **entire owned-first box** to Boston: engine `owned-first.mjs` + CLEAN, ATF CSVs, `base-owned-first` CLI, this state’s parked checkpoint, and prove a start/status cycle there.
+1. Park, CLEAN, remainder-board columns — same as the 19 states. No data-centre upload. `nationalDbWrite` false. **Done** (`2026-09-29-base-m23-id-owned-first-parked`).
+2. **Do not start the next state on ZA.** `base-owned-first` still refuses `--start-next` after ID.
+3. Move the **entire owned-first box** to Boston: engine `owned-first.mjs` + CLEAN, ATF CSVs, `base-owned-first` CLI, Idaho parked checkpoint. **Copied.** Status ID on Boston reads leftover 0. **AK started** on Boston (`WATCH_PID=1222288`, node `1222295`, out `/srv/tervory/checkpoints/2026-09-29-base-m23-ak-owned-first`).
 4. Later states run on Boston. Utah stays sealed. Arizona stays sealed.
 
 Do not restart Boston `tervory-base-search.service` (the looping `base-with-local-state` ladder). That unit stays stopped.
@@ -34,10 +34,10 @@ What stands today:
 
 | Piece | State |
 | --- | --- |
-| Public site + owner Google sign-in | Live Worker `tervory-site` `a86f2cd4` |
-| Signed-in `/app` | Scoreboard (standing truth). Not an editor. |
-| English | Mission composer exists on recovered desks (AmmoSync / Tiger). Exact `/app` no longer has it. Turns save pending. They do not edit files. |
-| Add code in the browser | **Not built.** No Monaco, no code-server, no file tree on tervory.com. |
-| Add code today | Laptop **VSCodium Remote-SSH** into `/srv/…` on the named box. Cline is ZA Tisan SSH only. |
+| Public site + owner Google sign-in | Live Worker `tervory-site` `a207f2d1` |
+| Signed-in `/app` | Control room + VSCodium-styled `tervory` CLI (`POST /api/cli/run`). Standing truth tiles stay. |
+| English | Mission composer on `/app` Instruct agents. Turns save pending. They do not edit files. |
+| Add code in the browser | Website CLI verbs only. No Monaco, no code-server, no PTY. Full Cline stays Remote-SSH. |
+| Add code today | Laptop **VSCodium Remote-SSH** into `/srv/…` on the named box. Cline is ZA Tisan SSH only. Website CLI is the same verbs on `/app`. |
 
 The laptop path is glass, not the milestone. The milestone is the same work through the browser on tervory.com.

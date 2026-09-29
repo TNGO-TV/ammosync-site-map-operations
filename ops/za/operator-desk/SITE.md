@@ -2,7 +2,7 @@
 
 The laptop is the window. The site git already lives on ZA.
 
-Live Worker is Cloudflare `tervory-site` version `a86f2cd4-cd63-487c-a1b1-dd73886e3224` from this GitHub Tisan `cursor/slim-app-0407` (`8be13c9`). `tervory deploy tisan` still dies. Do **not** wrangler-deploy from the archived `mc-notes` tree.
+Live Worker is Cloudflare `tervory-site` version `a207f2d1-72ae-4f86-b9b9-4b3bdf11700a` from GitHub Tisan `cursor/web-cli-0407` (`6c3e8db`). Signed-in `/app` embeds the `tervory` CLI. `tervory deploy tisan` still dies. Do **not** wrangler-deploy from the archived `mc-notes` tree.
 
 ## On the laptop (once)
 
@@ -24,8 +24,9 @@ No Tervory clone on the laptop. No Tank keys in that file.
 1. VSCodium → Remote-SSH → **ammosync-za** (or **za**). Bottom-left must read `SSH: ammosync-za` or `SSH: za`.
 2. **File → Open Workspace from File…**
 3. Pick `/srv/tervory/runtime/operator-desk/za-site.code-workspace`
-4. Explorer shows **tervory.com**. Status bar git: `cursor/slim-app-0407`.
+4. Explorer shows **tervory.com**. Status bar git: `cursor/web-cli-0407`.
 5. Terminal (Ctrl+`) is already `/srv/tervory/workspaces/tisan`.
+6. Or sign in at https://tervory.com/app and use the VSCodium-styled CLI there.
 
 Wrong: File → Open Folder `/home/ammosync`.
 Wrong: Quick Open of `cline-tisan` (that is a file, not the site).
