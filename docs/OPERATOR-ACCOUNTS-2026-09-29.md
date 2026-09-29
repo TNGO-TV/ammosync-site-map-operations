@@ -2,6 +2,8 @@
 
 Not a spawn. Isolation: Cline workspace = Tisan only. DeerFlow = Market Lab only. Tank keys stay in Tank; BYOK copies for one companion are still one vendor account, never a shared Hermes home.
 
+**Laptop is the interface.** VSCodium draws the window. Source, Cline sessions, Skala, secrets, and runs live on the VPS you opened. See `docs/LAPTOP-INTERFACE-2026-09-29.md`.
+
 ## Already on the boxes (do not open a second account)
 
 | Vendor | Where it already lives |
@@ -17,12 +19,12 @@ Not a spawn. Isolation: Cline workspace = Tisan only. DeerFlow = Market Lab only
 | Google (tervory.com owner) | `zenas.capetown@gmail.com` |
 | Context.dev | ZA `context_dev_api_key` |
 
-## Get on your laptop (no new vendor account)
+## Get on your laptop (interface only — no Tervory files)
 
-1. **VSCodium** — https://vscodium.com/ — download for your OS. No signup. Do not install Microsoft VS Code unless you want their marketplace.
-2. **SSH onto Boston and ZA** from that machine (the hop key you already use). VSCodium Remote-SSH from Microsoft often **does not** work on VSCodium; use the terminal, or the Open VSX extension **Open Remote SSH** (`jeanp413.open-remote-ssh`).
-3. **Cline** — prefer **CLI + BYOK**, not ClinePass. Extension from [Open VSX Cline](https://open-vsx.org/) or Cline’s GitHub `.vsix`. Sign-in at https://app.cline.bot is **optional**; skip it if you paste DeepSeek into Cline settings (OpenAI-compatible, `https://api.deepseek.com`).
-4. **DeerFlow** — no SaaS account. Clone https://github.com/ByteDance/deer-flow with the GitHub you already have. First admin is `{your-deploy}/setup`. Later, after go, ZA only, Market Lab only.
+1. **VSCodium** — https://vscodium.com/ — the window. No signup. Do not install Microsoft VS Code unless you want their marketplace. Do not `git clone` Tervory onto the laptop.
+2. **Open Remote SSH** — Open VSX extension `jeanp413.open-remote-ssh` (Microsoft Remote-SSH often fails on VSCodium). Connect to **Boston** or **ZA** with the hop key you already use. Bottom-left must read `SSH: …`. Then open a `/srv/…` folder **on that box**. Tisan/Cline: ZA `/srv/tervory/workspaces/tisan`.
+3. **Cline** — run **on ZA**, not as a laptop store. Remote terminal: `/srv/tervory/workspaces/radix/bin/cline-tisan`. If you install the Cline extension, install it **on the SSH host**. Skip ClinePass / https://app.cline.bot. DeepSeek BYOK is Tank’s key (`https://api.deepseek.com`).
+4. **DeerFlow** — later, after go: clone on **ZA**, Market Lab only. Never clone it onto the laptop.
 
 ## Log in and check credit (existing accounts)
 

@@ -1,0 +1,66 @@
+# Laptop is the interface — 29 September 2026
+
+The laptop is glass. It draws the window. It does not hold the house.
+
+**Everything you edit, run, teach, or remember lives on the VPS you opened.** Not in a folder on the Mac/PC. Not in a local git clone. Not in a local Cline chat.
+
+## Where work sits
+
+| If you are doing | Open this VPS | Open this folder on that box |
+| --- | --- | --- |
+| Tisan / Cline / site git that is Tisan’s home | **ZA** | `/srv/tervory/workspaces/tisan` |
+| Skala methods (add / show / Teach) | **ZA** | `/srv/tervory/skala` — then Teach onto **one** named box |
+| Market Lab (later, DeerFlow) | **ZA** | Market Lab tree only — not this week |
+| Base / Tiger look | **Boston** | that face’s tree only. Do not drive Idaho harvest. Do not signal Tiger. |
+
+Isolation does not change: **Skala → Teach → one named box.** Opening both VPS as Remote SSH is fine. Opening both as one mixed Cline workspace is not.
+
+## What may stay on the laptop
+
+That is the door, not the files:
+
+- The **VSCodium** app
+- Your **SSH private key** and `~/.ssh/config` (host names `boston` and `za`)
+- The **Open Remote SSH** extension (`jeanp413.open-remote-ssh`) so the window can attach
+
+No Tervory source. No Hermes `data/`. No Tank keys. No Cline sessions. No Skala methods.
+
+## How the window must look
+
+Bottom-left of VSCodium must say you are on SSH (`SSH: boston` or `SSH: za`), not a local path like `/Users/…` or `C:\…`.
+
+Then **File → Open Folder** and pick a path that starts with `/srv/…` on that box.
+
+Wrong: File → Open Folder on the laptop, then `git clone` Tervory there.
+Right: Remote-SSH to the chosen VPS, then open `/srv/tervory/workspaces/tisan` (ZA) already on the disk.
+
+If a local Tervory clone already exists on the laptop, close it and delete that folder. The copy on the VPS is the store.
+
+## Cline
+
+Do not run Cline as a laptop app that writes under your home directory.
+
+On **ZA**, in the remote VSCodium terminal:
+
+```
+/srv/tervory/workspaces/radix/bin/cline-tisan
+```
+
+That wrapper already pins:
+
+- cwd `/srv/tervory/workspaces/tisan`
+- config/data `/srv/tervory/runtime/cline-tisan` (mode 700)
+- DeepSeek from Tank
+- refuse `hermes/data` and other faces
+
+If you install the Cline **extension**, install it **on the SSH host** (ZA), not “Install Local”. Skip https://app.cline.bot / ClinePass.
+
+DeepSeek can show connected and still refuse a turn until the wallet has credit. That is not a laptop-files problem.
+
+## DeerFlow
+
+When that go comes: clone and run on **ZA**, Market Lab only. Never `git clone` DeerFlow onto the laptop.
+
+## Live site
+
+`tervory.com` is Cloudflare Worker `tervory-site`. Edit from GitHub `zenascapetown-code/tervory-tisan` while you are SSH’d if you have a checkout there — not from a laptop clone, and not from the stale ZA Tisan git on `mc-notes-2026-09-21`. Do not wrangler-deploy from that stale tree.

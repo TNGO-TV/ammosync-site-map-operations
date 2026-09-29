@@ -2,7 +2,7 @@
 
 Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. **Skala → Teach → one named box.** Tank is fuel.
 
-Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the stale ZA Tisan checkout; do not start Browser/Artisan; do not spawn African or Euro editions.
+Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the stale ZA Tisan checkout; do not start Browser/Artisan; do not spawn African or Euro editions. The laptop is the interface only — work and store on the chosen VPS (`docs/LAPTOP-INTERFACE-2026-09-29.md`).
 
 ## List
 
