@@ -1,0 +1,59 @@
+# Operator spine — 29 September 2026
+
+Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. Library → Teach → one named box. Tank is fuel.
+
+Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the stale ZA Tisan checkout; do not start Browser/Artisan; do not spawn African or Euro editions.
+
+## List
+
+| # | Task | Status |
+| --- | --- | --- |
+| 1 | Tisan Hermes up, learning in its box only | **Done 2026-09-29T11:34:48Z** |
+| 2 | Cline CLI on ZA, Tisan workspace only, DeepSeek via Tank | **This pass** |
+| 3 | `tervory` CLI requires a face name; refuse pull-all | **This pass** |
+| 4 | DeerFlow under Market Lab only | Wait — after 1–3 |
+| 5 | Base 5+5 school | Wait — not this pass |
+| 6 | Radix computers for spawn | Wait — after spine |
+| 7 | Slim `/app` to a scoreboard | Wait — no Worker deploy |
+
+## 1 — Tisan Hermes
+
+- `docker start hermes-tisan` on ZA only. Started `2026-09-29T11:34:48Z`, `unless-stopped`, listen `127.0.0.1:8646`.
+- One bind: `/srv/tervory/workspaces/tisan/hermes/data` → `/opt/data`. Isolation check exit 0. No other Hermes home mounted.
+- Left stopped: `hermes-base`, `hermes-radix`, `hermes-market-lab`. Boston `hermes-tiger` still exited. ZA `hermes-tiger` and `hermes-cn` were already up and were **not** started by this pass.
+- Learning flags in Tisan `config.yaml`: `memory.memory_enabled: true`, `user_profile_enabled: true`, `skills.creation_nudge_interval: 15`. `/opt/data/memories/` mode 700 (`MEMORY.md`, `USER.md`). `/opt/data/skills/` present (12 bundled dirs). `.env` mode 600.
+- Gateway inside the container: `GET /health` → `{"status":"ok","platform":"hermes-agent","version":"0.21.5"}`. `session_store` ok, `active_agents` 0 (idle until a **Tisan** job is sent). Host `127.0.0.1:8646/health` currently RSTs; tank talks to this face via the Tisan adapter, not a new start.
+- Tisan tank runner PID 3797589 still up. Adapter has `tisan.enabled: true` and other faces `enabled: false`. `active` job is null.
+- Nous Portal warnings in the gateway log mean Hermes is **not** logged into Nous. Fuel is Tank (`GEMINI_API_KEY` / `OPENAI_API_KEY` in the container env; DeepSeek lives in `/srv/tervory/secrets/hermes-providers.env` for Cline/Tank). No mission was sent.
+
+## 2 — Cline (Tisan only)
+
+- Binary already on ZA: `/srv/tervory/tools/cline` (Cline CLI 3.0.65).
+- Shared ClinePass state at `/srv/tervory/tools/cline-cli/state` is **not** the Tisan operator path. Do not use ClinePass for this companion.
+- Tisan wrapper: `/srv/tervory/workspaces/radix/bin/cline-tisan` (git: `ops/za/bin/cline-tisan`).
+  - `--cwd /srv/tervory/workspaces/tisan`
+  - `--data-dir /srv/tervory/runtime/cline-tisan` (mode 700)
+  - `-P deepseek`
+  - Refuses `hermes/data` and other face trees.
+- Ignore file: `/srv/tervory/workspaces/tisan/.clineignore` (not a Tisan git commit).
+- DeepSeek BYOK from existing Tank `DEEPSEEK_API_KEY`. Official `cline auth -p deepseek -m deepseek-flash` into the isolated dir succeeded (`Provider configured: deepseek`). Isolated state has DeepSeek only — no ClinePass.
+- Live check: wrapper reached DeepSeek (`Insufficient Balance`, request `3baf0a39-c6bf-40a6-adb0-d7a2d8b49b79`). The key is accepted. The DeepSeek wallet needs credit before Cline can run turns. Do not open a second vendor account.
+- Invoke on ZA: `/srv/tervory/workspaces/radix/bin/cline-tisan` (optional `-i` for TUI). Credit: https://platform.deepseek.com/
+
+## 3 — `tervory` CLI
+
+Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory`).
+
+- `pull`, `jobs`, `log`, `send`, `teach`, `open`, `deploy`, `tank save` require a worker.
+- `pull` without a face **dies**. It no longer git-pulls all five.
+- `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`, not the stale ZA checkout.
+- `tank save <worker>` copies that face's Hermes login into Tank only. It no longer writes that login onto the other four boxes.
+- `status` with no face is a **read-only** list. `status tisan` is one box.
+
+## Observed, not acted on (Boston)
+
+`tervory-base-search.service` on Boston is **inactive / not-found** at 2026-09-29T11:35Z (was Idaho's harvest unit). Tiger runner is inactive. Boston `hermes-tiger` still exited. **No restart. No signal. No Base 5+5 school.** Task 5 stays waiting until the owner says Idaho is done **and** school is the next go.
+
+## Not this pass
+
+DeerFlow, Radix computers, `/app` scoreboard, African/Euro spawn, wrangler deploy, other Hermes starts, sending Tisan a job.
