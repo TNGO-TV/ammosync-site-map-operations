@@ -33,9 +33,9 @@ ZA already has laptop pubkeys (`ammosync-new-laptop`, `ammosync-laptop-terminal-
 
 Wrong: File → Open Folder on the laptop, then clone.
 Wrong: Explorer showing `/home/ammosync` while you think you are in Tisan.
-Right: `SSH: za` + path `/srv/tervory/workspaces/tisan`.
+Right: `SSH: za` + path `/srv/tervory/workspaces/tisan`. Git branch is `cursor/slim-app-0407`. If the status bar still says `mc-notes-2026-09-21`, **Developer: Reload Window**.
 
-On the box: `tervory desk` prints this map. `tervory desk check` refuses `hermes/data`.
+On the box: `tervory desk` prints this map. `tervory desk check` refuses `hermes/data` and prints the Tisan git branch when the folder is present.
 
 Workspaces live at `/srv/tervory/runtime/operator-desk/` (git: `ops/za/operator-desk/`). Tisan workspace hides `hermes/data` from the editor.
 

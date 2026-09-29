@@ -67,6 +67,6 @@ Live path (this pass): `/srv/tervory/workspaces/market-lab/deer-flow`. Runtime `
 
 ## Live site
 
-`tervory.com` is Cloudflare Worker `tervory-site`. Edit from GitHub `zenascapetown-code/tervory-tisan` while you are SSH’d if you have a checkout there — not from a laptop clone, and not from the stale ZA Tisan git on `mc-notes-2026-09-21`. Do not wrangler-deploy from that stale tree.
+`tervory.com` is Cloudflare Worker `tervory-site`. Edit from GitHub `zenascapetown-code/tervory-tisan` while you are SSH’d at ZA `/srv/tervory/workspaces/tisan` (`cursor/slim-app-0407`) — not from a laptop clone. Do not wrangler-deploy from ZA. The old `mc-notes-2026-09-21` working copy is archived on the box.
 
 Owner portal map: `docs/TERVORY-OWNER-PORTAL-2026-09-29.md`.

@@ -58,7 +58,7 @@ grep -q "unknown worker" /tmp/tervory-test-unknown.err || fail "unknown worker m
 pass "unknown worker refused"
 
 if run deploy tisan >/tmp/tervory-test-deploy.err 2>&1; then
-  fail "deploy should refuse wrangler from stale ZA Tisan"
+  fail "deploy should refuse wrangler from ZA Tisan"
 fi
 grep -qi "refuse deploy" /tmp/tervory-test-deploy.err || fail "deploy refuse text"
 pass "deploy tisan refused (live Worker lock)"

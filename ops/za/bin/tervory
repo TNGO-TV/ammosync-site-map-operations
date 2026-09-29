@@ -179,7 +179,7 @@ cmd_pull() {
 cmd_deploy() {
   local who="${1:-}"
   need_worker "$who" deploy
-  die "refuse deploy: live site is Cloudflare Worker tervory-site from GitHub zenascapetown-code/tervory-tisan. ZA $TISAN_ROOT is a stale Hermes home, not the public Worker. No wrangler deploy from this CLI."
+  die "refuse deploy: live site is Cloudflare Worker tervory-site from GitHub zenascapetown-code/tervory-tisan. ZA $TISAN_ROOT is Tisan Hermes home plus the GitHub checkout, not the public Worker. No wrangler deploy from this CLI."
 }
 
 cmd_models() {
@@ -546,6 +546,9 @@ cmd_desk() {
   fi
   if [[ -d "$TISAN_ROOT" ]]; then
     echo "tisan folder      present  $TISAN_ROOT"
+    if [[ -d "$TISAN_ROOT/.git" ]]; then
+      echo "tisan git         $(git -C "$TISAN_ROOT" rev-parse --abbrev-ref HEAD) $(git -C "$TISAN_ROOT" rev-parse --short HEAD)"
+    fi
   else
     echo "tisan folder      missing  $TISAN_ROOT"
   fi

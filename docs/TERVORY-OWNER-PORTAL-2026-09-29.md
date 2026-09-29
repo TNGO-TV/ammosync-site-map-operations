@@ -33,7 +33,7 @@ The Worker is the door. The boxes are the house.
 
 Live Worker (last looked 2026-09-29T09:10Z) is still five division cards + missions + `+ New mission`. Tickets/studio 404.
 
-Tisan git `cursor/slim-app-0407` PR **#44** intercepts exact `/app` as a standing-truth scoreboard (Harvest / Tanks / Market Lab / Skala / Laptop). **Not live until a wrangler deploy from GitHub Tisan.** Do not deploy from stale ZA `/srv/tervory/workspaces/tisan` on `mc-notes-2026-09-21`.
+Tisan git `cursor/slim-app-0407` PR **#44** intercepts exact `/app` as a standing-truth scoreboard (Harvest / Tanks / Market Lab / Skala / Laptop). ZA `/srv/tervory/workspaces/tisan` matches that branch. **Not live until a wrangler deploy from GitHub Tisan.** Do not wrangler-deploy from ZA.
 
 Desks that already exist and stay:
 

@@ -2,7 +2,7 @@
 
 Work the numbered list in order. Isolation: faces never share memory, history, keys, or a live skill. **Skala → Teach → one named box.** Tank is fuel.
 
-Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from the stale ZA Tisan checkout; do not start Browser/Artisan; do not spawn African or Euro editions. The laptop is the interface only — work and store on the chosen VPS (`docs/LAPTOP-INTERFACE-2026-09-29.md`).
+Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do not reseal Utah; do not print or commit secrets; do not wrangler-deploy `tervory-site` from ZA Tisan; do not start Browser/Artisan; do not spawn African or Euro editions. The laptop is the interface only — work and store on the chosen VPS (`docs/LAPTOP-INTERFACE-2026-09-29.md`). ZA Tisan git is `cursor/slim-app-0407`; the dirty `mc-notes-2026-09-21` tree is archived (`ops/za/tisan/STALE-TREE-REMOVED.md`).
 
 ## List
 
@@ -47,7 +47,7 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 
 - `pull`, `jobs`, `log`, `send`, `teach`, `open`, `deploy`, `tank save` require a worker.
 - `pull` without a face **dies**. It no longer git-pulls all five.
-- `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`, not the stale ZA checkout.
+- `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`. ZA Tisan is Hermes home plus that GitHub checkout, not the public Worker.
 - `tank save <worker>` copies that face's Hermes login into Tank only. It no longer writes that login onto the other four boxes.
 - `status` with no face is a **read-only** list. `status tisan` is one box.
 - `computers` is **read-only**. It prints `ops/za/radix/computers.json` (live: `/srv/tervory/workspaces/radix/runtime/computers.json`). `tervory computers spawn` dies. African/Euro stay not-spawned.
@@ -67,6 +67,6 @@ Market Lab → Perplexity only. Tisan/Base/Radix/Tiger → all Tank models. AUTO
 
 ## Not this pass
 
-African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger.
+African/Euro spawn, wrangler deploy from ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger.
 
 Owner portal + VSCodium desk: `docs/TERVORY-OWNER-PORTAL-2026-09-29.md` and `docs/VSCODIUM-DESK-2026-09-29.md`.
