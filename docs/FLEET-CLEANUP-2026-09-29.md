@@ -1,8 +1,16 @@
 # Fleet cleanup — 29 September 2026
 
-This is the honest status after the cleanup request. It is **not** a finished VPS move.
-
 Idaho is still running. Tiger was not signalled. `nationalDbWrite` is false.
+
+National picture is **not Postgres**. It is the remainder board JSON:
+
+- Local (ZA canonical): `/srv/tervory/runtime/scorecards/remainder-board.json`
+- R2: `board/remainder-board.json`
+- Edge: `https://tervory-api.ammosync.co.za/job-snapshot/api/board/remainder`
+- Harvest batches: `/srv/tervory/runtime/base-search/`
+- Publish (do not run unless asked): `node /srv/tervory/workspaces/tervory-infra/bin/auto-publish-pack-c.mjs`
+
+Boston and ZA copies of that JSON share SHA256 `a132595786376ba903f159651a70bfad4db6f1f9b7a74ebe8b9102649038e590`.
 
 ## What was asked
 
@@ -14,22 +22,63 @@ Idaho is still running. Tiger was not signalled. `nationalDbWrite` is false.
 6. Complete honest breakdown on tervory.com of where we are on launching agents onto missions.
 7. All API keys and the secrets folder backed up on **both** VPS locations.
 
-## What this Cloud Agent could actually do
-
-The pod has **no SSH**, no `/srv/tervory`, and **no connected self-hosted workers**. It cannot rsync, cannot copy `/srv/tervory/secrets`, and cannot move closed boxes.
+## Status
 
 | Item | Status | Where |
 | --- | --- | --- |
-| 1 Boston Tiger + Base closed boxes | **Not done.** Homes are still split/partial per the 29 Sep VPS note. Harvest left running. | Needs SSH |
-| 2 ZA ML / Radix / Tisan skills + memory | **Not done as a move.** They already belong on ZA. No proof the boxes were rearranged. | Needs SSH |
-| 3 Cline + DeerFlow in Skills File | **In git.** Seed bodies + catalog. Not on live tervory.com until Worker deploy. Not installed as running workers. | Tisan PR |
+| 1 Boston Tiger + Base closed boxes | **Not a live move.** Harvest + Tiger runner left running on Boston. Hermes `data/` copied into **backup trees only**. ZA `hermes-tiger` container still up. No ZA Tiger mission-tank. | Boston live; backups dual |
+| 2 ZA ML / Radix / Tisan skills + memory | **Homes stay on ZA.** Skills trees + Hermes learning tars + Market Lab sqlite/ingest are in the ZA origin backup and (once the pull finishes) on Boston as `*-from-za`. Not merged into Boston live homes. | ZA live; backups dual |
+| 3 Cline + DeerFlow in Skills File | **In git.** Seed bodies + catalog. Not on live tervory.com until Worker deploy. Cline tool DBs snapshotted on ZA. | Tisan PR; ZA sqlite backup |
 | 4 Hermes skills in library | **In git.** `hermes-mission`, `hermes-closed-box`, `hermes-teach-one`. Same deploy gate. | Tisan PR |
-| 5 Dual-VPS full source backup | **Not done.** Runbook only. | Needs SSH |
+| 5 Dual-VPS Tervory source backup | **Local origin backups done.** Boston→ZA copy done. ZA→Boston copy in progress. Not a clone of every LOKD/shot-bonus/tngo tree. | `/srv/tervory/backups/` |
 | 6 Honest launch breakdown on tervory.com | **In git, not live.** `/where-we-are` is **404** on production until wrangler deploy. `/app/launch` is owner-gated. | Tisan PR |
-| 7 Dual-VPS secrets copy | **Not done.** Secrets were not read, printed, or committed. | Needs SSH |
+| 7 Dual-VPS secrets copy | **Local origin backups done (0700).** Boston secrets landed on ZA as `secrets-2026-09-29-from-boston`. ZA→Boston secrets copy follows the source pull. Nothing printed or committed. | `/srv/tervory/backups/secrets-2026-09-29*` |
 
 Tisan PR: https://github.com/zenascapetown-code/tervory-tisan/pull/40
 Tisan branch: `cursor/fleet-cleanup-launch-0407`.
+
+## Where app data actually lives
+
+- Custom Nation / Shot Bonus / LOKD app data → Cloudflare D1 (+ R2). Not on these VPS sqlite files.
+- Business records → Odoo.
+- Tervory Base national picture → remainder-board JSON on ZA disk + R2 + job-snapshot edge. Not Postgres. `nationalDbWrite` stays false.
+- Also Tervory on Cloudflare: R2 `skills-library`, `tervory-uploads`. Face Workers keep their own R2/D1 bindings (`tervory-*-dev`). Those bindings were **not** exported from this pass.
+
+## Disk trees that were backed up (29 Sep)
+
+Boston origin `/srv/tervory/backups/source-2026-09-29/` (~128M) plus `secrets-2026-09-29/` (0700):
+
+- Tervory workspaces, releases, skills, Base engine pin, runtime notes
+- Harvest batches `/runtime/base-search/` (read-only copy; Idaho unit left running)
+- Remainder board `/runtime/scorecards/`
+- SQLite snapshots via Python backup API: Tiger `turns.sqlite3`, tank `health.sqlite3`
+- Tiger Hermes `data/` into `learning-hermes/` (backup only)
+- `/srv/tervory/secrets` names+mode+size only in manifests
+
+ZA origin `/srv/tervory/backups/source-2026-09-29/` (~4.3G) plus `secrets-2026-09-29/` (0700):
+
+- Tervory workspaces (Market Lab, Radix, Tisan, Tiger checkout, site pin), releases, skills, hermes-agent skills
+- `ammosync` Tervory/Market Lab checkouts
+- Tisan `training/` (already inside the Tisan workspace tree)
+- `tank-private-migrated-20260928`
+- Market Lab learn sqlite + `/runtime/market-lab-ingest/` (ingest `production.env` also copied into the secrets backup)
+- Remainder board + ZA copy of harvest batches
+- Cline `sessions.db` / `teams.db` snapshots
+- Hermes learning tars (Tisan, Radix, Market Lab, Tiger, Base engine, site) in `learning-hermes/*.tgz` mode 600
+- `/srv/tervory/secrets` into the secrets tree only
+
+Cross copies:
+
+- ZA holds `source-2026-09-29-from-boston` and `secrets-2026-09-29-from-boston`
+- Boston `source-2026-09-29-from-za` / `secrets-2026-09-29-from-za` started 2026-09-29T06:29:31Z
+
+Not dual-copied (inventoried, left on home box): LOKD clones, tngo trees, Custom Nation 21G, Shot Bonus candidate farms, ZA `runtime/cloudflare-dev`.
+
+## Live processes (not touched)
+
+Boston harvest PID 567319 `ffl-state-rollout-ladder-id-2026-09-29`. Tiger runner PID 217047, session has **no active job**. ZA Base harvest unit inactive. ZA mission tanks for Base / Market Lab / Radix / Tisan running. `tervory-hermes-mission-reply-base.service` remains failed; not restarted.
+
+Handover note SHA256 still `36529babf3a6fdd7ee03750bf46c80f584fcbc7c99f5943977e549f83ff41542` on both boxes.
 
 ## Mission-launch verdict
 
@@ -44,8 +93,9 @@ Open harvest item from the VPS note: Boston batch `base-search-4b5bc126` failed 
 ## Hard locks still in force
 
 - Do not signal Tiger.
-- Do not take Boston `tervory-base-search.service` away from Idaho.
+- Do not take Boston harvest away from Idaho.
 - Do not reseal Utah.
-- Do not write the national database.
+- Do not write the national database (`nationalDbWrite` false). Do not run auto-publish unless asked.
 - Do not start a ZA Tiger mission-tank.
+- Do not merge backup Hermes/learning trees into live homes on the other box.
 - Do not commit secrets.
