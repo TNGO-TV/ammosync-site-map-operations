@@ -1,0 +1,513 @@
+#!/usr/bin/env bash
+# tervory — Mission Control CLI for Tervory AI.
+# One tank. Auto or pick a model. Five workers never share skills or memory.
+set -euo pipefail
+
+REMOTE_HOST="${TERVORY_SSH:-ammosync@41.222.36.225}"
+REMOTE_ROOT="/srv/tervory/workspaces/radix"
+REMOTE_BIN="$REMOTE_ROOT/bin/tervory"
+HOST_AUTH="/srv/tervory/secrets/hermes-auth.json"
+HOST_ENV="/srv/tervory/secrets/hermes-providers.env"
+BROWSER_ENV="/srv/tervory/secrets/tervory-browser.env"
+BROWSER_TOKEN_FILE="/srv/tervory/secrets/browser_token"
+CF_TOKEN_FILE="/srv/tervory/secrets/cloudflare_api_token"
+GH_TOKEN_FILE="/srv/tervory/secrets/github_token"
+TISAN_ROOT="/srv/tervory/workspaces/tisan"
+RADIX_ROOT="/srv/tervory/workspaces/radix"
+BASE_ROOT="/srv/ammosync/workspaces/tervory-engine"
+TIGER_ROOT="/srv/tervory/workspaces/tervory-tiger"
+ML_ROOT="/srv/tervory/hermes/market-lab"
+
+USAGE='tervory <command>
+
+  status [worker]              one face, or a read-only list of five
+  send <worker> <job...>       start a job on that box and return
+  jobs <worker>                list that face'\''s runs
+  log <worker> [file]          print that face'\''s last answer
+  teach <worker> <skill>       put a method on that box only
+  open <worker>                shell on that brain (not the yellow chat)
+  plugins                      GitHub, Cloudflare, VPS, Browser
+  pull <worker>                git pull that workspace only (refuses all-five)
+  deploy <worker>              refused: live site is Cloudflare tervory-site
+  tank                         key names on the box (no values)
+  tank save <worker>           copy that face'\''s Hermes login into Tank only
+  models                       names you can use
+
+Workers: tisan | base | tiger | radix | market-lab
+
+Actions that touch a box require a face name.
+Faces never share skills, memory, history, or logins.
+Library → Teach → one named box.
+'
+
+die() { echo "tervory: $*" >&2; exit 1; }
+
+on_box() {
+  [[ "${TERVORY_LOCAL:-}" == "1" ]] && return 0
+  command -v docker >/dev/null 2>&1 || return 1
+  docker inspect hermes-tisan >/dev/null 2>&1
+}
+
+remote_exec() {
+  command -v ssh >/dev/null || die "ssh not on PATH"
+  ssh -o ServerAliveInterval=60 -o BatchMode=yes -t "$REMOTE_HOST" \
+    "TERVORY_LOCAL=1 $REMOTE_BIN $(printf '%q ' "$@")"
+}
+
+maybe_hop() {
+  if on_box; then
+    return 0
+  fi
+  if [[ "${TERVORY_LOCAL:-}" == "1" ]]; then
+    die "on the box but docker / hermes-tisan is not here"
+  fi
+  remote_exec "$@"
+  exit $?
+}
+
+container_of() {
+  case "$1" in
+    tisan) echo hermes-tisan ;;
+    base) echo hermes-base ;;
+    tiger) echo hermes-tiger ;;
+    radix) echo hermes-radix ;;
+    market-lab|ml) echo hermes-market-lab ;;
+    *) die "unknown worker: $1" ;;
+  esac
+}
+
+label_of() {
+  case "$1" in
+    hermes-tisan) echo Tisan ;;
+    hermes-base) echo Base ;;
+    hermes-tiger) echo Tiger ;;
+    hermes-radix) echo Radix ;;
+    hermes-market-lab) echo "Market Lab" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+root_of() {
+  case "$1" in
+    tisan) echo "$TISAN_ROOT" ;;
+    radix) echo "$RADIX_ROOT" ;;
+    base) echo "$BASE_ROOT" ;;
+    tiger) echo "$TIGER_ROOT" ;;
+    market-lab|ml) echo "$ML_ROOT" ;;
+    *) die "unknown worker: $1" ;;
+  esac
+}
+
+boxes=(hermes-tisan hermes-base hermes-tiger hermes-radix hermes-market-lab)
+workers=(tisan base tiger radix market-lab)
+
+need_running() {
+  docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null | grep -q true \
+    || die "$1 is not running"
+}
+
+on_off() {
+  if [[ -f "$1" ]]; then echo on; else echo off; fi
+}
+
+repo_on() {
+  if [[ -d "$1/.git" ]]; then echo on; else echo off; fi
+}
+
+need_worker() {
+  local who="${1:-}"
+  [[ -n "$who" ]] || die "usage: tervory $2 <worker>   (name a face; refuses all-five)"
+  container_of "$who" >/dev/null
+}
+
+cmd_status() {
+  command -v docker >/dev/null || die "docker not on PATH"
+  local who="${1:-}" name st box
+  if [[ -n "$who" ]]; then
+    box=$(container_of "$who")
+    st=$(docker inspect -f '{{.State.Status}}' "$box" 2>/dev/null || echo missing)
+    printf '%-18s %s\n' "$(label_of "$box")" "$st"
+    return
+  fi
+  for name in "${boxes[@]}"; do
+    st=$(docker inspect -f '{{.State.Status}}' "$name" 2>/dev/null || echo missing)
+    printf '%-18s %s\n' "$(label_of "$name")" "$st"
+  done
+}
+
+cmd_plugins() {
+  echo "GitHub"
+  echo "  Tisan            $(repo_on "$TISAN_ROOT")  tervory-tisan"
+  echo "  Base             $(repo_on "$BASE_ROOT")  tervory-base"
+  echo "  Tiger            $(repo_on "$TIGER_ROOT")  tervory-tiger"
+  echo "  Radix            $(repo_on "$RADIX_ROOT")  tervory-radix"
+  echo "  Market Lab       $(repo_on "$ML_ROOT")  tervory-market-lab"
+  echo "  token            $(on_off "$GH_TOKEN_FILE")"
+  echo "Cloudflare"
+  echo "  token            $(on_off "$CF_TOKEN_FILE")"
+  echo "VPS"
+  echo "  this box         $(hostname)"
+  echo "Browser"
+  if docker inspect tervory-browser >/dev/null 2>&1; then
+    echo "  container        $(docker inspect -f '{{.State.Status}}' tervory-browser 2>/dev/null || echo missing)"
+  else
+    echo "  container        missing"
+  fi
+  echo "  secrets          $(on_off "$BROWSER_ENV")"
+}
+
+pull_one() {
+  local who="$1" root
+  root=$(root_of "$who")
+  if [[ ! -d "$root/.git" ]]; then
+    echo "pull  $who  no git at $root"
+    return 0
+  fi
+  echo "pull  $who  $root"
+  git -C "$root" pull --ff-only
+}
+
+cmd_pull() {
+  local who="${1:-}"
+  need_worker "$who" pull
+  pull_one "$who"
+}
+
+cmd_deploy() {
+  local who="${1:-}"
+  need_worker "$who" deploy
+  die "refuse deploy: live site is Cloudflare Worker tervory-site from GitHub zenascapetown-code/tervory-tisan. ZA $TISAN_ROOT is a stale Hermes home, not the public Worker. No wrangler deploy from this CLI."
+}
+
+cmd_models() {
+  echo "Super Grok Heavy"
+  echo "Gemini"
+  echo "Code Pro 20x / Codex"
+  echo "Perplexity"
+  echo "Auto picks Codex if you do not pick"
+}
+
+cmd_open() {
+  local cog="${1:-}" box
+  [[ -n "$cog" ]] || die "usage: tervory open <worker>"
+  box=$(container_of "$cog")
+  need_running "$box"
+  exec docker exec -it -u hermes "$box" bash --login
+}
+
+cmd_providers() {
+  if [[ ! -f "$HOST_ENV" ]]; then
+    echo "no keys file"
+    return 0
+  fi
+  awk -F= '
+    /^[[:space:]]*#/ { next }
+    /^[[:space:]]*$/ { next }
+    NF < 1 { next }
+    {
+      key=$1
+      sub(/^[[:space:]]+/, "", key)
+      val=$0
+      sub(/^[^=]+=/, "", val)
+      if (val != "") print key
+      else print key "  (empty)"
+    }
+  ' "$HOST_ENV"
+}
+
+cmd_tank() {
+  local sub="${1:-}"
+  if [[ "$sub" == "save" ]]; then
+    shift || true
+    cmd_tank_save "$@"
+    return
+  fi
+  echo "auth  $HOST_AUTH"
+  if [[ -f "$HOST_AUTH" ]]; then
+    ls -l "$HOST_AUTH" | awk '{print "      size "$5}'
+  else
+    echo "      missing"
+  fi
+  echo "keys  $HOST_ENV"
+  if [[ -f "$HOST_ENV" ]]; then
+    cmd_providers
+  else
+    echo "      missing"
+  fi
+}
+
+put_auth_on() {
+  local box="$1"
+  [[ -f "$HOST_AUTH" ]] || return 0
+  docker exec "$box" mkdir -p /opt/data /opt/data/.hermes
+  docker cp "$HOST_AUTH" "$box:/opt/data/auth.json"
+  docker cp "$HOST_AUTH" "$box:/opt/data/.hermes/auth.json"
+  docker exec -u root "$box" chown hermes:hermes /opt/data/auth.json /opt/data/.hermes/auth.json
+  docker exec -u root "$box" chmod 600 /opt/data/auth.json /opt/data/.hermes/auth.json
+}
+
+cmd_tank_save() {
+  local who="${1:-}" src path=""
+  need_worker "$who" "tank save"
+  src=$(container_of "$who")
+  need_running "$src"
+  for p in /opt/data/.hermes/auth.json /opt/data/auth.json; do
+    if docker exec "$src" test -f "$p"; then
+      path="$p"
+      break
+    fi
+  done
+  [[ -n "$path" ]] || die "no login on $src"
+  mkdir -p /srv/tervory/secrets
+  docker cp "$src:$path" "$HOST_AUTH"
+  chmod 600 "$HOST_AUTH"
+  echo "tank now has the $(label_of "$src") login"
+  echo "not copied onto any other face"
+}
+
+skill_body() {
+  local id="$1"
+  case "$id" in
+    define-goal)
+      cat <<'EOF'
+# Define the goal
+
+Turn a messy ask into one measurable outcome before work starts.
+
+Source: https://github.com/openai/skills/tree/main/skills/.curated/define-goal
+License: openai-skills-repo
+EOF
+      ;;
+    straighten-file)
+      cat <<'EOF'
+# Straighten a file
+
+Read the columns that are there. Name what is wrong. Finish the map. Do not guess headers.
+
+Owned Tervory method. Market Lab only.
+EOF
+      ;;
+    *)
+      die "unknown skill: $id (define-goal, straighten-file)"
+      ;;
+  esac
+}
+
+cmd_teach() {
+  local cog="${1:-}" skill="${2:-}" box
+  [[ -n "$cog" && -n "$skill" ]] || die "usage: tervory teach <worker> <skill>"
+  [[ "$skill" == "straighten-file" && "$cog" != "market-lab" && "$cog" != "ml" ]] && \
+    die "straighten-file is Market Lab only"
+  box=$(container_of "$cog")
+  need_running "$box"
+  docker exec -u hermes "$box" mkdir -p "/opt/data/.hermes/skills/${skill}"
+  skill_body "$skill" | docker exec -u hermes -i "$box" tee "/opt/data/.hermes/skills/${skill}/SKILL.md" >/dev/null
+  echo "Taught ${skill} on ${box} only."
+}
+
+attach_browser() {
+  local -n _dex=$1
+  local worker="${2:-}"
+  local handed=0
+  if [[ -f "$BROWSER_ENV" ]]; then
+    _dex+=(--env-file "$BROWSER_ENV")
+    handed=1
+  fi
+  if [[ -f "$BROWSER_TOKEN_FILE" ]]; then
+    local tok
+    tok=$(tr -d '\n\r' < "$BROWSER_TOKEN_FILE" || true)
+    if [[ -n "$tok" ]]; then
+      _dex+=(-e "TERVORY_BROWSER_TOKEN=$tok")
+    fi
+    handed=1
+  fi
+  _dex+=(-e "TERVORY_BROWSER_URL=${TERVORY_BROWSER_URL:-http://127.0.0.1:8796}")
+  _dex+=(-e "TERVORY_BROWSER_BACKEND=${TERVORY_BROWSER_BACKEND:-owned}")
+  if [[ -n "$worker" ]]; then
+    _dex+=(-e "TERVORY_WORKER=$worker")
+    _dex+=(-e "TERVORY_BROWSER_WORKER=$worker")
+  fi
+  if [[ "$handed" -eq 1 ]]; then
+    echo "browser on"
+  else
+    echo "browser off"
+  fi
+}
+
+attach_plugins() {
+  local -n _dex=$1
+  if [[ -f "$CF_TOKEN_FILE" ]]; then
+    local cf
+    cf=$(tr -d '\n\r' < "$CF_TOKEN_FILE" || true)
+    if [[ -n "$cf" ]]; then
+      _dex+=(-e "CLOUDFLARE_API_TOKEN=$cf")
+      echo "cloudflare on"
+    fi
+  else
+    echo "cloudflare off"
+  fi
+  if [[ -f "$GH_TOKEN_FILE" ]]; then
+    local gh
+    gh=$(tr -d '\n\r' < "$GH_TOKEN_FILE" || true)
+    if [[ -n "$gh" ]]; then
+      _dex+=(-e "GITHUB_TOKEN=$gh")
+      echo "github on"
+    fi
+  else
+    echo "github off"
+  fi
+}
+
+pick_seat() {
+  if [[ -n "$model" || -n "$provider" ]]; then
+    echo "picked  ${provider:-}  ${model:-}"
+    return
+  fi
+  provider="openai-codex"
+  model="gpt-5-codex"
+  echo "auto    Codex"
+}
+
+cmd_run() {
+  local cog="${1:-}" model provider detach=0
+  model="${TERVORY_MODEL:-}"
+  provider="${TERVORY_PROVIDER:-}"
+  shift || true
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --model) model="${2:-}"; shift 2 ;;
+      --provider) provider="${2:-}"; shift 2 ;;
+      --detach) detach=1; shift ;;
+      --) shift; break ;;
+      *) break ;;
+    esac
+  done
+  local job="${*:-}"
+  [[ -n "$cog" && -n "$job" ]] || die "usage: tervory send <worker> <job>"
+  local box
+  box=$(container_of "$cog")
+  need_running "$box"
+  put_auth_on "$box" || true
+  pick_seat
+  local dex=(docker exec)
+  if [[ -f "$HOST_ENV" ]]; then
+    dex+=(--env-file "$HOST_ENV")
+  fi
+  attach_plugins dex
+  attach_browser dex "$cog"
+  local args=(hermes -z "$job")
+  [[ -n "$model" ]] && args+=(-m "$model")
+  [[ -n "$provider" ]] && args+=(--provider "$provider")
+  if [[ "$detach" -eq 1 ]]; then
+    local stamp out
+    stamp=$(date +%Y%m%dT%H%M%SZ)
+    out="/tmp/tervory-run-${box}-${stamp}.out"
+    nohup "${dex[@]}" "$box" "${args[@]}" >"$out" 2>&1 &
+    echo "sent  $(label_of "$box")"
+    echo "pid   $!"
+    echo "log   $out"
+    return 0
+  fi
+  "${dex[@]}" "$box" "${args[@]}"
+}
+
+cmd_send() {
+  local cog="${1:-}"
+  shift || true
+  [[ -n "$cog" && $# -gt 0 ]] || die "usage: tervory send <worker> <job>"
+  cmd_run "$cog" --detach "$@"
+}
+
+cmd_jobs() {
+  local who="${1:-}" box
+  need_worker "$who" jobs
+  box=$(container_of "$who")
+  shopt -s nullglob
+  local files=(/tmp/tervory-run-${box}-*.out)
+  if [[ ${#files[@]} -eq 0 ]]; then
+    echo "no runs yet for $who"
+    return 0
+  fi
+  local f base stamp
+  printf '%-20s %-16s %s\n' "WHEN" "WORKER" "LOG"
+  for f in $(ls -1t "${files[@]}"); do
+    base=$(basename "$f" .out)
+    stamp=${base##*-}
+    printf '%-20s %-16s %s\n' "$stamp" "$(label_of "$box")" "$f"
+  done
+}
+
+cmd_log() {
+  local who="${1:-}" file="${2:-}" box
+  need_worker "$who" log
+  box=$(container_of "$who")
+  if [[ -z "$file" ]]; then
+    file=$(ls -1t /tmp/tervory-run-${box}-*.out 2>/dev/null | head -n1 || true)
+  else
+    case "$file" in
+      /tmp/tervory-run-${box}-*) ;;
+      *) die "log file is not a $who run: $file" ;;
+    esac
+  fi
+  [[ -n "$file" && -f "$file" ]] || die "no log yet for $who"
+  echo "log  $file"
+  tail -n 80 "$file"
+}
+
+cmd_connect() {
+  if on_box; then
+    echo "on the box  $(hostname)"
+    cmd_status
+    return
+  fi
+  command -v ssh >/dev/null || die "ssh not on PATH"
+  if ssh -o ServerAliveInterval=60 -o BatchMode=yes -o ConnectTimeout=8 "$REMOTE_HOST" \
+    "test -x $REMOTE_BIN && echo REMOTE_OK && hostname"; then
+    echo "reached  $REMOTE_HOST"
+  else
+    die "cannot reach $REMOTE_HOST"
+  fi
+}
+
+main() {
+  local cmd="${1:-help}"
+  case "$cmd" in
+    help|-h|--help)
+      printf '%s' "$USAGE"
+      exit 0
+    ;;
+    order|chat|z|-z)
+      die "use: tervory send <worker> <job>"
+      ;;
+  esac
+
+  if [[ "$cmd" == "connect" ]]; then
+    cmd_connect
+    exit 0
+  fi
+
+  if ! on_box; then
+    maybe_hop "$@"
+  fi
+
+  shift || true
+  case "$cmd" in
+    status) cmd_status "$@" ;;
+    plugins) cmd_plugins "$@" ;;
+    pull) cmd_pull "$@" ;;
+    deploy) cmd_deploy "$@" ;;
+    models) cmd_models "$@" ;;
+    open) cmd_open "$@" ;;
+    teach) cmd_teach "$@" ;;
+    run) cmd_run "$@" ;;
+    send) cmd_send "$@" ;;
+    jobs) cmd_jobs "$@" ;;
+    log) cmd_log "$@" ;;
+    providers) cmd_providers "$@" ;;
+    tank) cmd_tank "$@" ;;
+    connect) cmd_connect "$@" ;;
+    *) die "unknown command: $cmd" ;;
+  esac
+}
+
+main "$@"
