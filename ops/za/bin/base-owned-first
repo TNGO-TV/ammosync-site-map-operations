@@ -150,7 +150,7 @@ cmd_start() {
     esac
     shift
   done
-  [[ -x "$ENG/scripts/owned-first.mjs" ]] || die "missing $ENG/scripts/owned-first.mjs"
+  [[ -f "$ENG/scripts/owned-first.mjs" ]] || die "missing $ENG/scripts/owned-first.mjs"
   [[ -f "$ATF_MASTER" ]] || die "missing ATF master $ATF_MASTER"
   paths_for "$st"
   mkdir -p "$OUT"
@@ -255,6 +255,7 @@ cmd_conclude() {
   IN_CSV="$ATF_DIR/0826-ffl-list-${st,,}.csv"
   PARK="${OUT}-parked"
   [[ -d "$OUT" ]] || die "no run dir $OUT"
+  [[ -f "$ENG/scripts/owned-first-clean.mjs" ]] || die "missing $ENG/scripts/owned-first-clean.mjs"
   local np
   np="$(node_for_out "$OUT" || true)"
   [[ -z "$np" ]] || die "still running pid=$np"
