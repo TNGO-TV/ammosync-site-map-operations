@@ -2,12 +2,13 @@
 
 Installs to `/srv/tervory/runtime/operator-desk`.
 
-In VSCodium (already `SSH: za`): **File → Open Folder** this directory, then open `za-tisan.code-workspace` for Tisan/Cline.
+In VSCodium (`SSH: za` or `SSH: ammosync-za`): **File → Open Workspace from File…** then pick the workspace. Do not Open Folder `/home/ammosync`.
 
-- `za-tisan.code-workspace` — Tisan only. Hides `hermes/data`. Cline belongs here.
+- `za-site.code-workspace` — **tervory.com**. Tisan git. Hides `hermes/` and `training/`. Terminal cwd is the site. Start here.
+- `za-tisan.code-workspace` — Tisan / Cline. Hides `hermes/data`.
 - `za-skala.code-workspace` — Skala methods only. No Cline.
 - `za-market-lab.code-workspace` — Market Lab / DeerFlow only. No Cline.
 
-Do not add a multi-root workspace that mixes faces.
+`SITE.md` is the click path. Do not add a multi-root workspace that mixes faces.
 
-Tisan git on that folder is `cursor/slim-app-0407`. If VSCodium still shows `mc-notes-2026-09-21`, reload the window.
+Tisan git on that folder is `cursor/slim-app-0407`. If VSCodium still shows `mc-notes-2026-09-21`, reload the window. Do not wrangler-deploy from this desk until that go is named.

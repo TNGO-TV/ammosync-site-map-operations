@@ -1,0 +1,25 @@
+{
+  "folders": [
+    {
+      "name": "tervory.com",
+      "path": "/srv/tervory/workspaces/tisan"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/hermes": true,
+      "**/hermes/data": true,
+      "**/training": true
+    },
+    "search.exclude": {
+      "**/hermes": true,
+      "**/hermes/data": true,
+      "**/training": true
+    },
+    "terminal.integrated.cwd": "/srv/tervory/workspaces/tisan",
+    "git.openRepositoryInParentFolders": "never"
+  },
+  "extensions": {
+    "recommendations": ["saoudrizwan.claude-dev"]
+  }
+}

@@ -7,9 +7,11 @@
   ],
   "settings": {
     "files.exclude": {
+      "**/hermes": true,
       "**/hermes/data": true
     },
     "search.exclude": {
+      "**/hermes": true,
       "**/hermes/data": true
     },
     "terminal.integrated.cwd": "/srv/tervory/workspaces/tisan"

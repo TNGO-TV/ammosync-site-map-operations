@@ -20,7 +20,7 @@ Isolation does not change: **Skala → Teach → one named box.** Opening both V
 That is the door, not the files:
 
 - The **VSCodium** app
-- Your **SSH private key** and `~/.ssh/config` (host names `boston` and `za`)
+- Your **SSH private key** and `~/.ssh/config` (host names `boston` / `ammosync-boston` and `za` / `ammosync-za`)
 - The **Open Remote SSH** extension (`jeanp413.open-remote-ssh`) so the window can attach
 
 No Tervory source. No Hermes `data/`. No Tank keys. No Cline sessions. No Skala methods.
@@ -29,12 +29,12 @@ No Tervory source. No Hermes `data/`. No Tank keys. No Cline sessions. No Skala 
 
 Bottom-left of VSCodium must say you are on SSH (`SSH: boston` or `SSH: za`), not a local path like `/Users/…` or `C:\…`.
 
-Then **File → Open Folder** and pick a path that starts with `/srv/…` on that box.
+Then **File → Open Workspace from File…** and pick `/srv/tervory/runtime/operator-desk/za-site.code-workspace` (tervory.com). Or Open Folder a path that starts with `/srv/…` on that box.
 
 Sorted 29 Sep 2026: both boxes already have `.vscodium-server`. Next is open `/srv/…` and install Cline **on SSH: za**. Detail: `docs/VSCODIUM-DESK-2026-09-29.md`. Live map on the box: `tervory desk`.
 
 Wrong: File → Open Folder on the laptop, then `git clone` Tervory there.
-Right: Remote-SSH to the chosen VPS, then open `/srv/tervory/workspaces/tisan` (ZA) already on the disk.
+Right: Remote-SSH `ammosync-za`, then workspace `za-site.code-workspace` (`/srv/tervory/workspaces/tisan` on the disk).
 
 If a local Tervory clone already exists on the laptop, close it and delete that folder. The copy on the VPS is the store.
 

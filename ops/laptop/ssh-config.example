@@ -1,8 +1,9 @@
 # Laptop ~/.ssh/config — interface only.
 # Copy this file on the laptop. Replace IdentityFile with YOUR key.
 # Do not put Tank keys, Cline sessions, or Tervory clones on the laptop.
+# Host names za and ammosync-za are the same box (VSCodium Remote-SSH picker).
 
-Host boston
+Host boston ammosync-boston
   HostName 2.25.250.28
   User ammosync
   IdentityFile ~/.ssh/YOUR_LAPTOP_KEY
@@ -11,7 +12,7 @@ Host boston
 
 # Direct ZA — laptop pubkeys already on the box
 # (authorized_keys comments: ammosync-new-laptop, ammosync-laptop-terminal-20260920).
-Host za
+Host za ammosync-za
   HostName 41.222.36.225
   User ammosync
   IdentityFile ~/.ssh/YOUR_LAPTOP_KEY
