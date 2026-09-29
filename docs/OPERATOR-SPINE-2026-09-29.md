@@ -13,9 +13,9 @@ Hard locks still hold: do not signal Tiger; do not write `nationalDbWrite`; do n
 | 3 | `tervory` CLI requires a face name; refuse pull-all | **This pass** |
 | 3b | Rename Skills Library → **Skala** everywhere | **This pass** |
 | 4 | DeerFlow under Market Lab only | **This pass** |
-| 5 | Base 5+5 school | Prepared — harvest still Idaho’s |
-| 6 | Radix computers for spawn | **This pass** (ledger; no African/Euro spawn) |
-| 7 | Slim `/app` to a scoreboard | Tisan git only — no Worker deploy |
+| 5 | Base 5+5 school | **Prepared** — harvest still Idaho’s. Curriculum pin only. |
+| 6 | Radix computers for spawn | **Ledger written** — `tervory computers` read-only; no African/Euro spawn |
+| 7 | Slim `/app` to a scoreboard | **Tisan git** `cursor/slim-app-0407` PR **#44** — no Worker deploy |
 
 ## 1 — Tisan Hermes
 
@@ -50,6 +50,11 @@ Live file: `/srv/tervory/workspaces/radix/bin/tervory` (git: `ops/za/bin/tervory
 - `deploy` dies even with `tisan`: live site is Cloudflare Worker `tervory-site` from GitHub `zenascapetown-code/tervory-tisan`, not the stale ZA checkout.
 - `tank save <worker>` copies that face's Hermes login into Tank only. It no longer writes that login onto the other four boxes.
 - `status` with no face is a **read-only** list. `status tisan` is one box.
+- `computers` is **read-only**. It prints `ops/za/radix/computers.json` (live: `/srv/tervory/workspaces/radix/runtime/computers.json`). `tervory computers spawn` dies. African/Euro stay not-spawned.
+
+## 7 — Slim `/app`
+
+Tisan git `cursor/slim-app-0407` PR **#44**. Exact `/app` is a standing-truth scoreboard. Live Worker unchanged. No wrangler deploy.
 
 ## Observed, not acted on (Boston)
 
@@ -61,4 +66,4 @@ Market Lab → Perplexity only. Tisan/Base/Radix/Tiger → all Tank models. AUTO
 
 ## Not this pass
 
-African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger.
+African/Euro spawn, wrangler deploy from stale ZA Tisan, Browser/Artisan, sending Tisan a paid job to “test” a connection, taking Idaho’s harvest, signalling Tiger, website-backend design, VSCodium planning.

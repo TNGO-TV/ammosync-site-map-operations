@@ -28,4 +28,6 @@ Ride-along states: pick five **unsealed** remainder states after Idaho leaves th
 
 When Idaho is no longer driving PID 567319 **and** the owner says school is the next go. Until then this file is the curriculum pin.
 
+This pass **concludes preparation only**. It does not Teach onto Boston Base. It does not take the harvest unit.
+
 Tank for Base is already the full catalog (not Perplexity). AUTO is off. If a selected model has no funds or does not connect, Tank switches to the next on the list. Off-peak prefers DeepSeek Flash once that wallet has credit.
