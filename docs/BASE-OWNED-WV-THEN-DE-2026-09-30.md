@@ -31,8 +31,24 @@ Capture tar: `/srv/tervory/backups/capture-2026-09-30-wv-owned-first.tgz` (park 
 
 `base-owned-first next` prints `NEXT none` because DE/RI are not auto-started. ATF still has **DE 135** and **RI 115** rows not on the board. The owner asked to launch the next owned run. That is **DE** (explicit `start DE --ladder`). RI stays skipped until named.
 
-DE 2026-09-20 park exists (unique-complete 131, CLEAN 45/9/77) but was **never allocated**. This pass starts a **new** 30 Sep DE owned-first on Boston (fresh out dir, `--resume`, Brave off, Places off).
+DE 2026-09-20 park exists (unique-complete 131, CLEAN 45/9/77) but was **never allocated**. This pass started a **new** 30 Sep DE owned-first on Boston (fresh out dir, `--resume`, Brave off, Places off).
 
-## Learning
+**Started (confirmed still running):**
 
-Each owned-first node exit appends codes to `LEARN.md` in the run dir and the Boston rolling file. No dealer URLs. No copy onto Tisan / Tiger / Market Lab / Radix. Do not start `hermes-base`. Teach of methods stays Skala → Base only when the owner names Teach.
+| | |
+| --- | --- |
+| Watch | PID **1756176** `…/2026-09-30-base-m23-de-owned-first/watch.sh` |
+| Node | PID **1756183** `owned-first.mjs --state DE --limit 99999 --resume` |
+| Out | `/srv/tervory/checkpoints/2026-09-30-base-m23-de-owned-first` |
+| Slice | `DE_rows 135` |
+| Proof ~12:58:54Z | processed **10 of 135**, leftover **125**, then log through **15/135** |
+| Brave / Places / national DB | off / off / false |
+| Boston harvest unit | **inactive** |
+
+RI stays skipped until named.
+
+## Learning — confirmed on this DE run
+
+WV capture wrote codes into `/srv/tervory/runtime/base-owned-first/LEARN.md` (`NO_OWN_SITE_FOUND` 890, `HTTP_403` 229, `FETCH_FAILED` 3778, `INSUFFICIENT_CITY_STATE` 489, `TIMEOUT` 9).
+
+The DE watch script contains `learn --dir`. Mid-run tally already appended: DE `NO_OWN_SITE_FOUND` 2, `FETCH_FAILED` 10, `INSUFFICIENT_CITY_STATE` 3, `FETCH_ERROR` 9. Same issue classes as WV — Base keeps using them on this box only. No dealer URLs. No copy onto other faces. `hermes-base` not started.
