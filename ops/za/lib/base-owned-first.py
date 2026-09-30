@@ -392,81 +392,198 @@ def cmd_allocate(args: argparse.Namespace) -> None:
     r2_put_board(board)
 
 
-def issue_counts(out_dir: Path) -> dict:
-    """Tally harvest issues. Codes only — no dealer URLs, no secrets."""
-    rej_path = out_dir / "rejected.json"
-    acc_path = out_dir / "accepted.json"
-    rejected = json.loads(rej_path.read_text()) if rej_path.exists() else []
-    accepted = json.loads(acc_path.read_text()) if acc_path.exists() else []
+def as_str_list(value) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(i).strip() for i in value if str(i).strip()]
+    text = str(value).strip()
+    return [text] if text else []
+
+
+def capture_row(row: dict) -> dict:
+    """Keep every harvested field the product stores. Tank secrets stay out."""
+    of = row.get("ownedFirst") if isinstance(row.get("ownedFirst"), dict) else {}
+    contacts = of.get("contacts") if isinstance(of.get("contacts"), dict) else {}
+    url = of.get("url") or row.get("website") or None
+    websites = as_str_list(contacts.get("websites")) + as_str_list(contacts.get("website"))
+    if url and url not in websites:
+        websites = [url, *websites]
+    attempts = []
+    for att in of.get("attempts") or []:
+        if not isinstance(att, dict):
+            continue
+        attempts.append(
+            {
+                "url": att.get("url"),
+                "rejectCode": att.get("rejectCode"),
+                "status": att.get("status"),
+                "error": att.get("error"),
+            }
+        )
+    return {
+        "licenseName": row.get("licenseName") or "",
+        "businessName": row.get("businessName") or "",
+        "premiseStreet": row.get("premiseStreet") or "",
+        "premiseCity": row.get("premiseCity") or "",
+        "premiseState": row.get("premiseState") or "",
+        "premiseZip": row.get("premiseZip") or "",
+        "voicePhone": row.get("voicePhone") or "",
+        "query": of.get("query"),
+        "outcome": of.get("outcome"),
+        "url": url,
+        "sha256": of.get("sha256"),
+        "rejectCode": of.get("rejectCode"),
+        "searchOk": of.get("searchOk"),
+        "searchError": of.get("searchError"),
+        "phones": as_str_list(contacts.get("phones")) + as_str_list(contacts.get("phone")),
+        "emails": as_str_list(contacts.get("emails")) + as_str_list(contacts.get("email")),
+        "websites": websites,
+        "attempts": attempts,
+        "brave": of.get("brave"),
+        "places": of.get("places"),
+    }
+
+
+def harvest_capture(out_dir: Path) -> dict:
+    accepted_raw = json.loads((out_dir / "accepted.json").read_text()) if (out_dir / "accepted.json").exists() else []
+    rejected_raw = json.loads((out_dir / "rejected.json").read_text()) if (out_dir / "rejected.json").exists() else []
+    accepted = [capture_row(r) for r in accepted_raw if isinstance(r, dict)]
+    rejected = [capture_row(r) for r in rejected_raw if isinstance(r, dict)]
     codes: dict[str, int] = {}
     search_errors: dict[str, int] = {}
     attempt_errors: dict[str, int] = {}
     attempt_codes: dict[str, int] = {}
-    for row in rejected:
-        if not isinstance(row, dict):
-            continue
-        of = row.get("ownedFirst") or {}
-        if not isinstance(of, dict):
-            continue
-        code = str(of.get("rejectCode") or "none")
-        codes[code] = codes.get(code, 0) + 1
-        se = of.get("searchError")
-        if se:
-            key = str(se)[:80]
-            search_errors[key] = search_errors.get(key, 0) + 1
-        for att in of.get("attempts") or []:
-            if not isinstance(att, dict):
-                continue
+    urls: set[str] = set()
+    phones: set[str] = set()
+    emails: set[str] = set()
+    for row in accepted + rejected:
+        for u in [row.get("url"), *row.get("websites", [])]:
+            if u:
+                urls.add(str(u))
+        for phone in row.get("phones") or []:
+            phones.add(phone)
+        if row.get("voicePhone"):
+            phones.add(str(row["voicePhone"]))
+        for email in row.get("emails") or []:
+            emails.add(email)
+        for att in row.get("attempts") or []:
+            if att.get("url"):
+                urls.add(str(att["url"]))
             ac = str(att.get("rejectCode") or "none")
             attempt_codes[ac] = attempt_codes.get(ac, 0) + 1
-            err = att.get("error")
-            if err:
-                ek = str(err)[:80]
+            if att.get("error"):
+                ek = str(att["error"])[:80]
                 attempt_errors[ek] = attempt_errors.get(ek, 0) + 1
+        if row.get("rejectCode"):
+            code = str(row["rejectCode"])
+            codes[code] = codes.get(code, 0) + 1
+        if row.get("searchError"):
+            key = str(row["searchError"])[:80]
+            search_errors[key] = search_errors.get(key, 0) + 1
     return {
-        "accepted": len(accepted),
-        "rejected": len(rejected),
+        "capturedAt": now_iso(),
+        "acceptedCount": len(accepted),
+        "rejectedCount": len(rejected),
+        "urlCount": len(urls),
+        "phoneCount": len(phones),
+        "emailCount": len(emails),
         "rejectCode": dict(sorted(codes.items(), key=lambda kv: (-kv[1], kv[0]))),
         "searchError": dict(sorted(search_errors.items(), key=lambda kv: (-kv[1], kv[0]))),
         "attemptRejectCode": dict(sorted(attempt_codes.items(), key=lambda kv: (-kv[1], kv[0]))),
         "attemptError": dict(sorted(attempt_errors.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "urls": sorted(urls),
+        "phones": sorted(phones),
+        "emails": sorted(emails),
+        "accepted": accepted,
+        "rejected": rejected,
     }
 
 
-def write_learn(out_dir: Path, state: str, rolling: Path | None = None) -> Path:
-    report = issue_counts(out_dir)
-    body = [
-        f"## {state.upper()} {now_iso()}",
-        f"- accepted {report['accepted']} rejected {report['rejected']}",
+def learn_markdown(state: str, report: dict) -> str:
+    lines = [
+        f"# Base owned-first capture — {state.upper()}",
+        "",
+        "Keep every URL, phone, email, query, and attempt the harvest stored.",
+        "Tank secrets stay out. Brave off. Places off. nationalDbWrite false.",
+        "",
+        f"- capturedAt {report['capturedAt']}",
+        f"- accepted {report['acceptedCount']} rejected {report['rejectedCount']}",
+        f"- urls {report['urlCount']} phones {report['phoneCount']} emails {report['emailCount']}",
         f"- rejectCode {json.dumps(report['rejectCode'])}",
         f"- searchError {json.dumps(report['searchError'])}",
         f"- attemptRejectCode {json.dumps(report['attemptRejectCode'])}",
         f"- attemptError {json.dumps(report['attemptError'])}",
-        "- Base keeps this trail on Boston only. Do not copy onto other faces. Do not signal Tiger.",
+        "- Boston Base only. Do not copy onto other faces. Do not signal Tiger.",
+        "",
+        "## Accepted",
         "",
     ]
-    chunk = "\n".join(body)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    learn = out_dir / "LEARN.md"
-    if not learn.exists():
-        learn.write_text(
-            "# Base owned-first issues (this state)\n\n"
-            "Codes only. No dealer URLs. No secrets. Brave off. Places off. nationalDbWrite false.\n\n",
-            encoding="utf-8",
+    for row in report["accepted"]:
+        name = row.get("businessName") or row.get("licenseName") or ""
+        loc = " ".join(
+            x for x in (row.get("premiseCity"), row.get("premiseState"), row.get("premiseZip")) if x
         )
-    with learn.open("a", encoding="utf-8") as f:
-        f.write(chunk)
+        lines.append(
+            f"- {name} | {row.get('premiseStreet') or ''} | {loc} | "
+            f"url={row.get('url') or ''} | voice={row.get('voicePhone') or ''} | "
+            f"phones={','.join(row.get('phones') or [])} | emails={','.join(row.get('emails') or [])} | "
+            f"query={row.get('query') or ''}"
+        )
+    lines.extend(["", "## Rejected attempts", ""])
+    for row in report["rejected"]:
+        name = row.get("businessName") or row.get("licenseName") or ""
+        if row.get("attempts"):
+            for att in row["attempts"]:
+                lines.append(
+                    f"- {name} | {row.get('premiseCity') or ''} {row.get('premiseState') or ''} | "
+                    f"url={att.get('url') or ''} | code={att.get('rejectCode') or ''} | "
+                    f"error={att.get('error') or ''}"
+                )
+        else:
+            lines.append(
+                f"- {name} | {row.get('premiseCity') or ''} {row.get('premiseState') or ''} | "
+                f"url={row.get('url') or ''} | code={row.get('rejectCode') or ''}"
+            )
+    lines.extend(["", "## All URLs", ""])
+    lines.extend(f"- {u}" for u in report["urls"])
+    lines.extend(["", "## All phones", ""])
+    lines.extend(f"- {p}" for p in report["phones"])
+    lines.extend(["", "## All emails", ""])
+    lines.extend(f"- {e}" for e in report["emails"])
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_learn(out_dir: Path, state: str, rolling: Path | None = None) -> Path:
+    report = harvest_capture(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    capture_path = out_dir / "LEARN-CAPTURE.json"
+    capture_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    learn = out_dir / "LEARN.md"
+    learn.write_text(learn_markdown(state, report), encoding="utf-8")
     if rolling is not None:
         rolling.parent.mkdir(parents=True, exist_ok=True)
+        state_json = rolling.parent / f"{state.lower()}-LEARN-CAPTURE.json"
+        state_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if not rolling.exists():
             rolling.write_text(
-                "# Base owned-first rolling issues (Boston only)\n\n"
-                "Appended after each owned-first node exit. Teach stays Skala → Base only.\n\n",
+                "# Base owned-first rolling capture (Boston only)\n\n"
+                "Full URL/phone/email lists live in each state's LEARN.md and LEARN-CAPTURE.json.\n\n",
                 encoding="utf-8",
             )
         with rolling.open("a", encoding="utf-8") as f:
-            f.write(chunk)
-    print(f"learn {state.upper()} rejected={report['rejected']} codes={report['rejectCode']}")
+            f.write(
+                f"## {state.upper()} {report['capturedAt']}\n"
+                f"- accepted {report['acceptedCount']} rejected {report['rejectedCount']} "
+                f"urls {report['urlCount']} phones {report['phoneCount']} emails {report['emailCount']}\n"
+                f"- capture {state_json} and {out_dir / 'LEARN.md'}\n"
+                f"- rejectCode {json.dumps(report['rejectCode'])}\n\n"
+            )
+    print(
+        f"learn {state.upper()} rejected={report['rejectedCount']} "
+        f"urls={report['urlCount']} codes={report['rejectCode']}"
+    )
     return learn
 
 

@@ -2,6 +2,8 @@
 
 Boston is Base home. `tervory-base-search.service` stays **stopped**. Do not signal Tiger. `nationalDbWrite` false. Utah and Arizona stay sealed. RI stays skipped (CoS wiped; not auto-started).
 
+**Capture everything possible.** Owned-first already stores each accepted URL, contact phones/emails, search query, and every rejected attempt URL in `accepted.json` / `rejected.json`. The LEARN trail must keep those too. Tank secrets stay out. Dropping dealer URLs from LEARN.md was a helper mistake, not a harvest rule.
+
 ## Captured: West Virginia
 
 Latest finished owned-first run on Boston:
@@ -19,7 +21,7 @@ Latest finished owned-first run on Boston:
 | Board | allocated; R2 `board/remainder-board.json` published; 53 states; `builtAt` `2026-09-30T03:47:54.795Z` |
 | Watch / node | dead (DONE) |
 
-Issues (codes only, from parked `rejected.json`):
+Issues from parked `rejected.json` **and** accepted own-site records (URLs, phones, emails, attempt URLs — everything the harvest stored):
 
 - `rejectCode` all 890 = `NO_OWN_SITE_FOUND`
 - `searchError` `HTTP_403` = 229
@@ -51,4 +53,4 @@ RI stays skipped until named.
 
 WV capture wrote codes into `/srv/tervory/runtime/base-owned-first/LEARN.md` (`NO_OWN_SITE_FOUND` 890, `HTTP_403` 229, `FETCH_FAILED` 3778, `INSUFFICIENT_CITY_STATE` 489, `TIMEOUT` 9).
 
-The DE watch script contains `learn --dir`. Mid-run tally already appended: DE `NO_OWN_SITE_FOUND` 2, `FETCH_FAILED` 10, `INSUFFICIENT_CITY_STATE` 3, `FETCH_ERROR` 9. Same issue classes as WV — Base keeps using them on this box only. No dealer URLs. No copy onto other faces. `hermes-base` not started.
+The DE watch script contains `learn --dir`. Mid-run tally already appended: DE `NO_OWN_SITE_FOUND` 2, `FETCH_FAILED` 10, `INSUFFICIENT_CITY_STATE` 3, `FETCH_ERROR` 9. Same issue classes as WV. An earlier LEARN summary dropped dealer URLs; that was wrong. Harvest JSON already had them. LEARN.md / LEARN-CAPTURE.json now keep every URL, phone, email, query, and attempt. Tank secrets stay out. No copy onto other faces. `hermes-base` not started.

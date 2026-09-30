@@ -155,26 +155,40 @@ PY
 python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT ID" || fail "next should be ID"
 pass "next picks Idaho when it is the remaining unsealed state"
 
-# Learn tallies rejectCode without URLs
+# Learn keeps every harvested URL, phone, email, and attempt
 mkdir -p "$STUB/learn"
 python3 - <<PY
 import json
 from pathlib import Path
 p=Path("$STUB/learn")
-(p/"accepted.json").write_text("[]\n")
+(p/"accepted.json").write_text(json.dumps([
+  {"businessName":"A Shop","premiseCity":"Boise","premiseState":"ID","voicePhone":"2085550001",
+   "ownedFirst":{"url":"https://a-shop.example","query":"A Shop Boise",
+     "contacts":{"phones":["2085550001"],"emails":["desk@a-shop.example"]}}}
+])+"\n")
 (p/"rejected.json").write_text(json.dumps([
-  {"ownedFirst":{"rejectCode":"NO_OWN_SITE_FOUND","searchError":"HTTP_403","attempts":[{"rejectCode":"FETCH_FAILED","error":"FETCH_ERROR","url":"https://do-not-copy.example"}]}},
-  {"ownedFirst":{"rejectCode":"NO_OWN_SITE_FOUND","attempts":[]}},
+  {"businessName":"B Shop","premiseCity":"Boise","premiseState":"ID",
+   "ownedFirst":{"rejectCode":"NO_OWN_SITE_FOUND","searchError":"HTTP_403",
+     "attempts":[{"rejectCode":"FETCH_FAILED","error":"FETCH_ERROR","url":"https://do-not-copy.example"}]}},
 ])+"\n")
 PY
-BASE_LEARN_ROLLING="$STUB/rolling-learn.md" python3 "$LIB" learn --dir "$STUB/learn" --state WV --rolling "$STUB/rolling-learn.md" | grep -q "rejected=2" || fail "learn print"
+BASE_LEARN_ROLLING="$STUB/rolling-learn.md" python3 "$LIB" learn --dir "$STUB/learn" --state WV --rolling "$STUB/rolling-learn.md" | grep -q "rejected=1" || fail "learn print"
 grep -q "NO_OWN_SITE_FOUND" "$STUB/learn/LEARN.md" || fail "learn file"
 grep -q "HTTP_403" "$STUB/learn/LEARN.md" || fail "learn searchError"
-grep -q "FETCH_FAILED" "$STUB/learn/LEARN.md" || fail "learn attempt code"
-if grep -q "do-not-copy.example" "$STUB/learn/LEARN.md" "$STUB/rolling-learn.md"; then
-  fail "learn must not copy dealer URLs"
-fi
-pass "learn tallies codes only onto Base LEARN.md"
+grep -q "https://do-not-copy.example" "$STUB/learn/LEARN.md" || fail "learn must keep attempt URLs"
+grep -q "https://a-shop.example" "$STUB/learn/LEARN.md" || fail "learn must keep accepted URLs"
+grep -q "desk@a-shop.example" "$STUB/learn/LEARN.md" || fail "learn must keep emails"
+test -f "$STUB/learn/LEARN-CAPTURE.json" || fail "LEARN-CAPTURE.json"
+python3 - <<PY
+import json
+from pathlib import Path
+doc=json.loads(Path("$STUB/learn/LEARN-CAPTURE.json").read_text())
+assert "https://a-shop.example" in doc["urls"]
+assert "https://do-not-copy.example" in doc["urls"]
+assert "desk@a-shop.example" in doc["emails"]
+print("capture urls", doc["urlCount"])
+PY
+pass "learn keeps harvested URLs, phones, and emails"
 
 grep -Fq "Idaho is the last ZA harvest" "$BIN" || fail "wrapper must stop ZA after Idaho"
 grep -Fq 'conclude ID' "$BIN" || fail "Idaho leftover 0 concludes without --start-next"

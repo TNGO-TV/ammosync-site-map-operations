@@ -22,7 +22,7 @@ USAGE='base-owned-first <command>
   start <ST>           slice (if needed) and keep-awake owned-first --resume
   status <ST>          process / SMOKE / leftover / watch
   conclude <ST>        leftover 0 → park → CLEAN → allocate columns
-  learn <ST>           tally reject/search issues into LEARN.md (Boston Base only)
+  learn <ST>           keep harvested URLs, phones, emails, attempts in LEARN.md
   next                 print the next unsealed state not on the board
   ladder <ST>          start ST; when leftover is 0, allocate then start next
   stop <ST>            stop this state'\''s watch by recorded PID
