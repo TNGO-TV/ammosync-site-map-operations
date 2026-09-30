@@ -392,6 +392,91 @@ def cmd_allocate(args: argparse.Namespace) -> None:
     r2_put_board(board)
 
 
+def issue_counts(out_dir: Path) -> dict:
+    """Tally harvest issues. Codes only — no dealer URLs, no secrets."""
+    rej_path = out_dir / "rejected.json"
+    acc_path = out_dir / "accepted.json"
+    rejected = json.loads(rej_path.read_text()) if rej_path.exists() else []
+    accepted = json.loads(acc_path.read_text()) if acc_path.exists() else []
+    codes: dict[str, int] = {}
+    search_errors: dict[str, int] = {}
+    attempt_errors: dict[str, int] = {}
+    attempt_codes: dict[str, int] = {}
+    for row in rejected:
+        if not isinstance(row, dict):
+            continue
+        of = row.get("ownedFirst") or {}
+        if not isinstance(of, dict):
+            continue
+        code = str(of.get("rejectCode") or "none")
+        codes[code] = codes.get(code, 0) + 1
+        se = of.get("searchError")
+        if se:
+            key = str(se)[:80]
+            search_errors[key] = search_errors.get(key, 0) + 1
+        for att in of.get("attempts") or []:
+            if not isinstance(att, dict):
+                continue
+            ac = str(att.get("rejectCode") or "none")
+            attempt_codes[ac] = attempt_codes.get(ac, 0) + 1
+            err = att.get("error")
+            if err:
+                ek = str(err)[:80]
+                attempt_errors[ek] = attempt_errors.get(ek, 0) + 1
+    return {
+        "accepted": len(accepted),
+        "rejected": len(rejected),
+        "rejectCode": dict(sorted(codes.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "searchError": dict(sorted(search_errors.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "attemptRejectCode": dict(sorted(attempt_codes.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "attemptError": dict(sorted(attempt_errors.items(), key=lambda kv: (-kv[1], kv[0]))),
+    }
+
+
+def write_learn(out_dir: Path, state: str, rolling: Path | None = None) -> Path:
+    report = issue_counts(out_dir)
+    body = [
+        f"## {state.upper()} {now_iso()}",
+        f"- accepted {report['accepted']} rejected {report['rejected']}",
+        f"- rejectCode {json.dumps(report['rejectCode'])}",
+        f"- searchError {json.dumps(report['searchError'])}",
+        f"- attemptRejectCode {json.dumps(report['attemptRejectCode'])}",
+        f"- attemptError {json.dumps(report['attemptError'])}",
+        "- Base keeps this trail on Boston only. Do not copy onto other faces. Do not signal Tiger.",
+        "",
+    ]
+    chunk = "\n".join(body)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    learn = out_dir / "LEARN.md"
+    if not learn.exists():
+        learn.write_text(
+            "# Base owned-first issues (this state)\n\n"
+            "Codes only. No dealer URLs. No secrets. Brave off. Places off. nationalDbWrite false.\n\n",
+            encoding="utf-8",
+        )
+    with learn.open("a", encoding="utf-8") as f:
+        f.write(chunk)
+    if rolling is not None:
+        rolling.parent.mkdir(parents=True, exist_ok=True)
+        if not rolling.exists():
+            rolling.write_text(
+                "# Base owned-first rolling issues (Boston only)\n\n"
+                "Appended after each owned-first node exit. Teach stays Skala → Base only.\n\n",
+                encoding="utf-8",
+            )
+        with rolling.open("a", encoding="utf-8") as f:
+            f.write(chunk)
+    print(f"learn {state.upper()} rejected={report['rejected']} codes={report['rejectCode']}")
+    return learn
+
+
+def cmd_learn(args: argparse.Namespace) -> None:
+    rolling = Path(args.rolling) if args.rolling else Path(
+        os.environ.get("BASE_LEARN_ROLLING", "/srv/tervory/runtime/base-owned-first/LEARN.md")
+    )
+    write_learn(Path(args.dir), args.state.upper(), rolling)
+
+
 def cmd_next(args: argparse.Namespace) -> None:
     nxt = next_state(Path(args.master), Path(args.board))
     if not nxt:
@@ -424,6 +509,12 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--job-id", default="")
     s.add_argument("--feed", default="")
     s.set_defaults(func=cmd_allocate)
+
+    s = sub.add_parser("learn")
+    s.add_argument("--dir", required=True)
+    s.add_argument("--state", required=True)
+    s.add_argument("--rolling", default="")
+    s.set_defaults(func=cmd_learn)
 
     s = sub.add_parser("next")
     s.add_argument("--master", default=str(ATF_MASTER))

@@ -155,6 +155,27 @@ PY
 python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT ID" || fail "next should be ID"
 pass "next picks Idaho when it is the remaining unsealed state"
 
+# Learn tallies rejectCode without URLs
+mkdir -p "$STUB/learn"
+python3 - <<PY
+import json
+from pathlib import Path
+p=Path("$STUB/learn")
+(p/"accepted.json").write_text("[]\n")
+(p/"rejected.json").write_text(json.dumps([
+  {"ownedFirst":{"rejectCode":"NO_OWN_SITE_FOUND","searchError":"HTTP_403","attempts":[{"rejectCode":"FETCH_FAILED","error":"FETCH_ERROR","url":"https://do-not-copy.example"}]}},
+  {"ownedFirst":{"rejectCode":"NO_OWN_SITE_FOUND","attempts":[]}},
+])+"\n")
+PY
+BASE_LEARN_ROLLING="$STUB/rolling-learn.md" python3 "$LIB" learn --dir "$STUB/learn" --state WV --rolling "$STUB/rolling-learn.md" | grep -q "rejected=2" || fail "learn print"
+grep -q "NO_OWN_SITE_FOUND" "$STUB/learn/LEARN.md" || fail "learn file"
+grep -q "HTTP_403" "$STUB/learn/LEARN.md" || fail "learn searchError"
+grep -q "FETCH_FAILED" "$STUB/learn/LEARN.md" || fail "learn attempt code"
+if grep -q "do-not-copy.example" "$STUB/learn/LEARN.md" "$STUB/rolling-learn.md"; then
+  fail "learn must not copy dealer URLs"
+fi
+pass "learn tallies codes only onto Base LEARN.md"
+
 grep -Fq "Idaho is the last ZA harvest" "$BIN" || fail "wrapper must stop ZA after Idaho"
 grep -Fq 'conclude ID' "$BIN" || fail "Idaho leftover 0 concludes without --start-next"
 pass "Idaho does not auto-start the next state on ZA"

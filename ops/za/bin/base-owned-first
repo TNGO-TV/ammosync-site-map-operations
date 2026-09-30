@@ -22,6 +22,7 @@ USAGE='base-owned-first <command>
   start <ST>           slice (if needed) and keep-awake owned-first --resume
   status <ST>          process / SMOKE / leftover / watch
   conclude <ST>        leftover 0 → park → CLEAN → allocate columns
+  learn <ST>           tally reject/search issues into LEARN.md (Boston Base only)
   next                 print the next unsealed state not on the board
   ladder <ST>          start ST; when leftover is 0, allocate then start next
   stop <ST>            stop this state'\''s watch by recorded PID
@@ -116,6 +117,7 @@ while true; do
       set -e
       if [[ "\$lc" -eq 0 ]]; then left=0; fi
     fi
+    python3 "\$LIB" learn --dir "\$OUT" --state "\$STU" >>"\$WATCH" 2>&1 || true
     if [[ "\$left" -eq 0 ]]; then
       echo "\$(date -Is) DONE leftover=0" >>"\$WATCH"
       cat >"\$OUT/DONE.md" <<MD
@@ -209,6 +211,9 @@ cmd_status() {
   else
     echo "no accepted.json yet"
   fi
+  echo "=== learn ==="
+  python3 "$LIB" learn --dir "$OUT" --state "$st" || true
+  tail -n 8 "$OUT/LEARN.md" 2>/dev/null || echo "no LEARN.md"
   echo "=== log ==="
   tail -n 5 "$OUT/run.log" 2>/dev/null || echo "no run.log"
   echo "=== watch ==="
@@ -266,9 +271,11 @@ cmd_conclude() {
   [[ -z "$np" ]] || die "still running pid=$np"
   python3 "$LIB" leftover --dir "$OUT" --csv "$IN_CSV" --state "$st" --write-left "$OUT/left.txt" || {
     echo "not done"
+    python3 "$LIB" learn --dir "$OUT" --state "$st" || true
     cat "$OUT/SMOKE.md" 2>/dev/null || true
     exit 0
   }
+  python3 "$LIB" learn --dir "$OUT" --state "$st" || true
   local left
   left="$(cat "$OUT/left.txt")"
   echo "LEFT=$left"
@@ -301,6 +308,14 @@ cmd_conclude() {
   fi
 }
 
+cmd_learn() {
+  local st
+  st="$(need_st "${1:-}")"
+  local out
+  out="$(latest_out "$st")"
+  python3 "$LIB" learn --dir "$out" --state "$st"
+}
+
 cmd_next() {
   python3 "$LIB" next --master "$ATF_MASTER" --board "$BOARD"
 }
@@ -320,6 +335,7 @@ main() {
     start) cmd_start "$@" ;;
     status) cmd_status "$@" ;;
     conclude) cmd_conclude "$@" ;;
+    learn) cmd_learn "$@" ;;
     next) cmd_next "$@" ;;
     ladder) cmd_ladder "$@" ;;
     stop) cmd_stop "$@" ;;

@@ -4,15 +4,16 @@ The 19 states that already sit on the remainder board ran like this: slice the A
 
 The Boston Idaho unit was the wrong machine: `base-with-local-state.mjs` on `ID-unique-records.json` with an empty `extracted/` folder, `status.json` `EXTRACTION_FAILED` at 0 processed, process still up. Stop that user unit. Do not start it again.
 
-Idaho may finish this ZA run. It is the last ZA harvest. After leftover 0: park, CLEAN, remainder-board columns. **Do not start the next state on ZA.** Shift the owned-first box to Boston (Base home) and prove it there. If a Base file had to exist for harvest, it belongs on Boston. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md`.
+Idaho leftover 0 finished on ZA. The owned-first box is on Boston. WV leftover 0 is captured; DE is the owner-named next remaining ATF state. RI stays skipped. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md` and `docs/BASE-OWNED-WV-THEN-DE-2026-09-30.md`.
 
 ## How it runs
 
-On ZA, engine `/srv/ammosync/workspaces/tervory-engine`:
+On Boston, engine `/srv/ammosync/workspaces/tervory-engine`:
 
 ```
-base-owned-first ladder ID
-base-owned-first status ID
+base-owned-first status WV
+base-owned-first start DE --ladder
+base-owned-first status DE
 ```
 
 Same owned-first as Oklahoma. Watch stops when leftover unique keys are 0 (CSV duplicate lines do not keep it restarting). Then: park → `owned-first-clean.mjs` → patch remainder-board JSON (and R2 board object) → start the next unsealed state.

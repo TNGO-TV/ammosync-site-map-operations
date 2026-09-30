@@ -1,0 +1,38 @@
+# Base owned-first — capture WV, start DE — 30 September 2026
+
+Boston is Base home. `tervory-base-search.service` stays **stopped**. Do not signal Tiger. `nationalDbWrite` false. Utah and Arizona stay sealed. RI stays skipped (CoS wiped; not auto-started).
+
+## Captured: West Virginia
+
+Latest finished owned-first run on Boston:
+
+| | |
+| --- | --- |
+| State | WV |
+| Out | `/srv/tervory/checkpoints/2026-09-30-base-m23-wv-owned-first` |
+| Park | `/srv/tervory/checkpoints/2026-09-30-base-m23-wv-owned-first-parked` |
+| Processed | 930 of 943 (file has 943; leftover unique keys **0**) |
+| Own-site | 40 |
+| Leads | 1 |
+| No website | 890 |
+| CLEAN | accepted 40 → 40, moved to leads 0 |
+| Board | allocated; R2 `board/remainder-board.json` published; 53 states; `builtAt` `2026-09-30T03:47:54.795Z` |
+| Watch / node | dead (DONE) |
+
+Issues (codes only, from parked `rejected.json`):
+
+- `rejectCode` all 890 = `NO_OWN_SITE_FOUND`
+- `searchError` `HTTP_403` = 229
+- Attempts often `FETCH_FAILED` / `FETCH_ERROR` (candidate URLs failed fetch; no invented website)
+
+Capture tar: `/srv/tervory/backups/capture-2026-09-30-wv-owned-first.tgz` (park tree). LEARN trail: `/srv/tervory/runtime/base-owned-first/LEARN.md` and the park `LEARN.md`.
+
+## Next: Delaware (owner-named)
+
+`base-owned-first next` prints `NEXT none` because DE/RI are not auto-started. ATF still has **DE 135** and **RI 115** rows not on the board. The owner asked to launch the next owned run. That is **DE** (explicit `start DE --ladder`). RI stays skipped until named.
+
+DE 2026-09-20 park exists (unique-complete 131, CLEAN 45/9/77) but was **never allocated**. This pass starts a **new** 30 Sep DE owned-first on Boston (fresh out dir, `--resume`, Brave off, Places off).
+
+## Learning
+
+Each owned-first node exit appends codes to `LEARN.md` in the run dir and the Boston rolling file. No dealer URLs. No copy onto Tisan / Tiger / Market Lab / Radix. Do not start `hermes-base`. Teach of methods stays Skala → Base only when the owner names Teach.
