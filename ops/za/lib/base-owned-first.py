@@ -3,7 +3,8 @@
 
 Slice ATF → leftover check → park/CLEAN numbers → remainder-board columns.
 Utah stays on the board. Allocate patches one row; it does not rebuild the
-board from ZA checkpoints (that would drop Boston-only UT).
+board from ZA checkpoints (that would drop Boston-only UT). Arizona stays
+sealed until the owner names it. Owner named Utah 2026-09-30.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-SEALED = frozenset({"AZ", "UT"})
+SEALED = frozenset({"AZ"})
 SKIP_NEXT = frozenset({"DE", "RI"})
 ATF_MASTER = Path(
     "/srv/ammosync/migration/20260908/atf-originals-from-laptop/0826-ffl-list.csv"
@@ -227,8 +228,6 @@ def write_own_site_csv(park: Path, feed_csv: Path, state: str) -> int:
 
 def allocate(board_path: Path, state: str, park: Path, job_id: str) -> dict:
     state = state.upper()
-    if state == "UT":
-        die("refuse: Utah is sealed", 4)
     board = load_board(board_path)
     cr = json.loads((park / "clean-report.json").read_text())
     accepted = json.loads((park / "accepted.json").read_text()) if (park / "accepted.json").exists() else []

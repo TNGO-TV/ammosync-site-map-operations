@@ -14,10 +14,13 @@ pass() { echo "PASS: $*"; }
 chmod +x "$BIN" "$LIB"
 
 if "$BIN" start UT >/tmp/base-of-ut.err 2>&1; then
-  fail "start UT must die"
+  fail "start UT must not run without engine in this stub"
 fi
-grep -q "Utah is sealed" /tmp/base-of-ut.err || fail "UT seal text"
-pass "Utah is sealed"
+if grep -q "Utah is sealed" /tmp/base-of-ut.err; then
+  fail "Utah is owner-named; start must not stay sealed"
+fi
+grep -q "missing" /tmp/base-of-ut.err || fail "start UT should die on missing engine, got $(cat /tmp/base-of-ut.err)"
+pass "Utah is unsealed; start needs engine"
 
 if "$BIN" start AZ >/tmp/base-of-az.err 2>&1; then
   fail "start AZ must die"
@@ -45,11 +48,9 @@ id_rows=$(python3 "$LIB" slice --state ID --master "$MASTER" --out "$STUB/id.csv
 [[ "$id_rows" == "3" ]] || fail "slice should keep 3 ID lines including CSV dupe, got $id_rows"
 pass "slice keeps ID rows including duplicate CSV line"
 
-if python3 "$LIB" slice --state UT --master "$MASTER" --out "$STUB/ut.csv" >/tmp/base-of-slice-ut.err 2>&1; then
-  fail "slice UT must die"
-fi
-grep -q "sealed" /tmp/base-of-slice-ut.err || fail "slice UT sealed"
-pass "slice refuses Utah"
+ut_rows=$(python3 "$LIB" slice --state UT --master "$MASTER" --out "$STUB/ut.csv" | awk '{print $2}')
+[[ "$ut_rows" == "1" ]] || fail "slice should keep 1 UT line, got $ut_rows"
+pass "slice Utah after owner named it"
 
 RUN="$STUB/run"
 mkdir -p "$RUN"
@@ -130,11 +131,35 @@ print("board ok", states, b["totals"])
 PY
 pass "allocate adds ID columns and keeps Utah; nationalDbWrite false"
 
-if BASE_OWNED_FIRST_SKIP_R2=1 BASE_HANDOFFS="$STUB/handoffs" python3 "$LIB" allocate --state UT --park "$STUB/park" --board "$BOARD" >/tmp/base-of-alloc-ut.err 2>&1; then
-  fail "allocate UT must die"
-fi
-grep -q "Utah is sealed" /tmp/base-of-alloc-ut.err || fail "allocate UT seal"
-pass "allocate refuses Utah"
+mkdir -p "$STUB/ut-park"
+python3 - <<PY
+import json
+from pathlib import Path
+park=Path("$STUB/ut-park")
+acc=[{"businessName":"C Shop","premiseStreet":"3 Pine","premiseCity":"Salt Lake","premiseState":"UT",
+      "voicePhone":"8015550003","ownedFirst":{"url":"https://c.example","contacts":{"emails":["c@x"]}}}]
+(park/"accepted.json").write_text(json.dumps(acc))
+(park/"clean-report.json").write_text(json.dumps({
+  "afterAccepted": 2,
+  "rejectedUnchanged": 3,
+  "leads": 1,
+  "cleanedAt": "2026-09-30T00:00:00.000Z",
+}))
+PY
+BASE_OWNED_FIRST_SKIP_R2=1 BASE_HANDOFFS="$STUB/handoffs" python3 "$LIB" allocate --state UT --park "$STUB/ut-park" --board "$BOARD" --job-id allocate-ut-test --feed "$STUB/ut-own-site.csv"
+python3 - <<PY
+import json
+from pathlib import Path
+b=json.loads(Path("$BOARD").read_text())
+assert b["nationalDbWrite"] is False
+ut=next(r for r in b["rows"] if r["state"]=="UT")
+assert ut["finishedOwnSite"]==2, ut
+assert ut["remainderUnsureLeads"]==1
+assert ut["jobId"]=="allocate-ut-test"
+assert any(r["state"]=="ID" for r in b["rows"])
+print("ut patched", ut["finishedOwnSite"], ut["remainderNoWebsite"])
+PY
+pass "allocate patches Utah row after owner named it"
 
 python3 "$LIB" next --master "$MASTER" --board "$BOARD" | grep -qx "NEXT none" || {
   # DE is in master but SKIP_NEXT; UT sealed; ID now on board → none

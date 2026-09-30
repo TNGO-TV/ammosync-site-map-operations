@@ -4,7 +4,7 @@ The 19 states that already sit on the remainder board ran like this: slice the A
 
 The Boston Idaho unit was the wrong machine: `base-with-local-state.mjs` on `ID-unique-records.json` with an empty `extracted/` folder, `status.json` `EXTRACTION_FAILED` at 0 processed, process still up. Stop that user unit. Do not start it again.
 
-Idaho leftover 0 finished this ZA run. It is the last ZA harvest. Park, CLEAN, remainder-board columns are done. **Do not start the next state on ZA.** The owned-first box is on Boston (Base home). West Virginia leftover 0 is captured. Delaware leftover 0 is on the board. Rhode Island is the owner-named remaining ATF state (`start RI --ladder`). If a Base file had to exist for harvest, it belongs on Boston. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md`, `docs/BASE-OWNED-WV-THEN-DE-2026-09-30.md`, `docs/BASE-OWNED-RI-2026-09-30.md`.
+Idaho leftover 0 finished this ZA run. It is the last ZA harvest. Park, CLEAN, remainder-board columns are done. **Do not start the next state on ZA.** The owned-first box is on Boston (Base home). Owner named Utah 2026-09-30 (`start UT --ladder`). Arizona stays sealed. Detail: `docs/BASE-OWNED-UT-2026-09-30.md`.
 
 ## How it runs
 

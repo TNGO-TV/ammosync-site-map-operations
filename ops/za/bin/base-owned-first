@@ -2,7 +2,7 @@
 # Base harvest the way the 19 states actually ran:
 # slice ATF → owned-first → leftover 0 → park → CLEAN → remainder-board columns → next.
 # No data-centre upload. No Brave. No Places. nationalDbWrite stays false.
-# Utah and Arizona stay sealed. DE/RI are not auto-started.
+# Utah and Arizona stay sealed until the owner names them. Arizona stays sealed.
 # Idaho is the last ZA harvest. After leftover 0, do not start the next
 # state here. Shift the owned-first box to Boston (Base home).
 set -euo pipefail
@@ -37,7 +37,6 @@ need_st() {
   [[ "$st" =~ ^[A-Za-z]{2}$ ]] || die "name a two-letter state"
   st="${st^^}"
   case "$st" in
-    UT) die "refuse: Utah is sealed" ;;
     AZ) die "refuse: Arizona is sealed" ;;
   esac
   printf '%s' "$st"
