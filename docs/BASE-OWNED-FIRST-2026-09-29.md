@@ -4,16 +4,16 @@ The 19 states that already sit on the remainder board ran like this: slice the A
 
 The Boston Idaho unit was the wrong machine: `base-with-local-state.mjs` on `ID-unique-records.json` with an empty `extracted/` folder, `status.json` `EXTRACTION_FAILED` at 0 processed, process still up. Stop that user unit. Do not start it again.
 
-Idaho leftover 0 finished on ZA. The owned-first box is on Boston. WV leftover 0 is captured; DE is the owner-named next remaining ATF state. RI stays skipped. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md` and `docs/BASE-OWNED-WV-THEN-DE-2026-09-30.md`.
+Idaho leftover 0 finished on ZA. The owned-first box is on Boston. WV leftover 0 is captured; DE leftover 0 is on the board; RI is the owner-named remaining ATF state. Detail: `docs/BOSTON-HOME-AFTER-IDAHO-2026-09-29.md`, `docs/BASE-OWNED-WV-THEN-DE-2026-09-30.md`, `docs/BASE-OWNED-RI-2026-09-30.md`.
 
 ## How it runs
 
 On Boston, engine `/srv/ammosync/workspaces/tervory-engine`:
 
 ```
-base-owned-first status WV
-base-owned-first start DE --ladder
 base-owned-first status DE
+base-owned-first start RI --ladder
+base-owned-first status RI
 ```
 
 Same owned-first as Oklahoma. Watch stops when leftover unique keys are 0 (CSV duplicate lines do not keep it restarting). Then: park → `owned-first-clean.mjs` → patch remainder-board JSON (and R2 board object) → start the next unsealed state.
@@ -24,7 +24,7 @@ Brave off. Places off. `nationalDbWrite` false. No `/home/ammosync/*.csv`. No da
 
 - Utah stays on the board. Allocate patches one row; it does not rebuild the board from ZA checkpoints (UT’s parked tree is on Boston).
 - Arizona stays sealed (`owned-first.mjs` already refuses AZ).
-- DE / RI are not auto-started (CoS parked / wiped).
+- DE / RI are not auto-started. Owner named DE, then RI, as explicit `start` after leftover 0.
 - Do not signal Tiger.
 - Do not wrangler-deploy.
 
