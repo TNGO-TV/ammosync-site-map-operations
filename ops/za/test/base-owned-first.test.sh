@@ -23,10 +23,13 @@ grep -q "missing" /tmp/base-of-ut.err || fail "start UT should die on missing en
 pass "Utah is unsealed; start needs engine"
 
 if "$BIN" start AZ >/tmp/base-of-az.err 2>&1; then
-  fail "start AZ must die"
+  fail "start AZ must not run without engine in this stub"
 fi
-grep -q "Arizona is sealed" /tmp/base-of-az.err || fail "AZ seal text"
-pass "Arizona is sealed"
+if grep -q "Arizona is sealed" /tmp/base-of-az.err; then
+  fail "Arizona is owner-named; start must not stay sealed"
+fi
+grep -q "missing" /tmp/base-of-az.err || fail "start AZ should die on missing engine, got $(cat /tmp/base-of-az.err)"
+pass "Arizona is unsealed; start needs engine"
 
 if grep -E 'pkill -f' "$BIN"; then
   fail "wrapper must not pkill -f"

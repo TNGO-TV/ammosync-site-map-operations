@@ -4,7 +4,7 @@
 Slice ATF → leftover check → park/CLEAN numbers → remainder-board columns.
 Utah stays on the board. Allocate patches one row; it does not rebuild the
 board from ZA checkpoints (that would drop Boston-only UT). Arizona stays
-sealed until the owner names it. Owner named Utah 2026-09-30.
+sealed until the owner names it. Owner named Utah then Arizona 2026-09-30.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-SEALED = frozenset({"AZ"})
+SEALED = frozenset()
 SKIP_NEXT = frozenset({"DE", "RI"})
 ATF_MASTER = Path(
     "/srv/ammosync/migration/20260908/atf-originals-from-laptop/0826-ffl-list.csv"
