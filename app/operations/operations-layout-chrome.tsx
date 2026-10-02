@@ -40,7 +40,7 @@ export function OperationsLayoutChrome({
   const pathname = usePathname() || "/operations";
   if (pathname === "/operations") return children;
 
-  const current = navIdFromPath(pathname);
+  const current = pathname.startsWith("/operations/help") ? "/operations/help" : navIdFromPath(pathname);
   const deskItems = OPERATIONS_DASHBOARD_NAV.map((item) => ({
     ...item,
     icon: NAV_ICONS[item.id],

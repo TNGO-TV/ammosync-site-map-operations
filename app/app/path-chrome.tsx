@@ -19,6 +19,7 @@ const SECONDARY = [
   { id: "range", label: "RangeSync", href: "/app/range" },
   { id: "buyback", label: "Buyback", href: "/app/buyback" },
   { id: "account", label: "Account", href: "/app/account" },
+  { id: "help", label: "Help", href: "/app/help" },
 ] as const;
 
 function navIdFromPath(pathname: string) {
@@ -30,6 +31,7 @@ function navIdFromPath(pathname: string) {
   if (pathname.startsWith("/app/deliver")) return "deliver";
   if (pathname.startsWith("/app/range")) return "range";
   if (pathname.startsWith("/app/account")) return "account";
+  if (pathname.startsWith("/app/help")) return "help";
   return "dashboard";
 }
 
@@ -147,6 +149,15 @@ function DeskSecondaryIcon({ id }: { id: string }) {
     return (
       <svg {...iconProps}>
         <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3-3M7 17l3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (id === "help") {
+    return (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.2 2.4c-.7.3-1.2.9-1.2 1.6V14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="12" cy="17" r="0.8" fill="currentColor" />
       </svg>
     );
   }

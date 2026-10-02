@@ -188,10 +188,11 @@ export function BuyDesk({
         persist([]);
         window.history.replaceState({}, "", "/app/buy");
         await load();
-        const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
+        const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string; confirmationEmail?: { status?: string } }> : [];
+        const mail = orders.map((order) => order.confirmationEmail?.status).filter(Boolean).join(", ");
         setNotice(
           orders.length
-            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
+            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Confirmation email: ${mail || "not recorded"}. Open Vault to see the lots.`
             : "Paid. Open Vault to see the lots.",
         );
       }).catch((error) => {
@@ -313,8 +314,8 @@ export function BuyDesk({
               paymentInputRef: "sim-credit-buy-desk",
             }),
           });
-          const order = orderBody.order as { status?: string } | undefined;
-          placed.push(`${quote.mpn} · ${order?.status ?? "submitted"}`);
+          const order = orderBody.order as { status?: string; confirmationEmail?: { status?: string } } | undefined;
+          placed.push(`${quote.mpn} · ${order?.status ?? "submitted"} · email ${order?.confirmationEmail?.status ?? "not recorded"}`);
         }
         persist([]);
         await load();
@@ -351,8 +352,8 @@ export function BuyDesk({
             paymentInputRef: "sim-vault-buy-desk",
           }),
         });
-        const order = orderBody.order as { status?: string } | undefined;
-        placed.push(`${quote.mpn} · ${order?.status ?? "submitted"}`);
+        const order = orderBody.order as { status?: string; confirmationEmail?: { status?: string } } | undefined;
+        placed.push(`${quote.mpn} · ${order?.status ?? "submitted"} · email ${order?.confirmationEmail?.status ?? "not recorded"}`);
       }
       persist([]);
       await load();

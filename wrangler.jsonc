@@ -17,5 +17,13 @@
       "binding": "RESEARCH_EVIDENCE",
       "bucket_name": "ammosync-site-staging-evidence"
     }
+  ],
+  // Real order-confirmation and help-desk mail via Cloudflare Email Workers.
+  // From address is orders@ammosync.com. Turn this OFF before public launch by
+  // deleting this send_email block and unsetting ORDER_CONFIRMATION_MAIL_URL
+  // and ORDER_CONFIRMATION_MAIL_TOKEN. Live card capture is a separate gate:
+  // stripeTestSecret() rejects sk_live_ (STRIPE_LIVE_KEY_BLOCKED).
+  "send_email": [
+    { "name": "EMAIL" }
   ]
 }

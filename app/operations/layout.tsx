@@ -9,6 +9,7 @@ const OWNER_NAV = [
   { href: "/operations/feeds", label: "Feeds" },
   { href: "/operations/provider-tests", label: "Provider tests" },
   { href: "/operations/research-capture", label: "Research capture" },
+  { href: "/operations/help", label: "Help desk" },
   { href: "/tervory", label: "Tervory" },
   { href: "/auth/sign-out", label: "Sign out" },
 ] as const;

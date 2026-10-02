@@ -1,5 +1,7 @@
 import { getD1 } from "@/db";
 import { recordBuySignal } from "@/lib/dealer-signals";
+import { mailContextFromRuntime } from "@/lib/outbound-mail-runtime";
+import { dispatchOrderConfirmation, type MailReceipt } from "@/lib/outbound-mail";
 import { ReviewHttpError, type ActiveMember } from "@/lib/review";
 
 export type DemoVaultOrder = {
@@ -12,6 +14,7 @@ export type DemoVaultOrder = {
   status: string;
   manufacturer: string;
   mpn: string;
+  confirmationEmail?: MailReceipt;
 };
 
 export async function completeDemoVaultOrder(input: {
@@ -72,7 +75,7 @@ export async function completeDemoVaultOrder(input: {
     status: string;
   }>();
   if (existing) {
-    return {
+    return deliverConfirmation(input.member.id, {
       id: existing.id,
       quoteId: existing.quoteId,
       productId: existing.productId,
@@ -82,7 +85,7 @@ export async function completeDemoVaultOrder(input: {
       status: existing.status,
       manufacturer: quote.manufacturer ?? "AmmoSync",
       mpn: quote.mpn ?? existing.productId,
-    };
+    });
   }
 
   const orderId = crypto.randomUUID();
@@ -149,7 +152,7 @@ export async function completeDemoVaultOrder(input: {
     sourceOrderId: orderId,
   });
 
-  return {
+  return deliverConfirmation(input.member.id, {
     id: orderId,
     quoteId: quote.id,
     productId: quote.productId,
@@ -159,5 +162,28 @@ export async function completeDemoVaultOrder(input: {
     status,
     manufacturer: quote.manufacturer ?? "AmmoSync",
     mpn: quote.mpn ?? quote.productId,
-  };
+  });
+}
+
+async function deliverConfirmation(memberId: string, order: DemoVaultOrder): Promise<DemoVaultOrder> {
+  try {
+    const confirmationEmail = await dispatchOrderConfirmation({
+      db: getD1(),
+      memberId,
+      order,
+      context: mailContextFromRuntime(),
+    });
+    return { ...order, confirmationEmail };
+  } catch {
+    return {
+      ...order,
+      confirmationEmail: {
+        dedupeKey: `order-confirmation:${order.id}`,
+        status: "FAILED",
+        provider: null,
+        providerMessageId: null,
+        errorCode: "MAIL_DISPATCH_FAILED",
+      },
+    };
+  }
 }

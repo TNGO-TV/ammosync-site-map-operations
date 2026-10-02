@@ -127,6 +127,10 @@ interface R2PutOptions {
   sha512?: ArrayBuffer | string;
 }
 
+interface SendEmail {
+  send(message: unknown): Promise<void>;
+}
+
 interface R2Bucket {
   head(key: string): Promise<R2Object | null>;
   get(key: string, options?: R2GetOptions): Promise<R2ObjectBody | R2Object | null>;
@@ -141,6 +145,7 @@ declare namespace Cloudflare {
   interface Env {
     DB?: D1Database;
     RESEARCH_EVIDENCE?: R2Bucket;
+    EMAIL?: SendEmail;
     [binding: string]: unknown;
   }
 }
