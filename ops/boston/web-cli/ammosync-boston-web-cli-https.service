@@ -1,0 +1,21 @@
+[Unit]
+Description=Tervory Boston web-cli HTTPS edge (Caddy desk-only)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/tervory/runtime/web-cli-https/config/Caddyfile.auto-https
+ConditionPathExists=/srv/tervory/runtime/web-cli-https/DNS_VERIFIED
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/tervory/runtime/web-cli-https
+Environment=XDG_DATA_HOME=/srv/tervory/runtime/web-cli-https/state/data
+Environment=XDG_CONFIG_HOME=/srv/tervory/runtime/web-cli-https/state/config
+UMask=0077
+ExecStartPre=/usr/local/libexec/ammosync-caddy validate --config /srv/tervory/runtime/web-cli-https/config/Caddyfile.auto-https --adapter caddyfile
+ExecStart=/usr/local/libexec/ammosync-caddy run --config /srv/tervory/runtime/web-cli-https/config/Caddyfile.auto-https --adapter caddyfile
+ExecReload=/usr/local/libexec/ammosync-caddy reload --address unix//srv/tervory/runtime/web-cli-https/state/admin.sock --config /srv/tervory/runtime/web-cli-https/config/Caddyfile.auto-https --adapter caddyfile --force
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
