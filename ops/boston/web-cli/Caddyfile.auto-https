@@ -1,8 +1,7 @@
-# Boston desk HTTPS edge — smallest safe mirror of ZA desk routes.
-# Host: tervory-api-us.ammosync.co.za (alt: tervory-boston.ammosync.co.za)
+# Boston desk HTTPS edge. Server config only. Site: boston.tervory.com
 # Proxies only owner-desk PTY/exec under /job-snapshot → 127.0.0.1:8780.
 # Rejects browser Origin *. Does NOT expose :8793 job-snapshot API, /v1, or Tiger.
-# Do not point tervory.com here. Do not set JOB_SNAPSHOT_BOSTON_BASE_URL until proven.
+# Do not point tervory.com apex here. Do not set JOB_SNAPSHOT_BOSTON_BASE_URL.
 
 {
 	admin unix//srv/tervory/runtime/web-cli-https/state/admin.sock
@@ -23,7 +22,7 @@
 	}
 }
 
-https://tervory-api-us.ammosync.co.za {
+https://boston.tervory.com {
 	tls {
 		issuer acme {
 			disable_http_challenge
@@ -53,7 +52,7 @@ https://tervory-api-us.ammosync.co.za {
 		}
 
 		# Unsigned probe: loopback health through the edge path (no token required on /health).
-		@health path /job-snapshot/health /job-snapshot/
+		@health path /job-snapshot/health /job-snapshot/ /job-snapshot
 		handle @health {
 			uri strip_prefix /job-snapshot
 			reverse_proxy 127.0.0.1:8780 {
