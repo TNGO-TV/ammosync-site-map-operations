@@ -76,7 +76,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 Build order (no deploy until you say deploy):
 
 1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Boston look-only next, then named disk inventory. No deploy.
-2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
+2. DESIGN-CX PR 1 — `/app` hero is the five doors. Branch `design/app-hero-doors-20261007` exists and equals `main` `0a238ca` (no PR yet, no extra commits). Live Tisan stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. Do not deploy. Do not edit the live checkout.
 3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
 4. Each door opens that studio scoped to its box
 5. Delete dead hash offices (`html-overview`, unwired `#tab` MC) after the studio is the only home
