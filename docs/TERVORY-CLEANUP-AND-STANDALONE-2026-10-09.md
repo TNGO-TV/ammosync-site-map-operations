@@ -10,7 +10,7 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 | Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
 | Market Lab | ZA | Research only. Never skills. |
 | Radix | ZA | Box, deploy, keys, wire. Do not merge. Do not change `bin/tervory`. |
-| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` still `3f6eae94` (old checkout pin). GitHub `main` is `004f6db` (PR 69). Named live save `save/tervory-ai-live-20261009`. Worker deployed 2026-10-09 from the clone (no longer `f1c47879`). Live disk checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
+| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` still `3f6eae94` (old checkout pin). GitHub `main` is `004f6db` (PR 69). Named live save `save/tervory-ai-live-20261009`. Worker deployed 2026-10-09 from the clone; live version `0be721b6-3043-4f4f-951a-8a08b4c08fe5` (no longer `f1c47879`). Live disk checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
 
 AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
 
@@ -73,7 +73,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 4. A running agent you can leave and reopen
 5. No Teach, no Tiger signal, no harvest restart unless you name it
 
-Build order 0–10 completed on GitHub. Tasks 11–19 completed 2026-10-09. Owner named deploy at 17.
+Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owner named deploy at 17.
 
 | Task | Result |
 | --- | --- |
@@ -97,4 +97,4 @@ Build order 0–10 completed on GitHub. Tasks 11–19 completed 2026-10-09. Owne
 | 17 | Named deploy from the clone at `004f6db`. Worker is no longer `f1c47879`. Live disk checkout not moved. |
 | 18 | Live `GET`/`HEAD /overview` 302 `/app`. `/app` signs in. Unsigned `POST /app` is 401, not a Teach 303. Signed-in studio HTML needs owner Google login. |
 | 19 | Tag `save/tervory-ai-live-20261009` → `004f6db`. `save/za-live-20261006` still `3f6eae94`. |
-| 20 | Cloud Agent environment Save so VPS SSH stays. Root-owned leftover tree left for root. |
+| 20 | Draft build `bld-20261009-e3963c46-0d40-4be7-abd3-395237928333` SUCCEEDED. Snapshot already has the hop key (`ops/materialize-vps-ssh.sh` is not on `main`; fallback `test -f ~/.ssh/id_ed25519` passed). Environment JSON proposed. Owner must press Save. Secret `VPS_SSH_PRIVATE_KEY` stays on this run. Root-owned leftover `/srv/tervory/workspaces/tervory-infra.root-owned-20260925` left for root. |
