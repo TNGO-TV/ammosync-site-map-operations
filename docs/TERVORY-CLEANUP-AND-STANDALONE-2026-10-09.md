@@ -77,7 +77,7 @@ Build order (no deploy until you say deploy):
 
 1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Boston look-only next, then named disk inventory. No deploy.
 2. DESIGN-CX PR 1 opened as tervory-tisan #59 (`design/app-hero-doors-20261007` `8cd834b`). Hero now names the five doors. Live Tisan stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. Do not deploy. Do not edit the live checkout.
-3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
+3. Tervory AI CLI is **customized Cline** (VSCodium + Cline extension / Cline CLI already on ZA). Brand it, bind Tank, isolate one face, AUTO off. Do not invent a second CLI. Do not edit Radix `bin/tervory`.
 4. Each door opens that studio scoped to its box
 5. Delete dead hash offices (`html-overview`, unwired `#tab` MC) after the studio is the only home
 
