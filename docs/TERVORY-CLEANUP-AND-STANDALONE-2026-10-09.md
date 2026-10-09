@@ -18,10 +18,11 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 
 - **ZA** `/srv/tervory/workspaces`: 76 trees, 30 of them `tervory-task*`. Live Tisan is still `recovery/owner-instruct-lane-20261006`. Radix checkout is dirty `infra/hermes-command-puller-2026-09-20`.
 - **Boston** harvest and Tiger systemd units are not installed as active files. Browser containers are up. Shot Bonus has many leftover candidate trees.
-- **GitHub `tervory-tisan`**: `main` is unprotected. 40+ leftover branches. Open PRs 1, 2, 3, 5, 14, 39, 40, 41, 42, 49, 50 all target pre-`0a238ca` `main`.
-- **PR 39** is the full archive publication. Do not merge. Do not republish.
-- **`tervory-browser` is public.** The other Tervory repos are private.
-- **Radix** open PRs stay unmerged on purpose.
+- **GitHub `tervory-tisan` leftover heads are gone.** Proven 2026-10-09 on ZA as `zenascapetown-code`: only `main`, `recovery/owner-instruct-lane-20261006`, and `design/app-hero-doors-20261007` remain. Tag `save/za-live-20261006` still exists (`refs/tags/save/za-live-20261006`).
+- **PR 39** is the full archive publication. Closed. Do not merge. Do not republish.
+- **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
+- **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
+- **Radix** open PRs stay unmerged on purpose. Other-face leftover heads are not yet inventoried.
 
 ## Cleanup rules
 
@@ -48,12 +49,12 @@ Close (stale vs live `0a238ca`, leftover ticket PRs):
 
 - tisan #1, #2, #3, #5, #14, #39, #40, #41, #42, #49, #50
 
-GitHub Pro safety the owner should click (this agent has no repo-settings write tool):
+GitHub Pro safety (done on ZA as owner, 2026-10-09):
 
-1. Protect `main` on all five Tervory repos: no force push, no delete, require a PR.
-2. Turn on secret scanning and push protection.
-3. Make `tervory-browser` private.
-4. Delete leftover remote branches only after the PR that used them is closed.
+1. Protect `main` on all five Tervory repos: rulesets created.
+2. Secret scanning: 422 on personal private repos — skip.
+3. `tervory-browser` private: done.
+4. Tisan leftover remote branches deleted after those PRs were closed. Next: list leftover heads on Base / Tiger / Radix / Market Lab before any further delete.
 
 ## Standalone Cursor-like Tervory
 
@@ -69,7 +70,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 
 Build order (no deploy until you say deploy):
 
-1. Close leftover PRs and protect `main`
+1. Close leftover PRs and protect `main` — done. Tisan leftover heads deleted. Other-face inventory next.
 2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
 3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
 4. Each door opens that studio scoped to its box
