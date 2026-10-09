@@ -24,7 +24,7 @@ Tervory AI is its own system. A person at a client opens it: chat, files, tools,
 | Client | A tenant. First tenant today is AmmoSync. | Tervory. A computer. |
 | Case study | A named client used as a bench to test a Tervory idea. Rail stays. | Tervory itself. A computer. Apollo copy. |
 | Five computers | Tisan, Base, Tiger, Market Lab, Radix. Tervory’s machines. | Client brands. |
-| Radix | Infra. Deploy, keys, GitHub, boxes. | A sixth face named `tervory-infra`. |
+| Radix | The browser. Also holds box/keys/deploy so there is no sixth face. | `tervory-infra`. A leftover ticket PR. |
 | Ops portal | You, running Tervory. | A tour of what is off. |
 | Client portal | That tenant’s people, doing their work in Tervory. | The client’s own website. |
 

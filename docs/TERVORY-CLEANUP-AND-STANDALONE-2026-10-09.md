@@ -9,7 +9,7 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 | Tiger | Boston | Live pricing, scrape, field work. Locked. Do not signal. `hermes-tiger` exited. |
 | Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
 | Market Lab | ZA | Research only. Never skills. |
-| Radix | ZA | Infra. Box, deploy, keys, wire. There is no sixth face named `tervory-infra`. GitHub cleaned 2026-10-09: leftover PRs closed, `main` same tree as live `05d1af5`. Do not rewrite `bin/tervory`. |
+| Radix | ZA (browser also on Boston) | The browser. Box, deploy, keys stay here so there is no sixth face. GitHub cleaned 2026-10-09: leftover PRs closed, `main` same tree as live `05d1af5`. Do not rewrite `bin/tervory`. |
 | Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` still `3f6eae94` (old checkout pin). GitHub `main` is `004f6db` (PR 69). Named live save `save/tervory-ai-live-20261009`. Worker deployed 2026-10-09 from the clone; live version `0be721b6-3043-4f4f-951a-8a08b4c08fe5` (no longer `f1c47879`). Live disk checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
 
 AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
@@ -107,3 +107,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
 | P | Product plan 2026-10-09: Tervory is the product. Case studies remain as idea benches. Cursor leftover on `/app` is the bullshit to strip. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |
+| B | Build plan 2026-10-09: reseller registrations, every-agent gates A–G, client signup, Radix = browser. See `docs/TERVORY-AI-BUILD-PLAN-2026-10-09.md`. |
