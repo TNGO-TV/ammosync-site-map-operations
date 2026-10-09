@@ -6,6 +6,10 @@ Every computer learns. It saves the lesson. It is tested. It adapts. The ladder 
 
 Cline is the CLI. We customise it until it *is* Tervory.
 
+**Tank** holds the keys the agents use. One seat list. The agents do not carry their own provider keys. On the box it is `/srv/tervory/workspaces/radix/bin/tank`, seats in Radix `config/tank-seats.json`, jobs under `/srv/tervory/runtime/tank-adapter/`. Secrets stay in `/srv/tervory/secrets`. The Worker only sees the catalogue (`tank-selection`), not the keys.
+
+**Skala** is the skills library — the host store of methods (`SKILL.md`) before Teach. Canonical home: `/srv/tervory/skala`. Desk: `/app/skala`. CLI: `skala` on Radix. Teach copies one method onto one named box (`hermes/data/skills/…`). That is how a lesson becomes usable on an agent.
+
 AmmoSync is one client. Case studies are where we try this on real work.
 
 ## The computers
