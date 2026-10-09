@@ -81,7 +81,7 @@ Computers are one picker. Case studies are the other. Teach, Tiger signal, and h
 
 URL: existing case routes (`/app/base/cases/{id}` until a cleaner `/app/cases/{id}` is named).
 
-That tenant’s operators. They see their threads, their jobs, their results. They never see Tank, Teach, mock review, box geography, Hermes, puller, or Cline.
+That tenant’s operators. They see their threads, their jobs, and their results. Cline, Hermes, and Deep Research do the work. They should not see mock review or hop keys.
 
 Empty state is allowed. Fake results are not. The page is Tervory running a case study, not the client’s company.
 

@@ -6,7 +6,7 @@ You asked for all three. They are one product, not three companies.
 
 A person can open Tervory in a browser, install it on a computer, or install it on a phone. Same account. Same conversation. Same computers doing the work. If they start on the phone and finish on the laptop, they are still in the same thread.
 
-This is Tervory, the way Cursor is Cursor on the web and on the desktop. It is not Cline. It is not the unverified VSCodium page. It is not AmmoSync. Case studies stay, as benches. Radix is the browser on our side, not an app they install. We charge for Tervory and for the agents, and we keep a margin on usage at partner rates.
+This is Tervory on the web, on a computer, and on a phone. Cline, Hermes, and Deep Research stay in the product. The unverified VSCodium page does not. AmmoSync is one client. Case studies stay, as benches. Radix is the browser. We charge for Tervory and for the agents, and we keep a margin on usage at partner rates.
 
 Tisan may later build a *client’s* own site or app. That is their product, with their name on it. This plan is Tervory’s three surfaces.
 
@@ -22,7 +22,7 @@ One conversation. Progress, the preview link Tisan made, research, notes from th
 
 The five computers, Radix’s browser, the keys, and the long jobs stay in our cloud. A closed laptop or a dead phone battery does not kill the job.
 
-They never see Hermes, hop keys, Boston, Cape Town, or a mock review.
+They should not see hop keys or a mock review. Hermes still runs the jobs.
 
 ---
 
@@ -50,7 +50,7 @@ They download it from tervory.com/download. A signed installer. It updates itsel
 
 In the window: sign in, the form, the conversation, and a folder on their disk for that business, the way Cursor opens a project. Later they can point it at their own files and connect GitHub.
 
-What is not in the installer: model keys, SSH keys, Cline, Hermes, or a sermon about the boxes.
+What is not in the installer: model keys, SSH keys, or a sermon about the boxes. Cline can ship as Tervory’s CLI. Hermes stays on our computers.
 
 Windows needs a code-signing certificate in the Tervory company name. Until SmartScreen trusts us, Windows will warn them. That is normal. Mac needs an Apple Developer account and notarization, or the Mac will block the file. Linux can wait. The Microsoft Store and the Mac App Store can wait. Our own download page, with a version and a checksum, is enough for the first honest release.
 
@@ -125,7 +125,7 @@ Teach stays last. We do not turn on Tiger or harvest just to have an icon.
 
 We will not wrap today’s /app and call it an app.
 
-We will not tell anyone to install VSCodium or Cline.
+We will not tell anyone to install VSCodium. Cline is ours to customise and ship as Tervory.
 
 We will not put keys on a phone or a laptop.
 

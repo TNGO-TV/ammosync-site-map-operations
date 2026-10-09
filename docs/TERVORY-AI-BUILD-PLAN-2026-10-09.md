@@ -72,13 +72,13 @@ Do not start Tiger before the browser works. Do not rewrite the Radix box tool. 
 
 ## 3. What the client actually uses
 
-The entrepreneur does not install a terminal. They do not copy and paste thirty commands. That Cline tool on the South African box is yours. It is not what we hand a customer.
+Cline is the Tervory CLI we customise. Hermes is how the computers actually run. Deep Research stays with Market Lab. The client should not have to SSH or paste thirty commands. That is not the same as throwing those three away.
 
 They sign up with Google or an email address. They fill in one page: the name of the business, the idea, the industry, the city, what they sell, and everything else they are willing to tell us. They can paste and they can attach files. They press Go. They do not choose a model. They do not choose a computer.
 
 Tervory then puts every computer that already works onto that brief. Tisan builds a first website from a Tervory template — a landing page, a way to get in touch, and the facts they typed — and puts it on a Tervory address within minutes. Later they can connect their own GitHub and their own domain. What they see when they come back is one conversation: how it is going, the preview link, the research, the notes from the field.
 
-They never see model names, mock reviews, Hermes, Boston, Cape Town, or keys.
+They should not have to care about hop keys or which city the box is in. Hermes, Cline, and Deep Research are how the work gets done.
 
 The only screens that belong in the product are sign in, the new-business form, their home (the conversation and the preview), the case studies (for us, as benches), and your own control room.
 
