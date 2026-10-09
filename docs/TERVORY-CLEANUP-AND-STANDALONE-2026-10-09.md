@@ -26,7 +26,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
   - **Tiger: keep every head and every open PR.** Locked M2–M8 ladder. Do not close. Do not delete.
   - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
   - **Radix leftover ticket heads deleted.** Proven: `main`, live `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, and every open-PR head remain. Open PRs 1 and 10–19 stay unmerged.
-  - **Market Lab:** keep `main`, `archive/*`, and open PR heads 9 / 3 / 2.
+  - **Market Lab leftover heads deleted.** Proven: `main`, five `archive/*` heads, and open PRs 9 / 3 / 2 remain.
 
 ## Cleanup rules
 
@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Tisan leftover remote branches deleted. Base leftover heads deleted. Radix leftover ticket heads deleted; open Radix PRs stay unmerged. Next delete is Market Lab leftover heads. Tiger stays untouched.
+4. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger left untouched on purpose. GitHub leftover-branch tidy is done. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
 
 ## Standalone Cursor-like Tervory
 
@@ -74,7 +74,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 
 Build order (no deploy until you say deploy):
 
-1. Close leftover PRs and protect `main` — done. Tisan leftover heads deleted. Other-face inventory done. Base leftover heads next. Do not touch Tiger.
+1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger left locked. Boston look-only next, then named disk inventory. No deploy.
 2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
 3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
 4. Each door opens that studio scoped to its box
