@@ -24,10 +24,13 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
 - **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
 - **Other-face GitHub inventory** (ZA, 2026-10-09):
-  - **Tiger leftover GitHub heads deleted.** Proven: `main` plus the M2–M8 ladder (`agent/tiger-m2`…`m5`, `cursor/owned-browser-skill-e2d8`, `cursor/us-chromium-ssh-path-8972`). Open PRs 1–6 still open. Live box stays dark: do not start `hermes-tiger`.
-  - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
+  - **Tiger leftover PRs 1–6 closed 2026-10-09.** Not merged. Ladder heads deleted. Only `main` remains. Did not start `hermes-tiger`.
+  - **Base leftover PR 2 closed 2026-10-09.** Not merged. Only `main` remains. Did not start harvest.
   - **Radix leftover PRs closed 2026-10-09.** Closed #1, #10–#16, #18, #19 (not merged). PR 17 merged: GitHub `main` `aeffb68` has the same tree as live `05d1af5`. Ticket heads deleted. Keepers: `main`, `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, tag `save/radix-live-20261009`. Workspace junk moved to `tervory-cleanup-preserved-20261009-radix`. Kept `config/` `hermes/` `runtime/` `skills/`. Tracked dirt restored to HEAD; local AUTO-off `bin/tervory` edit was not committed. Puller not restarted. Open PRs: none.
-  - **Market Lab leftover heads deleted.** Proven: `main`, five `archive/*` heads, and open PRs 9 / 3 / 2 remain.
+  - **Market Lab leftover PRs 2 / 3 / 9 closed 2026-10-09.** Archive and ticket heads deleted. Only `main` remains. Drive ingest pin `38bd815` not overlaid.
+  - **Tisan merged `design/*` leftover heads deleted 2026-10-09.** Keepers: `main` `004f6db`, `recovery/owner-instruct-lane-20261006` (live disk pin). Open PRs: none.
+  - **ZA leftover disk moved 2026-10-09** to `tervory-cleanup-preserved-20261009-leftovers`: ML backups, leftover src clones/scripts. Root-owned `tervory-infra.root-owned-20260925` still root (no sudo).
+  - **Boston leftover `workspaces/radix` (Base-search copy) moved 2026-10-09** to `/srv/tervory/tervory-cleanup-preserved-20261009-boston`. Keepers: `tervory-infra`, `tervory-tiger`, `tiger-owned-chromium`. Shot Bonus left.
 
 ## Cleanup rules
 
@@ -98,3 +101,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | 19 | Tag `save/tervory-ai-live-20261009` → `004f6db`. `save/za-live-20261006` still `3f6eae94`. |
 | 20 | Owner pressed Save. Config-change build `bld-20261009-adf82a66-b501-43fa-b4e4-ed5b9e4ba0ff` SUCCEEDED (env version `2179419`). Hop key is on that snapshot. `ops/materialize-vps-ssh.sh` is still only on this branch, not `main`. This running agent does not change. New agents use the saved build. Secret `VPS_SSH_PRIVATE_KEY` stays on this run. Root-owned leftover `/srv/tervory/workspaces/tervory-infra.root-owned-20260925` left for root. |
 | R | Radix cleaned 2026-10-09. Leftover PRs closed. `main` same tree as live `05d1af5`. Junk preserved. Puller not restarted. |
+| L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
