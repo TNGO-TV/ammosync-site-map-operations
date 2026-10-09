@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
+4. Leftover remote heads deleted on all five face repos. Those deletes remove GitHub branch *names* only. They do not wipe Hermes homes, box skills, or learning memory on ZA/Boston. Disk trees are still there. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
 
 ## Standalone Cursor-like Tervory
 
