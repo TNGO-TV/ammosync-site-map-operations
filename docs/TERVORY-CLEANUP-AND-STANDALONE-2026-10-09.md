@@ -108,3 +108,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
 | P | Product plan 2026-10-09: Tervory is the product. Case studies remain as idea benches. Cursor leftover on `/app` is the bullshit to strip. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |
 | B | Build plan 2026-10-09: Cursor-style partner rates, Tervory product and agents, computers in order, Radix is the browser. See `docs/TERVORY-AI-BUILD-PLAN-2026-10-09.md`. |
+| D | Downloadable app plan 2026-10-09: Windows installer after the site can already talk. See `docs/TERVORY-AI-DOWNLOADABLE-APP-PLAN-2026-10-09.md`. |
