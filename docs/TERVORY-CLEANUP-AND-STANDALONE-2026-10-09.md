@@ -106,4 +106,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | R | Radix cleaned 2026-10-09. Leftover PRs closed. `main` same tree as live `05d1af5`. Junk preserved. Puller not restarted. |
 | L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
-| P | Product plan 2026-10-09: Tervory is the product. A client is a tenant. Case study is a receipt, not talk. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |
+| P | Product plan 2026-10-09: Tervory is the product. Case studies remain as idea benches. Cursor leftover on `/app` is the bullshit to strip. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |

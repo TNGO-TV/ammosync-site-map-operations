@@ -4,23 +4,25 @@ Date: 2026-10-09. Owner screenshots of live `tervory.com/app` are the evidence. 
 
 AmmoSync is **one client**. It is not Tervory. Tervory does not contain that client’s desks, stamps, maps, or commerce. Shot Bonus, TNGo, Custom Nation, LOKD are other clients, later.
 
-**Case study** is how Tervory proves it does what it says. Apollo AI talks to the market. Tervory talks less and publishes only results that happened. A case study is evidence, not a product feature and not a computer.
+**Case studies remain.** They are the benches Tervory tests ideas on. AmmoSync is one of those benches — one client — not Tervory. Apollo AI talks to the market. A case study is where an idea either ships a result or fails in the open.
+
+Cursor is already in this site. Cloud Agent sessions (this one included) wrote the mock `/app`: refresh models, confirm mock, scoreboard essays, VSCodium-unverified. That is Cursor talk dumped onto Tervory. The plan is to keep the case-study rail and make those pages do work, not to delete them or write another Cursor essay.
 
 ## Verdict
 
-`/app` is not a portal. It is a wall of parked constraints: mock review, refresh models, Teach-not-ready, Boston 401, scoreboard essays, VSCodium-unverified, other-company names jammed next to Tiger. That is Apollo-style talk: claims on a page, nothing delivered. Tervory does not win by saying more of that.
+`/app` is not a portal. It is Cursor-written constraint copy: mock review, refresh models, Teach-not-ready, Boston 401, scoreboard essays, VSCodium-unverified. The CASE STUDY list is not that problem. The empty buttons on those pages are.
 
 The operating loop is still SSH to ZA and Boston, then copy-paste. That is not a shell. Integrations exist as report pages and PTY folder labels, not as Connect → the agent uses it.
 
 ## What Tervory is
 
-Tervory AI is a Cursor-like system you own. A person at a client opens it and works the way you work in this session: chat, files, tools, connections, leave and reopen.
+Tervory AI is its own system. A person at a client opens it: chat, files, tools, connections, leave and reopen. It is not a Cursor skin and it is not more Cursor copy on `tervory.com`.
 
 | Piece | What it is | What it is not |
 | --- | --- | --- |
 | Tervory AI | The product. Chat, files, tools, connections on named computers. | Any client’s website or trade. |
 | Client | A tenant. First tenant today is AmmoSync. | Tervory. A computer. |
-| Case study | Public proof a tenant got a real result from Tervory. | A nav item next to Tiger. A pitch deck. |
+| Case study | A named client used as a bench to test a Tervory idea. Rail stays. | Tervory itself. A computer. Apollo copy. |
 | Five computers | Tisan, Base, Tiger, Market Lab, Radix. Tervory’s machines. | Client brands. |
 | Radix | Infra. Deploy, keys, GitHub, boxes. | A sixth face named `tervory-infra`. |
 | Ops portal | You, running Tervory. | A tour of what is off. |
@@ -40,24 +42,24 @@ A client dominates when their operators can:
 4. Files change on the box. A real PR or a real job result appears.
 5. They leave and reopen the same thread.
 
-That is this Cloud Agent session, sold as Tervory. The client’s market stays on the client’s own site. Tervory never ships their catalog, their map, or their checkout.
+Tervory is not a Cursor skin. Cursor already wrote enough of this site. The loop has to run on Tervory’s computers and be proven on a case study, or it is more talk.
 
-## Case study (proof, not talk)
+The client’s market stays on the client’s own site. Tervory never ships their catalog, their map, or their checkout.
 
-Apollo AI sells the story. Tervory publishes the receipt.
+## Case studies remain
 
-A case study goes live only when all four are true:
+They sit on the rail: AmmoSync, Custom Nation, TNGo, LOKD (Shot Bonus when you name it). That list stays. It is not decoration and it is not a computer.
 
-1. A named tenant used Tervory (not SSH, not a mock page).
-2. A job finished: thread + files or a GitHub PR.
-3. The tenant got a result they can point at on **their** site or repo.
-4. The write-up is past tense and numbered. No “next on that page,” no “unverified,” no “we can.”
+A case study is the place you **test an idea**:
 
-First proof tenant is AmmoSync — because they are the first client, not because they are Tervory. Later clients get the same slot when they have a receipt.
+1. Pick the client on the CASE STUDY rail.
+2. Run the idea on a Tervory computer (Tisan / Base / Tiger / Market Lab / Radix).
+3. The client’s own tools are connected (GitHub first), not hardcoded into Tervory.
+4. Either a real result lands, or the idea is marked failed. No “next on that page.”
 
-Public URL: `/case-study/{id}` (or `/where-we-are` once it is receipts, not a status essay). Not on the computer rail. Not inside `/app` as chrome. Ops can link “publish case study” after a job is real. If there is no receipt, the page does not exist.
+Apollo AI talks to the market. Tervory uses case studies so an idea is tried on a real client before anyone talks. Live routes already exist (`/app/base/cases`, `/app/base/cases/ammosync`). Keep them. Strip the mock copy on those pages. Do not invent a second case-study product.
 
-The live left-rail “CASE STUDY” list (AmmoSync, Custom Nation, TNGo, LOKD next to Tiger) is the opposite: company names as decoration. Kill that rail. Keep the word for the proof page only.
+AmmoSync is the first bench because it is the first client. It is still not Tervory.
 
 ## Two portals
 
@@ -73,15 +75,15 @@ You. One screen, three panes:
 2. **Work** — current job, files on that box, last reply. Leave and reopen here, not in `localStorage`.
 3. **Connections** — GitHub, Cloudflare, Drive, then whatever that tenant connected. Connect is one click. Not a report.
 
-Computers are a picker. Clients are a picker (`/app/clients/{id}`). Teach, Tiger signal, and harvest stay off the chrome until you name them.
+Computers are one picker. Case studies are the other. Teach, Tiger signal, and harvest stay off the chrome until you name them.
 
-### Client — a tenant
+### Client — a tenant on a case study
 
-URL: `/app/clients/{id}`
+URL: existing case routes (`/app/base/cases/{id}` until a cleaner `/app/cases/{id}` is named).
 
 That tenant’s operators. They see their threads, their jobs, their results. They never see Tank, Teach, mock review, box geography, Hermes, puller, or Cline.
 
-Empty state is allowed. Fake results are not. The first tenant id can be `ammosync`. The page is still Tervory, not AmmoSync.
+Empty state is allowed. Fake results are not. The page is Tervory running a case study, not the client’s company.
 
 ## Kill list
 
@@ -96,7 +98,7 @@ Remove from the first screen until the thing is real. Do not replace with a long
 | Teach — not ready on `/app` | Skill-copy is later, one method → one box. |
 | Agent computers mock isolation (2026-10-03) | `liveStatus: not_probed`. Show live or hide. |
 | Upload + Go as the only path | Queue is real; the ritual is not. Chat can attach a file. |
-| Other-company names on the computer rail | Tenants are not computers. Case study is a proof page after a receipt, not chrome. |
+| Cursor leftover on `/app` (mock review, unverified editor, tour essays) | This site was written through Cursor. That copy is the bullshit. Case studies stay; the leftover goes. |
 | On-site editor unavailable / Open agent browser unverified | Dead buttons. |
 | SSH + copy-paste as the way work happens | Integrations replace it. |
 
@@ -131,11 +133,11 @@ Install once. The agent uses it. No paid provider pings to prove a button.
 
 ## Build order
 
-Do not start Tiger, harvest, or Teach in this plan. Do not rewrite `bin/tervory`. Do not move the live Tisan pin until you name it. Do not overlay Drive. Do not build a client’s industry into Tervory. Do not publish a case study until there is a receipt.
+Do not start Tiger, harvest, or Teach in this plan. Do not rewrite `bin/tervory`. Do not move the live Tisan pin until you name it. Do not overlay Drive. Do not build a client’s industry into Tervory. Do not remove the CASE STUDY rail. Do not add more Cursor copy.
 
 ### 1. Strip `/app`
 
-One Ops chat. One tenant picker. Kill the table above. Empty client pane is honest. Deploy from the Tisan clone when you name it.
+One Ops chat. Computers + case studies stay on the rail. Kill the mock table above. Empty case page is honest. Deploy from the Tisan clone when you name it.
 
 ### 2. One loop with no SSH
 
@@ -149,30 +151,26 @@ App + grant + one agent-opened PR on a **Tervory** repo. That is the first integ
 
 `tervory-ai --files` over the existing job-snapshot HTTPS, rendered in Ops. Leave/reopen is server-side (`~/.tervory-ai/sessions` on ZA). Stop advertising CLI flags as the product.
 
-### 5. Tenant slot
+### 5. Case study pages do the loop
 
-`/app/clients/{id}` with threads and job results only. First id may be `ammosync`. No client-industry widgets.
+Keep AmmoSync / Custom Nation / TNGo / LOKD. Each page: thread + job result for that client. No industry widgets. First idea to test is the no-SSH loop + GitHub Connect on AmmoSync.
 
 ### 6. Cloudflare as Deploy
 
 One Ops action: deploy named Tervory Worker from the clone. Receipt on the job.
 
-### 7. First case study, only after a receipt
+### 7. Next idea on the same benches
 
-One public page: tenant, job, what shipped, link to the PR or the live result. AmmoSync may be that first page. If the loop is still mock, there is no case study.
-
-### 8. Next tenant
-
-Another client gets a slot after one tenant can talk, leave, reopen, and open a GitHub PR from Tervory.
+Another idea gets a case-study run after one idea has a real result on one client. Another client gets added to the rail when you name it.
 
 ## What “done” looks like
 
 You open `tervory.com/app`. You are in chat on Tisan. The agent uses GitHub and the box. You see a PR or a job result, not “confirm mock only.” You do not SSH unless Radix is on fire.
 
-A client user opens `/app/clients/{id}` and gets the same loop for their work. Their company is not on the Tervory chrome.
+A case study page runs that same loop against one client. Their company is on the CASE STUDY rail, not on the computer rail.
 
-The market sees a case study with a receipt. Not a talk page.
+The market sees a result that happened on a case study. Not Apollo talk. Not more Cursor copy.
 
 ## Evidence
 
-Owner screenshots 2026-10-09 of `tervory.com/app`: Instruct + expired models + Refresh models; scoreboard + Teach-not-ready + Boston 401; Prepare mock review; Editor/Browser unverified; Base computer + other-company rail. Live unsigned `/app` is Google OAuth. Instruct queue and ZA puller are real. Computer review, scoreboard, and studio file list are not.
+Owner screenshots 2026-10-09 of `tervory.com/app`: Instruct + expired models + Refresh models; scoreboard + Teach-not-ready + Boston 401; Prepare mock review; Editor/Browser unverified; computers + CASE STUDY rail (AmmoSync and the others). The rail stays. The mock copy is Cursor leftover. Live unsigned `/app` is Google OAuth. Instruct queue and ZA puller are real. Computer review, scoreboard, and studio file list are not.
