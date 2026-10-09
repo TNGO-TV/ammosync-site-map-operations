@@ -10,16 +10,16 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 | Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
 | Market Lab | ZA | Research only. Never skills. |
 | Radix | ZA | Box, deploy, keys, wire. Do not merge. Do not change `bin/tervory`. |
-| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` at `3f6eae94`. GitHub `main` is `0a238ca` (PR 58). Worker `f1c47879` was not redeployed on that merge. |
+| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` at `3f6eae94`. GitHub `main` is `472234e` (PR 68 studio). Named source save `save/tervory-ai-studio-20261009`. Worker `f1c47879` was not redeployed. Live checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
 
 AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
 
 ## What is dirty
 
-- **ZA keepers proven 2026-10-09:** `tisan` `recovery/owner-instruct-lane-20261006` `3f6eae9`; `radix` `infra/hermes-command-puller-2026-09-20` `05d1af5`; `market-lab` `main` `b2f7adc`; `market-lab-ingest` `work/pricing-evidence-phase1` `38bd815` (Drive pin — do not overlay); `tervory-tiger` `main` `74d0830`; `tervory-browser` `codex/browser-worker-isolation` `e0fc160`; NOGIT keep: `tiger-owned-chromium`, `tervory-infra`, `tervory-site`, `tervory-cleanup-preserved-20261003`. ZA leftover ticket dump is done except `tervory-infra.root-owned-20260925` (`ammosync` has no sudo). Live keepers remain: `tisan`, `radix`, `market-lab`, `market-lab-ingest` (`38bd815`), `tervory-tiger`, `tiger-owned-chromium`, `tervory-infra`, `tervory-browser`, `tervory-site`, `tervory-cleanup-preserved-20261003`, plus two Market Lab backups. Do not wipe `/srv/tervory/recovery`. Next named build: DESIGN-CX PR 1. Do not deploy.
+- **ZA keepers proven 2026-10-09:** `tisan` `recovery/owner-instruct-lane-20261006` `3f6eae9`; `radix` `infra/hermes-command-puller-2026-09-20` `05d1af5`; `market-lab` `main` `b2f7adc`; `market-lab-ingest` `work/pricing-evidence-phase1` `38bd815` (Drive pin — do not overlay); `tervory-tiger` `main` `74d0830`; `tervory-browser` `codex/browser-worker-isolation` `e0fc160`; NOGIT keep: `tiger-owned-chromium`, `tervory-infra`, `tervory-site`, `tervory-cleanup-preserved-20261003`. ZA leftover ticket dump is done except `tervory-infra.root-owned-20260925` (`ammosync` has no sudo). Live keepers remain: `tisan`, `radix`, `market-lab`, `market-lab-ingest` (`38bd815`), `tervory-tiger`, `tiger-owned-chromium`, `tervory-infra`, `tervory-browser`, `tervory-site`, `tervory-cleanup-preserved-20261003`, plus two Market Lab backups. Do not wipe `/srv/tervory/recovery`. DESIGN-CX PRs 1–8 and the Cline studio are on GitHub `main` `472234e`. Do not deploy.
 - **Boston look-only proven 2026-10-09:** `tervory-base-search.service` inactive / system unit not-found. `hermes-tiger` Exited (0) 10 days. Denial tiger/base Exited (143) 5 days. Browser containers up 5 days: `tervory-task3-browser-tiger`, `tervory-task3-browser-client-tiger`, `tervory-task3-browser-base`, `tervory-task3-browser-client-base`. Did not start anything.
 - **Boston disk identity 2026-10-09:** Live Base is `/srv/ammosync/workspaces/tervory-engine` `main` `692a43f`. Keep even with no git: `tervory-tiger`, `tiger-owned-chromium` (Hermes/skills homes). Leave `radix`, `tisan`, `tervory-infra`, `tervory-boston-placement-build-20261003`, `tervory-task4-delivery-b05275cc` until a contents look. Named leftover git copies deleted 2026-10-09: `tervory-boston-private-browser-20261003`, `tervory-task10-base-learning-replay-20261004`, `tervory-task10-github-handover-20261004`, `tervory-task10-runtime-integration-20261004`. Boston leftover Tervory ticket trees deleted. Remaining `/srv/tervory/workspaces`: `radix` (Base-owned-first + `base-search` with `skills` — keep), `tervory-infra` (browser-host compose/systemd — keep; Boston browsers are up), `tervory-tiger`, `tiger-owned-chromium`. Live Base stays `/srv/ammosync/workspaces/tervory-engine` `main` `692a43f`. Shot Bonus and AmmoSync stay. Next: ZA disk inventory.
-- **GitHub `tervory-tisan` leftover heads are gone.** Proven 2026-10-09 on ZA as `zenascapetown-code`: only `main`, `recovery/owner-instruct-lane-20261006`, and `design/app-hero-doors-20261007` remain. Tag `save/za-live-20261006` still exists (`refs/tags/save/za-live-20261006`).
+- **GitHub `tervory-tisan` leftover heads are gone.** Proven 2026-10-09 on ZA as `zenascapetown-code`. Tag `save/za-live-20261006` still points at `3f6eae94`. New source-only tag `save/tervory-ai-studio-20261009` points at `472234e`. Live checkout was not moved.
 - **PR 39** is the full archive publication. Closed. Do not merge. Do not republish.
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
 - **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
@@ -73,12 +73,20 @@ Same five computers. One owner login. One control room that works like Cursor:
 4. A running agent you can leave and reopen
 5. No Teach, no Tiger signal, no harvest restart unless you name it
 
-Build order (no deploy until you say deploy):
+Build order (no deploy until you say deploy) — completed 2026-10-09 on GitHub `main` `472234e`. Live Worker and live ZA checkout were not moved.
 
-1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Boston look-only next, then named disk inventory. No deploy.
-2. DESIGN-CX PR 1 opened as tervory-tisan #59 (`design/app-hero-doors-20261007` `8cd834b`). Hero now names the five doors. Live Tisan stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. Do not deploy. Do not edit the live checkout.
-3. Tervory AI CLI is **customized Cline**. Hard lock: Market Lab is Perplexity only. Every other face AUTO-picks from Tank: what is available and what the task needs (a database check does not get Astra High). Current `clineTankSelection` still rejects `auto`/`default` and requires an explicit model id — that contract has to change. Do not invent a second CLI. Do not edit Radix `bin/tervory`.
-4. Each door opens that studio scoped to its box
-5. Delete dead hash offices (`html-overview`, unwired `#tab` MC) after the studio is the only home
+| Task | Result |
+| --- | --- |
+| 0 | Tank AUTO by task; Market Lab Perplexity only. PR 60 merged. |
+| 1 | DESIGN-CX PR 1 hero at the five doors. PR 59 merged. |
+| 2 | Door next-step labels. PR 61 merged. |
+| 3 | Rail + crumb say Control room. PR 62 merged. |
+| 4 | `GET`/`HEAD /overview` 302 to `/app`. PR 63 merged. |
+| 5 | Hash office stays unwired. PR 64 merged. |
+| 6 | Reader multi-teach refused in source; Teach-shaped copy dropped. PR 65 merged. Live Worker still 303s that form until a named deploy. |
+| 7 | Tiger stays locked on the Tiger overview; fleet row asserted in the main column. PRs 66 and 67 merged. |
+| 8 | Cline customized as Tervory AI CLI (`ops/tervory-ai-cli`, `src/tervory-studio.ts`). Not `bin/tervory`. |
+| 9 | Each `/app/{face}` door opens that studio scoped to one face. PR 68 merged. |
+| 10 | Named save `save/tervory-ai-studio-20261009` at `472234e`. Live tag `save/za-live-20261006` still `3f6eae94`. No deploy. |
 
 Live Worker stays `f1c47879` until a named deploy.
