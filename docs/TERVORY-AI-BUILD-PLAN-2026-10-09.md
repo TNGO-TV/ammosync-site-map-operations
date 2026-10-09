@@ -86,7 +86,7 @@ If Tisan cannot build the preview, the conversation says so. We do not show a fa
 
 This part is done when a stranger can sign up, fill the form, and get a preview link and at least one real result without you being on the call. The first stranger can be you, logged in as a case-study client. Then we run it on a real bench.
 
-The website is the first product. The downloadable Tervory app — Windows first, the way Cursor is installed — comes after that conversation already works. What the installer requires is written in `docs/TERVORY-AI-DOWNLOADABLE-APP-PLAN-2026-10-09.md`. We do not wrap today’s mock page and call it an app.
+The website is the first of three surfaces. Desktop and phone come after that conversation already works. All three share one account. The plan is `docs/TERVORY-AI-CLIENT-SURFACES-PLAN-2026-10-09.md`. We do not wrap today’s mock page and call it an app.
 
 ---
 
