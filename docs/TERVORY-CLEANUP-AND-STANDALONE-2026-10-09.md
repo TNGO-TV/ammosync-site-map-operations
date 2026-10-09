@@ -17,7 +17,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 ## What is dirty
 
 - **ZA** `/srv/tervory/workspaces`: 76 trees, 30 of them `tervory-task*`. Live Tisan is still `recovery/owner-instruct-lane-20261006`. Radix checkout is dirty `infra/hermes-command-puller-2026-09-20`.
-- **Boston** harvest and Tiger systemd units are not installed as active files. Browser containers are up. Shot Bonus has many leftover candidate trees.
+- **Boston look-only proven 2026-10-09:** `tervory-base-search.service` inactive / system unit not-found. `hermes-tiger` Exited (0) 10 days. Denial tiger/base Exited (143) 5 days. Browser containers up 5 days: `tervory-task3-browser-tiger`, `tervory-task3-browser-client-tiger`, `tervory-task3-browser-base`, `tervory-task3-browser-client-base`. Did not start anything. Shot Bonus leftover candidate trees not yet inventoried.
 - **GitHub `tervory-tisan` leftover heads are gone.** Proven 2026-10-09 on ZA as `zenascapetown-code`: only `main`, `recovery/owner-instruct-lane-20261006`, and `design/app-hero-doors-20261007` remain. Tag `save/za-live-20261006` still exists (`refs/tags/save/za-live-20261006`).
 - **PR 39** is the full archive publication. Closed. Do not merge. Do not republish.
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Leftover remote heads deleted on all five face repos. Those deletes remove GitHub branch *names* only. They do not wipe Hermes homes, box skills, or learning memory on ZA/Boston. Disk trees are still there. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
+4. Leftover remote heads deleted on all five face repos. Those deletes remove GitHub branch *names* only. They do not wipe Hermes homes, box skills, or learning memory on ZA/Boston. Disk trees are still there. Boston units proven dark. Next: named Boston disk inventory, then ZA disk inventory. Do not wipe trees yet.
 
 ## Standalone Cursor-like Tervory
 
