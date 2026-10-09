@@ -12,7 +12,7 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 | Radix | ZA | Box, deploy, keys, wire. Do not merge. Do not change `bin/tervory`. |
 | Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` at `3f6eae94`. GitHub `main` is `0a238ca` (PR 58). Worker `f1c47879` was not redeployed on that merge. |
 
-AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company.
+AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
 
 ## What is dirty
 
