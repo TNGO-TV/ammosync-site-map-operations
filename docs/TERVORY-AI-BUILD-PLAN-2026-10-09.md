@@ -1,223 +1,109 @@
-# Tervory AI — build plan (reseller, every agent, client login, Radix browser)
+# Tervory AI — how we actually get this built
 
-Date: 2026-10-09. This is the plan. It is not a deploy and it does not start Tiger scrape, harvest, or Teach until the gate that names them.
+9 October 2026
 
-AmmoSync is one client, a case-study bench. Case studies remain. Cursor leftover on `/app` is not the product. Radix is the **browser**. There is no sixth face.
+This is a plan, not a launch. AmmoSync is one client and a case study, not Tervory. The case study list stays. Radix is the browser. We are not inventing another department called infra.
 
-**Rule against endless cycles:** each gate has one acceptance test. Fail → fix that test. Do not start the next gate. Do not write another status essay onto the site.
+I checked the boxes this morning. Tisan’s worker is running. Custom Nation’s worker is running. Tiger, Base, Market Lab and Radix are stopped. The browser in Boston has been healthy for twelve days. The browser unit in South Africa is off. The two pullers that carry instructions are running. Harvest is off, and it stays off.
 
-Live this morning (SSH): `hermes-tisan` Up; `hermes-cn` Up; `hermes-tiger` / `hermes-base` / `hermes-market-lab` / `hermes-radix` Exited. ZA `tervory-browser.service` inactive. Boston `tervory-browser` healthy 12 days. Instruct + handoff pullers active. `tervory-ai` on ZA. Harvest inactive. `nationalDbWrite` stays false.
-
----
-
-## 1. Register with AI companies — you start this now
-
-Tervory does **not** hand clients a provider key. Tervory buys models. Clients buy Tervory. Tank meters usage. AUTO picks the model. Market Lab stays Perplexity only.
-
-Most providers do not let a random API key be “resold” as raw ChatGPT. The legal product is Tervory (hosted application). Official partner/reseller programmes are extra: better rates, invoices, the right to say you resell. Apply in parallel with the build. Do not wait for the UI.
-
-### This week (you, no code)
-
-1. Confirm the billing entity (company name, directors, VAT/tax number, country, bank, invoice address). Tank and every provider account use that entity.
-2. Write two sentences for applications: *Tervory AI is a hosted agent product. Clients sign in, we run models and tools on our computers, they never receive provider keys. We meter usage and bill Tervory prices.*
-3. Open a sheet: provider, account email, application date, status, list price, Tervory retail, resale allowed (yes / application / usage-only).
-4. Create accounts and submit partner forms below. Put keys only in Radix vault / Worker secrets. Do not paste keys into chat.
-
-### Where to apply
-
-| Provider | What you open | Why Tervory needs it | Resale reality |
-| --- | --- | --- | --- |
-| **Perplexity** | [docs.perplexity.ai](https://docs.perplexity.ai) API console + sales. AWS Marketplace credits from $1,000 if procurement needs it. | Market Lab hard lock. Sonar retires 2026-09-27; Agent API is the live surface. | Buy API, include in Tervory. Ask sales for a written reseller / pass-through if you want their name on a client invoice. |
-| **OpenAI** | [platform.openai.com](https://platform.openai.com) billing. Partner: [openai.com/business/partners](https://openai.com/business/partners) (Partner Network, Select / Advanced / Elite). | Default coding / Tisan site-app. | Services Agreement allows purchase via an **authorized** reseller. You are not authorized until they say so. Until then: usage inside Tervory only, no “we resell ChatGPT.” |
-| **Anthropic** | [console.anthropic.com](https://console.anthropic.com). Partner: [claude.com/partners](https://claude.com/partners) (Claude Partner Network; apply free). | Heavy reasoning. | They are standing up a global reseller programme (direct + AWS/GCP/Azure). Apply now. Until approved: same as OpenAI — Tervory product, not raw Claude resale. |
-| **xAI / Grok** | [console.x.ai](https://console.x.ai) — credits + API key (`https://api.x.ai/v1`). | Fast / coding class. AUTO may pick it. Do not burn paid Grok on a “hello” test. | Usage inside Tervory. Ask their sales for a commercial / reseller letter if you will print Grok on a rate card. |
-| **Google Gemini** | AI Studio for a key; Vertex / Gemini Enterprise when you want invoices and quotas. | Light / standard class, images later. | Vertex is the enterprise paper. Partner / marketplace if you need to resell Google-branded access. |
-| **Optional multiplexer** | OpenRouter or Together, only if you want one bill while partner apps are pending. | Temporary Tank backend. | Disclose in the sheet. Do not build the client UI around OpenRouter. |
-
-Skip Groq / DeepSeek / Mistral until the five above have accounts. Do not paid-ping every model to “refresh.” A $0 balance or a 401 on a **non-production** probe is enough to mark the row.
-
-### Pricing you will sell
-
-Clients see **Tervory** prices, not a model picker.
-
-| Tervory meter | What Tank uses | How you price |
-| --- | --- | --- |
-| Light | Cheap / fast (Gemini flash class, etc.) | Included in a starter plan, or cents per job. |
-| Standard | Default chat / files / GitHub | Included in the business plan, overage per 1k tokens. |
-| Heavy | Hard reasoning | Quoted or a high overage. Never for a database check. |
-| Research | Perplexity only (Market Lab) | Per research job. No other provider. |
-
-Formula, on the sheet: `provider_cost × (1 + margin) + Tervory_compute`. Margin starts as a number you pick (example 40%) and changes when a partner discount lands. Client invoice line is `Tervory usage`, not `gpt-…`.
-
-### Done for §1
-
-- Five provider accounts exist under the Tervory entity (Perplexity, OpenAI, Anthropic, xAI, Google).
-- Partner applications submitted where a form exists (OpenAI, Anthropic; others via sales email).
-- Sheet has list price and a draft Tervory retail.
-- Keys are in the vault, not in the repo.
-
-You can finish §1 while §2–§4 are built. Do not block the build on Elite partner status.
+We finish one step and prove it before we start the next. If a step fails, we fix that step. We do not write another lecture onto the website.
 
 ---
 
-## 2. Every agent working — exact point, no cycles
+## 1. Signing up with the AI companies
 
-An agent is **working** when a client job reaches that computer, the computer does the job, and the result is visible in the same thread. Not “unit active.” Not “page explains why it is off.”
+You can do this now, while the product is still being built.
 
-| Computer | Live now | Working means | Start when |
-| --- | --- | --- | --- |
-| **Tisan** | `hermes-tisan` Up. Instruct puller active. `/app` is mock. | Brief in → files / site URL out, same thread. | Gate A (already closest). |
-| **Radix** | `hermes-radix` Exited. ZA browser unit inactive. Boston `tervory-browser` healthy. | Browser tool: open URL, see page, return snapshot / extract. Client never SSH. | Gate B. |
-| **Market Lab** | Hermes Exited. Perplexity lock in source. | Research job for the client’s industry, Perplexity only, citations in thread. | Gate C. |
-| **Base** | Hermes Exited. Harvest off. | Search / enrich for **that client**, not the ATF 76k write. | Gate D. |
-| **Tiger** | Hermes Exited. Locked. Boston task3 browsers up. | Field pass for **that client** (their competitors / their pages), through Radix browser. Not an AmmoSeek scrape. Not `nationalDbWrite`. | Gate E. |
-| **Teach** | Off. One method → one box. | Copy one named skill onto one named computer after the five work. | Gate G, last. |
+Tervory buys access from the model companies. Clients buy Tervory. They never see a provider key, and they never pick a model. We choose the model for the job. Market Lab only ever uses Perplexity.
 
-`hermes-cn` stays as-is (Custom Nation is a case study, not a Tervory computer).
+You cannot simply take an OpenAI key and “resell ChatGPT.” That is not how their contracts work. What you are allowed to sell today is Tervory itself: someone logs in, our computers do the work, we bill them for Tervory. The partner programmes at OpenAI and Anthropic are how you later get better prices and the right to put their names on a rate card. Apply anyway. Do not wait for the website to be pretty.
 
-### Gate A — Tisan loop (no SSH)
+This week, use the Tervory company name, tax number, and invoice address on every account.
 
-1. Strip mock from `/app` (kill list in the product plan). Case study rail stays.
-2. Owner (then a case-study user) types on Tisan. Reply in the same thread. AUTO. Leave, reopen, same thread.
-3. If puller down: page says Tervory is down.
+Write two honest sentences for the forms: Tervory AI is a hosted product. Clients sign in. We run the models on our machines. They never receive our keys. We charge Tervory prices.
 
-**Test:** one message, one reply, reopen. No Refresh models. No mock review.
+Keep a simple sheet: who you applied to, the email you used, the date, whether they accepted you, what they charge, and what you intend to charge.
 
-### Gate B — Radix browser attached
+Open these five first.
 
-Radix is the browser. Four weeks already taught what not to do (see §4). Attach the existing Boston `tervory-browser` (healthy) as the tool Tisan/others call. Do not invent a new compose stack. Do not recreate `workspaces/tervory-infra`.
+**Perplexity.** This is Market Lab. Start at [docs.perplexity.ai](https://docs.perplexity.ai). Their older Sonar product ends on 27 September 2026; the live product is their Agent API. If a finance team later needs to buy through Amazon, they sell credits on AWS Marketplace from a thousand dollars.
 
-**Test:** instruct “open example.com and quote the title.” Thread shows a snapshot or the title. No laptop, no SSH.
+**OpenAI.** Billing at [platform.openai.com](https://platform.openai.com). Partner application at [openai.com/business/partners](https://openai.com/business/partners). Until they accept you as a reseller, do not tell the market you resell ChatGPT. You sell Tervory, which happens to use OpenAI among others.
 
-### Gate C — Market Lab
+**Anthropic.** Console at [console.anthropic.com](https://console.anthropic.com). Partner application at [claude.com/partners](https://claude.com/partners). It is free to apply. They are building a proper reseller programme. Same rule: until they say yes, you sell Tervory, not raw Claude.
 
-Start `hermes-market-lab` only after A and B pass. Perplexity key from §1. One research job on a case-study client.
+**xAI (Grok).** [console.x.ai](https://console.x.ai). Load credits, create a key, put the key in the vault. Do not spend money on a test that only proves the key works.
 
-**Test:** question in → cited notes out. Any non-Perplexity model is a fail.
+**Google Gemini.** AI Studio is enough for a key. Vertex is what you want when you need a proper invoice and a quota you can grow.
 
-### Gate D — Base
+Skip the long tail (Groq, DeepSeek, Mistral) until those five have accounts. Do not run paid “hello world” calls against every model. If the account exists and the key is in the vault, that row is done.
 
-Start `hermes-base` after C. Search / enrich the **client’s** market. Harvest unit stays inactive. `nationalDbWrite` stays false.
+What the client sees on an invoice is Tervory usage, in four bands: cheap work, ordinary work, hard work, and research. Research is Perplexity only. Hard work is never used for a simple lookup. You pick a margin (forty percent is a reasonable start) and change it when a partner discount arrives.
 
-**Test:** “who are the three obvious competitors for {client}?” → a list with sources in the thread.
-
-### Gate E — Tiger
-
-Unlock Tiger **for client field jobs**, not for a national ammo scrape. Start `hermes-tiger` after D. It uses Radix browser. No Teach. No harvest.
-
-**Test:** “open this competitor URL and tell me the offer.” Result in thread. If it writes a national DB, fail.
-
-### Gate F — All five on one brief
-
-One case-study intake (AmmoSync or another named bench). All five computers receive a job. All five post a result. Tisan’s result includes a preview URL or an honest fail.
-
-**Test:** five results, one thread. Any computer silent is a fail.
-
-### Gate G — Teach (last)
-
-One method, one named box, one case study. If it copies to two boxes, fail.
-
-### Do not
-
-- Start E before B (Tiger without a browser is the old circus).
-- Flip `nationalDbWrite`.
-- Restart leftover ticket PRs.
-- Rewrite `bin/tervory`.
-- Overlay Drive pin `38bd815`.
-- Add a sixth face.
+You are finished with this part when all five accounts exist, the partner forms are in, the sheet has a draft price, and the keys are in the vault rather than in a chat window.
 
 ---
 
-## 3. Client interface — “here is my business, help me”
+## 2. Getting every computer working
 
-The business client does not get a CLI and does not get 150 pastes. They sign up in a browser. Ops may keep `tervory-ai` (Cline) for you. That is not the product the entrepreneur downloads.
+A computer is working when a client’s request reaches it, it does the job, and the answer comes back in the same conversation. A green service light is not enough. A page that explains why something is off is not enough.
 
-### What they do
+Right now only Tisan is close.
 
-1. Sign up (Google or email). They are a **client**, not owner.
-2. One form: business name, idea, industry, city / country, what they sell, what they have (site, repo, Drive, nothing). Paste as much as they want. Attach files.
-3. They hit **Go**. They do not pick a model, a computer, or Teach.
-4. Tervory creates a tenant + a case-study slot if they are a bench, or a normal tenant if they are paying.
-5. All working computers get a job from that brief (only computers that have passed their gate).
-6. Tisan builds a **preview site or app** (Cloudflare Worker / Pages from a Tervory template). Minutes, not a design agency. First cut: one landing + contact + the facts they typed. Later: their GitHub if they connected it.
-7. They see one thread: progress, the preview URL, research, field notes. They can leave and reopen.
+**First, Tisan.** Take the junk off the control room — the mock review, the refresh-models button, the tour, the sermons. Leave the case studies where they are. You type a message. Tisan answers in the same conversation. You leave and come back, and the conversation is still there. If the puller is down, the page says Tervory is down. That is the whole test.
 
-### What they never see
+**Second, Radix, the browser.** We already have a healthy browser in Boston. We attach it so Tisan and the others can say “open this page” and get a picture and the text back. We do not build a second browser. We do not bring back the old infra folder. The test is simple: ask it to open a public page and read the title. Nobody uses SSH to do that.
 
-Tank, Refresh models, mock review, Hermes, puller, Boston/ZA, VSCodium, Cline, `nationalDbWrite`, hop keys.
+**Third, Market Lab.** Turn it on only after Tisan and the browser work. One research question about a case-study client. The answer must come from Perplexity and must show its sources. If any other model answers, we failed.
 
-### Screens (only these)
+**Fourth, Base.** Turn it on after Market Lab. It looks up the client’s market, not a seventy-six-thousand-shop government file. Harvest stays off. We do not turn on the national write. The test: name three obvious competitors, with sources, in the conversation.
 
-| Screen | Does |
-| --- | --- |
-| Sign in | Google / email. |
-| New business | The form above. |
-| Home | Their thread + preview URL + “connect GitHub” + “connect domain.” |
-| Case studies | Owner / benches only. Rail stays. Not on the client home. |
-| Ops `/app` | You. Computers + case studies + connections. |
+**Fifth, Tiger.** Turn it on after Base, and only for that client’s own field work — their competitors, their pages — through Radix’s browser. This is not a nationwide ammunition scrape. The test: open a competitor’s page and say what they are offering. If it writes a national database, we failed.
 
-No first-run tour. No scoreboard. Empty home is allowed if Go has not been pressed.
+**Then all five at once.** Take one case-study client, give them a single brief, and require a result from each computer in one conversation. Tisan’s result is a preview website, or an honest “I could not build it,” with the reason. If one computer stays silent, we failed.
 
-### Tisan “website / app in minutes”
+**Teach comes last.** One method, copied onto one named computer, for one case study. If it lands on two computers, we failed.
 
-- Templates live on the Tisan computer, not in AmmoSync’s repo.
-- Brief → generate → deploy preview under `*.tervory.com` (or workers.dev until a client domain is connected).
-- GitHub Connect (from the product plan) is how a later edit becomes a PR on **their** repo.
-- If generate fails, the thread says failed + why. No mock “prepare review.”
-
-### CLI
-
-- Client: none required. Optional later: `tervory` login for people who want a terminal. Not this plan’s gate.
-- You: existing `tervory-ai` on ZA. Keep it. Do not make the entrepreneur install Cline.
-
-### Acceptance (the only one that matters)
-
-A stranger can: sign up → fill the form → see a preview URL and at least one computer result **without** you pasting a command. First stranger may be you wearing a case-study client. Then a real bench (AmmoSync or another named client).
+Do not start Tiger before the browser works. Do not rewrite the Radix box tool. Do not put the Drive pin back. Do not invent a sixth computer.
 
 ---
 
-## 4. Radix is the browser — four weeks of what not to do
+## 3. What the client actually uses
 
-Radix is not a sixth “infra” face and not a leftover ticket pile. Radix **drives the browser** so every other computer can see the web. Boxes, keys, and deploy stay Radix chores; they are not the product name.
+The entrepreneur does not install a terminal. They do not copy and paste thirty commands. That Cline tool on the South African box is yours. It is not what we hand a customer.
 
-### Already true
+They sign up with Google or an email address. They fill in one page: the name of the business, the idea, the industry, the city, what they sell, and everything else they are willing to tell us. They can paste and they can attach files. They press Go. They do not choose a model. They do not choose a computer.
 
-- Boston `tervory-browser` is healthy (12 days). Task3 tiger/base browsers are up. Leave them up.
-- Browser-host files already live at `/srv/tervory/runtime/browser-host`. Do not put them back under `workspaces/tervory-infra`.
-- ZA browser unit is inactive and pointed at the missions-backend release compose. Fix ownership under Radix; do not invent a new tree.
+Tervory then puts every computer that already works onto that brief. Tisan builds a first website from a Tervory template — a landing page, a way to get in touch, and the facts they typed — and puts it on a Tervory address within minutes. Later they can connect their own GitHub and their own domain. What they see when they come back is one conversation: how it is going, the preview link, the research, the notes from the field.
 
-### What the four weeks already taught — do not repeat
+They never see model names, mock reviews, Hermes, Boston, Cape Town, or keys.
 
-1. Do not SSH and copy-paste as the product.
-2. Do not ship “Open agent browser — unverified” buttons.
-3. Do not point units at deleted leftover trees.
-4. Do not merge leftover Radix ticket PRs. Do not rewrite `bin/tervory`.
-5. Do not create `tervory-infra` again.
-6. Do not dump Cursor essays onto `/app`.
-7. Do not start a second browser stack while Boston is already healthy.
-8. Do not give the client compose paths, hostnames, or hop keys.
-9. Do not use Tiger’s field scrape to write a national DB.
-10. Do not “refresh models” as a browser action.
+The only screens that belong in the product are sign in, the new-business form, their home (the conversation and the preview), the case studies (for us, as benches), and your own control room.
 
-### What Radix must do
+If Tisan cannot build the preview, the conversation says so. We do not show a fake “prepare review” button.
 
-- One browser tool: `open`, `click`, `type`, `snapshot`, `extract`. Called by Tisan / Base / Tiger / Market Lab.
-- Sessions scoped to the client job. No cross-client cookies.
-- Result is a screenshot + text in the thread.
-- ZA browser comes up only as a Radix-owned unit on the release compose, after Gate B’s Boston path is proven.
-
-**Test:** same as Gate B. If a human had to SSH, Radix failed.
+This part is done when a stranger can sign up, fill the form, and get a preview link and at least one real result without you being on the call. The first stranger can be you, logged in as a case-study client. Then we run it on a real bench.
 
 ---
 
-## Build order (one line)
+## 4. Radix is the browser
 
-You register providers (§1) **in parallel**.
+Radix looks at the web so the other computers do not have to guess. Keys, boxes and deploys can still live with Radix. That does not make it a separate company.
 
-A Tisan loop → B Radix browser → C Market Lab → D Base → E Tiger → F all five on one brief → client signup form + Tisan preview (§3) → G Teach.
+Boston’s browser is already up. Leave it up. The files it needs are in the runtime folder, not in a workspace called infra. South Africa’s browser is off; we turn that on under Radix after Boston has been proven as a tool, not before.
 
-Case studies stay the benches. First F and first §3 acceptance run on a case-study client, not on a new fake brand.
+The last four weeks already showed us what not to do. Do not make logging into a box the product. Do not ship a button that says the browser is unverified. Do not point services at folders we have already thrown away. Do not merge the old leftover Radix tickets. Do not rewrite the box command. Do not create “tervory-infra” again. Do not dump another pile of generated prose on the site. Do not stand up a second browser while the first one is healthy. Do not show a client host names or keys. Do not let Tiger write a national database. Do not make anyone refresh a model list in order to look at a web page.
 
-## What “done” is
+What Radix should do is ordinary: open a page, click, type, take a picture, pull the text. Each job keeps its own cookies. The picture and the text come back in the conversation. If a person had to log into a server to make that happen, Radix is not finished.
 
-A business client signs up, types name / idea / industry, and Tervory’s computers work — including Tisan putting a preview URL in the thread in minutes, Radix looking at the web, Market Lab researching, Base enriching, Tiger doing a field pass. You are not on a hop box. Apollo does not get a talk page. The market sees that result on a case study when it is real.
+---
+
+## The order
+
+You register with the five companies at the same time as we build.
+
+We prove Tisan first, then the browser, then Market Lab, then Base, then Tiger, then all five on one brief, then the sign-up form and the preview site, then Teach.
+
+The first full run is a case study, not a made-up seventh brand.
+
+We are finished when a real business can sign up, tell us who they are, and watch Tervory go to work — a site in minutes, research, a look at the market, a look at a competitor’s page — without you sitting on a server. Apollo can keep talking. We publish that result when it has actually happened.
