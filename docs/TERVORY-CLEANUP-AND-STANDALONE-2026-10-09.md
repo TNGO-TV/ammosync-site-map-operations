@@ -63,7 +63,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 
 ## Standalone Cursor-like Tervory
 
-The Oct 6 sit said “five doors, no Cursor face.” That is superseded. The product goal is now: Tervory is its own Cursor, not an AmmoSync page.
+The Oct 6 sit said “five doors, no Cursor face.” That is superseded. Cline is the owner’s own development tool. The product goal is Tervory itself: chat, files, and tools on a named face, leave and reopen — the same loop as this Cloud Agent session. Not an AmmoSync page. Not “use Cline.”
 
 Same five computers. One owner login. One control room that works like Cursor:
 
