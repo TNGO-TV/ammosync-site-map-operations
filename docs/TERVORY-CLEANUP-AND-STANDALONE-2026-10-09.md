@@ -22,7 +22,11 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **PR 39** is the full archive publication. Closed. Do not merge. Do not republish.
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
 - **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
-- **Radix** open PRs stay unmerged on purpose. Other-face leftover heads are not yet inventoried.
+- **Other-face GitHub inventory** (ZA, 2026-10-09):
+  - **Tiger: keep every head and every open PR.** Locked M2–M8 ladder. Do not close. Do not delete.
+  - **Base leftover ticket heads** (`codex/*`, `tervory/task10-*`, `tervory/boston-private-browser-20261003`) have no open PR. Keep `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`).
+  - **Radix:** do not merge. Keep `main`, live `infra/hermes-command-puller-2026-09-20`, and every open-PR head. Leftover `codex/*` / `recovery/*` / `tervory/task*` have no open PR.
+  - **Market Lab:** keep `main`, `archive/*`, and open PR heads 9 / 3 / 2.
 
 ## Cleanup rules
 
@@ -54,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Tisan leftover remote branches deleted after those PRs were closed. Next: list leftover heads on Base / Tiger / Radix / Market Lab before any further delete.
+4. Tisan leftover remote branches deleted. Other-face inventory is in. Next delete is Base leftover heads only; Tiger stays untouched.
 
 ## Standalone Cursor-like Tervory
 
@@ -70,7 +74,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 
 Build order (no deploy until you say deploy):
 
-1. Close leftover PRs and protect `main` — done. Tisan leftover heads deleted. Other-face inventory next.
+1. Close leftover PRs and protect `main` — done. Tisan leftover heads deleted. Other-face inventory done. Base leftover heads next. Do not touch Tiger.
 2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
 3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
 4. Each door opens that studio scoped to its box
