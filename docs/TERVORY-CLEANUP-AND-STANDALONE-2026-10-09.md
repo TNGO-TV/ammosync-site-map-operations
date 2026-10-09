@@ -9,7 +9,7 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 | Tiger | Boston | Live pricing, scrape, field work. Locked. Do not signal. `hermes-tiger` exited. |
 | Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
 | Market Lab | ZA | Research only. Never skills. |
-| Radix | ZA | Box, deploy, keys, wire. Do not merge. Do not change `bin/tervory`. |
+| Radix | ZA | Box, deploy, keys, wire. GitHub cleaned 2026-10-09: leftover PRs closed, `main` same tree as live `05d1af5`. Do not rewrite `bin/tervory`. |
 | Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` still `3f6eae94` (old checkout pin). GitHub `main` is `004f6db` (PR 69). Named live save `save/tervory-ai-live-20261009`. Worker deployed 2026-10-09 from the clone; live version `0be721b6-3043-4f4f-951a-8a08b4c08fe5` (no longer `f1c47879`). Live disk checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
 
 AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
@@ -26,7 +26,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **Other-face GitHub inventory** (ZA, 2026-10-09):
   - **Tiger leftover GitHub heads deleted.** Proven: `main` plus the M2–M8 ladder (`agent/tiger-m2`…`m5`, `cursor/owned-browser-skill-e2d8`, `cursor/us-chromium-ssh-path-8972`). Open PRs 1–6 still open. Live box stays dark: do not start `hermes-tiger`.
   - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
-  - **Radix leftover ticket heads deleted.** Proven: `main`, live `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, and every open-PR head remain. Open PRs 1 and 10–19 stay unmerged.
+  - **Radix leftover PRs closed 2026-10-09.** Closed #1, #10–#16, #18, #19 (not merged). PR 17 merged: GitHub `main` `aeffb68` has the same tree as live `05d1af5`. Ticket heads deleted. Keepers: `main`, `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, tag `save/radix-live-20261009`. Workspace junk moved to `tervory-cleanup-preserved-20261009-radix`. Kept `config/` `hermes/` `runtime/` `skills/`. Tracked dirt restored to HEAD; local AUTO-off `bin/tervory` edit was not committed. Puller not restarted. Open PRs: none.
   - **Market Lab leftover heads deleted.** Proven: `main`, five `archive/*` heads, and open PRs 9 / 3 / 2 remain.
 
 ## Cleanup rules
@@ -41,12 +41,11 @@ Keep:
 
 Do not:
 
-- Merge Radix
-- Merge or reopen PR 39
+- Merge leftover Radix tickets (already closed). Do not rewrite live `bin/tervory`
+- Merge or reopen Tisan PR 39
 - Deploy design PRs
-- Change `bin/tervory`
 - Start `hermes-base` or `hermes-tiger`
-- Enable Teach
+- Enable Teach (skill-copy). Instruct/chat stays on
 - Flip `nationalDbWrite`
 - Wipe ZA/Boston disk trees until a second named inventory (Task A already deleted 27 of 48 staged)
 
@@ -98,3 +97,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | 18 | Live `GET`/`HEAD /overview` 302 `/app`. `/app` signs in. Unsigned `POST /app` is 401, not a Teach 303. Signed-in studio HTML needs owner Google login. |
 | 19 | Tag `save/tervory-ai-live-20261009` → `004f6db`. `save/za-live-20261006` still `3f6eae94`. |
 | 20 | Owner pressed Save. Config-change build `bld-20261009-adf82a66-b501-43fa-b4e4-ed5b9e4ba0ff` SUCCEEDED (env version `2179419`). Hop key is on that snapshot. `ops/materialize-vps-ssh.sh` is still only on this branch, not `main`. This running agent does not change. New agents use the saved build. Secret `VPS_SSH_PRIVATE_KEY` stays on this run. Root-owned leftover `/srv/tervory/workspaces/tervory-infra.root-owned-20260925` left for root. |
+| R | Radix cleaned 2026-10-09. Leftover PRs closed. `main` same tree as live `05d1af5`. Junk preserved. Puller not restarted. |
