@@ -10,37 +10,39 @@ We finish one step and prove it before we start the next. If a step fails, we fi
 
 ---
 
-## 1. Signing up with the AI companies
+## 1. Partner rates, our product, our agents
 
-You can do this now, while the product is still being built.
+This is the Cursor model, not a model shop.
 
-Tervory buys access from the model companies. Clients buy Tervory. They never see a provider key, and they never pick a model. We choose the model for the job. Market Lab only ever uses Perplexity.
+Cursor does not sell you ChatGPT. It sells Cursor: the editor, the agents, the cloud machines. It partners with the model companies so the tokens cost less. It charges for the product and for the agents, and it keeps a margin on the usage underneath. That is Tervory.
 
-You cannot simply take an OpenAI key and “resell ChatGPT.” That is not how their contracts work. What you are allowed to sell today is Tervory itself: someone logs in, our computers do the work, we bill them for Tervory. The partner programmes at OpenAI and Anthropic are how you later get better prices and the right to put their names on a rate card. Apply anyway. Do not wait for the website to be pretty.
+We apply as a **product partner**. We want preferential rates because we will put real volume through their APIs. We do not ask to resell their chatbot. The client buys Tervory: the computers, the case-study work, the site Tisan builds, the browser, the research. They never pick a model and they never hold a key. We pick the model for the job. Market Lab only ever uses Perplexity.
 
-This week, use the Tervory company name, tax number, and invoice address on every account.
+You can start the partner applications this week. Do not wait for the website.
 
-Write two honest sentences for the forms: Tervory AI is a hosted product. Clients sign in. We run the models on our machines. They never receive our keys. We charge Tervory prices.
+This week, put every account in the Tervory company name, with the tax number and the invoice address.
 
-Keep a simple sheet: who you applied to, the email you used, the date, whether they accepted you, what they charge, and what you intend to charge.
+For the forms, say what we actually are: Tervory AI is our own product, the way Cursor is theirs. A business signs in. Our agents do the work on our computers. We bill for Tervory and for those agents. We pay the model companies for usage, at partner rates once we have them.
+
+Keep a sheet: who you applied to, the email, the date, whether they took you as a partner, what they charge you, and what we charge the client for Tervory work and for an agent run.
 
 Open these five first.
 
-**Perplexity.** This is Market Lab. Start at [docs.perplexity.ai](https://docs.perplexity.ai). Their older Sonar product ends on 27 September 2026; the live product is their Agent API. If a finance team later needs to buy through Amazon, they sell credits on AWS Marketplace from a thousand dollars.
+**Perplexity.** Market Lab. [docs.perplexity.ai](https://docs.perplexity.ai). Their older Sonar product ends on 27 September 2026; use the Agent API. Ask for a product-partner rate, not a licence to sell Perplexity.
 
-**OpenAI.** Billing at [platform.openai.com](https://platform.openai.com). Partner application at [openai.com/business/partners](https://openai.com/business/partners). Until they accept you as a reseller, do not tell the market you resell ChatGPT. You sell Tervory, which happens to use OpenAI among others.
+**OpenAI.** Platform billing at [platform.openai.com](https://platform.openai.com). Partner network at [openai.com/business/partners](https://openai.com/business/partners). Apply as a product that embeds the API, the same class as Cursor, not as someone who wants to on-sell ChatGPT seats.
 
-**Anthropic.** Console at [console.anthropic.com](https://console.anthropic.com). Partner application at [claude.com/partners](https://claude.com/partners). It is free to apply. They are building a proper reseller programme. Same rule: until they say yes, you sell Tervory, not raw Claude.
+**Anthropic.** [console.anthropic.com](https://console.anthropic.com). Partner application at [claude.com/partners](https://claude.com/partners). Free to apply. Same story: we ship Tervory agents, we want a better token price.
 
-**xAI (Grok).** [console.x.ai](https://console.x.ai). Load credits, create a key, put the key in the vault. Do not spend money on a test that only proves the key works.
+**xAI (Grok).** [console.x.ai](https://console.x.ai). Credits and a key in the vault. Ask sales for a partner rate when you have volume. Do not burn money on a handshake call.
 
-**Google Gemini.** AI Studio is enough for a key. Vertex is what you want when you need a proper invoice and a quota you can grow.
+**Google Gemini.** AI Studio for a key now. Vertex when you want a proper invoice and room to grow. Partner paper when they offer it.
 
-Skip the long tail (Groq, DeepSeek, Mistral) until those five have accounts. Do not run paid “hello world” calls against every model. If the account exists and the key is in the vault, that row is done.
+Leave Groq, DeepSeek and Mistral until the five above have accounts. Do not run paid tests just to see a model name light up.
 
-What the client sees on an invoice is Tervory usage, in four bands: cheap work, ordinary work, hard work, and research. Research is Perplexity only. Hard work is never used for a simple lookup. You pick a margin (forty percent is a reasonable start) and change it when a partner discount arrives.
+The client invoice is Tervory: a product or agent fee, plus usage at our price. Underneath, we pay the partner rate and keep the difference. Four kinds of usage: cheap jobs, ordinary jobs, hard jobs, and research. Research is Perplexity. A simple lookup never gets the expensive model.
 
-You are finished with this part when all five accounts exist, the partner forms are in, the sheet has a draft price, and the keys are in the vault rather than in a chat window.
+This part is done when the five accounts exist, the partner forms are in, the sheet has what they charge us and what we charge for Tervory, and the keys are in the vault.
 
 ---
 
@@ -100,7 +102,7 @@ What Radix should do is ordinary: open a page, click, type, take a picture, pull
 
 ## The order
 
-You register with the five companies at the same time as we build.
+You apply as a product partner with the five companies at the same time as we build.
 
 We prove Tisan first, then the browser, then Market Lab, then Base, then Tiger, then all five on one brief, then the sign-up form and the preview site, then Teach.
 

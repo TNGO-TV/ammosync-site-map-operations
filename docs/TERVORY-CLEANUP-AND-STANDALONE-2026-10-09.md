@@ -107,4 +107,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
 | P | Product plan 2026-10-09: Tervory is the product. Case studies remain as idea benches. Cursor leftover on `/app` is the bullshit to strip. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |
-| B | Build plan 2026-10-09: reseller registrations, every-agent gates A–G, client signup, Radix = browser. See `docs/TERVORY-AI-BUILD-PLAN-2026-10-09.md`. |
+| B | Build plan 2026-10-09: Cursor-style partner rates, Tervory product and agents, computers in order, Radix is the browser. See `docs/TERVORY-AI-BUILD-PLAN-2026-10-09.md`. |
