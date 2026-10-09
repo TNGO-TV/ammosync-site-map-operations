@@ -106,3 +106,4 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | R | Radix cleaned 2026-10-09. Leftover PRs closed. `main` same tree as live `05d1af5`. Junk preserved. Puller not restarted. |
 | L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
+| P | Product plan 2026-10-09: Tervory is the OS, AmmoSync is client one. See `docs/TERVORY-AMMOSYNC-CLIENT-ONE-PLAN-2026-10-09.md`. `/app` is a mock dump; integrations start with GitHub; client and ops portals split. |
