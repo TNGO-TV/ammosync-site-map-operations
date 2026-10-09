@@ -23,7 +23,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
 - **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
 - **Other-face GitHub inventory** (ZA, 2026-10-09):
-  - **Tiger: keep every head and every open PR.** Locked M2–M8 ladder. Do not close. Do not delete.
+  - **Tiger live box stays dark.** Do not signal. Do not start `hermes-tiger`. That lock is scrape/field, not “Tiger is out of the product.” GitHub leftover heads with no open PR can be deleted. Keep `main` and open PRs 1–6 (M2–M8 ladder).
   - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
   - **Radix leftover ticket heads deleted.** Proven: `main`, live `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, and every open-PR head remain. Open PRs 1 and 10–19 stay unmerged.
   - **Market Lab leftover heads deleted.** Proven: `main`, five `archive/*` heads, and open PRs 9 / 3 / 2 remain.
@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger left untouched on purpose. GitHub leftover-branch tidy is done. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
+4. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger live box stays dark. Next GitHub step: delete Tiger leftover heads that have no open PR. Keep `main` and PRs 1–6.
 
 ## Standalone Cursor-like Tervory
 
