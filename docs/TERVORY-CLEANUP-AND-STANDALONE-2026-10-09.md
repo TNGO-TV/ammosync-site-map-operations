@@ -1,0 +1,78 @@
+# Tervory AI — cleanup and standalone Cursor goal
+
+Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston (`ammosync-us-boston`), plus GitHub.
+
+## Geography (confirmed live)
+
+| Face | Box | Job |
+| --- | --- | --- |
+| Tiger | Boston | Live pricing, scrape, field work. Locked. Do not signal. `hermes-tiger` exited. |
+| Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
+| Market Lab | ZA | Research only. Never skills. |
+| Radix | ZA | Box, deploy, keys, wire. Do not merge. Do not change `bin/tervory`. |
+| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` at `3f6eae94`. GitHub `main` is `0a238ca` (PR 58). Worker `f1c47879` was not redeployed on that merge. |
+
+AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company.
+
+## What is dirty
+
+- **ZA** `/srv/tervory/workspaces`: 76 trees, 30 of them `tervory-task*`. Live Tisan is still `recovery/owner-instruct-lane-20261006`. Radix checkout is dirty `infra/hermes-command-puller-2026-09-20`.
+- **Boston** harvest and Tiger systemd units are not installed as active files. Browser containers are up. Shot Bonus has many leftover candidate trees.
+- **GitHub `tervory-tisan`**: `main` is unprotected. 40+ leftover branches. Open PRs 1, 2, 3, 5, 14, 39, 40, 41, 42, 49, 50 all target pre-`0a238ca` `main`.
+- **PR 39** is the full archive publication. Do not merge. Do not republish.
+- **`tervory-browser` is public.** The other Tervory repos are private.
+- **Radix** open PRs stay unmerged on purpose.
+
+## Cleanup rules
+
+Keep:
+
+- Tag `save/za-live-20261006`
+- Branch `recovery/owner-instruct-lane-20261006` until the next named live save
+- Branch `design/app-hero-doors-20261007` (PR 1 in DESIGN-CX, not deployed)
+- `/srv/tervory/recovery/` receipts
+- Five face repos: `tervory-tisan`, `tervory-base`, `tervory-tiger`, `tervory-radix`, `tervory-market-lab`
+
+Do not:
+
+- Merge Radix
+- Merge or reopen PR 39
+- Deploy design PRs
+- Change `bin/tervory`
+- Start `hermes-base` or `hermes-tiger`
+- Enable Teach
+- Flip `nationalDbWrite`
+- Wipe ZA/Boston disk trees until a second named inventory (Task A already deleted 27 of 48 staged)
+
+Close (stale vs live `0a238ca`, leftover ticket PRs):
+
+- tisan #1, #2, #3, #5, #14, #39, #40, #41, #42, #49, #50
+
+GitHub Pro safety the owner should click (this agent has no repo-settings write tool):
+
+1. Protect `main` on all five Tervory repos: no force push, no delete, require a PR.
+2. Turn on secret scanning and push protection.
+3. Make `tervory-browser` private.
+4. Delete leftover remote branches only after the PR that used them is closed.
+
+## Standalone Cursor-like Tervory
+
+The Oct 6 sit said “five doors, no Cursor face.” That is superseded. The product goal is now: Tervory is its own Cursor, not an AmmoSync page.
+
+Same five computers. One owner login. One control room that works like Cursor:
+
+1. Chat / Instruct on a named face
+2. Files on that box
+3. Tools the face is allowed to run
+4. A running agent you can leave and reopen
+5. No Teach, no Tiger signal, no harvest restart unless you name it
+
+Build order (no deploy until you say deploy):
+
+1. Close leftover PRs and protect `main`
+2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
+3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
+4. Each door opens that studio scoped to its box
+5. Delete dead hash offices (`html-overview`, unwired `#tab` MC) after the studio is the only home
+
+Live Worker stays `f1c47879` until a named deploy.
