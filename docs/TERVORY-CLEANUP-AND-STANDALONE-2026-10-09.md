@@ -23,7 +23,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **`tervory-browser` is private.** Proven `{ "private": true, "visibility": "private" }`.
 - **`protect-main` rulesets** were created on the five face repos. Secret scanning returned 422 on these personal private repos — product limit, skip.
 - **Other-face GitHub inventory** (ZA, 2026-10-09):
-  - **Tiger live box stays dark.** Do not signal. Do not start `hermes-tiger`. That lock is scrape/field, not “Tiger is out of the product.” GitHub leftover heads with no open PR can be deleted. Keep `main` and open PRs 1–6 (M2–M8 ladder).
+  - **Tiger leftover GitHub heads deleted.** Proven: `main` plus the M2–M8 ladder (`agent/tiger-m2`…`m5`, `cursor/owned-browser-skill-e2d8`, `cursor/us-chromium-ssh-path-8972`). Open PRs 1–6 still open. Live box stays dark: do not start `hermes-tiger`.
   - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
   - **Radix leftover ticket heads deleted.** Proven: `main`, live `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, and every open-PR head remain. Open PRs 1 and 10–19 stay unmerged.
   - **Market Lab leftover heads deleted.** Proven: `main`, five `archive/*` heads, and open PRs 9 / 3 / 2 remain.
@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger live box stays dark. Next GitHub step: delete Tiger leftover heads that have no open PR. Keep `main` and PRs 1–6.
+4. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Next: Boston look-only, then a named ZA disk inventory. Do not wipe trees yet.
 
 ## Standalone Cursor-like Tervory
 
@@ -74,7 +74,7 @@ Same five computers. One owner login. One control room that works like Cursor:
 
 Build order (no deploy until you say deploy):
 
-1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on Tisan, Base, Radix, and Market Lab. Tiger left locked. Boston look-only next, then named disk inventory. No deploy.
+1. Close leftover PRs and protect `main` — done. Leftover remote heads deleted on all five face repos. Tiger live box stays dark. Boston look-only next, then named disk inventory. No deploy.
 2. DESIGN-CX PR 1 — `/app` hero is the five doors (`design/app-hero-doors-20261007`, branch from `0a238ca`)
 3. One studio surface on Tisan: chat + files + run, talking to existing Instruct / puller
 4. Each door opens that studio scoped to its box
