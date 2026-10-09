@@ -6,11 +6,11 @@ Date: 2026-10-09. Written from live SSH on ZA (`dev.ammosync.co.za`) and Boston 
 
 | Face | Box | Job |
 | --- | --- | --- |
-| Tiger | Boston | Live pricing, scrape, field work. Locked. Do not signal. `hermes-tiger` exited. |
-| Base | Boston | Search, discovery, enrichment. Harvest unit inactive. `nationalDbWrite` stays false. |
-| Market Lab | ZA | Research only. Never skills. |
-| Radix | ZA (browser also on Boston) | The browser. Box, deploy, keys stay here so there is no sixth face. GitHub cleaned 2026-10-09: leftover PRs closed, `main` same tree as live `05d1af5`. Do not rewrite `bin/tervory`. |
-| Tisan | ZA | Mission Control / site Worker. Live tag `save/za-live-20261006` still `3f6eae94` (old checkout pin). GitHub `main` is `004f6db` (PR 69). Named live save `save/tervory-ai-live-20261009`. Worker deployed 2026-10-09 from the clone; live version `0be721b6-3043-4f4f-951a-8a08b4c08fe5` (no longer `f1c47879`). Live disk checkout stays `recovery/owner-instruct-lane-20261006` `3f6eae9`. |
+| Tiger | Boston | Scraper and competition watch. Regular feeds to Market Lab. `hermes-tiger` is stopped today; that is a state, not the job. |
+| Base | Boston | Enrichment. Learns on the FFL ladder. Next phase: five states with Brave, five without, five with Brave again to check itself. `nationalDbWrite` stays false until that write is named. |
+| Market Lab | ZA | Intelligence desk. Perplexity for now, including Deep Research. Learns until it can do that itself. Takes Tiger feeds. Skills and memory stay. |
+| Radix | ZA (browser also on Boston) | Our browser for the agents, later a possible secure browser for clients. Box, keys, deploy stay here. Do not rewrite `bin/tervory`. |
+| Tisan | ZA | The builder (artisan). Site Worker. Live checkout still `3f6eae9` on the recovery pin. GitHub `main` is `004f6db`. Worker deployed 2026-10-09 from the clone. |
 
 AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the company. Owner 2026-10-09: this tidy is Tervory only. Shot Bonus and AmmoSync are tonight — do not delete those trees.
 
@@ -106,6 +106,6 @@ Build order 0–10 completed on GitHub. Tasks 11–20 completed 2026-10-09. Owne
 | R | Radix cleaned 2026-10-09. Leftover PRs closed. `main` same tree as live `05d1af5`. Junk preserved. Puller not restarted. |
 | L | Leftovers closed 2026-10-09: Tiger 1–6, Base 2, Market Lab 2/3/9, Tisan `design/*` heads. Five-face open PRs = 0. Disk leftovers preserved. Root-owned tree still root. |
 | I | Infra is Radix. `tervory-infra` workspaces moved on ZA and Boston. Units retargeted to Radix / release compose / `runtime/browser-host`. No sixth face. Root-owned leftover still root. |
-| P | Product plan 2026-10-09: Tervory is the product. Case studies remain as idea benches. Cursor leftover on `/app` is the bullshit to strip. See `docs/TERVORY-AI-PRODUCT-PLAN-2026-10-09.md`. |
+| P | What we are building: each agent learns, saves the lesson, is tested. Cline becomes Tervory. See `docs/TERVORY-AI-WHAT-WE-ARE-BUILDING-2026-10-09.md`. |
 | B | Build plan 2026-10-09: Cursor-style partner rates, Tervory product and agents, computers in order, Radix is the browser. See `docs/TERVORY-AI-BUILD-PLAN-2026-10-09.md`. |
 | D | Surfaces plan 2026-10-09: website, Windows then Mac desktop, iPhone and Android. One account. See `docs/TERVORY-AI-CLIENT-SURFACES-PLAN-2026-10-09.md`. |
