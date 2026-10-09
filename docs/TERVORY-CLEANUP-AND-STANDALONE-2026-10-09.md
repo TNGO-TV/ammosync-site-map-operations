@@ -25,7 +25,7 @@ AmmoSync, Shot Bonus, TNGo, Custom Nation stay other products. Tervory is the co
 - **Other-face GitHub inventory** (ZA, 2026-10-09):
   - **Tiger: keep every head and every open PR.** Locked M2–M8 ladder. Do not close. Do not delete.
   - **Base leftover ticket heads deleted.** Proven: only `main` and open PR 2 (`cursor/m22-fetch-failed-retry-cc65`) remain.
-  - **Radix:** do not merge. Keep `main`, live `infra/hermes-command-puller-2026-09-20`, and every open-PR head. Leftover `codex/*` / `recovery/*` / `tervory/task*` have no open PR.
+  - **Radix leftover ticket heads deleted.** Proven: `main`, live `infra/hermes-command-puller-2026-09-20`, `infra/terminal-desk-2026-09-20`, and every open-PR head remain. Open PRs 1 and 10–19 stay unmerged.
   - **Market Lab:** keep `main`, `archive/*`, and open PR heads 9 / 3 / 2.
 
 ## Cleanup rules
@@ -58,7 +58,7 @@ GitHub Pro safety (done on ZA as owner, 2026-10-09):
 1. Protect `main` on all five Tervory repos: rulesets created.
 2. Secret scanning: 422 on personal private repos — skip.
 3. `tervory-browser` private: done.
-4. Tisan leftover remote branches deleted. Base leftover heads deleted. Next delete is Radix leftover ticket heads only; do not merge Radix. Tiger stays untouched.
+4. Tisan leftover remote branches deleted. Base leftover heads deleted. Radix leftover ticket heads deleted; open Radix PRs stay unmerged. Next delete is Market Lab leftover heads. Tiger stays untouched.
 
 ## Standalone Cursor-like Tervory
 
