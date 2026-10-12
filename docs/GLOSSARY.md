@@ -139,7 +139,9 @@ Live headlines and live Texas counts are not on this Worker.
 
 Page name = URL = API still wins. Intercom Help Center and the Notion glossary are copies of this list, not a second vocabulary. The Intercom article is **AmmoSync words** (draft until published in the Intercom UI).
 
-Messenger boots only on signed-in `/app` (CONSUMER) and `/dealer` (DEALER). Never on `/`, `/news`, `/offers`, or `/operations`.
+Messenger boots only on signed-in `/app` (CONSUMER) and `/dealer` (DEALER). Never on `/`, `/news`, `/offers`, or `/operations`. Help is the signed-in top-bar control (`[data-intercom-help]`). The default bubble stays hidden. Unsigned visitors write support@ammosync.com.
+
+Ops lock: `docs/INTERCOM.md`. Figma homepage file: https://www.figma.com/design/c8lRlbKv35uH2dTDDP52Nt
 
 Fin stays off until these articles are locked. Do not let Fin invent lots, offers, shelf, hot deal, or pay-the-shop.
 

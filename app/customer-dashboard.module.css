@@ -233,6 +233,22 @@
   gap: 12px;
 }
 
+.intercomHelp {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.intercomHelp:hover {
+  border-color: var(--navy-3);
+}
+
 .modePill {
   padding: 6px 10px;
   border-radius: 999px;

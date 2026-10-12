@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { IntercomMessenger } from "./intercom-messenger";
+import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
 export type ClientPortalNavItem = {
@@ -141,6 +141,7 @@ export function ClientPortalChrome({
             <p className={styles.breadcrumb}>Overview / {navLabel}</p>
           </div>
           <div className={styles.topbarMeta}>
+            {accountEmail ? <IntercomHelpButton className={styles.intercomHelp} /> : null}
             <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
             {accountHref ? (
               <Link className={styles.accountChip} href={accountHref}>

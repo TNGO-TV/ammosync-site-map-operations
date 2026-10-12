@@ -23,14 +23,20 @@ test("Intercom Messenger is signed-in only and splits CONSUMER from DEALER", asy
   const intercom = await readRel("lib/intercom.ts");
 
   assert.match(intercom, /ma1583j3/);
+  assert.match(intercom, /hide_default_launcher/);
+  assert.match(intercom, /data-intercom-help/);
   assert.match(messenger, /audience: IntercomAudience/);
   assert.match(messenger, /data-intercom-audience=\{audience\}/);
+  assert.match(messenger, /data-intercom-help/);
+  assert.match(messenger, /Intercom\("show"\)/);
   assert.match(messenger, /if \(!email\) return/);
   assert.match(clientChrome, /IntercomMessenger/);
+  assert.match(clientChrome, /IntercomHelpButton/);
   assert.match(clientChrome, /audience="CONSUMER"/);
   assert.match(dealerChrome, /PortalDashboardShell/);
   assert.match(portalShell, /audience="DEALER"/);
   assert.match(portalShell, /shellKind === "dealer"/);
+  assert.match(portalShell, /IntercomHelpButton/);
   assert.doesNotMatch(opsChrome, /IntercomMessenger/);
   assert.doesNotMatch(landing, /Intercom|widget\.intercom/);
   assert.doesNotMatch(marketing, /Intercom|widget\.intercom/);

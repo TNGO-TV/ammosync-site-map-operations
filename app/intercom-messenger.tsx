@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import {
   INTERCOM_API_BASE,
   INTERCOM_APP_ID,
+  INTERCOM_HELP_SELECTOR,
   INTERCOM_WIDGET_SRC,
   type IntercomAudience,
   type IntercomBootSettings,
@@ -34,6 +35,24 @@ function ensureIntercom(): IntercomFn {
   return stub;
 }
 
+export function openIntercomMessenger() {
+  const current = (window as IntercomWindow).Intercom;
+  if (typeof current === "function") current("show");
+}
+
+export function IntercomHelpButton({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      data-intercom-help="true"
+      onClick={openIntercomMessenger}
+    >
+      Help
+    </button>
+  );
+}
+
 export function IntercomMessenger({
   audience,
   email,
@@ -53,6 +72,8 @@ export function IntercomMessenger({
       user_id: email,
       name: name || email.split("@")[0],
       audience,
+      hide_default_launcher: true,
+      custom_launcher_selector: INTERCOM_HELP_SELECTOR,
     };
 
     const intercom = ensureIntercom();
