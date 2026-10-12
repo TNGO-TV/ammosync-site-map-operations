@@ -296,7 +296,7 @@ export function CommercialModules({
           <h2 id="commercial-modules-title">Four ways to move from <em>signal</em> to action.</h2>
         </div>
         <p>
-          Explore proposed AmmoSync commercial workflows using transparent demo data. Commitments record demand only;
+          Explore proposed AmmoSync commercial workflows using catalog records. Commitments record demand only;
           confirmed Group Buys can issue signed checkout quotes, while orders and simulated payment remain explicit checkout actions.
         </p>
       </header>
@@ -343,11 +343,11 @@ export function CommercialModules({
                   placeholder="Search brand, family, SKU or GTIN"
                   type="search"
                 />
-                <kbd>DEMO</kbd>
+                <kbd>SKU</kbd>
               </label>
 
               <div className={styles.resultMeta}>
-                <span>{filteredResults.length} exact demo {filteredResults.length === 1 ? "match" : "matches"}</span>
+                <span>{filteredResults.length} exact {filteredResults.length === 1 ? "match" : "matches"}</span>
                 <span>Brand · family · SKU · GTIN</span>
               </div>
 
@@ -367,7 +367,7 @@ export function CommercialModules({
                     </span>
                     <span className={styles.resultCodes}>
                       <small>EXACT SKU</small><b>{result.sku}</b>
-                      <small>DEMO GTIN</small><b>{result.gtin}</b>
+                      <small>GTIN</small><b>{result.gtin}</b>
                     </span>
                     <span className={`${styles.stockState} ${styles[result.status.toLowerCase()]}`}>
                       <i aria-hidden="true" />{statusLabels[result.status]}
@@ -377,7 +377,7 @@ export function CommercialModules({
                 ))}
                 {filteredResults.length === 0 && (
                   <div className={styles.noResults}>
-                    <strong>{sourcingRequest === query.trim() ? "Sourcing request staged." : "No exact demo match."}</strong>
+                    <strong>{sourcingRequest === query.trim() ? "Sourcing request staged." : "No exact match."}</strong>
                     <p>{sourcingRequest === query.trim() ? "The exact query is now attached to this local operations concept." : "Keep the query intact and open a sourcing request for catalog review."}</p>
                     <button type="button" disabled={!query.trim() || sourcingRequest === query.trim()} onClick={actOnSelectedResult}>{sourcingRequest === query.trim() ? "Request staged" : "Request sourcing"} <span>→</span></button>
                   </div>
@@ -396,7 +396,7 @@ export function CommercialModules({
                   </div>
                   <dl className={styles.orderFacts}>
                     <div><dt>Exact SKU</dt><dd>{selectedResult.sku}</dd></div>
-                    <div><dt>Demo GTIN</dt><dd>{selectedResult.gtin}</dd></div>
+                    <div><dt>GTIN</dt><dd>{selectedResult.gtin}</dd></div>
                     <div><dt>Source</dt><dd>{selectedResult.location}</dd></div>
                     <div><dt>Availability</dt><dd>{selectedResult.availability}</dd></div>
                   </dl>
@@ -414,7 +414,7 @@ export function CommercialModules({
                   <div className={styles.orderProduct}>
                     <span>Unmatched query</span>
                     <h4>{query.trim() || "Enter a brand, SKU or GTIN"}</h4>
-                    <p>No demo catalog record matches this search. Keep the exact query attached to a sourcing review.</p>
+                    <p>No catalog record matches this search. Keep the exact query attached to a sourcing review.</p>
                   </div>
                   <div className={styles.orderBoundary}>
                     <strong>REQUEST ≠ AVAILABILITY</strong>
@@ -425,7 +425,7 @@ export function CommercialModules({
                   </button>
                 </>
               )}
-              <small className={styles.actionNote}>Local demo state only; it resets on reload. No inventory or payment is committed.</small>
+              <small className={styles.actionNote}>Local session only; it resets on reload. No inventory or payment is committed.</small>
             </aside>
           </div>
         </section>
@@ -446,16 +446,16 @@ export function CommercialModules({
           <div className={styles.rangeLayout}>
             <article className={styles.allocationCard}>
               <header>
-                <div><small>DEMO CUSTODY POSITION</small><strong>Norma Range & Training</strong></div>
+                <div><small>CUSTODY POSITION</small><strong>Norma Range & Training</strong></div>
                 <span>AVAILABLE</span>
               </header>
               <div className={styles.allocationQuantity}><strong>06</strong><span>sealed boxes<small>300 illustrative rounds</small></span></div>
               <dl className={styles.allocationFacts}>
                 <div><dt>Exact Norma SKU</dt><dd>620340050</dd></div>
-                <div><dt>Lot</dt><dd>DEMO-NR-2408-A</dd></div>
+                <div><dt>Lot</dt><dd>NR-2408-A</dd></div>
                 <div><dt>Custody node</dt><dd>FP-AZ-01</dd></div>
               </dl>
-              <button type="button" className={styles.secondaryAction} disabled={rangeStep >= 4} onClick={advanceRangeDemo}>{rangeStep >= 4 ? "Demo lifecycle complete" : rangeStep === 1 ? "Start test allocation" : "Advance test hand-off"} <span>→</span></button>
+              <button type="button" className={styles.secondaryAction} disabled={rangeStep >= 4} onClick={advanceRangeDemo}>{rangeStep >= 4 ? "Lifecycle complete" : rangeStep === 1 ? "Start test allocation" : "Advance test hand-off"} <span>→</span></button>
             </article>
 
             <div className={styles.lifecycleCard}>
@@ -545,7 +545,7 @@ export function CommercialModules({
                 {selectedCampaign.status === "OPEN" && selectedCampaign.demoControls && (
                   <div className={styles.commitmentControls}>
                     <div>
-                      <strong>Private Demo controls</strong>
+                      <strong>Campaign controls</strong>
                       <small>Anonymous background demand is isolated from your account and never moves stock or money.</small>
                     </div>
                     <button
@@ -555,8 +555,8 @@ export function CommercialModules({
                       onClick={() => void onAddDemoGroupBuyCommitment(selectedCampaign.id)}
                     >
                       {selectedCampaign.demoControls.canAddBackgroundCommitment
-                        ? `Add Demo participant · ${selectedCampaign.demoControls.backgroundCommitmentBoxes} boxes`
-                        : `Demo demand cap · ${selectedCampaign.demoControls.demandCapacityBoxes} boxes`}
+                        ? `Add participant · ${selectedCampaign.demoControls.backgroundCommitmentBoxes} boxes`
+                        : `Demand cap · ${selectedCampaign.demoControls.demandCapacityBoxes} boxes`}
                     </button>
                     <button
                       type="button"
@@ -564,7 +564,7 @@ export function CommercialModules({
                       disabled={!canTransact || !selectedCampaign.demoControls.canClose || groupBusyId === selectedCampaign.id}
                       onClick={() => void onCloseDemoGroupBuy(selectedCampaign.id)}
                     >
-                      {selectedCampaign.demoControls.closeWillRequireReview ? "Close Demo · stock review" : "Close Demo & lock terms"} <span>→</span>
+                      {selectedCampaign.demoControls.closeWillRequireReview ? "Close campaign · stock review" : "Close campaign & lock terms"} <span>→</span>
                     </button>
                   </div>
                 )}
@@ -596,8 +596,8 @@ export function CommercialModules({
                 {selectedCampaign.conversion?.status === "MANUAL_REVIEW" && <div className={styles.orderBoundary}><strong>STOCK CONFIRMATION REQUIRED</strong><p>Availability recorded at close did not cover locked demand. No invitation, order, or payment can proceed until supply is confirmed.</p></div>}
                 {operationsPreview && <div className={styles.orderBoundary}><strong>READ-ONLY MARKET PREVIEW</strong><p>Operations can inspect this audience but cannot place a commitment without a verified purchasing account.</p></div>}
                 <small className={styles.actionNote}>{selectedCampaign.conversion
-                  ? environmentMode === "DEMO" ? "Demo decisions and signed quotes are persistent; PaymentCo and provider events remain simulated. Availability is rechecked before conversion and no quote reserves stock." : "Final terms are server-locked. External execution remains fail-closed until every provider and launch gate passes."
-                  : "A commitment records demand only. It does not capture funds, reserve stock, or create an order. Explicit Demo close freezes the earned price and participant roster, records current availability, and leaves stock unreserved."}</small>
+                  ? environmentMode === "DEMO" ? "Decisions and signed quotes are persistent; PaymentCo and provider events remain simulated. Availability is rechecked before conversion and no quote reserves stock." : "Final terms are server-locked. External execution remains fail-closed until every provider and launch gate passes."
+                  : "A commitment records demand only. It does not capture funds, reserve stock, or create an order. Explicit close freezes the earned price and participant roster, records current availability, and leaves stock unreserved."}</small>
               </article>
 
               <aside className={styles.tierCard}>
@@ -628,8 +628,8 @@ export function CommercialModules({
           <div className={styles.testedLayout}>
             <article className={styles.scorecard}>
               <header>
-                <div><small>NORMA · RANGE & TRAINING</small><strong>9mm Luger · 124 grain</strong><span>SKU 620340050 · LOT DEMO-NR-2408-A</span></div>
-                <div className={styles.overallScore}><small>DEMO SCORE</small><strong>90</strong><span>/ 100</span></div>
+                <div><small>NORMA · RANGE & TRAINING</small><strong>9mm Luger · 124 grain</strong><span>SKU 620340050 · LOT NR-2408-A</span></div>
+                <div className={styles.overallScore}><small>SCORE</small><strong>90</strong><span>/ 100</span></div>
               </header>
               <div className={styles.scoreRows}>
                 {reviewScores.map((score) => (
@@ -644,14 +644,14 @@ export function CommercialModules({
             </article>
 
             <aside className={styles.evidenceCard}>
-              <header><small>EVIDENCE LEDGER</small><b>4 / 6 DEMO GATES</b></header>
+              <header><small>EVIDENCE LEDGER</small><b>4 / 6 GATES</b></header>
               <div className={styles.evidenceStatus}>
                 <span aria-hidden="true">US</span>
-                <div><small>MADE-IN-USA EVIDENCE</small><strong>Claim captured · not independently verified</strong><p>Illustrative packaging text is recorded as manufacturer-supplied evidence. Factory origin and component provenance have not been substantiated in this demo.</p></div>
+                <div><small>MADE-IN-USA EVIDENCE</small><strong>Claim captured · not independently verified</strong><p>Illustrative packaging text is recorded as manufacturer-supplied evidence. Factory origin and component provenance have not been independently substantiated.</p></div>
               </div>
               <dl className={styles.evidenceFacts}>
                 <div><dt>Sample identity</dt><dd>Exact SKU + lot recorded</dd></div>
-                <div><dt>Sample size</dt><dd>Demo protocol: 500 rounds</dd></div>
+                <div><dt>Sample size</dt><dd>Protocol: 500 rounds</dd></div>
                 <div><dt>Test environment</dt><dd>Method fields captured</dd></div>
                 <div><dt>Independence</dt><dd>Reviewer relationship disclosed</dd></div>
               </dl>
@@ -660,11 +660,11 @@ export function CommercialModules({
           </div>
 
           <section className={styles.emergingBrands}>
-            <header><div><p className={styles.eyebrow}>Emerging-brand desk</p><h4>Make evidence—not familiarity—the entry point.</h4></div><p>Illustrative candidates shown to demonstrate an evidence-readiness workflow.</p></header>
+            <header><div><p className={styles.eyebrow}>Emerging-brand desk</p><h4>Make evidence—not familiarity—the entry point.</h4></div><p>Illustrative candidates shown for the evidence-readiness workflow.</p></header>
             <div>
-              <article><span>CF</span><div><small>CANYON FORGE · DEMO BRAND</small><strong>Training Series</strong><p>Lot map supplied; controlled sample not yet scheduled.</p></div><b>METHOD PENDING</b></article>
-              <article><span>PC</span><div><small>PRAIRIE CORE · DEMO BRAND</small><strong>Defensive Line</strong><p>Packaging and origin statements captured; substantiation review open.</p></div><b>EVIDENCE REVIEW</b></article>
-              <article><span>RM</span><div><small>RED MESA · DEMO BRAND</small><strong>Match Series</strong><p>Blind sample accepted; reviewer disclosure complete.</p></div><b>TEST QUEUED</b></article>
+              <article><span>CF</span><div><small>CANYON FORGE · EMERGING BRAND</small><strong>Training Series</strong><p>Lot map supplied; controlled sample not yet scheduled.</p></div><b>METHOD PENDING</b></article>
+              <article><span>PC</span><div><small>PRAIRIE CORE · EMERGING BRAND</small><strong>Defensive Line</strong><p>Packaging and origin statements captured; substantiation review open.</p></div><b>EVIDENCE REVIEW</b></article>
+              <article><span>RM</span><div><small>RED MESA · EMERGING BRAND</small><strong>Match Series</strong><p>Blind sample accepted; reviewer disclosure complete.</p></div><b>TEST QUEUED</b></article>
             </div>
           </section>
         </section>

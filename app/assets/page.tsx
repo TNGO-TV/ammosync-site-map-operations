@@ -11,7 +11,7 @@ const ASSETS = [
     path: "/ammosync-home-hero.png",
     name: "Home hero",
     kind: "PNG",
-    notes: "Marketing / demo hero imagery",
+    notes: "Marketing hero imagery",
   },
   {
     path: "/ammosync-mark.svg",

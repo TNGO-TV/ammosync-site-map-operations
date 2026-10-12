@@ -86,7 +86,7 @@ export const OFFER_PATHS: readonly OfferPath[] = [
     cta: "Open Store",
     status: "ORIENTATION",
     liveNow: "Signed-in Store path and this public board.",
-    comingNext: "Live lot ledger writes stay fail-closed outside approved demo fixtures.",
+    comingNext: "Live lot ledger writes stay fail-closed until the execution plane is certified.",
   },
 ];
 

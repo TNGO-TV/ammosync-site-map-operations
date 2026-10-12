@@ -6,7 +6,7 @@ import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
-  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Demo shelf. Vault or warehouse pickup. No stock? Release a Flare." },
+  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Shelf lots. Vault or warehouse pickup. No stock? Release a Flare." },
   { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
   { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
   { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
@@ -15,13 +15,13 @@ const PATHS = [
 ] as const;
 
 const PILLARS = [
-  { title: "Demo shelf", body: "Seeded lots for orientation — not live U.S. prices or live production stock." },
+  { title: "The shelf", body: "Browse lots, then vault or pick up at a Four Peaks warehouse." },
   { title: "Vault custody", body: "Sealed boxes held for you with exact cost basis." },
   { title: "Trade & deliver", body: "Move vaulted lots without a meetup or stranger ship." },
 ] as const;
 
 const STEPS = [
-  { n: "01", title: "Browse the shelf", body: "Start with seeded demo lots — honest prices for orientation, not a live U.S. catalog." },
+  { n: "01", title: "Browse the shelf", body: "Start with the shelf. Sign in to place an order into vault or pickup." },
   { n: "02", title: "Place the order", body: "Sign in and send the lot to vault or pickup. Release a Flare when the shelf is empty." },
   { n: "03", title: "Hold or move", body: "Keep it in the vault, trade it, sell it back, or pick it up — same sealed lots." },
 ] as const;
@@ -41,18 +41,17 @@ export function MarketingLanding({
         <section className={styles.hero} aria-labelledby="landing-hero-title">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>U.S. ammunition platform</p>
-            <p className={styles.demoBadge}>Seeded demo, not live U.S. prices</p>
+            <p className={styles.heroBadge}>Vault or warehouse pickup</p>
             <h1 id="landing-hero-title">
               Buy Ammo Smarter.
               <span className={styles.heroLine2}>Trade It Easier.</span>
             </h1>
             <p className={styles.lede}>
               One checkout to AmmoSync. Sealed lots sit in vault custody until you
-              trade, pick up, or sell them back. The public shelf here is a
-              seeded demo, not live U.S. prices.
+              trade, pick up, or sell them back.
             </p>
             <ul className={styles.heroFacts} aria-label="What you do here">
-              <li>Browse the demo shelf, then sign in to place an order</li>
+              <li>Browse the shelf, then sign in to place an order</li>
               <li>Vault sealed lots with exact cost basis</li>
               <li>Trade or deliver without a meetup or stranger ship</li>
             </ul>
@@ -62,7 +61,7 @@ export function MarketingLanding({
                 <span aria-hidden>→</span>
               </Link>
               <Link href="/offers" className={styles.ctaSecondary}>
-                Browse demo shelf
+                Browse the shelf
               </Link>
             </div>
           </div>
@@ -98,7 +97,7 @@ export function MarketingLanding({
               Browse. Order. Hold or move.
             </h2>
             <p className={styles.sectionLede}>
-              Not another search page ranked by ads. Start with the demo shelf,
+              Not another search page ranked by ads. Start with the shelf,
               place an order into vault or pickup, then move the same sealed boxes.
             </p>
           </div>
@@ -130,7 +129,7 @@ export function MarketingLanding({
               </Link>
             </div>
           </div>
-          <div className={styles.briefShelf} aria-label="Public demo shelf">
+          <div className={styles.briefShelf} aria-label="Public shelf">
             <p className={styles.sectionEyebrow}>Then the shelf</p>
             <PublicShelf query={query} caliber={caliber} action="/" />
           </div>

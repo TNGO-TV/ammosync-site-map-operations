@@ -5,8 +5,8 @@ import { PublicShelf } from "../public-shelf";
 import styles from "./offers.module.css";
 
 export const metadata = {
-  title: "Public demo shelf · AmmoSync",
-  description: "Seeded demo shelf. Not live U.S. prices. Vault or warehouse pickup on the signed-in desk.",
+  title: "Shelf · AmmoSync",
+  description: "Browse lots. Vault or warehouse pickup on the signed-in desk.",
 };
 
 const SIGN_IN_HREF = ownerSignInPath("/app/buy");
@@ -22,13 +22,12 @@ export default async function OffersPage({
   return (
     <MarketingChrome surface="offers" navLabel="Offers" signInHref={SIGN_IN_HREF}>
       <main id="main" className={styles.main}>
-        <p className={styles.eyebrow}>Public demo shelf</p>
+        <p className={styles.eyebrow}>Public shelf</p>
         <h1>
           Buy Ammo Smarter. Trade It Easier.
         </h1>
         <p className={styles.lede}>
-          Seeded demo lots on Four Peaks warehouses. Not live U.S. prices and not a live production shelf.
-          Buy opens the signed-in desk for vault or pickup.
+          Lots on Four Peaks warehouses. Buy opens the signed-in desk for vault or pickup.
         </p>
         <PublicShelf query={query} caliber={caliber} action="/offers" />
         <p className={styles.cardActions}>

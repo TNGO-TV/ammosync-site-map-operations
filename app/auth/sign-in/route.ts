@@ -144,7 +144,7 @@ export async function GET(request: Request): Promise<Response> {
       <h1 id="sign-in-title">Sign in to AmmoSync</h1>
       <p class="lede">
         Continue with Google to open the client, dealer, or operations portal.
-        No passwords on this page. Public pages stay a seeded demo until you sign in.
+        No passwords on this page.
       </p>
       <a class="cta" href="${escapeHtmlAttr(googleHref)}" data-testid="continue-with-google">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

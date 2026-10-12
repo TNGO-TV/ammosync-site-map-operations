@@ -35,7 +35,7 @@ export function isPublicPreviewEnabled(
 
   // Canonical marketing hostnames fail closed even if a deployment loses the
   // explicit environment binding. Staging workers.dev is included so anonymous
-  // visitors get the public demo without Google login; allowlisted owners still
+  // visitors get the public site without Google login; allowlisted owners still
   // receive the private working model via isPublicPreviewVisitor.
   const normalizedHostname = hostname?.trim().toLowerCase().replace(/\.$/, "");
   return (
@@ -116,7 +116,7 @@ export function publicPreviewRestrictionForRequest(
   return {
     code: "PUBLIC_PREVIEW_ISOLATED",
     message:
-      "The public AmmoSync experience is an isolated browser-only demonstration. Server data and transactions are unavailable.",
+      "This request is blocked on the public site. Sign in to use server data and transactions.",
     status: 403,
   };
 }

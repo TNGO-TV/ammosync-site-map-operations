@@ -41,7 +41,7 @@ export default function NewsPage() {
           These are AmmoSync briefs. The world wire lands when Tervory is wired — not invented tonight.
         </p>
         <p className={styles.lede}>
-          After a brief, open the <Link href="/offers">Demo shelf</Link> to see seeded lots — not live U.S. prices.
+          After a brief, open the <Link href="/offers">Shelf</Link> to browse lots and place an order.
         </p>
         <ul className={styles.grid}>
           {feed.map((row) => (

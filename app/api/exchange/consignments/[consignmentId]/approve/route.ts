@@ -32,7 +32,7 @@ export async function POST(request: Request, context: { params: Promise<{ consig
     if (payload.inspectionConfirmed !== true) {
       throw new ReviewHttpError(400, "INSPECTION_REQUIRED", "Confirm that Four Peaks received and inspected the factory-sealed inventory.");
     }
-    const note = typeof payload.note === "string" ? payload.note.trim().slice(0, 500) : "Factory-sealed inventory received and inspected in the Four Peaks demo workflow.";
+    const note = typeof payload.note === "string" ? payload.note.trim().slice(0, 500) : "Factory-sealed inventory received and inspected in the Four Peaks workflow.";
     if (note.length < 3) throw new ReviewHttpError(400, "INVALID_NOTE", "Record a short inspection note.");
 
     const runtimeMode = resolveRuntimeMode(getServerEnvironment());

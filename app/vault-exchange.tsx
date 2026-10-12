@@ -257,7 +257,7 @@ export function VaultExchange({
       </header>
 
       <div className={styles.boundaryStrip}>
-        <article><span>AZ</span><div><strong>Working pilot enabled</strong><p>Demo gating only; production requires verified customer eligibility and final legal sign-off.</p></div><b>ACTIVE</b></article>
+        <article><span>AZ</span><div><strong>Working pilot enabled</strong><p>Pilot gating only; production requires verified customer eligibility and final legal sign-off.</p></div><b>ACTIVE</b></article>
         <article><span>✓</span><div><strong>Vault Verified only</strong><p>Factory-sealed units remain inside AmmoSync-controlled Arizona custody.</p></div><b>CONTROLLED</b></article>
         <article><span>CA</span><div><strong>Unapproved states disabled</strong><p>No listing, purchase or release path is exposed outside the configured pilot.</p></div><b>BLOCKED</b></article>
       </div>
