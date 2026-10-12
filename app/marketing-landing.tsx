@@ -28,6 +28,10 @@ const STEPS = [
 
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
 
+const heroSrc = typeof heroImage === "string" ? heroImage : heroImage.src;
+const heroWidth = typeof heroImage === "string" ? undefined : heroImage.width;
+const heroHeight = typeof heroImage === "string" ? undefined : heroImage.height;
+
 export function MarketingLanding({
   query = "",
   caliber = "All",
@@ -39,51 +43,55 @@ export function MarketingLanding({
     <MarketingChrome surface="home" navLabel="Marketing">
       <main id="main">
         <section className={styles.hero} aria-labelledby="landing-hero-title">
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>U.S. ammunition platform</p>
-            <p className={styles.heroBadge}>Vault or warehouse pickup</p>
-            <h1 id="landing-hero-title">
-              Buy Ammo Smarter.
-              <span className={styles.heroLine2}>Trade It Easier.</span>
-            </h1>
-            <p className={styles.lede}>
-              One checkout to AmmoSync. Sealed boxes sit in vault custody until you
-              trade, pick up, or sell them back.
-            </p>
+          <div className={styles.heroMedia} aria-hidden>
+            <img
+              src={heroSrc}
+              alt=""
+              width={heroWidth}
+              height={heroHeight}
+              decoding="async"
+              fetchPriority="high"
+            />
+          </div>
+          <div className={styles.heroShade} aria-hidden />
+          <div className={styles.heroInner}>
+            <div className={styles.heroCopy}>
+              <p className={styles.eyebrow}>U.S. ammunition platform</p>
+              <p className={styles.heroBadge}>Vault or warehouse pickup</p>
+              <h1 id="landing-hero-title">
+                Buy Ammo Smarter.
+                <span className={styles.heroLine2}>Trade It Easier.</span>
+              </h1>
+              <p className={styles.lede}>
+                One checkout to AmmoSync. Sealed boxes sit in vault custody until you
+                trade, pick up, or sell them back.
+              </p>
+              <div className={styles.ctaRow}>
+                <Link href="/app/buy" className={styles.ctaPrimary}>
+                  Place order
+                  <span aria-hidden>→</span>
+                </Link>
+                <a href="#how" className={styles.ctaGhost}>
+                  How it works
+                </a>
+              </div>
+            </div>
             <ul className={styles.heroFacts} aria-label="What you do here">
               <li>Place order, then vault or pick up</li>
               <li>Vault sealed boxes with exact cost basis</li>
               <li>Trade or deliver without a meetup or stranger ship</li>
             </ul>
-            <div className={styles.ctaRow}>
-              <Link href="/app/buy" className={styles.ctaPrimary}>
-                Place order
-                <span aria-hidden>→</span>
-              </Link>
-              <a href="#how" className={styles.ctaSecondary}>
-                How it works
-              </a>
-            </div>
-          </div>
-          <figure className={styles.heroVisual}>
-            <img
-              src={typeof heroImage === "string" ? heroImage : heroImage.src}
-              alt="Sealed boxes at the AmmoSync vault"
-              width={typeof heroImage === "string" ? undefined : heroImage.width}
-              height={typeof heroImage === "string" ? undefined : heroImage.height}
-              decoding="async"
-              fetchPriority="high"
-            />
-            <figcaption className={styles.heroCaption}>
+            <p className={styles.heroCaption}>
               <small>VAULT</small>
               <strong>Sealed boxes. Exact SKU. Held for you.</strong>
-            </figcaption>
-          </figure>
+            </p>
+          </div>
         </section>
 
         <section className={styles.pillarStrip} aria-label="Why AmmoSync">
-          {PILLARS.map((pillar) => (
+          {PILLARS.map((pillar, index) => (
             <article key={pillar.title} className={styles.pillarCard}>
+              <span className={styles.pillarIndex}>0{index + 1}</span>
               <h2>{pillar.title}</h2>
               <p>{pillar.body}</p>
             </article>
@@ -101,7 +109,7 @@ export function MarketingLanding({
               pickup, then move the same sealed boxes.
             </p>
           </div>
-          <ol className={styles.stepGrid}>
+          <ol className={styles.stepRail}>
             {STEPS.map((step) => (
               <li key={step.n} className={styles.stepCard}>
                 <span className={styles.stepNum}>{step.n}</span>
@@ -124,7 +132,7 @@ export function MarketingLanding({
                 Today’s brief
                 <span aria-hidden>→</span>
               </Link>
-              <Link href="/news" className={styles.ctaSecondary}>
+              <Link href="/news" className={styles.ctaGhost}>
                 All briefs
               </Link>
             </div>
@@ -136,23 +144,19 @@ export function MarketingLanding({
         </section>
 
         <section id="flare" className={styles.flare} aria-labelledby="flare-promo-title">
-          <div>
-            <p className={styles.sectionEyebrow}>Flare</p>
-            <h2 id="flare-promo-title" className={styles.sectionTitle}>
-              No stock? Release a Flare.
-            </h2>
-            <p className={styles.sectionLede}>
-              A Flare tells licensed shops you need a SKU we do not hold.
-              You still pay AmmoSync. It is not a purchase until a shop fills it
-              and you confirm.
-            </p>
-            <div className={styles.ctaRow}>
-              <Link href="/app/buy" className={styles.ctaPrimary}>
-                Release a Flare
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
-          </div>
+          <p className={styles.flareEyebrow}>Flare</p>
+          <h2 id="flare-promo-title" className={styles.flareTitle}>
+            No stock? Release a Flare.
+          </h2>
+          <p className={styles.flareLede}>
+            A Flare tells licensed shops you need a SKU we do not hold.
+            You still pay AmmoSync. It is not a purchase until a shop fills it
+            and you confirm.
+          </p>
+          <Link href="/app/buy" className={styles.ctaInk}>
+            Release a Flare
+            <span aria-hidden>→</span>
+          </Link>
         </section>
 
         <section id="audiences" className={styles.paths} aria-labelledby="paths-title">
@@ -162,18 +166,18 @@ export function MarketingLanding({
               Place order · Group Buy · Trade · Deliver · Vault · Buyback
             </h2>
           </div>
-          <ul className={styles.offerGrid}>
+          <ul className={styles.pathIndex}>
             {PATHS.map((path) => (
-              <li key={path.key} className={styles.offerCard}>
+              <li key={path.key} className={styles.pathRow}>
                 <small>{path.key}</small>
-                <h3>{path.title}</h3>
-                <p>{path.body}</p>
-                <p className={styles.offerLink}>
-                  <Link href={path.href} className={styles.ctaSecondary}>
-                    Open {path.title}
-                    <span aria-hidden>→</span>
-                  </Link>
-                </p>
+                <div>
+                  <h3>{path.title}</h3>
+                  <p>{path.body}</p>
+                </div>
+                <Link href={path.href} className={styles.pathOpen}>
+                  Open {path.title}
+                  <span aria-hidden>→</span>
+                </Link>
               </li>
             ))}
           </ul>

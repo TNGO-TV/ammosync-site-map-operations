@@ -16,6 +16,10 @@
   color: var(--bone);
 }
 
+.page[data-surface="home"] {
+  background: #07080a;
+}
+
 .skip {
   position: absolute;
   left: 16px;
@@ -46,6 +50,15 @@
   border-bottom: 1px solid var(--line-soft);
   background: rgba(12, 24, 41, 0.92);
   backdrop-filter: blur(18px);
+}
+
+.page[data-surface="home"] .header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 10, 0.72) 0%, rgba(7, 8, 10, 0) 100%);
+  border-bottom-color: transparent;
+  backdrop-filter: none;
 }
 
 .brand {

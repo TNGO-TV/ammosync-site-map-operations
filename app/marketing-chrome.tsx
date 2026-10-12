@@ -25,7 +25,7 @@ export function MarketingChrome({
   const links = NAV.filter((item) => item.surfaces.includes(surface));
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-surface={surface}>
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
@@ -69,6 +69,12 @@ export function MarketingChrome({
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} AmmoSync</span>
         <span>
+          {surface === "home" ? (
+            <>
+              <a href="mailto:support@ammosync.com">support@ammosync.com</a>
+              {" · "}
+            </>
+          ) : null}
           <Link href="/news">News</Link>
           {surface !== "home" ? (
             <>
