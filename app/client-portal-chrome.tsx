@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
 export type ClientPortalNavItem = {
@@ -173,6 +174,7 @@ export function ClientPortalChrome({
 
         <div className={styles.content}>{children}</div>
       </div>
+      <IntercomMessenger audience="CONSUMER" email={accountEmail} name={accountName} />
 
       {variant === "portal" ? (
         <nav className={`${styles.mobileNav} ${styles.mobileNavCols6}`} aria-label="Client dashboard mobile">

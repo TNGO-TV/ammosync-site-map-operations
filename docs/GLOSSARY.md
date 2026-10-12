@@ -135,6 +135,14 @@ Live headlines and live Texas counts are not on this Worker.
 | STORAGE | Keep in vault. |
 | PICKUP | Hub or FFL counter. |
 
+## Help Center and Notion
+
+Page name = URL = API still wins. Intercom Help Center and the Notion glossary are copies of this list, not a second vocabulary. The Intercom article is **AmmoSync words** (draft until published in the Intercom UI).
+
+Messenger boots only on signed-in `/app` (CONSUMER) and `/dealer` (DEALER). Never on `/`, `/news`, `/offers`, or `/operations`.
+
+Fin stays off until these articles are locked. Do not let Fin invent lots, offers, shelf, hot deal, or pay-the-shop.
+
 ## Forbidden on the site
 
 hot deal · steal · fire sale · dealer-group-buys as a public name · Group Buy on a dealer page · Bulk Batch on a consumer page · customer link to /dealer/signals · woke / blue-state copy on a desk

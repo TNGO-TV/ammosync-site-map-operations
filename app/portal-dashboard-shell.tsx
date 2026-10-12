@@ -3,6 +3,7 @@
 import "./globals.css";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
 /**
@@ -309,6 +310,9 @@ export function PortalDashboardShell<Id extends string>({
           />
         ))}
       </nav>
+      {shellKind === "dealer" ? (
+        <IntercomMessenger audience="DEALER" email={accountEmail} name={accountName} />
+      ) : null}
     </div>
   );
 }
