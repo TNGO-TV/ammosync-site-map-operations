@@ -27,9 +27,9 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(dash, /label: "Deliver"/);
   assert.match(dash, /Account value/);
   assert.match(dash, /Caliber · qty · status · value/);
-  assert.match(dash, /Trade and Group Buy/);
+  assert.match(dash, /Place order, Vault, Group Buy, Trade, Deliver/);
   assert.match(dash, /Open Group Buy/);
-  assert.match(dash, /One-click Deposit, Delivery, or Trade/);
+  assert.match(dash, /Deposit Ammo opens Stripe test Checkout/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
   assert.match(dash, /\/api\/app\/sandbox\/delivery/);
   assert.match(dash, /SANDBOX/);

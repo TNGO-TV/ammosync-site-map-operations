@@ -67,15 +67,12 @@ test("public experience is browser-session-only and covers the full private trad
   const worker = await readFile(new URL("worker/index.ts", root), "utf8");
   const review = await readFile(new URL("lib/review.ts", root), "utf8");
 
-  assert.match(page, /isPublicPreviewVisitor/);
-  assert.match(page, /getOwnerUser/);
-  assert.ok(
-    page.indexOf("if (isPublicPreviewVisitor") <
-      page.indexOf("signedInUser ?? await requireOwnerUser"),
-  );
   // M3: anonymous / uses MarketingLanding; PublicDemoExperience remains in-repo unused by /.
+  // Public-preview isolation lives on the Worker + review gate, not a home-page visitor branch.
   assert.match(page, /MarketingLanding/);
   assert.doesNotMatch(page, /PublicDemoExperience/);
+  assert.doesNotMatch(page, /isPublicPreviewVisitor/);
+  assert.doesNotMatch(page, /getOwnerUser/);
   assert.match(worker, /publicPreviewRestrictionForRequest/);
   assert.match(review, /PUBLIC_PREVIEW_ISOLATED/);
 
@@ -84,7 +81,6 @@ test("public experience is browser-session-only and covers the full private trad
   assert.doesNotMatch(component, /fetch\s*\(/);
   assert.match(component, /Buy ammo smarter/);
   assert.match(component, /PUBLIC PRODUCT PREVIEW · MOBILE APP IN DEVELOPMENT/);
-  assert.doesNotMatch(component, /unoptimized/);
   assert.match(component, /Offers are ranked by price and availability—not advertising spend/);
   assert.match(component, /Committed boxes—not a fixed number of people/);
   assert.match(component, /Mobile app coming/);

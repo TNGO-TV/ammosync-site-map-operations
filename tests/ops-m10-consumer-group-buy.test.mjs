@@ -15,7 +15,8 @@ test("group-buy desk commits and confirms the roster", async () => {
   const desk = await readRel("app/app/group-buy/group-buy-desk.tsx");
   assert.match(desk, /\/api\/group-buys\//);
   assert.match(desk, /Commit to roster/);
-  assert.match(desk, /Confirm my share/);
+  assert.match(desk, /Confirm to vault/);
+  assert.match(desk, /Confirm to deliver/);
   assert.match(desk, /\$13\.80/);
   assert.match(desk, /\$14\.28/);
   assert.match(desk, /openingThresholdBoxes/);

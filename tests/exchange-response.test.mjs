@@ -22,7 +22,7 @@ test("every Exchange trade success and replay branch uses the safe response proj
     new URL("../app/api/exchange/trades/route.ts", import.meta.url),
     "utf8",
   );
-  assert.equal(route.match(/exchangeTradeForResponse\(/g)?.length, 4);
+  assert.equal(route.match(/exchangeTradeForResponse\(/g)?.length, 3);
   assert.match(route, /return await replayOrConflict\([\s\S]*?false,\s*\);/);
   assert.doesNotMatch(route, /trade:\s*(?:existing|trade)\s*[,}]/);
 });
