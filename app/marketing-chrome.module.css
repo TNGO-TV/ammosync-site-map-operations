@@ -1,0 +1,181 @@
+.page {
+  --navy: #0c1829;
+  --navy-2: #12243a;
+  --navy-3: #1b3658;
+  --bone: #f4f1ea;
+  --muted: #b7c2d0;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --amber: #f3b42a;
+  --ink: #07080a;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 70% 42% at 88% -8%, rgba(27, 54, 88, 0.62), transparent 58%),
+    radial-gradient(ellipse 46% 28% at 8% 0%, rgba(243, 180, 42, 0.08), transparent 46%),
+    linear-gradient(180deg, var(--navy) 0%, var(--ink) 46%, var(--ink) 100%);
+  color: var(--bone);
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 40;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 72px;
+  padding: 0 clamp(20px, 4vw, 64px);
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(12, 24, 41, 0.92);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  color: var(--amber);
+  text-decoration: none;
+  font-family: ui-rounded, "Avenir Next Rounded", "Avenir Next", "Helvetica Neue", sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brandMark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  background: url("/ammosync-mark.svg") center / contain no-repeat;
+}
+
+.brand strong {
+  margin-left: 9px;
+  color: var(--bone);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.brand span:last-child {
+  font-weight: 650;
+}
+
+.headerNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.05rem;
+}
+
+.headerNav a,
+.menu nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.headerNav a:hover,
+.menu nav a:hover,
+.headerNav a[aria-current="page"] {
+  color: var(--bone);
+}
+
+.headerCta {
+  padding: 9px 16px;
+  border: 1px solid rgba(243, 180, 42, 0.45);
+  border-radius: 999px;
+  color: var(--amber) !important;
+  background: rgba(243, 180, 42, 0.1);
+}
+
+.headerCta:hover {
+  color: var(--ink) !important;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.menu {
+  display: none;
+}
+
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--bone);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu nav {
+  position: absolute;
+  right: clamp(16px, 4vw, 48px);
+  top: 68px;
+  display: grid;
+  gap: 4px;
+  min-width: 12.5rem;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(12, 24, 41, 0.98);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.menu nav a {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 22px clamp(20px, 4vw, 64px) 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--bone);
+}
+
+@media (max-width: 760px) {
+  .headerNav {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}

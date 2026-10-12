@@ -15,6 +15,7 @@ import {
 } from "@/lib/owner-auth-paths";
 import { getGoogleIdentity, getOwnerUser } from "@/lib/owner-user";
 import { requireActiveMember } from "@/lib/review";
+import { MarketingChrome } from "../marketing-chrome";
 import styles from "./join.module.css";
 
 export const dynamic = "force-dynamic";
@@ -87,13 +88,14 @@ export default async function JoinAudiencePage({
   ];
 
   return (
-    <main className={styles.page}>
+    <MarketingChrome surface="join" navLabel="Join" signInHref={ownerSignInPath(returnTo)}>
+    <main id="main" className={styles.page}>
       <section className={styles.card} aria-labelledby="join-title">
         <p className={styles.eyebrow}>AmmoSync membership</p>
         <h1 id="join-title" className={styles.title}>Choose your audience</h1>
         <p className={styles.lede}>
-          You are signed in with Google. Create a purchasing membership to open the
-          matching app shell. Owner tools remain separate and allowlist-gated.
+          You are signed in with Google. Pick the portal you need — client or
+          licensed dealer. Owner tools stay separate and allowlist-gated.
         </p>
         <p className={styles.identity}>
           Signed in as <strong>{identity.email}</strong>
@@ -118,10 +120,11 @@ export default async function JoinAudiencePage({
           ))}
         </div>
         <div className={styles.links}>
-          <Link href="/">Marketing</Link>
+          <Link href="/">Home</Link>
           <Link href={ownerSignOutPath(returnTo)}>Sign out</Link>
         </div>
       </section>
     </main>
+    </MarketingChrome>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
+import { MarketingChrome } from "../marketing-chrome";
 import { PublicShelf } from "../public-shelf";
 import styles from "./offers.module.css";
 
@@ -19,24 +20,8 @@ export default async function OffersPage({
   const query = typeof params.q === "string" ? params.q : "";
   const caliber = typeof params.caliber === "string" ? params.caliber : "All";
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="AmmoSync home">
-          <span className={styles.brandMark} aria-hidden />
-          <strong>Ammo</strong>
-          <span>Sync</span>
-        </Link>
-        <nav className={styles.headerNav} aria-label="Offers">
-          <Link href="/">Home</Link>
-          <Link href="/app/buy">Place order</Link>
-          <Link href="/news">News</Link>
-          <Link href={SIGN_IN_HREF} className={styles.headerCta}>
-            Sign in
-          </Link>
-        </nav>
-      </header>
-
-      <main className={styles.main}>
+    <MarketingChrome surface="offers" navLabel="Offers" signInHref={SIGN_IN_HREF}>
+      <main id="main" className={styles.main}>
         <p className={styles.eyebrow}>Public demo shelf</p>
         <h1>
           Buy Ammo Smarter. Trade It Easier.
@@ -46,18 +31,16 @@ export default async function OffersPage({
           Buy opens the signed-in desk for vault or pickup.
         </p>
         <PublicShelf query={query} caliber={caliber} action="/offers" />
+        <p className={styles.cardActions}>
+          <Link href="/app/buy" className={styles.ctaPrimary}>
+            Place order
+            <span aria-hidden>→</span>
+          </Link>
+          <Link href="/app/group-buy" className={styles.ctaSecondary}>
+            Group Buy
+          </Link>
+        </p>
       </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} AmmoSync</span>
-        <span>
-          <Link href="/">Home</Link>
-          {" · "}
-          <Link href="/app/group-buy">Group Buy</Link>
-          {" · "}
-          <Link href={SIGN_IN_HREF}>Sign in</Link>
-        </span>
-      </footer>
-    </div>
+    </MarketingChrome>
   );
 }

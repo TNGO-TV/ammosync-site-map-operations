@@ -26,7 +26,7 @@ export type GroupBuyQuote = {
 export type GroupBuyCampaign = {
   id: string;
   audience: CommerceAudience;
-  experienceLabel: "Community Buy" | "Bulk Batch";
+  experienceLabel: "Community Buy" | "Group Buy" | "Bulk Batch";
   title: string;
   status: "DRAFT" | "OPEN" | "LOCKED" | "EXPIRED" | "CANCELLED" | "CONVERTED" | "SCHEDULED";
   product: {

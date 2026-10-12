@@ -64,7 +64,7 @@ type StoredAction = {
 export type GroupBuyCampaign = {
   id: string;
   audience: CommerceAudience;
-  experienceLabel: "Community Buy" | "Bulk Batch";
+  experienceLabel: "Community Buy" | "Group Buy" | "Bulk Batch";
   title: string;
   status: StoredCampaign["status"] | "SCHEDULED";
   product: {
@@ -418,7 +418,7 @@ function projectCampaign(
   return {
     id: campaign.id,
     audience: campaign.audience,
-    experienceLabel: campaign.audience === "DEALER" ? "Bulk Batch" : "Community Buy",
+    experienceLabel: campaign.audience === "DEALER" ? "Bulk Batch" : "Group Buy",
     title: campaign.title,
     status: effectiveStatus,
     product: {

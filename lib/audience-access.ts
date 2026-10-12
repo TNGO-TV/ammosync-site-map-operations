@@ -51,7 +51,8 @@ function deskUnavailablePath(returnTo: string, error: unknown): string {
     code,
     return_to: returnTo,
   });
-  return `/app/unavailable?${params.toString()}`;
+  const desk = returnTo.startsWith("/dealer") ? "/dealer/unavailable" : "/app/unavailable";
+  return `${desk}?${params.toString()}`;
 }
 
 function ownerSessionMember(identity: GoogleIdentity): ActiveMember {

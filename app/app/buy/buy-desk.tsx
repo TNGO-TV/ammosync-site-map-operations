@@ -163,7 +163,7 @@ export function BuyDesk({
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This book cannot transact yet.");
       } else {
-        setNotice("Offers loaded. If a hub has no stock, release a Signal. That is not a purchase.");
+        setNotice("Offers loaded. If a hub has no stock, release a Flare. That is not a purchase.");
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load offers.");

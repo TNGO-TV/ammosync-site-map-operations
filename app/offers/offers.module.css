@@ -1,6 +1,5 @@
 .page {
   min-height: 100vh;
-  background: var(--ink);
   color: var(--bone);
 }
 
@@ -83,24 +82,24 @@
 .main {
   max-width: 1180px;
   margin: 0 auto;
-  padding: clamp(48px, 7vw, 88px) clamp(20px, 4vw, 64px) 48px;
+  padding: clamp(36px, 6vw, 72px) clamp(20px, 4vw, 64px) 56px;
 }
 
 .eyebrow {
   margin: 0 0 14px;
   color: var(--amber);
-  font-size: 11px;
-  font-weight: 850;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .main h1 {
   margin: 0;
   max-width: 18ch;
-  font-size: clamp(40px, 5.2vw, 68px);
-  line-height: 0.96;
-  letter-spacing: -0.055em;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   font-weight: 730;
 }
 
@@ -113,9 +112,13 @@
 .lede {
   max-width: 42rem;
   margin: 22px 0 0;
-  color: #9aa6ac;
-  font-size: 16px;
-  line-height: 1.7;
+  color: #c0c9d2;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.lede a {
+  color: var(--amber);
 }
 
 .ctaRow,
@@ -134,13 +137,13 @@
 .ctaSecondary {
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 11px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 12px;
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 850;
+  font-size: 15px;
+  font-weight: 750;
 }
 
 .ctaPrimary {

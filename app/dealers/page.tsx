@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { audienceJoinPath, ownerSignInPath } from "@/lib/owner-auth-paths";
+import { MarketingChrome } from "../marketing-chrome";
 import { DealersMapTeaser } from "./dealers-map-teaser";
 import styles from "./dealers.module.css";
 
@@ -14,23 +15,8 @@ const SIGN_IN_DEALER_HREF = ownerSignInPath("/dealer");
 
 export default function DealersNetworkPage() {
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="AmmoSync home">
-          <span className={styles.brandMark} aria-hidden />
-          <strong>Ammo</strong>
-          <span>Sync</span>
-        </Link>
-        <nav className={styles.headerNav} aria-label="Dealers">
-          <Link href="/">Home</Link>
-          <Link href="/dealer-map">Full map</Link>
-          <Link href={SIGN_IN_DEALER_HREF} className={styles.headerCta}>
-            Sign in
-          </Link>
-        </nav>
-      </header>
-
-      <main className={styles.main}>
+    <MarketingChrome surface="dealers" navLabel="Dealers" signInHref={SIGN_IN_DEALER_HREF}>
+      <main id="main" className={styles.main}>
         <section className={styles.hero} aria-labelledby="dealers-hero-title">
           <p className={styles.eyebrow}>Dealer network</p>
           <h1 id="dealers-hero-title">
@@ -111,17 +97,6 @@ export default function DealersNetworkPage() {
           </div>
         </section>
       </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} AmmoSync</span>
-        <span>
-          <Link href="/">Marketing home</Link>
-          {" · "}
-          <Link href="/dealer-map">Dealer map</Link>
-          {" · "}
-          <Link href={SIGN_IN_DEALER_HREF}>Sign in</Link>
-        </span>
-      </footer>
-    </div>
+    </MarketingChrome>
   );
 }

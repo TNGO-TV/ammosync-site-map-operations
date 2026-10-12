@@ -66,9 +66,9 @@ export function AudienceShell({
           {" "}
           Owner tools live in{" "}
           <Link href="/operations">/operations</Link>
-          ; the Working Model remains on{" "}
+          . Public marketing stays on{" "}
           <Link href="/">/</Link>
-          {" "}for allowlisted owners.
+          . Signed-in work is on /app or /dealer.
         </p>
         <div className={styles.chrome}>
           {cards.map((card) => (

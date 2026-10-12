@@ -127,7 +127,7 @@ export function GroupBuyDesk({ email }: { email: string }) {
           const working = busy.endsWith(`:${campaign.id}`);
           return (
             <article key={campaign.id} className={styles.card}>
-              <small>{campaign.status} · {campaign.experienceLabel || "Community Buy"}</small>
+              <small>{campaign.status} · {campaign.experienceLabel === "Community Buy" ? "Group Buy" : (campaign.experienceLabel || "Group Buy")}</small>
               <strong>{campaign.title}</strong>
               <p>{campaign.product?.manufacturer} {campaign.product?.productName} · {campaign.product?.mpn} · {campaign.product?.specification}</p>
               <p>Box {money(boxCents)} · Group Buy {money(groupCents)} · save {money(boxCents - groupCents)} a box</p>

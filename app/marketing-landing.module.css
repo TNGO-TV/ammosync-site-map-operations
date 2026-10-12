@@ -1,102 +1,9 @@
-.page {
-  --navy: #0c1829;
-  --navy-2: #12243a;
-  --navy-3: #1b3658;
-  --bone: #f4f1ea;
-  --muted: #a8b4c4;
-  --line: rgba(255, 255, 255, 0.12);
-  --line-soft: rgba(255, 255, 255, 0.08);
-  --amber: #f3b42a;
-  --ink: #07080a;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse 80% 50% at 85% 0%, rgba(27, 54, 88, 0.55), transparent 55%),
-    linear-gradient(180deg, var(--navy) 0%, var(--ink) 42%, var(--ink) 100%);
-  color: var(--bone);
-}
-
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 72px;
-  padding: 0 clamp(20px, 4vw, 64px);
-  border-bottom: 1px solid var(--line-soft);
-  background: rgba(12, 24, 41, 0.92);
-  backdrop-filter: blur(18px);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  color: var(--amber);
-  text-decoration: none;
-  font-family: ui-rounded, "Avenir Next Rounded", "Avenir Next", "Helvetica Neue", sans-serif;
-  font-size: 20px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.brandMark {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  background: url("/ammosync-mark.svg") center / contain no-repeat;
-}
-
-.brand strong {
-  margin-left: 9px;
-  color: var(--bone);
-  font-weight: 750;
-  letter-spacing: -0.015em;
-}
-
-.brand span:last-child {
-  font-weight: 650;
-}
-
-.headerNav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem 0.95rem;
-}
-
-.headerNav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.headerNav a:hover {
-  color: var(--bone);
-}
-
-.headerCta {
-  padding: 8px 14px;
-  border: 1px solid rgba(243, 180, 42, 0.45);
-  border-radius: 999px;
-  color: var(--amber) !important;
-  background: rgba(243, 180, 42, 0.08);
-}
-
-.headerCta:hover {
-  color: var(--ink) !important;
-  background: var(--amber);
-  border-color: var(--amber);
-}
-
 .hero {
   max-width: 1180px;
   margin: 0 auto;
-  padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 64px) 28px;
+  padding: clamp(36px, 6vw, 72px) clamp(20px, 4vw, 64px) 20px;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
   gap: clamp(28px, 5vw, 56px);
   align-items: stretch;
 }
@@ -109,11 +16,11 @@
 
 .eyebrow,
 .sectionEyebrow {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: var(--amber);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -126,12 +33,24 @@
   background: var(--amber);
 }
 
+.demoBadge {
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  border: 1px solid rgba(243, 180, 42, 0.35);
+  border-radius: 999px;
+  background: rgba(243, 180, 42, 0.1);
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .hero h1 {
   margin: 0;
   max-width: 14ch;
-  font-size: clamp(40px, 5.6vw, 68px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: clamp(40px, 5.6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   font-weight: 700;
   color: var(--bone);
 }
@@ -148,8 +67,8 @@
   max-width: 38rem;
   margin: 18px 0 0;
   color: var(--muted);
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 18px;
+  line-height: 1.6;
 }
 
 .heroFacts {
@@ -162,12 +81,12 @@
 
 .heroFacts li {
   position: relative;
-  padding: 10px 12px 10px 36px;
+  padding: 12px 14px 12px 36px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 12px;
   background: rgba(18, 36, 58, 0.55);
   color: var(--bone);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -186,7 +105,7 @@
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 11px;
+  gap: 12px;
   margin-top: 26px;
 }
 
@@ -194,12 +113,12 @@
 .ctaSecondary {
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 2px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -207,6 +126,10 @@
   color: var(--ink);
   background: var(--amber);
   border: 1px solid var(--amber);
+}
+
+.ctaPrimary:hover {
+  filter: brightness(1.06);
 }
 
 .ctaSecondary {
@@ -224,10 +147,10 @@
   position: relative;
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 18px;
   background: var(--navy-2);
   overflow: hidden;
-  min-height: 320px;
+  min-height: 280px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
@@ -235,7 +158,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 320px;
+  min-height: 280px;
+  max-height: 460px;
   object-fit: cover;
   object-position: 72% 50%;
 }
@@ -247,7 +171,7 @@
   bottom: 14px;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 12px;
   background: rgba(12, 24, 41, 0.88);
   backdrop-filter: blur(10px);
 }
@@ -255,16 +179,16 @@
 .heroCaption small {
   display: block;
   color: var(--amber);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
 }
 
 .heroCaption strong {
   display: block;
   margin-top: 4px;
   color: var(--bone);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
 }
 
@@ -273,20 +197,20 @@
   margin: 8px auto 0;
   padding: 0 clamp(20px, 4vw, 64px) 36px;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .pillarCard {
-  padding: 20px 18px 22px;
+  padding: 22px 20px 24px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 16px;
   background: linear-gradient(180deg, rgba(27, 54, 88, 0.45), rgba(12, 24, 41, 0.75));
 }
 
 .pillarCard h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
   color: var(--bone);
 }
@@ -294,7 +218,7 @@
 .pillarCard p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -303,7 +227,7 @@
 .flare {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px clamp(20px, 4vw, 64px) 12px;
+  padding: 36px clamp(20px, 4vw, 64px) 16px;
 }
 
 .sectionHead {
@@ -322,14 +246,14 @@
   margin: 28px 0 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .stepCard {
-  padding: 22px 18px 24px;
+  padding: 22px 20px 24px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 16px;
   background: rgba(18, 36, 58, 0.5);
   min-height: 100%;
 }
@@ -337,30 +261,30 @@
 .stepNum {
   display: block;
   color: var(--amber);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.12em;
 }
 
 .stepCard h3 {
   margin: 12px 0 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   color: var(--bone);
 }
 
 .stepCard p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
 .brief {
   max-width: 1180px;
-  margin: 24px auto 0;
-  padding: 28px clamp(20px, 4vw, 64px);
+  margin: 28px auto 0;
+  padding: 32px clamp(20px, 4vw, 64px);
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: clamp(20px, 4vw, 40px);
   align-items: start;
   border-top: 1px solid var(--line-soft);
@@ -373,13 +297,13 @@
 }
 
 .flare {
-  padding-top: 40px;
+  padding-top: 48px;
   padding-bottom: 20px;
 }
 
 .paths {
-  padding-top: 20px;
-  padding-bottom: 28px;
+  padding-top: 24px;
+  padding-bottom: 40px;
 }
 
 .offerGrid {
@@ -387,14 +311,14 @@
   margin: 28px 0 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
 }
 
 .offerCard {
   border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 18px 18px 20px;
+  border-radius: 16px;
+  padding: 20px 20px 22px;
   background: rgba(18, 36, 58, 0.45);
   min-height: 100%;
 }
@@ -402,14 +326,14 @@
 .offerCard small {
   display: block;
   color: var(--amber);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
 }
 
 .offerCard h3 {
   margin: 10px 0 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   letter-spacing: -0.02em;
   color: var(--bone);
 }
@@ -417,32 +341,12 @@
 .offerCard p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
 .offerLink {
-  margin-top: 14px !important;
-}
-
-.footer {
-  border-top: 1px solid var(--line-soft);
-  padding: 18px clamp(20px, 4vw, 64px) 28px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.footer a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.footer a:hover {
-  color: var(--bone);
+  margin-top: 16px !important;
 }
 
 @media (max-width: 960px) {

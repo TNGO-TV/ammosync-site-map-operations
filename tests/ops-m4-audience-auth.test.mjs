@@ -71,6 +71,8 @@ test("audience gate + join path wiring", async () => {
   assert.match(access, /audienceJoinPath/);
   assert.match(access, /ownerSignInPath/);
   assert.match(access, /completeAudienceJoin/);
+  assert.match(access, /\/dealer\/unavailable/);
+  assert.match(access, /\/app\/unavailable/);
 
   assert.match(consumer, /requireAudienceAccess\("CONSUMER"/);
   assert.doesNotMatch(consumer, /getOwnerUser\(\)/);

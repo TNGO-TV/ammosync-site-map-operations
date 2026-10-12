@@ -1,13 +1,13 @@
-.board { margin-top: 12px; }
+.board { margin-top: 16px; }
 .seek { display: grid; gap: 12px; grid-template-columns: 1fr auto; align-items: end; }
 .seek button {
-  min-height: 52px;
-  padding: 0 22px;
+  min-height: 48px;
+  padding: 0 20px;
   border: 1px solid var(--amber);
   background: var(--amber);
   color: var(--ink);
   font-weight: 750;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 .seek label {
   display: grid;
@@ -19,22 +19,22 @@
   text-transform: uppercase;
 }
 .seek input {
-  min-height: 52px;
+  min-height: 48px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 12px;
   background: var(--panel);
   color: var(--bone);
   padding: 0 16px;
-  font-size: 17px;
+  font-size: 16px;
 }
 .seek input::placeholder { color: #6f6b61; }
 .calibers { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
 .caliber, .caliberOn {
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 2px;
+  border-radius: 999px;
   font-weight: 650;
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -45,7 +45,7 @@
   margin-top: 14px;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-left: 2px solid var(--amber);
+  border-radius: 14px;
   background: var(--panel);
 }
 .table { width: 100%; border-collapse: collapse; min-width: 860px; }
@@ -73,13 +73,13 @@
 .buy {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 12px;
   background: var(--amber);
   color: var(--ink);
   font-weight: 750;
   text-decoration: none;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 .table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
 .table tbody tr:hover { background: rgba(243, 180, 42, 0.08); }
