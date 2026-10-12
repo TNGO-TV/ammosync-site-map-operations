@@ -34,7 +34,6 @@ export function NewsBrief({ brief }: { brief: MarketLabBrief }) {
         ))}
         <div className={styles.ctaRow}>
           <Link href="/news" className={styles.ctaSecondary}>All briefs</Link>
-          <Link href="/offers" className={styles.ctaSecondary}>Shelf</Link>
           <Link href="/app/buy" className={styles.ctaPrimary}>
             Place order<span aria-hidden>→</span>
           </Link>

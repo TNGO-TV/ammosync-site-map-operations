@@ -25,7 +25,7 @@ export function PublicShelf({
   });
 
   return (
-    <section className={styles.board} aria-label="Public shelf">
+    <section className={styles.board} aria-label="Place order">
       <form className={styles.seek} method="GET" action={action}>
         <label>
           Find ammo
@@ -59,7 +59,7 @@ export function PublicShelf({
           <thead>
             <tr>
               <th>Caliber</th>
-              <th>Lot</th>
+              <th>SKU</th>
               <th>Pack</th>
               <th>Box</th>
               <th>Group Buy</th>

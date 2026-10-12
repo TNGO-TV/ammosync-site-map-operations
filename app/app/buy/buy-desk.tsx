@@ -132,7 +132,7 @@ export function BuyDesk({
   const [loadError, setLoadError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("STORAGE");
-  const [notice, setNotice] = useState("Loading live offers…");
+  const [notice, setNotice] = useState("Loading Place order…");
   const [busy, setBusy] = useState(false);
   const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
   const [hubs, setHubs] = useState<HubSite[]>([]);
@@ -163,10 +163,10 @@ export function BuyDesk({
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This book cannot transact yet.");
       } else {
-        setNotice("Offers loaded. If a hub has no stock, release a Flare. That is not a purchase.");
+        setNotice("Ready. If a hub has no stock, release a Flare. That is not a purchase.");
       }
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Could not load offers.");
+      setLoadError(error instanceof Error ? error.message : "Could not load Place order.");
     }
   }, []);
 
@@ -191,8 +191,8 @@ export function BuyDesk({
         const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
         setNotice(
           orders.length
-            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
-            : "Paid. Open Vault to see the lots.",
+            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the sealed boxes.`
+            : "Paid. Open Vault to see the sealed boxes.",
         );
       }).catch((error) => {
         setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
@@ -359,7 +359,7 @@ export function BuyDesk({
       setNotice(
         fulfillment === "PICKUP"
           ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
-          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
+          : `Order placed: ${placed.join("; ")}. Open Vault to see the sealed boxes.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Place order failed.");
@@ -376,7 +376,7 @@ export function BuyDesk({
           <p className={styles.deskEyebrow}>Desk · secondary to your Dashboard positions</p>
           <h1 className={styles.deskTitle}>Place order</h1>
           <p className={styles.lede}>
-            Live shelf for this hub. Add boxes to cart, or Release a Flare when the hub is empty
+            Place order for this hub. Add boxes to cart, or Release a Flare when the hub is empty
             (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
@@ -393,7 +393,7 @@ export function BuyDesk({
 
         <section className={styles.layout}>
           <div className={styles.shelf}>
-            {products.length === 0 && !loadError ? <p className={styles.empty}>No active offers on this account yet.</p> : null}
+            {products.length === 0 && !loadError ? <p className={styles.empty}>No sealed boxes on this account yet.</p> : null}
             {products.map((product) => {
               const qty = qtyDraft[product.id] ?? product.offer.minimumBoxes;
               const unit = priceFor(product, qty);

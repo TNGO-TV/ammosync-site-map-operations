@@ -8,7 +8,7 @@ async function readRel(rel) {
   return readFile(new URL(rel, root), "utf8");
 }
 
-test("public chrome is launch-ready and does not talk about a demo", async () => {
+test("public chrome is launch-ready and does not invent shelf, offers, or lots", async () => {
   const layout = await readRel("app/layout.tsx");
   const landing = await readRel("app/marketing-landing.tsx");
   const chrome = await readRel("app/marketing-chrome.tsx");
@@ -25,13 +25,29 @@ test("public chrome is launch-ready and does not talk about a demo", async () =>
 
   assert.match(layout, /Buy Ammo Smarter\. Trade It Easier/);
   assert.match(layout, /Place an order into vault or pickup/);
-  assert.match(offers, /Public shelf/);
-  assert.match(shelf, /Public shelf/);
   assert.match(landing, /Buy Ammo Smarter/);
-  assert.match(landing, /Browse the shelf/);
-  assert.match(chrome, /label: "Shelf"/);
-  assert.match(news, />Shelf</);
-  assert.match(brief, />Shelf</);
+  assert.match(landing, /Place order/);
+  assert.match(landing, /Sealed boxes/);
+  assert.match(chrome, /label: "Place order"/);
+  assert.match(chrome, /href="\/app\/buy"/);
+  assert.match(offers, /Place order/);
+  assert.match(news, /Place order/);
+  assert.match(brief, /Place order/);
+
+  assert.doesNotMatch(landing, /[Bb]rowse the shelf/);
+  assert.doesNotMatch(landing, /[Bb]rowse lots/);
+  assert.doesNotMatch(chrome, /label: "Shelf"/);
+  assert.doesNotMatch(chrome, /label: "Offers"/);
+  assert.doesNotMatch(offers, /Public shelf/);
+  assert.doesNotMatch(offers, />Offers</);
+  assert.doesNotMatch(news, />Offers</);
+  assert.doesNotMatch(news, />Shelf</);
+  assert.doesNotMatch(brief, />Offers</);
+  assert.doesNotMatch(brief, />Shelf</);
+  assert.doesNotMatch(landing, /title: "Lots"/);
+  assert.doesNotMatch(landing, /title: "The shelf"/);
+  assert.doesNotMatch(landing, /Sealed lots/);
+  assert.doesNotMatch(shelf, /<th>Lot<\/th>/);
 
   assert.doesNotMatch(publicChrome, /[Dd]emo shelf/);
   assert.doesNotMatch(publicChrome, /Public demo/);
@@ -56,7 +72,7 @@ test("public chrome is launch-ready and does not talk about a demo", async () =>
   assert.doesNotMatch(landing, /Tervory/i);
 });
 
-test("world-wire honesty stays: Tervory is another product, not this shelf", async () => {
+test("world-wire honesty stays: Tervory is another product, not this desk", async () => {
   const news = await readRel("app/news/page.tsx");
   const feed = await readRel("lib/market-lab-feed.ts");
   const mapPage = await readRel("app/dealer-map/page.tsx");

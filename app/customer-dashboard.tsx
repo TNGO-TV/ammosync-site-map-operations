@@ -448,7 +448,7 @@ export function CustomerDashboard({
       return;
     }
     if (action === "Request Release" && !lot) {
-      setNotice("Pick a sealed lot in Vault, then Request Release. Carrier dispatch is off.");
+      setNotice("Pick sealed boxes in Vault, then Request Release. Carrier dispatch is off.");
       return;
     }
     setSandboxBusy(action);
@@ -651,7 +651,7 @@ function DashboardHome({
       <div className={styles.welcomeRow}>
         <div>
           <h1>Your positions</h1>
-          <p>Vault holdings and status first. Place order is a separate desk when you need the shelf.</p>
+          <p>Vault holdings and status first. Place order is a separate desk when you need sealed boxes.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button
@@ -695,8 +695,8 @@ function DashboardHome({
             vaultLots.length === 0
               ? "Vault is empty."
               : rounds > 0
-                ? `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`
-                : `${vaultLots.length} lot${vaultLots.length === 1 ? "" : "s"} · pack size missing or zero — rounds not counted`
+                ? `${vaultLots.length} SKU${vaultLots.length === 1 ? "" : "s"} · boxes × pack size`
+                : `${vaultLots.length} SKU${vaultLots.length === 1 ? "" : "s"} · pack size missing or zero — rounds not counted`
           }</small>
         </article>
         <article>
@@ -716,7 +716,7 @@ function DashboardHome({
             <p className={styles.exploreEyebrow}>Then explore</p>
             <h2 id="explore-title">Opportunities on AmmoSync</h2>
             <p className={styles.exploreLede}>
-              Live shelf, Flares, Group Buy, and Trade — come back for the next win, not another order form.
+              Place order, Flare, Group Buy, and Trade — come back for the next win, not another order form.
             </p>
           </div>
         </header>
@@ -730,9 +730,9 @@ function DashboardHome({
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-              <span>Live shelf</span>
+              <span>Place order</span>
               <strong>Place order</strong>
-              <small>Buy lots into vault or pickup. Secondary to your holdings.</small>
+              <small>Buy sealed boxes into vault or pickup. Secondary to your holdings.</small>
             </DeskControl>
           </li>
           <li>
@@ -826,7 +826,7 @@ function DashboardHome({
             ) : (
               <EmptyState
                 title="No market tape yet"
-                body="When listings or shelf rows exist on this account book, they appear here. Placeholder prices are not shown. Create a trade offer on the existing desk — this shell does not invent live exchange liquidity."
+                body="When listings exist on this account book, they appear here. Placeholder prices are not shown. Create a trade offer on the existing desk — this shell does not invent live exchange liquidity."
                 actionLabel="Open trade desk"
                 href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
@@ -874,7 +874,7 @@ function DashboardHome({
               </DeskControl>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease()}>
                 <span>Request Release</span>
-                <small>Sandbox release at a Four Peaks hub. No lot leaves live custody.</small>
+                <small>Sandbox release at a Four Peaks hub. No sealed box leaves live custody.</small>
               </button>
             </div>
           </section>
@@ -950,13 +950,13 @@ function VaultPanel({
         ) : lots.length === 0 ? (
           <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
         ) : (
-          <p className={styles.emptyCopy}>Lots are on the book, but countable rounds are 0 (missing or zero pack size). Nothing is invented.</p>
+          <p className={styles.emptyCopy}>Sealed boxes are on the book, but countable rounds are 0 (missing or zero pack size). Nothing is invented.</p>
         )}
       </div>
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed lots on this account book. Buy into storage and lots allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          body="No sealed boxes on this account book. Place order into vault and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
           actionLabel="Open Buy desk"
           onAction={onShop}
           href={buyHref}
@@ -964,7 +964,7 @@ function VaultPanel({
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <caption className={styles.srOnly}>Vault lots with sandbox release and delivery actions</caption>
+            <caption className={styles.srOnly}>Vault sealed boxes with sandbox release and delivery actions</caption>
             <thead>
               <tr>
                 <th>Caliber</th>
@@ -1097,7 +1097,7 @@ function TradePanel({
         <ul className={styles.stream}>
           {hotDeals.slice(0, 3).map((deal) => (
             <li key={deal.id}>
-              <span className={styles.tape}>shelf</span>
+              <span className={styles.tape}>buy</span>
               <button type="button" onClick={() => onHotDeal(deal.id)}>
                 <strong>{deal.brand} {deal.productLine}</strong>
                 <small>{deal.caliber} · {deal.sku}</small>

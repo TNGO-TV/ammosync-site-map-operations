@@ -204,7 +204,7 @@ export function CustomerDashboardHome({
         ? `${Math.abs(product.market.changePct).toFixed(1)}% book movement`
         : "Book row",
       trendDirection: (product.market?.changePct ?? 0) > 0 ? "up" : (product.market?.changePct ?? 0) < 0 ? "down" : "steady",
-      inventoryLabel: typeof product.inventoryBoxes === "number" ? `${product.inventoryBoxes} boxes on shelf` : undefined,
+      inventoryLabel: typeof product.inventoryBoxes === "number" ? `${product.inventoryBoxes} boxes on hand` : undefined,
     }))
   ), [model]);
 

@@ -37,11 +37,11 @@ export default function NewsPage() {
         <p className={styles.eyebrow}>Market Lab</p>
         <h1>News that can move a box.</h1>
         <p className={styles.lede}>
-          Powder starts in a field. Primers, freight, and policy move before the shelf does.
+          Powder starts in a field. Primers, freight, and policy move before availability does.
           These are AmmoSync briefs. The world wire lands when Tervory is wired — not invented tonight.
         </p>
         <p className={styles.lede}>
-          After a brief, open the <Link href="/offers">Shelf</Link> to browse lots and place an order.
+          After a brief, <Link href="/app/buy">Place order</Link> to send sealed boxes to vault or pickup.
         </p>
         <ul className={styles.grid}>
           {feed.map((row) => (

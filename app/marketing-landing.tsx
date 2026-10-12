@@ -6,24 +6,24 @@ import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
-  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Shelf lots. Vault or warehouse pickup. No stock? Release a Flare." },
+  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Sealed boxes. Vault or warehouse pickup. No stock? Release a Flare." },
   { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
   { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
   { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
   { key: "DELIVER", title: "Deliver", href: "/app/deliver", body: "Vault hold or warehouse pickup across Four Peaks sites." },
-  { key: "VAULT", title: "Vault", href: "/app/vault", body: "Exact lots. Cost basis. Availability." },
+  { key: "VAULT", title: "Vault", href: "/app/vault", body: "Exact SKU. Cost basis. Availability." },
 ] as const;
 
 const PILLARS = [
-  { title: "The shelf", body: "Browse lots, then vault or pick up at a Four Peaks warehouse." },
+  { title: "Place order", body: "Sign in and send sealed boxes to vault or pick up at a Four Peaks warehouse." },
   { title: "Vault custody", body: "Sealed boxes held for you with exact cost basis." },
-  { title: "Trade & deliver", body: "Move vaulted lots without a meetup or stranger ship." },
+  { title: "Trade & deliver", body: "Move vaulted boxes without a meetup or stranger ship." },
 ] as const;
 
 const STEPS = [
-  { n: "01", title: "Browse the shelf", body: "Start with the shelf. Sign in to place an order into vault or pickup." },
-  { n: "02", title: "Place the order", body: "Sign in and send the lot to vault or pickup. Release a Flare when the shelf is empty." },
-  { n: "03", title: "Hold or move", body: "Keep it in the vault, trade it, sell it back, or pick it up — same sealed lots." },
+  { n: "01", title: "Place order", body: "Sign in and send sealed boxes to vault or pickup." },
+  { n: "02", title: "Vault or pickup", body: "Sealed boxes sit in vault custody, or you pick them up at a Four Peaks warehouse." },
+  { n: "03", title: "Hold or move", body: "Keep them in the vault, trade them, sell them back, or pick them up." },
 ] as const;
 
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
@@ -47,12 +47,12 @@ export function MarketingLanding({
               <span className={styles.heroLine2}>Trade It Easier.</span>
             </h1>
             <p className={styles.lede}>
-              One checkout to AmmoSync. Sealed lots sit in vault custody until you
+              One checkout to AmmoSync. Sealed boxes sit in vault custody until you
               trade, pick up, or sell them back.
             </p>
             <ul className={styles.heroFacts} aria-label="What you do here">
-              <li>Browse the shelf, then sign in to place an order</li>
-              <li>Vault sealed lots with exact cost basis</li>
+              <li>Place order, then vault or pick up</li>
+              <li>Vault sealed boxes with exact cost basis</li>
               <li>Trade or deliver without a meetup or stranger ship</li>
             </ul>
             <div className={styles.ctaRow}>
@@ -60,15 +60,15 @@ export function MarketingLanding({
                 Place order
                 <span aria-hidden>→</span>
               </Link>
-              <Link href="/offers" className={styles.ctaSecondary}>
-                Browse the shelf
-              </Link>
+              <a href="#how" className={styles.ctaSecondary}>
+                How it works
+              </a>
             </div>
           </div>
           <figure className={styles.heroVisual}>
             <img
               src={typeof heroImage === "string" ? heroImage : heroImage.src}
-              alt="Sealed lots at the AmmoSync vault"
+              alt="Sealed boxes at the AmmoSync vault"
               width={typeof heroImage === "string" ? undefined : heroImage.width}
               height={typeof heroImage === "string" ? undefined : heroImage.height}
               decoding="async"
@@ -76,7 +76,7 @@ export function MarketingLanding({
             />
             <figcaption className={styles.heroCaption}>
               <small>VAULT</small>
-              <strong>Sealed lots. Exact SKU. Held for you.</strong>
+              <strong>Sealed boxes. Exact SKU. Held for you.</strong>
             </figcaption>
           </figure>
         </section>
@@ -97,8 +97,8 @@ export function MarketingLanding({
               Browse. Order. Hold or move.
             </h2>
             <p className={styles.sectionLede}>
-              Not another search page ranked by ads. Start with the shelf,
-              place an order into vault or pickup, then move the same sealed boxes.
+              Not another search page ranked by ads. Place an order into vault or
+              pickup, then move the same sealed boxes.
             </p>
           </div>
           <ol className={styles.stepGrid}>
@@ -129,8 +129,8 @@ export function MarketingLanding({
               </Link>
             </div>
           </div>
-          <div className={styles.briefShelf} aria-label="Public shelf">
-            <p className={styles.sectionEyebrow}>Then the shelf</p>
+          <div className={styles.briefShelf} aria-label="Place order">
+            <p className={styles.sectionEyebrow}>Then Place order</p>
             <PublicShelf query={query} caliber={caliber} action="/" />
           </div>
         </section>
@@ -139,7 +139,7 @@ export function MarketingLanding({
           <div>
             <p className={styles.sectionEyebrow}>Flare</p>
             <h2 id="flare-promo-title" className={styles.sectionTitle}>
-              No stock on the shelf? Release a Flare.
+              No stock? Release a Flare.
             </h2>
             <p className={styles.sectionLede}>
               A Flare tells licensed shops you need a SKU we do not hold.

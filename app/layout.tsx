@@ -5,7 +5,7 @@ import "./theme-premium.css";
 const siteUrl = "https://ammosync.com";
 const siteTitle = "AmmoSync | Buy Ammo Smarter. Trade It Easier.";
 const siteDescription =
-  "Place an order into vault or pickup. Group Buy, trade, and buyback on the same lots.";
+  "Place an order into vault or pickup. Group Buy, trade, and buyback on the same sealed boxes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

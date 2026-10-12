@@ -29,14 +29,14 @@ A dealer function is never a client function. Vice versa.
 
 | Name | URL | Meaning |
 | --- | --- | --- |
-| Place order | /app/buy | Shelf, quote, place order. Release a Flare when the hub is empty. |
+| Place order | /app/buy | Quote, place order. Release a Flare when the hub is empty. |
 | Group Buy | /app/group-buy | Client roster volume buy. Not Bulk Batch. |
 | RangeSync | /app/range | Book a range day. Allocate vault boxes. |
 | Trade | /app/trade | Vault to vault. |
 | Buyback | /app/buyback | Sell sealed vault boxes to AmmoSync. |
 | Deliver | /app/deliver | Vault hold or hub pickup. Client rail only. |
-| Vault | /app/vault | Physical lots in custody. |
-| Account | /app/account | Lots plus money. |
+| Vault | /app/vault | Physical sealed boxes in custody. |
+| Account | /app/account | Sealed boxes plus money. |
 
 ## Dealer desks
 
