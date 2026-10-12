@@ -3,7 +3,7 @@
   isolation: isolate;
   min-height: 100svh;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   overflow: hidden;
   background: #07080a;
 }
@@ -34,11 +34,11 @@
   z-index: 1;
   width: min(1240px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 132px 0 48px;
+  padding: 108px 0 36px;
 }
 
 .heroCopy {
-  max-width: 18ch;
+  max-width: 38rem;
 }
 
 .eyebrow,
@@ -75,9 +75,10 @@
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(52px, 8.4vw, 104px);
-  line-height: 0.92;
-  letter-spacing: -0.055em;
+  max-width: 11ch;
+  font-size: clamp(46px, 6.6vw, 80px);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
   font-weight: 750;
   color: var(--bone);
   text-wrap: balance;
@@ -143,15 +144,15 @@
 }
 
 .ctaInk {
-  color: var(--ink);
+  color: var(--amber);
   background: #07080a;
   border: 1px solid #07080a;
 }
 
 .heroFacts {
   list-style: none;
-  margin: 48px 0 0;
-  padding: 22px 0 0;
+  margin: 36px 0 0;
+  padding: 20px 0 0;
   border-top: 1px solid rgba(246, 243, 236, 0.16);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
