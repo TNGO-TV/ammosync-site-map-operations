@@ -28,7 +28,7 @@ test("Intercom Messenger is signed-in only and splits CONSUMER from DEALER", asy
   assert.match(messenger, /audience: IntercomAudience/);
   assert.match(messenger, /data-intercom-audience=\{audience\}/);
   assert.match(messenger, /data-intercom-help/);
-  assert.match(messenger, /Intercom\("show"\)/);
+  assert.match(messenger, /current\("show"\)/);
   assert.match(messenger, /if \(!email\) return/);
   assert.match(clientChrome, /IntercomMessenger/);
   assert.match(clientChrome, /IntercomHelpButton/);
