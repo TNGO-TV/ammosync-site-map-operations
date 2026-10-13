@@ -3,9 +3,30 @@
 PaymentCo is the processor. This Worker is merchant one (AmmoSync) and calls it.
 Licensing, charters, and counsel stay outside this note. The machine is the subject.
 
-A vendor is allowed only when dropping them, or them dropping a vertical, does not take the book offline and does not choose which legal merchants we board. A sponsor bank will always underwrite. The answer is two or more bank adapters behind our switch. One ISO portal is never the system of record.
+A vendor is allowed only when dropping them, or them dropping a vertical, does not take the book offline and does not choose which legal merchants we board. One ISO portal is never the system of record.
 
 Rivals stay rivals. We do not board at Payroc, Tactical Payments, Gearfire, Elite 2A Pay, or 2APay.
+
+## What can still say no
+
+Visa and Mastercard can. So can Discover and American Express if we turn them on. That is the rail, and it stays.
+
+After the schemes, the machine is ours to choose: gateway, ledger, routes, vault, fraud decision, terminals, and which legal merchant we are willing to board. No ISO, rented gateway, PayFac platform, or fraud vendor gets a switch that can turn a category off.
+
+Four parties besides the schemes can still stop money. Foolproof does not apply to them. Redundancy applies.
+
+| Party | What they can stop | What we do about it |
+| --- | --- | --- |
+| Sponsor bank | A merchant, or a whole category, on that bank's BIN | Two or more sponsor adapters. One bank's exit moves the route. The last willing bank is still a hard stop |
+| That bank's card processor (Fiserv, TSYS, and the same class), until we connect to the schemes ourselves | The same category, even when the bank is willing, if their host refuses it | Treat the host as part of the adapter. Direct scheme connectivity removes the host. It does not remove the bank |
+| ODFI that originates ACH | Payouts and pay-the-shop. Card auth can still be up | Two ODFIs in the model. A payout file is portable |
+| Bank that holds operating deposits | Where settlement lands | A second deposit account before the first bank is the only place cash sits |
+
+Until the vault phase, the first sponsor's hosted fields hold the tokens. That window is a single point of control. It ends when the PAN is in our HSM and a token from one adapter works on another.
+
+The PaymentCo API does not sit behind a single CDN whose content rules can drop the category. Apple Pay and Google Pay, if enabled, bring their own merchant rules and stay optional.
+
+The line that is foolproof, once the vault and the second adapter are live: anyone who is not a card network, and not a bank that actually settles or pays out, cannot choose our merchants.
 
 ## What we already have
 
