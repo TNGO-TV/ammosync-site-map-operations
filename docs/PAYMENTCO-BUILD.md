@@ -9,6 +9,8 @@ Rivals stay rivals. We do not board at Payroc, Tactical Payments, Gearfire, Elit
 
 The build proceeds in full. The first live phase rents a sponsor bank's BIN and settlement only. API, ledger, routes, and the PaymentCo name are ours during that rent. The Georgia charter runs at the same time and is how that rent is retired for client sales. AmmoSync's first charge settles through the rented bank pipe. A checkout where Tervory itself is the merchant stays on a rented BIN after the charter too. Client sales on Tervory move to the charter.
 
+Apps, security, scale, and the US location of the acquirer are in `docs/PAYMENTCO-PLATFORM.md`.
+
 ## What can still say no
 
 Visa and Mastercard can. So can Discover and American Express if we turn them on. That is the rail, and it stays.
