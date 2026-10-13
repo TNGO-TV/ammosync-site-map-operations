@@ -49,8 +49,9 @@ test("product chrome names the path, not a desk", async () => {
   const account = await readRel("app/app/account/account-desk.tsx");
   const store = await readRel("app/app/store/store-desk.tsx");
   const consign = await readRel("app/dealer/consign/consign-desk.tsx");
+  const mission = await readRel("app/operations-mission-control-panels.tsx");
 
-  for (const source of [pathChrome, dealerChrome, customer, dealerDash, opsDash, opsChrome, buy, offers]) {
+  for (const source of [pathChrome, dealerChrome, customer, dealerDash, opsDash, opsChrome, buy, offers, mission]) {
     assert.doesNotMatch(source, /Open [A-Za-z ]+ desk/);
     assert.doesNotMatch(source, /Owner ops book/);
     assert.doesNotMatch(source, /Dealer desk/);
@@ -58,6 +59,8 @@ test("product chrome names the path, not a desk", async () => {
     assert.doesNotMatch(source, /Desk ·/);
     assert.doesNotMatch(source, /signed-in desk/);
   }
+  assert.doesNotMatch(mission, /navy desk/);
+  assert.match(mission, /Control room/);
   assert.match(opsChrome, /bookLabel="Control room"/);
   assert.match(opsDash, /bookLabel = dataLabel \?\? "Control room"/);
   assert.match(dealerDash, /commandEyebrow\}>Dealer Portal/);
