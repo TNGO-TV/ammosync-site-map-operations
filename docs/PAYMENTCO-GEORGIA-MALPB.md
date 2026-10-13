@@ -83,10 +83,16 @@ Rule 80-12-4-.02 adds a control test. A merchant controls the MALPB, its holding
 
 Charging a client a processing fee is not itself self-acquiring.
 
-Under the structure above, AmmoSync's card sales are a client's sales. The MALPB can acquire them. The rule to keep is the independence itself: AmmoSync stays a client, stays under 5 percent of any voting class, and does not elect the board or run the charter. PaymentCo does not acquire payments for its own goods. Stage A still does not wait on Georgia, because the charter is later and the first client can be boarded on a sponsor pipe before the charter is open.
+Under the structure above, AmmoSync's card sales are a client's sales. The MALPB can acquire them. The rule to keep is the independence itself: AmmoSync stays a client, stays under 5 percent of any voting class, and does not elect the board or run the charter. PaymentCo does not acquire payments for its own goods.
+
+The first live sale and the Georgia charter are two different events.
+
+The first live sale is one real card payment on AmmoSync. The customer pays AmmoSync. PaymentCo's name is on the checkout. A sponsor bank, not the Georgia charter, settles that payment to AmmoSync's account. That is Stage A in `docs/PAYMENTCO-STAGE-A.md`. It can happen while the charter application is still unfiled or still in review.
+
+The Georgia charter is PaymentCo becoming the acquirer itself, so a later sale no longer needs that sponsor bank's BIN. Fiserv's file ran from approval to a first transaction in about seven months, after a review that itself took months, and the Department expects acquiring experience before it charters anyone. Holding the first AmmoSync charge until that charter is open means no live payment until the state and the card networks have both finished. Stage A is the sale that happens before that.
 
 ## Where it sits on the build
 
 The charter is the legal piece that can remove the sponsor bank from the card path for merchants the MALPB is allowed to board. It does not remove Visa or Mastercard. It does not remove the need for the switch, the vault, the ledger, or a second settlement path while the charter is pending.
 
-Use it after the processor software can show real acquiring operations, a five-year acquiring chief executive, and a Georgia staff plan. AmmoSync can be on that book as the first client. PaymentCo still cannot acquire payments for goods PaymentCo itself sells. Filing before the acquiring experience exists is what the guidelines say they will not charter: they admit applicants who have already demonstrated technical expertise in merchant acquiring.
+File the charter after the processor software has run real acquiring, a chief executive has five years in acquiring, and the Georgia staff plan exists. AmmoSync can be on that book as the first client. PaymentCo still cannot acquire payments for goods PaymentCo itself sells. The guidelines admit applicants who have already demonstrated technical expertise in merchant acquiring. The Stage A sale is the start of that track record. It is also a live charge, on a sponsor bank, before the charter is open.
