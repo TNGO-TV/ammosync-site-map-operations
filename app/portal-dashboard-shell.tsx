@@ -3,6 +3,7 @@
 import "./globals.css";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { DESK_CAPTURE_BADGE, deskModeLabel } from "@/lib/desk-chrome-labels";
 import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
@@ -125,7 +126,7 @@ export function PortalDashboardShell<Id extends string>({
   onAccount,
   accountHref,
   shellKind,
-  badgeLabel = "Sandbox · capture off",
+  badgeLabel = DESK_CAPTURE_BADGE,
   banner,
   children,
 }: {
@@ -260,13 +261,13 @@ export function PortalDashboardShell<Id extends string>({
               <span />
               <span />
             </button>
-            <p className={styles.breadcrumb}>Overview / {navLabel}</p>
+            <p className={styles.pageTitle}>{navLabel}</p>
           </div>
           <div className={styles.topbarMeta}>
             {shellKind === "dealer" && accountEmail ? (
               <IntercomHelpButton className={styles.intercomHelp} />
             ) : null}
-            <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
+            <span className={styles.modePill}>{deskModeLabel(environmentMode)} · {bookLabel}</span>
             {accountHref ? (
               <Link className={styles.accountChip} href={accountHref}>
                 <b>{initials(accountName)}</b>
@@ -496,6 +497,15 @@ export function IconConsign() {
       <rect x="4" y="7" width="16" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
       <path d="M8 7V5.5A4 4 0 0 1 16 5.5V7" stroke="currentColor" strokeWidth="1.7" />
       <path d="M8 13h8M10 16h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconPos() {
+  return (
+    <svg {...iconProps}>
+      <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

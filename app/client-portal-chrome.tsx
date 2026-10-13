@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { DESK_CAPTURE_BADGE, deskModeLabel } from "@/lib/desk-chrome-labels";
 import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
@@ -83,7 +84,7 @@ export function ClientPortalChrome({
         </nav>
         {secondaryItems.length > 0 ? (
           <>
-            <p className={styles.navKicker}>Account</p>
+            <p className={styles.navKicker}>More</p>
             <nav className={styles.sideNav} aria-label="Client account">
               {secondaryItems.map((item) => (
                 <ChromeNavLink
@@ -99,7 +100,7 @@ export function ClientPortalChrome({
         <div className={styles.sideFooter}>
           <p className={styles.shellBadge}>
             <i className={`${styles.statusDot} ${styles["tone-pending"]}`} aria-hidden />
-            Sandbox · capture off
+            {DESK_CAPTURE_BADGE}
           </p>
           <button
             type="button"
@@ -138,11 +139,11 @@ export function ClientPortalChrome({
               <span />
               <span />
             </button>
-            <p className={styles.breadcrumb}>Overview / {navLabel}</p>
+            <p className={styles.pageTitle}>{navLabel}</p>
           </div>
           <div className={styles.topbarMeta}>
             {accountEmail ? <IntercomHelpButton className={styles.intercomHelp} /> : null}
-            <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
+            <span className={styles.modePill}>{deskModeLabel(environmentMode)} · {bookLabel}</span>
             {accountHref ? (
               <Link className={styles.accountChip} href={accountHref}>
                 <b>{initials(accountName)}</b>

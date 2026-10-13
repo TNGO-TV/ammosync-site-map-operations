@@ -32,7 +32,7 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(dash, /Deposit Ammo opens Stripe test Checkout/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
   assert.match(dash, /\/api\/app\/sandbox\/delivery/);
-  assert.match(dash, /SANDBOX/);
+  assert.match(dash, /TEST · Customer pays AmmoSync only/);
   assert.match(dash, /PRODUCTION capture/);
   assert.match(dash, /failClosedMessage/);
   assert.doesNotMatch(dash, /href="\/dealer"/);

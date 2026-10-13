@@ -72,8 +72,8 @@ export function OperationsLayoutChrome({
       accountName="Owner"
       accountSub="Owner ops book"
       shellKind="operations"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
     >
       {children}
     </PortalDashboardShell>

@@ -171,8 +171,7 @@ export function OperationsDashboard({
   const checkRows = localChecks ?? providerChecks;
   const setFeedRows = setLocalFeeds;
   const setCheckRows = setLocalChecks;
-  const bookLabel = dataLabel
-    ?? (environmentMode === "DEMO" ? "DEMO ops book" : `${environmentMode} ops book`);
+  const bookLabel = dataLabel ?? "Owner ops book";
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<OpsNavId>>>(
     () => OPERATIONS_DASHBOARD_NAV.map((item) => ({
@@ -304,8 +303,8 @@ export function OperationsDashboard({
       accountEmail={accountEmail}
       accountSub="Owner ops book"
       shellKind="operations"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
     >
       {nav === "dashboard" ? (
         <OpsHome

@@ -218,8 +218,7 @@ export function DealerDashboard({
     setLocalSignals(null);
   }
   const signalRows = localSignals ?? signals;
-  const bookLabel = dataLabel
-    ?? (environmentMode === "DEMO" ? "DEMO dealer book" : `${environmentMode} dealer book`);
+  const bookLabel = dataLabel ?? "Dealer book";
   const displayName = accountDisplayName || dealerName;
   const openRequests = signalRows.filter(isOpenRequest);
   const awaiting = signalRows.filter(isAwaitingSignal);
@@ -343,8 +342,8 @@ export function DealerDashboard({
       accountEmail={accountEmail}
       accountSub="Dealer book"
       shellKind="dealer"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
     >
       {nav === "dashboard" ? (
         <DealerHome

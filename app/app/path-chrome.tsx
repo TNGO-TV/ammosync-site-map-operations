@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { ClientPortalChrome } from "@/app/client-portal-chrome";
 import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import styles from "./path-desk.module.css";
-import chromeStyles from "../customer-dashboard.module.css";
 
 const PRIMARY = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
@@ -68,10 +67,9 @@ export function PathChrome({
       signOutHref={ownerSignOutPath("/app")}
       environmentMode="DEMO"
       bookLabel={`${title} desk`}
-      banner="SANDBOX · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off"
+      banner="TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off"
     >
       <div className={styles.workspace}>
-        <p className={chromeStyles.deskEyebrow}>Signed in as <strong>{email}</strong>.</p>
         {children}
       </div>
     </ClientPortalChrome>

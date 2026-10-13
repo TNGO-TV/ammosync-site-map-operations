@@ -404,8 +404,7 @@ export function CustomerDashboard({
   const resolvedVerification = verification ?? defaultVerification(audience);
   const rounds = vaultRoundCount(vaultLots);
   const liveGroupBuys = groupBuys.filter((item) => item.status === "OPEN" || item.status === "LOCKED" || item.status === "ACCEPTING");
-  const bookLabel = dataLabel
-    ?? (environmentMode === "DEMO" ? "DEMO account book" : `${environmentMode} account book`);
+  const bookLabel = dataLabel ?? "Member book";
 
   const allocation = useMemo(() => {
     const byCaliber = new Map<string, number>();
@@ -514,7 +513,7 @@ export function CustomerDashboard({
       environmentMode={environmentMode}
       bookLabel={bookLabel}
       variant={variant}
-      banner={`SANDBOX · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off${
+      banner={`TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off${
         sandbox?.stripeConfigured === true
           ? " · Stripe test Checkout attached"
           : sandbox?.stripeConfigured === false

@@ -14,12 +14,12 @@ import {
   IconDashboard,
   IconMap,
   IconPayouts,
+  IconPos,
   IconSignals,
   IconTiers,
   PortalDashboardShell,
 } from "@/app/portal-dashboard-shell";
 import styles from "../app/path-desk.module.css";
-import chromeStyles from "../customer-dashboard.module.css";
 
 const LINKS = [
   ["/dealer", "Dashboard"],
@@ -76,7 +76,7 @@ export function DealerChrome({
       }))}
       secondaryItems={DEALER_SECONDARY_NAV.map((item) => ({
         ...item,
-        icon: item.id === "consign" ? <IconConsign /> : item.id === "map" ? <IconMap /> : <IconTiers />,
+        icon: item.id === "consign" ? <IconConsign /> : item.id === "map" ? <IconMap /> : item.id === "pos" ? <IconPos /> : <IconTiers />,
       }))}
       nav={current}
       onNav={() => undefined}
@@ -89,11 +89,10 @@ export function DealerChrome({
       accountEmail={email}
       accountSub="Dealer book"
       shellKind="dealer"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
     >
       <div className={styles.workspace}>
-        <p className={chromeStyles.deskEyebrow}>Signed in as <strong>{email}</strong>.</p>
         {children}
       </div>
     </PortalDashboardShell>
