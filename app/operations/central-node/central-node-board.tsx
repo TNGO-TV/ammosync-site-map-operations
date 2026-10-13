@@ -16,7 +16,7 @@ function EmptyGraph({ series }: { series: GraphSeries }) {
         {series.points.length > 1 ? (
           <polyline
             fill="none"
-            stroke="#f3b42a"
+            stroke="#c4845a"
             strokeWidth="1.5"
             points={series.points.map((point, index) => {
               const x = 4 + (index / (series.points.length - 1)) * 152;

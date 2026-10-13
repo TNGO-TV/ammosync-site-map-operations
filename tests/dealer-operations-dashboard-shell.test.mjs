@@ -66,7 +66,8 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.doesNotMatch(chrome, /Pay the shop/);
   assert.doesNotMatch(chrome, /href="\/app"/);
 
-  assert.match(css, /--navy: #12243a/);
+  assert.match(css, /--navy: #100e0c/);
+  assert.match(css, /--copper: #c4845a/);
   assert.match(css, /Quality lock/);
   assert.match(css, /overflow-wrap: anywhere/);
   assert.match(css, /frameGrid/);

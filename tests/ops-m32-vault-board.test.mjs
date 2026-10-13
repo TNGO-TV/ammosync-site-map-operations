@@ -16,7 +16,7 @@ test("homepage uses the vault photo as a direct img", async () => {
 test("consumer Buy desk notice is on the dark surface", async () => {
   const buy = await readRel("app/app/buy/buy-desk.module.css");
   const path = await readRel("app/app/path-desk.module.css");
-  assert.match(buy, /rgba\(243, 180, 42, 0\.08\)/);
+  assert.match(buy, /rgba\(196, 132, 90, 0\.08\)/);
   assert.doesNotMatch(buy, /#fff8e6/);
   assert.doesNotMatch(path, /#fff8e6/);
 });

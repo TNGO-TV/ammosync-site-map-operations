@@ -52,7 +52,8 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(pathChrome, /label: "RangeSync"/);
   assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 
-  assert.match(css, /--navy: #12243a/);
+  assert.match(css, /--navy: #100e0c/);
+  assert.match(css, /--copper: #c4845a/);
   assert.match(css, /--bad: #b42318/);
   assert.match(css, /Palette lock/);
   assert.match(css, /Quality lock/);
