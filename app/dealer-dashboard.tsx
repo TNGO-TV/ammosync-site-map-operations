@@ -326,7 +326,7 @@ export function DealerDashboard({
 
   return (
     <PortalDashboardShell
-      portalLabel="Dealer portal"
+      portalLabel="Dealer Portal"
       navAria="Dealer dashboard"
       navItems={navItems}
       secondaryItems={secondaryItems}

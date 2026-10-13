@@ -289,8 +289,8 @@ export function OperationsDashboard({
 
   return (
     <PortalDashboardShell
-      portalLabel="Operations"
-      navAria="Operations dashboard"
+      portalLabel="Control room"
+      navAria="Control room"
       navItems={navItems}
       nav={nav}
       onNav={setNav}

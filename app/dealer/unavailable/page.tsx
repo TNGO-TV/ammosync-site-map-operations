@@ -5,7 +5,7 @@ import styles from "../../app/path-desk.module.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Dealer portal unavailable · AmmoSync",
+  title: "Dealer Portal unavailable · AmmoSync",
   robots: { index: false, follow: false },
 };
 
@@ -30,7 +30,7 @@ export default async function DealerPortalUnavailablePage({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div>
-          <p className={styles.role}>Dealer portal</p>
+          <p className={styles.role}>Dealer Portal</p>
           <Link href="/dealer" className={styles.brand}>
             <span className={styles.brandMark} aria-hidden />
             AmmoSync

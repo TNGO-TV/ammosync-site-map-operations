@@ -170,7 +170,7 @@ export function createDealersAdapter(options: AdapterFactoryOptions = {}): Conne
         "dealers",
         now,
         true,
-        "Dealer portal only. Signals, Rescue, Bulk Batch, and Payouts do not appear on the client portal. Payment to you is not live.",
+        "Dealer Portal only. Signals, Rescue, Bulk Batch, and Payouts do not appear on the Client Portal. Payment to you is not live.",
       );
     },
     async series() {

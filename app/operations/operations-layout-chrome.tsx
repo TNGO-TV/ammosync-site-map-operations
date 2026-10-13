@@ -58,7 +58,7 @@ export function OperationsLayoutChrome({
 
   return (
     <PortalDashboardShell
-      portalLabel="Operations"
+      portalLabel="Control room"
       navAria={ariaLabel}
       navItems={deskItems}
       secondaryItems={extra}

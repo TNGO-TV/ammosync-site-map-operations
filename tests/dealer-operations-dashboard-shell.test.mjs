@@ -62,7 +62,7 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(shell, /toggleCollapsed/);
   assert.match(shell, /Collapse/);
   assert.match(chrome, /PortalDashboardShell/);
-  assert.match(chrome, /Dealer portal/);
+  assert.match(chrome, /Dealer Portal/);
   assert.doesNotMatch(chrome, /Pay the shop/);
   assert.doesNotMatch(chrome, /href="\/app"/);
 

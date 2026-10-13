@@ -68,7 +68,7 @@ export function ClientPortalChrome({
           <span className={styles.brandMark} aria-hidden />
           <div className={styles.brandCopy}>
             <strong>AmmoSync</strong>
-            <small>Client portal</small>
+            <small>Client Portal</small>
           </div>
         </div>
         <p className={styles.navKicker}>Main menu</p>

@@ -68,6 +68,26 @@ test("Share Box and Share Can are parked \u2014 Group Buy and box stay", async (
   assert.doesNotMatch(glossary, /Start a Share Box/);
 });
 
+test("sections are Client Portal, Dealer Portal, and Control room", async () => {
+  const glossary = await readRel("docs/GLOSSARY.md");
+  const client = await readRel("app/client-portal-chrome.tsx");
+  const dealer = await readRel("app/dealer/dealer-chrome.tsx");
+  const ops = await readRel("app/operations/operations-layout-chrome.tsx");
+  const opsDash = await readRel("app/operations-dashboard.tsx");
+
+  assert.match(glossary, /\| Client Portal \| CONSUMER \| \/app \|/);
+  assert.match(glossary, /\| Dealer Portal \| DEALER \| \/dealer \|/);
+  assert.match(glossary, /\| Control room \| Owner \/ staff \| \/operations \|/);
+  assert.match(glossary, /Control room is staff\. It is never a portal/);
+  assert.match(client, /Client Portal/);
+  assert.match(dealer, /Dealer Portal/);
+  assert.match(ops, /portalLabel="Control room"/);
+  assert.match(opsDash, /portalLabel="Control room"/);
+  assert.doesNotMatch(client, /Control room/);
+  assert.doesNotMatch(dealer, /Control room/);
+  assert.doesNotMatch(ops, /portalLabel="Operations"/);
+});
+
 test("client dashboard opens on a next move, not a blank positions sheet", async () => {
   const dash = await readRel("app/customer-dashboard.tsx");
   const dealer = await readRel("app/dealer-dashboard.tsx");

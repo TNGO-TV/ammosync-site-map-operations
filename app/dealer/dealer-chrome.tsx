@@ -67,7 +67,7 @@ export function DealerChrome({
 
   return (
     <PortalDashboardShell
-      portalLabel="Dealer portal"
+      portalLabel="Dealer Portal"
       navAria="Dealer dashboard"
       navItems={DEALER_DASHBOARD_NAV.map((item) => ({
         ...item,

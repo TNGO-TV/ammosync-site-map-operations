@@ -68,7 +68,18 @@ Deliver, Buyback, Account, and the dealer desks stay until those words are repla
 | --- | --- |
 | CONSUMER | Client / shooter / buyer. Paths under /app. Never sees /dealer. |
 | DEALER | Licensed FFL shop. Paths under /dealer. Never mixed onto the client site. |
-| Owner | Operator session. May open either portal. |
+| Owner | Operator session. May open either portal and the Control room. |
+
+## Sections
+
+| Section | Who | URL |
+| --- | --- | --- |
+| Client Portal | CONSUMER | /app |
+| Dealer Portal | DEALER | /dealer |
+| Control room | Owner / staff | /operations |
+
+Portal is the door for Client and Dealer. Control room is staff. It is never a portal.
+Do not put Portal on Scoop, Signals, or a Control room path. URLs stay.
 
 A dealer function is never a client function. Vice versa.
 Signals, Rescue, and shop desks are never on the client site.

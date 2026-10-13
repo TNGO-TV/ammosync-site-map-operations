@@ -33,7 +33,7 @@ export function AudienceShell({
   cards,
   children,
 }: AudienceShellProps) {
-  const roleLabel = audience === "consumer" ? "Client portal" : "Dealer portal";
+  const roleLabel = audience === "consumer" ? "Client Portal" : "Dealer Portal";
   const homeHref = audience === "consumer" ? "/app" : "/dealer";
   const roleNote = membershipLabel
     ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
