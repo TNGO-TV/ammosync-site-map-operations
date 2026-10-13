@@ -21,12 +21,12 @@ What that leaves:
 | Piece | Where |
 | --- | --- |
 | Legal acquirer of US clients | United States. A US sponsor bank during the rental. A Georgia MALPB when that charter is open |
-| Tervory, the owner | Wherever Tervory is formed. Ownership is not the acquiring license |
+| Tervory and PaymentCo | United States. This company is USA based |
 | Merchant outlets | United States, for this book |
 | Card data, ledger, switch, scheme lines | United States. Two metros. Not an EU production region |
 | People on the charter | Fifty Georgia residents once the charter is open. Engineering can sit elsewhere. Production access to card numbers is a US-controlled path |
 
-A US holding company can be owned from outside the United States. The MID, the settlement account, the BIN, and the cardholder data environment are still here. Running the production book from an EU processor, or from a server in the EU that holds card numbers, does not create a US acquiring license and it puts the same data under a second regulator.
+PaymentCo is USA based. The MID, the settlement account, the BIN, and the cardholder data environment are here with the company. An EU or South African license would be a different book. It does not acquire these US outlets, and a server in another country that holds the card numbers does not create a US acquiring license.
 
 ## Cloud and metal
 
