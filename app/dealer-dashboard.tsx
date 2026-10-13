@@ -805,11 +805,11 @@ function BuyConsignPanel({
         <header className={styles.cardHeader}>
           <div>
             <p>Consign</p>
-            <h2 id="consign-panel-title">Sell-to-us lots</h2>
+            <h2 id="consign-panel-title">Sell to us</h2>
           </div>
           <div className={styles.headerActions}>
-            <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create consign lot")}>
-              Create consign lot
+            <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create consign")}>
+              Create consign
             </button>
             <DeskControl className={styles.textLink} link={consignLink}>
               Open Consign desk →
@@ -818,15 +818,15 @@ function BuyConsignPanel({
         </header>
         {consignments.length === 0 ? (
           <EmptyState
-            title="No consign lots"
-            body="Send sealed lots you already have into our vault. Payment to you is not live. Customers never see this."
+            title="No consign"
+            body="Send sealed boxes you already have into our Vault. Payment to you is not live. Customers never see this."
           />
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Lot</th>
+                  <th>SKU</th>
                   <th>Qty</th>
                   <th>Ask</th>
                   <th>Status</th>
