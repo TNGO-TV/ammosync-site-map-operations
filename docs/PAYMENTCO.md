@@ -27,8 +27,10 @@ This Worker is the merchant app. It calls PaymentCo. It is not PaymentCo.
 - Shop Rescue on AmmoSync stays ACCRUED until PaymentCo can pay that shop on AmmoSync's instruction.
 - No Stripe Connect theatre.
 
-## Launch
+## Sequence
 
-License + build + implement PaymentCo.
-First live merchant: AmmoSync.
-Sponsor bank is infrastructure under us. Rivals are not.
+Build the whole processor. The first live phase rents one thing: a sponsor bank's BIN and settlement. PaymentCo's API, ledger, routes, and name are ours while that rent is in place. AmmoSync is the first client on that pipe.
+
+Independence is the same build with the rent retired. The Georgia charter is how PaymentCo becomes the acquirer, so a later charge settles on PaymentCo's own BIN. Charter work can run at the same time. AmmoSync's first charge still settles through the rented bank pipe.
+
+What we do not rent: a rival's gateway, a PayFac platform, or a token vault we cannot leave. Those choose the client book. The sponsor bank settles. It does not become the system of record.

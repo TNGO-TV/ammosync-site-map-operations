@@ -7,6 +7,8 @@ A vendor is allowed only when dropping them, or them dropping a vertical, does n
 
 Rivals stay rivals. We do not board at Payroc, Tactical Payments, Gearfire, Elite 2A Pay, or 2APay.
 
+The build proceeds in full. The first live phase rents a sponsor bank's BIN and settlement only. API, ledger, routes, and the PaymentCo name are ours during that rent. The Georgia charter runs at the same time and is how that rent is retired. AmmoSync's first charge settles through the rented bank pipe.
+
 ## What can still say no
 
 Visa and Mastercard can. So can Discover and American Express if we turn them on. That is the rail, and it stays.
