@@ -13,12 +13,11 @@ Do not invent synonyms. URLs stay until a rename is approved.
 | Stack | The ammunition you own through AmmoSync. | “View your Stack.” |
 | Stack up | Build your supply over time, with preparedness and storage in mind. | “Stack up. Store with us.” |
 | Build your Stack | Add to your ammunition holdings. | “Build your Stack over time.” |
-| Get stacked | An invitation to get well supplied. | “Get your Inner Circle stacked.” |
+| Get stacked | An invitation to get well supplied. | “Get stacked.” |
 | Stacked | Well supplied with ammunition. | “I’m stacked.” / “He’s stacked.” |
 | Vault | Where your stored ammunition is held. | “Your Stack, held in your Vault.” |
 | Vaulted | Placed into storage in your Vault. | “Scooped and vaulted.” |
-| Inner Circle | People you invite or choose to tell about Group Buys. Being included does not commit them to buying. | “Share this Group Buy with your Inner Circle.” |
-| Group Buy | A coordinated purchase with other buyers. | “Start a Group Buy with your Inner Circle.” |
+| Group Buy | A coordinated purchase with other buyers. Commit, then confirm. The buy starts when the roster is full. | “Start a Group Buy.” |
 | Ammo Drop | A scheduled release of ammunition. | “Ammo Drop this Friday.” |
 | Drop | Shorthand for an Ammo Drop when the context is clear. | “Check out the latest Drop.” |
 | Dropped | Newly released and available. | “Just dropped.” |
@@ -30,6 +29,12 @@ Do not invent synonyms. URLs stay until a rename is approved.
 | Flare | A request that signals demand for ammunition you cannot find available. | “Can’t find it? Release a Flare.” |
 | Signals | The dealer board where Flares and demand are surfaced. | “Check Signals for new Flares.” |
 | Rescue | A dealer’s claim on a Flare to respond to that demand. | “Claim a Rescue.” |
+
+## Parked
+
+| Term | Why it is off |
+| --- | --- |
+| Inner Circle | Club language. It does not fit Group Buy. Group Buy is a roster: commit, then confirm. The buy starts when the roster is full. Do not put Inner Circle on a page until a different use is named. |
 
 ## Word to URL
 
@@ -65,7 +70,7 @@ Deliver, Buyback, Account, and the dealer desks stay until those words are repla
 
 A dealer function is never a client function. Vice versa.
 Signals, Rescue, and shop desks are never on the client site.
-Inner Circle, Scoop, Stack, Float, and Ammo Drop are never on a dealer page.
+Scoop, Stack, Float, and Ammo Drop are never on a dealer page.
 Group Buy is consumer. Bulk Batch is dealer.
 
 ## Engines
@@ -169,7 +174,7 @@ Intercom Help Center and the Notion dictionary are copies of this list. The Inte
 
 Messenger boots only on signed-in `/app` (CONSUMER) and `/dealer` (DEALER). Never on `/`, `/news`, `/offers`, or `/operations`. Help is `[data-intercom-help]`. Unsigned visitors write support@ammosync.com.
 
-Ops lock: `docs/INTERCOM.md`. Figma homepage: https://www.figma.com/design/c8lRlbKv35uH2dTDDP52Nt
+Ops lock: `docs/INTERCOM.md`. Figma site: https://www.figma.com/design/bVqvNlazATZxZRQiWl0N4f
 
 Fin stays off until these articles are locked. Do not let Fin invent lots, offers, shelf, hot deal, Place order, or pay-the-shop.
 

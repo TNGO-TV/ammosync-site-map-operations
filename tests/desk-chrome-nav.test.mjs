@@ -34,3 +34,19 @@ test("signed-in chrome uses the page name and More, not Overview or DEMO", async
   assert.doesNotMatch(dealerDash, /DEMO dealer book/);
   assert.doesNotMatch(pathChrome, /Signed in as/);
 });
+
+test("Inner Circle is parked and does not sit on Group Buy", async () => {
+  const landing = await readRel("app/marketing-landing.tsx");
+  const desk = await readRel("app/app/group-buy/group-buy-desk.tsx");
+  const dash = await readRel("app/customer-dashboard.tsx");
+  const glossary = await readRel("docs/GLOSSARY.md");
+
+  for (const source of [landing, desk, dash]) {
+    assert.doesNotMatch(source, /Inner Circle/);
+  }
+  assert.match(landing, /when the roster is full/);
+  assert.match(glossary, /## Parked/);
+  assert.match(glossary, /It does not fit Group Buy/);
+  assert.match(glossary, /Start a Group Buy\./);
+  assert.doesNotMatch(glossary, /Start a Group Buy with your Inner Circle/);
+});

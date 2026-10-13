@@ -7,7 +7,7 @@ import styles from "./marketing-landing.module.css";
 
 const PATHS = [
   { key: "SCOOP", title: "Scoop", href: "/app/buy", body: "Scoop yours. Vault or warehouse pickup. Can’t find it? Release a Flare." },
-  { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Start a Group Buy with your Inner Circle. Being included does not commit them to buying." },
+  { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "A coordinated purchase with other buyers. Commit, then confirm. The buy starts when the roster is full." },
   { key: "FLOAT", title: "Float", href: "/app/trade", body: "Float ammunition from your Stack. The trade is not done until both sides confirm." },
   { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm ask. Credit or cash with a 14-day hold." },
   { key: "DELIVER", title: "Deliver", href: "/app/deliver", body: "Vault hold or warehouse pickup across Four Peaks sites." },
