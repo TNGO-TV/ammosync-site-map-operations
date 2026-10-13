@@ -17,7 +17,6 @@ import {
   PortalDashboardShell,
   StatusDot,
   failClosedMessage,
-  firstName,
   type PortalDeskLink,
   type PortalNavItem,
   type PortalVerificationTone,
@@ -459,12 +458,13 @@ function DealerHome({
     : undefined;
   return (
     <>
-      <div className={styles.welcomeRow}>
+      <div className={styles.command}>
         <div>
-          <h1>Welcome back, {firstName(dealerName)}</h1>
+          <p className={styles.commandEyebrow}>Dealer desk</p>
+          <h1>Signals are open.</h1>
           <p>
-            Flares, counts, and accrued payouts at a glance. One-click Rescue, Dealer Buy, or Bulk Batch.
-            Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
+            Flares and Rescues live here. Dealer Buy and Bulk Batch sit next to payouts.
+            Customer pays AmmoSync. Shop never checkout.
           </p>
         </div>
         <div className={styles.welcomeActions}>
@@ -484,7 +484,7 @@ function DealerHome({
 
       <p className={styles.creditLine}>
         Consign book {money(consignCents)}
-        {consignCount > 0 ? ` · ${consignCount} lot${consignCount === 1 ? "" : "s"}` : " · no consign lots"}
+        {consignCount > 0 ? ` · ${consignCount} consign row${consignCount === 1 ? "" : "s"}` : " · no consign"}
         {awaitingCount > 0 ? ` · ${awaitingCount} open Flare${awaitingCount === 1 ? "" : "s"} on Signals` : ""}
         . Payment to you is not live.
       </p>

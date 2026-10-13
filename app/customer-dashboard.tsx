@@ -647,28 +647,19 @@ function DashboardHome({
 
   return (
     <>
-      <div className={styles.welcomeRow}>
+      <div className={styles.command}>
         <div>
-          <h1>Your positions</h1>
-          <p>Your Stack, held in your Vault. Scoop is a separate desk when you need sealed boxes.</p>
+          <p className={styles.commandEyebrow}>Dashboard</p>
+          <h1>Scooped. Added to your Stack.</h1>
+          <p>Your Stack, held in your Vault. Float it, pick it up, or sell it back. Scoop is the next sealed box.</p>
         </div>
         <div className={styles.welcomeActions}>
-          <button
-            type="button"
-            className={styles.ghostButton}
-            disabled={sandboxBusy !== null}
-            onClick={onDepositAmmo}
-          >
-            Deposit Ammo
-          </button>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            disabled={sandboxBusy !== null}
-            onClick={() => onRequestDelivery()}
-          >
-            Request Delivery
-          </button>
+          <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+            Scoop yours
+          </DeskControl>
+          <DeskControl className={styles.ghostButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
+            Release a Flare
+          </DeskControl>
         </div>
       </div>
 
@@ -699,6 +690,15 @@ function DashboardHome({
           }</small>
         </article>
         <article>
+          <span>Group Buy</span>
+          <strong>{liveGroupBuys.length}</strong>
+          <small>
+            {liveGroupBuys.length === 0
+              ? "No open roster. Commit, then confirm, when one starts."
+              : `${liveGroupBuys.length} open roster${liveGroupBuys.length === 1 ? "" : "s"}. Buy starts when full.`}
+          </small>
+        </article>
+        <article>
           <span>Verification</span>
           <strong className={styles[`text-${verification.tone}`]}>
             <StatusDot tone={verification.tone} />
@@ -712,10 +712,10 @@ function DashboardHome({
       <section className={styles.explore} aria-labelledby="explore-title">
         <header className={styles.exploreHead}>
           <div>
-            <p className={styles.exploreEyebrow}>Then explore</p>
-            <h2 id="explore-title">Opportunities on AmmoSync</h2>
+            <p className={styles.exploreEyebrow}>Next move</p>
+            <h2 id="explore-title">Scoop. Stack. Float.</h2>
             <p className={styles.exploreLede}>
-              Scoop, Flare, Group Buy, and Float — come back for the next win, not another order form.
+              Six client paths. Same Vault. Customer pays AmmoSync.
             </p>
           </div>
         </header>

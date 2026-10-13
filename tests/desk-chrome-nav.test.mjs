@@ -50,3 +50,20 @@ test("Inner Circle is parked and does not sit on Group Buy", async () => {
   assert.match(glossary, /Start a Group Buy\./);
   assert.doesNotMatch(glossary, /Start a Group Buy with your Inner Circle/);
 });
+
+test("client dashboard opens on a next move, not a blank positions sheet", async () => {
+  const dash = await readRel("app/customer-dashboard.tsx");
+  const dealer = await readRel("app/dealer-dashboard.tsx");
+  const css = await readRel("app/customer-dashboard.module.css");
+  assert.match(dash, /Scooped\. Added to your Stack\./);
+  assert.match(dash, /className=\{styles\.command\}/);
+  assert.match(dash, /Scoop yours/);
+  assert.match(dash, /Scoop\. Stack\. Float\./);
+  assert.doesNotMatch(dash, /Your positions/);
+  assert.doesNotMatch(dash, /Then explore/);
+  assert.match(dealer, /Signals are open\./);
+  assert.doesNotMatch(dealer, /Welcome back/);
+  assert.doesNotMatch(dealer, /consign lots/);
+  assert.match(css, /\.command \{/);
+  assert.match(css, /--copper/);
+});
