@@ -34,3 +34,15 @@ Build the whole processor. The first live phase rents one thing: a sponsor bank'
 Independence is the same build with the rent retired. The Georgia charter is how PaymentCo becomes the acquirer, so a later charge settles on PaymentCo's own BIN. Charter work can run at the same time. AmmoSync's first charge still settles through the rented bank pipe.
 
 What we do not rent: a rival's gateway, a PayFac platform, or a token vault we cannot leave. Those choose the client book. The sponsor bank settles. It does not become the system of record.
+
+## Fees
+
+While the BIN is rented, the sponsor prices the charge and that price lands on the client. AmmoSync's first MID is AmmoSync's, so the bank's merchant rate is what the first client pays. PaymentCo does not set that rate.
+
+The published high-risk range in the 17 Sep 2026 research is roughly 3.25% to 3.99%, against about 2.5% to 2.9% for ordinary retail. Two different things sit in that gap.
+
+The part that stays is the card-network cost of the sale: interchange, assessments, and disputes. A firearm or ammunition charge is a poor return, often card-not-present, and the loss cannot be undone the way a pair of shoes can. The Georgia rules price that directly. Risk capital is twice average monthly chargebacks. Owning the charter does not make this sale cost what a grocery sale costs.
+
+The part that can come off is the scarcity spread. Few banks will take the category, so the ones that will, and the ISOs in front of them, keep a fatter margin and often a rolling reserve. Independence is PaymentCo setting the margin and the reserve, instead of paying a sponsor's margin and accepting the sponsor's holdback.
+
+A thin book can go the other way. The charter ties up at least $3 million and a Georgia staff. Until volume covers that, a rented BIN can be the cheaper way to clear a single client. The fee win shows up when the book is large enough that the sponsor's spread cost more than the charter.
