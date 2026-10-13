@@ -17,10 +17,10 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   assert.ok(publicDemoFile, "public demo server bundle was not emitted");
   const publicDemo = await readFile(new URL(publicDemoFile, serverAssets), "utf8");
 
-  assert.match(server, /AmmoSync \| Buy Ammo Smarter\. Trade It Easier\./i);
+  assert.match(server, /AmmoSync \| Scoop yours\. Build your Stack\./i);
   assert.match(
     server,
-    /platform being built for fair ammunition pricing, verified supply, Community Buys/i,
+    /Scoop yours\. Build your Stack\. Float it, pick it up, or sell it back\./i,
   );
   assert.match(workingModel, /Functional test environment/i);
   assert.match(workingModel, /Norma USA pilot/i);
