@@ -66,7 +66,7 @@ export function PathChrome({
       accountHref="/app/account"
       signOutHref={ownerSignOutPath("/app")}
       environmentMode="DEMO"
-      bookLabel={`${title} desk`}
+      bookLabel={title}
       banner="TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off"
     >
       <div className={styles.workspace}>

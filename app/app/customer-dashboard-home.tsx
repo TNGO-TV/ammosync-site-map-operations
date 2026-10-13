@@ -124,7 +124,7 @@ export function CustomerDashboardHome({
         setLoadError("");
       } else {
         setModel(null);
-        setLoadError(modelResult.reason instanceof Error ? modelResult.reason.message : "The account book could not be loaded.");
+        setLoadError(modelResult.reason instanceof Error ? modelResult.reason.message : "The account could not be loaded.");
       }
       if (sandboxResult.status === "fulfilled") {
         const body = sandboxResult.value as { configured?: boolean };

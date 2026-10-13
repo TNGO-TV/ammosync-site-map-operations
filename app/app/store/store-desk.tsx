@@ -11,7 +11,7 @@ export function StoreDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=CONSUMER"));
-      setNotice("Sealed lots currently in this vault.");
+      setNotice("Sealed boxes currently in this Vault.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -21,7 +21,7 @@ export function StoreDesk({ email }: { email: string }) {
   return (
     <PathChrome title="Vault" email={email}>
       <h1>Vault</h1>
-      <p className={styles.lede}>Sealed lots in vault: free, reserved for buyback, reserved for Exchange.</p>
+      <p className={styles.lede}>Sealed boxes in Vault: free, reserved for buyback, reserved for Exchange.</p>
       <p className={styles.notice}>{notice}</p>
       <section className={styles.layout}>
         {(model?.positions ?? []).map((position: any) => (

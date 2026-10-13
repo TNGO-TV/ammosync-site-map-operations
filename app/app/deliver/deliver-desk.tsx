@@ -116,7 +116,7 @@ export function DeliverDesk({ email }: { email: string }) {
           {warehouses.map((warehouse) => (
             <p key={warehouse.code}>{warehouse.name} · {warehouse.stateCode} · {warehouse.code}</p>
           ))}
-          {warehouses.length === 0 ? <p>Warehouse list loads with this desk.</p> : null}
+          {warehouses.length === 0 ? <p>Warehouse list loads with Deliver.</p> : null}
         </article>
       </section>
     </PathChrome>

@@ -149,7 +149,7 @@ export function ClientPortalChrome({
                 <b>{initials(accountName)}</b>
                 <span>
                   <strong>{accountName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
+                  <small>{accountEmail || "Client Portal"}</small>
                 </span>
               </Link>
             ) : (
@@ -157,7 +157,7 @@ export function ClientPortalChrome({
                 <b>{initials(accountName)}</b>
                 <span>
                   <strong>{accountName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
+                  <small>{accountEmail || "Client Portal"}</small>
                 </span>
               </button>
             )}

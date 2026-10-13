@@ -45,7 +45,7 @@ export default async function DealerPortalUnavailablePage({
       <main className={styles.main}>
         <h1 className={styles.title}>The dealer portal could not load your account</h1>
         <p className={styles.lede}>
-          Sign-in worked. The dealer desk behind it did not. Code:{" "}
+          Sign-in worked. The Dealer Portal behind it did not. Code:{" "}
           <strong>{code}</strong>.
         </p>
         <p className={styles.lede}>

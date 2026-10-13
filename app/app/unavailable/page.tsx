@@ -30,7 +30,7 @@ export default async function ConsumerAppUnavailablePage({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div>
-          <p className={styles.role}>Consumer app</p>
+          <p className={styles.role}>Client Portal</p>
           <Link href="/app" className={styles.brand}>
             <span className={styles.brandMark} aria-hidden />
             AmmoSync
@@ -38,14 +38,14 @@ export default async function ConsumerAppUnavailablePage({
         </div>
         <nav className={styles.nav}>
           <Link href="/app">Retry home</Link>
-          <Link href="/offers">Offers</Link>
+          <Link href="/offers">Scoop</Link>
           <Link href={ownerSignOutPath(returnTo)}>Sign out</Link>
         </nav>
       </header>
       <main className={styles.main}>
-        <h1 className={styles.title}>The app could not load your account</h1>
+        <h1 className={styles.title}>The Client Portal could not load your account</h1>
         <p className={styles.lede}>
-          Sign-in worked. The account desk behind it did not. Code:{" "}
+          Sign-in worked. The account behind it did not. Code:{" "}
           <strong>{code}</strong>.
         </p>
         <p className={styles.lede}>

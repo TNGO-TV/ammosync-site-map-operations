@@ -60,7 +60,7 @@ Paths are not renamed yet. The word on the page is the live language.
 | Consign | /dealer/consign |
 | Payouts | /dealer/payouts |
 
-Deliver, Buyback, Account, and the dealer desks stay until those words are replaced.
+Deliver, Buyback, Account, and the dealer paths stay until those words are replaced.
 
 ## Audiences
 
@@ -82,7 +82,7 @@ Portal is the door for Client and Dealer. Control room is staff. It is never a p
 Do not put Portal on Scoop, Signals, or a Control room path. URLs stay.
 
 A dealer function is never a client function. Vice versa.
-Signals, Rescue, and shop desks are never on the client site.
+Signals, Rescue, and shop paths are never on the client site.
 Scoop, Stack, Float, and Ammo Drop are never on a dealer page.
 Group Buy is consumer. Bulk Batch is dealer.
 
@@ -98,7 +98,7 @@ Group Buy is consumer. Bulk Batch is dealer.
 | PaymentCo | Payment rail. Conversation parked. Do not invent an integration. |
 | RangeSync | Consumer range-day booking against vaulted Stack. Partner ranges later. |
 
-## Dealer desks
+## Dealer paths
 
 | Name | URL | Meaning |
 | --- | --- | --- |

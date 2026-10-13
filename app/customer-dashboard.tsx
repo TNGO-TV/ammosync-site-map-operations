@@ -404,7 +404,7 @@ export function CustomerDashboard({
   const resolvedVerification = verification ?? defaultVerification(audience);
   const rounds = vaultRoundCount(vaultLots);
   const liveGroupBuys = groupBuys.filter((item) => item.status === "OPEN" || item.status === "LOCKED" || item.status === "ACCEPTING");
-  const bookLabel = dataLabel ?? "Member book";
+  const bookLabel = dataLabel ?? "Client Portal";
 
   const allocation = useMemo(() => {
     const byCaliber = new Map<string, number>();
@@ -556,16 +556,16 @@ export function CustomerDashboard({
         Scoop, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
         Customers never see /dealer or dealer sell signals.
         Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
-        RangeSync remains on the existing desk.
+        RangeSync stays on RangeSync.
         {" "}
         <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
-          Open RangeSync desk
+          Open RangeSync
         </DeskControl>
         {" · "}
         <Link className={styles.textLink} href="/news" onClick={onIntelligence}>Market Lab briefs</Link>
         {" · "}
         <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
-          Open account desk
+          Open Account
         </DeskControl>
       </p>
     </ClientPortalChrome>
@@ -796,7 +796,7 @@ function DashboardHome({
                 <h2 id="market-stream-title">Book tape · not executable</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-                Open Float desk →
+                Open Float →
               </DeskControl>
             </header>
             {hotDeals.length > 0 || quoteRows.length > 0 ? (
@@ -825,8 +825,8 @@ function DashboardHome({
             ) : (
               <EmptyState
                 title="No market tape yet"
-                body="When listings exist on this account book, they appear here. Placeholder prices are not shown. Send a Float on the existing desk — this shell does not invent live exchange liquidity."
-                actionLabel="Open Float desk"
+                body="When listings exist on this account, they appear here. Placeholder prices are not shown. Send a Float on Float — this shell does not invent live exchange liquidity."
+                actionLabel="Open Float"
                 href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
             )}
@@ -846,8 +846,8 @@ function DashboardHome({
             ) : (
               <p className={styles.emptyCopy}>
                 {groupBuys.length === 0
-                  ? "No live Group Buy on this book."
-                  : "No open campaigns. The desk does not invent a close."}
+                  ? "No live Group Buy on this account."
+                  : "No open campaigns. This path does not invent a close."}
               </p>
             )}
             <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
@@ -918,7 +918,7 @@ function VaultPanel({
           <h2 id="vault-table-title">Caliber · qty · status · value</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onStored }}>
-          Open vault desk →
+          Open Stack →
         </DeskControl>
       </header>
       <div className={styles.vaultHero}>
@@ -955,7 +955,7 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed boxes on this account book. Scoop into your Stack and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          body="No sealed boxes on this account. Scoop into your Stack and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
           actionLabel="Scoop yours"
           onAction={onShop}
           href={buyHref}
@@ -1019,13 +1019,13 @@ function GroupBuyPanel({
           <h2 id="group-tiles-title">Campaign progress</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onGroupBuy }}>
-          Open group buy desk →
+          Open Group Buy →
         </DeskControl>
       </header>
       {groupBuys.length === 0 ? (
         <EmptyState
           title="No group buy campaigns"
-          body="When a Group Buy is on this client book, progress tiles land here. Joining still happens on the Group Buy desk. Bulk Batch is a dealer rail."
+          body="When a Group Buy is on this account, progress tiles land here. Joining still happens on Group Buy. Bulk Batch is a dealer rail."
         />
       ) : (
         <div className={styles.groupGrid}>
@@ -1084,7 +1084,7 @@ function TradePanel({
             Send a Float
           </DeskControl>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open Float desk →
+            Open Float →
           </DeskControl>
         </div>
       </header>
@@ -1152,7 +1152,7 @@ function CompliancePanel({
   const steps = [
     { title: "Account", state: "on book", note: "Google session and purchasing membership." },
     { title: "Identity", state: "sandbox later", note: "Identity-provider sandbox is the next wiring milestone." },
-    { title: "Eligibility", state: "policy on desk", note: "Age/state rules stay on the existing buy desk." },
+    { title: "Eligibility", state: "policy on Scoop", note: "Age/state rules stay on Scoop." },
     { title: "Ledger", state: "read-only", note: "Timeline below is account activity, or empty if none." },
   ];
   return (
@@ -1163,7 +1163,7 @@ function CompliancePanel({
           <h2 id="compliance-title">Verification and ledger</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink ?? { onClick: onAccount }}>
-          Open account desk →
+          Open Account →
         </DeskControl>
       </header>
       <div className={styles.complianceGrid}>

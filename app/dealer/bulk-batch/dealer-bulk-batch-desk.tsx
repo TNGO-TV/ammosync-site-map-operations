@@ -106,7 +106,7 @@ export function DealerBulkBatchDesk({ email }: { email: string }) {
             <strong>{String(campaign.title ?? "").replace(/dealer pool/ig, "Bulk Batch")}</strong>
             <p>{campaign.participantCount ?? 0} shops · {campaign.committedBoxes}/{campaign.openingThresholdBoxes} boxes</p>
             <p>Yours: {campaign.myCommitment ? `${campaign.myCommitment.quantityBoxes} · ${campaign.myCommitment.status}` : "none"}</p>
-            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Vault lots stay in AmmoSync custody. Pickup is Four Peaks warehouse. There is no dealer Deliver page.</p> : null}
+            {campaign.myAcceptance?.status === "ACCEPTED" ? <p>Share confirmed. Vaulted boxes stay in AmmoSync custody. Pickup is Four Peaks warehouse. There is no dealer Deliver page.</p> : null}
             <div className={styles.row}>
               {campaign.status === "OPEN" ? (
                 <button type="button" disabled={Boolean(busy)} onClick={() => void commit(campaign)}>

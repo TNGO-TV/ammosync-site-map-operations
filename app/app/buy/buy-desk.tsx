@@ -373,7 +373,7 @@ export function BuyDesk({
       <div className={styles.shell}>
       <main className={styles.main}>
         <div className={styles.deskHead}>
-          <p className={styles.deskEyebrow}>Desk · secondary to your Dashboard positions</p>
+          <p className={styles.deskEyebrow}>Secondary to your Dashboard positions</p>
           <h1 className={styles.deskTitle}>Scoop</h1>
           <p className={styles.lede}>
             Scoop yours for this hub. Add boxes to cart, or Release a Flare when the hub is empty

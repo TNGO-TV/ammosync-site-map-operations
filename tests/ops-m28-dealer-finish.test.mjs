@@ -11,8 +11,9 @@ test("dealer buy reuses one clientRequestId and does not promise pay-the-shop", 
   assert.doesNotMatch(desk, /Open \/app\/deliver/);
   assert.match(desk, /no dealer Deliver page/);
   assert.match(desk, /Four Peaks Arizona/);
-  assert.match(desk, /hub on this desk is not live/);
-  assert.match(desk, /network shelf/);
+  assert.match(desk, /hub on Dealer Buy is not live/);
+  assert.doesNotMatch(desk, /network shelf/);
+  assert.match(desk, /on network/);
   assert.match(desk, /does not pay the shop/);
 });
 

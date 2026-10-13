@@ -181,12 +181,12 @@ export function createDealersAdapter(options: AdapterFactoryOptions = {}): Conne
       return {
         metric: "dealer_desk_events",
         unit: "count",
-        label: "Dealer desk events",
+        label: "Dealer Portal events",
         audience: "dealer",
         honesty: "sandbox",
         points,
         emptyReason: points.length === 0
-          ? "Dealer graph feed is empty. Desks stay on /dealer. Customers never see dealer sell. Payment to you is not live."
+          ? "Dealer graph feed is empty. Dealer paths stay on /dealer. Customers never see dealer sell. Payment to you is not live."
           : undefined,
       };
     },

@@ -105,7 +105,7 @@ export function OperationsDashboardHome({
       else errors.push("Launch readiness unread.");
       if (centralResult.status === "fulfilled") setCentralNode(centralResult.value as CentralNodePayload);
       else errors.push("Central node unread.");
-      setLoadError(errors.length === 5 ? "The ops book could not be loaded." : "");
+      setLoadError(errors.length === 5 ? "The Control room could not be loaded." : "");
     });
     return () => {
       cancelled = true;
@@ -155,7 +155,7 @@ export function OperationsDashboardHome({
       rows.push({
         id: "ready",
         title: "Launch gates ready",
-        detail: "Readiness book reports readyForPilot. This shell still does not capture or publish.",
+        detail: "Readiness reports readyForPilot. This shell still does not capture or publish.",
         tone: "verified",
       });
     }
@@ -187,9 +187,9 @@ export function OperationsDashboardHome({
     ? loadError
     : readiness
       ? (readiness.readyForPilot
-        ? "Launch-readiness book reports ready. Capture stays off in this shell."
-        : `${blockedGates.length} blocked gate${blockedGates.length === 1 ? "" : "s"} on the ops book.`)
-      : "Launch-readiness unread. Empty shell until the book returns.";
+        ? "Launch readiness reports ready. Capture stays off in this shell."
+        : `${blockedGates.length} blocked gate${blockedGates.length === 1 ? "" : "s"} in the Control room.`)
+      : "Launch-readiness unread. Empty shell until the snapshot returns.";
 
   return (
     <OperationsDashboard

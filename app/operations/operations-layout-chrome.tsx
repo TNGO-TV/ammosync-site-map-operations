@@ -68,9 +68,9 @@ export function OperationsLayoutChrome({
       onDismissNotice={() => undefined}
       signOutHref="/auth/sign-out"
       environmentMode="DEMO"
-      bookLabel="Owner ops book"
+      bookLabel="Control room"
       accountName="Owner"
-      accountSub="Owner ops book"
+      accountSub="Control room"
       shellKind="operations"
       badgeLabel="TEST · capture off"
       banner="TEST · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"

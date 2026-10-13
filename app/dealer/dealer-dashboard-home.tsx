@@ -100,7 +100,7 @@ export function DealerDashboardHome({
       if (payoutsResult.status === "fulfilled") setPayouts(payoutsResult.value as PayoutsPayload);
       else errors.push(payoutsResult.reason instanceof Error ? payoutsResult.reason.message : "Payouts unavailable.");
       if (modelResult.status === "fulfilled") setModel(modelResult.value as ModelPayload);
-      else errors.push(modelResult.reason instanceof Error ? modelResult.reason.message : "Dealer book unavailable.");
+      else errors.push(modelResult.reason instanceof Error ? modelResult.reason.message : "Dealer Portal unavailable.");
       if (batchResult.status === "fulfilled") setBatches(batchResult.value as BulkBatchPayload);
       setLoadError(errors.length === 4 ? "The dealer book could not be loaded." : "");
     });

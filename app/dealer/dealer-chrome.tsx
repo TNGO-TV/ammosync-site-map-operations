@@ -84,13 +84,13 @@ export function DealerChrome({
       onDismissNotice={() => undefined}
       signOutHref={ownerSignOutPath("/dealer")}
       environmentMode="DEMO"
-      bookLabel={`${title} desk`}
+      bookLabel={title}
       accountName={displayName}
       accountEmail={email}
-      accountSub="Dealer book"
+      accountSub="Dealer Portal"
       shellKind="dealer"
       badgeLabel="TEST · capture off"
-      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
+      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not client Deliver"
     >
       <div className={styles.workspace}>
         {children}

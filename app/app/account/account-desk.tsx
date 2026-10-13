@@ -16,7 +16,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=CONSUMER"));
-      setNotice("Vault lots and money on this account. Cash from buyback sits ${HOLD_DAYS} days before it can leave.".replace("${HOLD_DAYS}", String(HOLD_DAYS)));
+      setNotice("Vaulted boxes and money on this account. Cash from buyback sits ${HOLD_DAYS} days before it can leave.".replace("${HOLD_DAYS}", String(HOLD_DAYS)));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -26,7 +26,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
 
   async function completeHold(buybackId: string) {
     if (!accountId) {
-      setNotice("Account needs the purchasing book. Refresh once, then try again.");
+      setNotice("Account needs a purchasing account. Refresh once, then try again.");
       return;
     }
     setBusy(true);
@@ -63,8 +63,8 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
         <article className={styles.card}>
           <small>AmmoSync credit</small>
           <strong>{money.format(credit / 100)}</strong>
-          <p>Spends on Buy / Group Buy. Not withdrawable.</p>
-          <div className={styles.row}><Link href="/app/buy">Use credit on Buy</Link></div>
+          <p>Spends on Scoop / Group Buy. Not withdrawable.</p>
+          <div className={styles.row}><Link href="/app/buy">Use credit on Scoop</Link></div>
         </article>
         <article className={styles.card}>
           <small>Cash on {HOLD_DAYS}-day hold</small>
@@ -82,7 +82,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
           </div>
         </article>
       </section>
-      <h2 style={{ marginTop: 28 }}>Vault lots</h2>
+      <h2 style={{ marginTop: 28 }}>Vault</h2>
       <section className={styles.layout}>
         {(model?.positions ?? []).map((position: any) => (
           <article key={position.productId} className={styles.card}>
@@ -91,7 +91,7 @@ export function AccountDesk({ email, name }: { email: string; name: string }) {
             <p>{position.sealedBoxes} sealed · free {position.availableForBuybackBoxes ?? 0} · reserved buyback {position.buybackReservedBoxes ?? 0} · reserved trade {position.exchangeReservedBoxes ?? 0}</p>
           </article>
         ))}
-        {(model?.positions ?? []).length === 0 ? <p className={styles.empty}>No lots in vault.</p> : null}
+        {(model?.positions ?? []).length === 0 ? <p className={styles.empty}>No boxes in Vault.</p> : null}
       </section>
       <h2 style={{ marginTop: 28 }}>Buyback money trail</h2>
       <section className={styles.layout}>

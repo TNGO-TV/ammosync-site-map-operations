@@ -72,7 +72,7 @@ test("public chrome is launch-ready and does not invent shelf, offers, or lots",
   assert.doesNotMatch(landing, /Tervory/i);
 });
 
-test("world-wire honesty stays: Tervory is another product, not this desk", async () => {
+test("world-wire honesty stays: Tervory is another product, not this feed", async () => {
   const news = await readRel("app/news/page.tsx");
   const feed = await readRel("lib/market-lab-feed.ts");
   const mapPage = await readRel("app/dealer-map/page.tsx");
@@ -80,7 +80,7 @@ test("world-wire honesty stays: Tervory is another product, not this desk", asyn
 
   assert.match(news, /world wire lands when Tervory is wired/);
   assert.match(feed, /World wire and plant-level ingest stay in Tervory/);
-  assert.match(feed, /Tervory will feed world industry news into this desk/);
+  assert.match(feed, /Tervory will feed world industry news into this feed/);
   assert.match(mapPage, /Not a live FFL headcount/);
   assert.match(map, /Back to directory/);
   assert.doesNotMatch(map, /Back to live directory/);

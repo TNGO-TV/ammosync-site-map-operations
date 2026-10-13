@@ -28,11 +28,42 @@ test("signed-in chrome uses the page name and More, not Overview or DEMO", async
 
   assert.match(client, /DESK_CAPTURE_BADGE/);
   assert.match(pathChrome, /TEST · Customer pays AmmoSync only/);
-  assert.match(customer, /Member book/);
-  assert.match(dealerDash, /Dealer book/);
+  assert.match(customer, /Client Portal/);
+  assert.match(dealerDash, /Dealer Portal/);
+  assert.doesNotMatch(customer, /Member book/);
+  assert.doesNotMatch(dealerDash, /Dealer book/);
   assert.doesNotMatch(customer, /DEMO account book/);
   assert.doesNotMatch(dealerDash, /DEMO dealer book/);
   assert.doesNotMatch(pathChrome, /Signed in as/);
+});
+
+test("product chrome names the path, not a desk", async () => {
+  const pathChrome = await readRel("app/app/path-chrome.tsx");
+  const dealerChrome = await readRel("app/dealer/dealer-chrome.tsx");
+  const opsChrome = await readRel("app/operations/operations-layout-chrome.tsx");
+  const customer = await readRel("app/customer-dashboard.tsx");
+  const dealerDash = await readRel("app/dealer-dashboard.tsx");
+  const opsDash = await readRel("app/operations-dashboard.tsx");
+  const buy = await readRel("app/app/buy/buy-desk.tsx");
+  const offers = await readRel("app/offers/page.tsx");
+  const account = await readRel("app/app/account/account-desk.tsx");
+  const store = await readRel("app/app/store/store-desk.tsx");
+  const consign = await readRel("app/dealer/consign/consign-desk.tsx");
+
+  for (const source of [pathChrome, dealerChrome, customer, dealerDash, opsDash, opsChrome, buy, offers]) {
+    assert.doesNotMatch(source, /Open [A-Za-z ]+ desk/);
+    assert.doesNotMatch(source, /Owner ops book/);
+    assert.doesNotMatch(source, /Dealer desk/);
+    assert.doesNotMatch(source, /\$\{title\} desk/);
+    assert.doesNotMatch(source, /Desk ·/);
+    assert.doesNotMatch(source, /signed-in desk/);
+  }
+  assert.match(opsChrome, /bookLabel="Control room"/);
+  assert.match(opsDash, /bookLabel = dataLabel \?\? "Control room"/);
+  assert.match(dealerDash, /commandEyebrow\}>Dealer Portal/);
+  assert.doesNotMatch(account, /Vault lots/);
+  assert.doesNotMatch(store, /Sealed lots/);
+  assert.doesNotMatch(consign, /sealed lots/);
 });
 
 test("Inner Circle is parked and does not sit on Group Buy", async () => {

@@ -6,7 +6,7 @@ import styles from "./offers.module.css";
 
 export const metadata = {
   title: "Scoop · AmmoSync",
-  description: "Scoop yours into Vault or pickup on the signed-in desk.",
+  description: "Scoop yours into Vault or pickup.",
 };
 
 const SIGN_IN_HREF = ownerSignInPath("/app/buy");
@@ -27,7 +27,7 @@ export default async function OffersPage({
           Scoop yours. Build your Stack.
         </h1>
         <p className={styles.lede}>
-          Sealed boxes on Four Peaks warehouses. Scoop yours on the signed-in desk for Vault or pickup.
+          Sealed boxes on Four Peaks warehouses. Scoop yours on the signed-in Client Portal for Vault or pickup.
         </p>
         <PublicShelf query={query} caliber={caliber} action="/offers" />
         <p className={styles.cardActions}>

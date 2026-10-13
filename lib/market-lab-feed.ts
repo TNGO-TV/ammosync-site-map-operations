@@ -37,7 +37,7 @@ export const MARKET_LAB_FEED: MarketLabBrief[] = [
       "A search page starts at the finished box. Market Lab starts further back. Plants, primers, powder inputs, brass, freight lanes, and the rules that decide whether a state can take a doorstep delivery.",
       "When Texas runs thin on an exact SKU, the honest move is not a banner that pretends we printed a live shortage count. The honest move is Hub Short, then Hub Move — if we already hold that lot in another vault, the sale stands and the boxes travel.",
       "That is the talk-about centre. Not gossip. Cause, then effect, then what AmmoSync can actually do because the lot is already in custody.",
-      "Tervory will feed world industry news into this desk. Until that ingest is wired, every brief here is signed AmmoSync. We will not invent a wire.",
+      "Tervory will feed world industry news into this feed. Until that ingest is wired, every brief here is signed AmmoSync. We will not invent a wire.",
     ],
   },
 ];

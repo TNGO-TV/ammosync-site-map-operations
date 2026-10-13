@@ -19,15 +19,15 @@ Help is `[data-intercom-help]`. The default bubble stays hidden. `Intercom('show
 
 ## Where it plugs in — code
 
-The widget is chrome, not a page. Do not add it to individual desks.
+The widget is chrome, not a page. Do not add it to individual paths.
 
 | File | Role |
 | --- | --- |
 | `lib/intercom.ts` | App ID `ma1583j3`, widget URL, Help selector, support email. |
 | `app/intercom-messenger.tsx` | Boots Messenger. Shutdown on leave. Help button. |
-| `app/client-portal-chrome.tsx` | CONSUMER boot + Help. Used by Dashboard and every `/app` PathChrome desk (Scoop, Stack, Group Buy, Float, Deliver, RangeSync, Buyback, Account). |
+| `app/client-portal-chrome.tsx` | CONSUMER boot + Help. Used by Dashboard and every `/app` PathChrome path (Scoop, Stack, Group Buy, Float, Deliver, RangeSync, Buyback, Account). |
 | `app/portal-dashboard-shell.tsx` | DEALER boot + Help only when `shellKind === "dealer"`. Operations uses the same shell with `shellKind === "operations"` and gets no widget. |
-| `app/dealer/dealer-chrome.tsx` | Wraps signed-in shop desks (Signals, Dealer Buy, Bulk Batch, Payouts, Consign, Tiers, POS). |
+| `app/dealer/dealer-chrome.tsx` | Wraps signed-in shop paths (Signals, Dealer Buy, Bulk Batch, Payouts, Consign, Tiers, POS). |
 | `app/marketing-chrome.tsx` | No widget. Homepage footer is `mailto:support@ammosync.com`. |
 
 Boot payload today: `email`, `user_id` (same as email), `name`, `audience`, `hide_default_launcher`, `custom_launcher_selector`. No JWT. No company object. No events.
@@ -40,7 +40,7 @@ Boot payload today: `email`, `user_id` (same as email), `name`, `audience`, `hid
 | --- | --- |
 | Help Center | One article: **AmmoSync words** (`17230918`). Draft. No collection. `url` is null. Extra articles cannot be created from the API. Expand this one. Publish in the Intercom UI. |
 | Inbox | Email already lands. A message to `support@ammosync.com` opened conversation `215476224111248`. Unassigned. |
-| Contacts | Intercom setup dummies (Messenger / Email / Phone / WhatsApp) plus Zenas as an email lead. No signed-in desk user exists yet (`last_seen_at` is empty). `support@ammosync.com` is also a lead participant — that is the mailbox, not a customer. |
+| Contacts | Intercom setup dummies (Messenger / Email / Phone / WhatsApp) plus Zenas as an email lead. No signed-in portal user exists yet (`last_seen_at` is empty). `support@ammosync.com` is also a lead participant — that is the mailbox, not a customer. |
 | Companies | Four leftover `[Demo]` companies. Not FFLs. Do not treat them as shops. |
 | Fin | Off for answers. The Fin bot already ran language detection on the test email. `ai_agent_participated` is false. Leave Fin answering off. |
 | Custom attributes | Empty on contacts. `audience` is not created. |
@@ -49,7 +49,7 @@ Boot payload today: `email`, `user_id` (same as email), `name`, `audience`, `hid
 
 Read the `audience` custom attribute before you type. Create that attribute in the Intercom UI first, then add two Inbox views: Client / Shop.
 
-- `CONSUMER` — Scoop, Stack, Vault, Float, Deliver, Group Buy, Buyback, Flare from the client desk. Never send them to `/dealer`.
+- `CONSUMER` — Scoop, Stack, Vault, Float, Deliver, Group Buy, Buyback, Flare from the Client Portal. Never send them to `/dealer`.
 - `DEALER` — Signals, Rescue, Dealer Buy, Bulk Batch, Consign, Payouts ACCRUED, Claim. Never send them to `/app`.
 
 A dealer function is never a client function.
@@ -74,7 +74,7 @@ Fin stays off until that article is published and locked. Fin will invent lots, 
 
 Identity on Messenger should be a Worker-minted JWT (`intercom_user_jwt`), not a `user_hash`. Intercom has moved Identity Verification to Messenger Security with JWTs. A secret on the Worker can wait until the trial is live and `audience` is filtering Inbox.
 
-`Intercom('update')` on desk changes can send the current path later. Do not do that until `audience` exists.
+`Intercom('update')` on path changes can send the current path later. Do not do that until `audience` exists.
 
 Dealer company objects (FFL name) later. Do not attach people to the leftover `[Demo]` companies.
 

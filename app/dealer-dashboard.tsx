@@ -217,7 +217,7 @@ export function DealerDashboard({
     setLocalSignals(null);
   }
   const signalRows = localSignals ?? signals;
-  const bookLabel = dataLabel ?? "Dealer book";
+  const bookLabel = dataLabel ?? "Dealer Portal";
   const displayName = accountDisplayName || dealerName;
   const openRequests = signalRows.filter(isOpenRequest);
   const awaiting = signalRows.filter(isAwaitingSignal);
@@ -339,10 +339,10 @@ export function DealerDashboard({
       bookLabel={bookLabel}
       accountName={displayName}
       accountEmail={accountEmail}
-      accountSub="Dealer book"
+      accountSub="Dealer Portal"
       shellKind="dealer"
       badgeLabel="TEST · capture off"
-      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
+      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not client Deliver"
     >
       {nav === "dashboard" ? (
         <DealerHome
@@ -398,7 +398,7 @@ export function DealerDashboard({
       <p className={styles.disclosure}>
         Book values are the signed-in dealer ledger, or an honest empty state.
         Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
-        Rescue and List stock for shops stay on the Signals desk.
+        Rescue and List stock for shops stay on Signals.
         A Flare is wanting. A Rescue is the claim. Nearest-shop routing is not live.
         Payment to you is not live. Request payout records a sandbox ledger note. Not a bank transfer.
         {" "}
@@ -460,7 +460,7 @@ function DealerHome({
     <>
       <div className={styles.command}>
         <div>
-          <p className={styles.commandEyebrow}>Dealer desk</p>
+          <p className={styles.commandEyebrow}>Dealer Portal</p>
           <h1>Signals are open.</h1>
           <p>
             Flares and Rescues live here. Dealer Buy and Bulk Batch sit next to payouts.
@@ -527,7 +527,7 @@ function DealerHome({
                 <h2 id="open-signals-title">Open Flares · Rescue here</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
-                Open Signals desk →
+                Open Signals →
               </DeskControl>
             </header>
             <div className={styles.vaultHero}>
@@ -738,7 +738,7 @@ function SignalsPanel({
             Rescue a Flare
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open Signals desk →
+            Open Signals →
           </DeskControl>
         </div>
       </header>
@@ -786,7 +786,7 @@ function BuyConsignPanel({
             <h2 id="buy-panel-title">Wholesale pickup</h2>
           </div>
           <DeskControl className={styles.textLink} link={buyLink}>
-            Open Dealer Buy desk →
+            Open Dealer Buy →
           </DeskControl>
         </header>
         <p className={styles.emptyCopy}>
@@ -795,9 +795,9 @@ function BuyConsignPanel({
           There is no dealer Deliver page. Client Request Delivery stays on /app/deliver.
         </p>
         <EmptyState
-          title="Dealer Buy stays on the existing desk"
+          title="Dealer Buy stays on Dealer Buy"
           body="This shell does not quote or capture. Open Dealer Buy to pick up from a live hub."
-          actionLabel="Open Dealer Buy desk"
+          actionLabel="Open Dealer Buy"
           href={buyLink?.href}
         />
       </section>
@@ -812,7 +812,7 @@ function BuyConsignPanel({
               Create consign
             </button>
             <DeskControl className={styles.textLink} link={consignLink}>
-              Open Consign desk →
+              Open Consign →
             </DeskControl>
           </div>
         </header>
@@ -867,7 +867,7 @@ function BatchPanel({
           <h2 id="batch-panel-title">FFL roster</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink}>
-          Open Bulk Batch desk →
+          Open Bulk Batch →
         </DeskControl>
       </header>
       <p className={styles.emptyCopy}>
@@ -926,7 +926,7 @@ function PayoutsPanel({
             Request payout
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open payouts desk →
+            Open Payouts →
           </DeskControl>
         </div>
       </header>
