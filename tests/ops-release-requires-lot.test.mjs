@@ -7,7 +7,7 @@ const root = new URL("../", import.meta.url);
 test("Request Release without a lot shows honest pick-lot notice", async () => {
   const dash = await readFile(new URL("app/customer-dashboard.tsx", root), "utf8");
   assert.match(dash, /action === "Request Release" && !lot/);
-  assert.match(dash, /Pick a sealed lot in Vault, then Request Release/);
+  assert.match(dash, /Pick sealed boxes in Vault, then Request Release/);
   assert.doesNotMatch(
     dash,
     /action === "Request Delivery" && !lot/,
