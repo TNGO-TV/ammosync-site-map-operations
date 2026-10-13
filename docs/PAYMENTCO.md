@@ -1,6 +1,7 @@
 # PaymentCo
 
-PaymentCo is an independent processor. Separate company. Separate ownership.
+PaymentCo is an independent processor. Separate company from its clients.
+Tervory owns PaymentCo. AmmoSync does not.
 Rivals: Payroc, Tactical Payments, Gearfire Payments. We do not board at them.
 Available to **every legal industry**, not a 2A-only boutique.
 AmmoSync is the **first client**. It does not own or control PaymentCo.
@@ -11,6 +12,7 @@ This Worker is the merchant app. It calls PaymentCo. It is not PaymentCo.
 
 | Party | Role |
 | --- | --- |
+| Tervory | Owner of PaymentCo. The product surface the processor is offered on |
 | PaymentCo | Processor we are building. Gateway, ledger, boarding, capture, refund, payout |
 | AmmoSync | First client. Not an owner |
 | Payroc / Tactical / Gearfire | Competitors. Same layer. Not vendors |
@@ -34,6 +36,14 @@ Build the whole processor. The first live phase rents one thing: a sponsor bank'
 Independence is the same build with the rent retired. The Georgia charter is how PaymentCo becomes the acquirer, so a later charge settles on PaymentCo's own BIN. Charter work can run at the same time. AmmoSync's first charge still settles through the rented bank pipe.
 
 What we do not rent: a rival's gateway, a PayFac platform, or a token vault we cannot leave. Those choose the client book. The sponsor bank settles. It does not become the system of record.
+
+## Tervory and the charter
+
+Tervory owns the processor and offers it on Tervory. That is the use. A client on Tervory, AmmoSync included, sells its own goods and PaymentCo acquires that sale.
+
+The charter refuses one flow: a payment for goods or services that Tervory itself, or a company Tervory controls, is being paid for. Tervory's own consumer checkout stays on the rented BIN. A processing fee Tervory charges a client for acquiring is not that flow. The rule says a fee for the acquiring service is not self-acquiring.
+
+If Tervory also controls AmmoSync, AmmoSync's sales become the owner's sales and they stay on the rented BIN too. AmmoSync is a client, so that is not the structure. The processor on Tervory is for clients. It is not an empty company that can only sell to strangers.
 
 ## Fees
 

@@ -75,7 +75,11 @@ Before a charter is granted the Department wants a named chief executive, a chie
 
 ## Self-acquiring, and the first client
 
-PaymentCo is an independent company. AmmoSync is its first client. AmmoSync does not own PaymentCo, does not control it, and is not an affiliate. Older notes that say "merchant one" mean this same thing: the first client.
+Tervory owns PaymentCo. AmmoSync is the first client. AmmoSync does not own PaymentCo, does not control it, and is not an affiliate. Older notes that say "merchant one" mean this same thing: the first client.
+
+Offering PaymentCo on Tervory is the business of the charter. The merchant is the client receiving the consumer's money for the client's goods. A processing fee charged to that client is not self-acquiring.
+
+The charter cannot take a payment for goods or services Tervory itself, or a company Tervory controls, is being paid for. That one checkout stays on the rented BIN. If Tervory controlled AmmoSync, AmmoSync's volume would be in that same bucket. AmmoSync is a client, so its sales can ride the charter.
 
 O.C.G.A. § 7-9-2 defines self-acquiring as a merchant, for itself or through an affiliate, doing acquiring or settlement for payments that merchant or affiliate receives for its own goods and services. Section 7-9-12(e) prohibits it. The fine is $1,000 per impermissible transaction. Rule 80-12-12.
 

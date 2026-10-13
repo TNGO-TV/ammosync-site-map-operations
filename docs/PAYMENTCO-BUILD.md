@@ -1,13 +1,13 @@
 # PaymentCo technical build
 
-PaymentCo is an independent processor. AmmoSync is the first client. This Worker calls PaymentCo. It does not own PaymentCo.
+PaymentCo is an independent processor. Tervory owns it. AmmoSync is the first client and does not. This Worker calls PaymentCo. It does not own PaymentCo.
 Licensing, charters, and counsel stay outside this note. The machine is the subject.
 
 A vendor is allowed only when dropping them, or them dropping a vertical, does not take the book offline and does not choose which legal merchants we board. One ISO portal is never the system of record.
 
 Rivals stay rivals. We do not board at Payroc, Tactical Payments, Gearfire, Elite 2A Pay, or 2APay.
 
-The build proceeds in full. The first live phase rents a sponsor bank's BIN and settlement only. API, ledger, routes, and the PaymentCo name are ours during that rent. The Georgia charter runs at the same time and is how that rent is retired. AmmoSync's first charge settles through the rented bank pipe.
+The build proceeds in full. The first live phase rents a sponsor bank's BIN and settlement only. API, ledger, routes, and the PaymentCo name are ours during that rent. The Georgia charter runs at the same time and is how that rent is retired for client sales. AmmoSync's first charge settles through the rented bank pipe. A checkout where Tervory itself is the merchant stays on a rented BIN after the charter too. Client sales on Tervory move to the charter.
 
 ## What can still say no
 
