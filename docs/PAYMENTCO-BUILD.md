@@ -1,6 +1,6 @@
 # PaymentCo technical build
 
-PaymentCo is the processor. This Worker is merchant one (AmmoSync) and calls it.
+PaymentCo is an independent processor. AmmoSync is the first client. This Worker calls PaymentCo. It does not own PaymentCo.
 Licensing, charters, and counsel stay outside this note. The machine is the subject.
 
 A vendor is allowed only when dropping them, or them dropping a vertical, does not take the book offline and does not choose which legal merchants we board. One ISO portal is never the system of record.
@@ -194,7 +194,7 @@ Each phase is shippable. Later phases do not reopen the API.
 | 2 | Sponsor adapter one. Map their codes onto our statuses. Store raw refs. Settlement file parser. Daily recon and an exception queue | A sandbox capture ties out to a settlement line and to the ledger |
 | 3 | Hosted fields or hosted page under the PaymentCo name. AmmoSync replaces `pc_test_` on Place order, Group Buy, and Vault | One live sale settles to the AmmoSync operating account. Shop Rescue still ACCRUED. This is Stage A |
 | 4 | Adapter two. Routing table. Health checks. Failover drill | Adapter one hard-down. The sale completes once on adapter two |
-| 5 | Merchant master. MID, reserve rule, payout destination, status events. Underwriting approve or decline is an input we record, not a call to a vendor policy API | AmmoSync is merchant one. A second test merchant can be disabled by our status, and auth stops |
+| 5 | Merchant master. MID, reserve rule, payout destination, status events. Underwriting approve or decline is an input we record, not a call to a vendor policy API | AmmoSync is the first client. A second test client can be disabled by our status, and auth stops |
 | 6 | ACH origination with moov-io/ach to our ODFI. Reserves. Instruction payout for pay-the-shop | A funded instruction creates a payout file, a clearing transfer, and a paid acknowledgment AmmoSync can import |
 | 7 | Vault in the CDE. Envelope encryption. HSM. Token format distinct from `pc_test_` | PAN is absent from Postgres, logs, and traces. A token from adapter one can be used on adapter two |
 | 8 | 3DS server we host. Our step-up rules. Network alert feeds | An ecommerce auth can return frictionless or challenge, and the rule that forced it is stored on the attempt |

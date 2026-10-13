@@ -73,18 +73,20 @@ An affiliate contractor's Georgia acquiring staff can count toward the 50. A non
 
 Before a charter is granted the Department wants a named chief executive, a chief risk officer, and a chief information officer. One person cannot hold two of those jobs. The chief executive should have been employed continuously in merchant acquiring or card processing for the five years before the application. Majority of directors are not officers or employees. No felony conviction. Guidelines, management section.
 
-## Self-acquiring, and AmmoSync
+## Self-acquiring, and the first client
+
+PaymentCo is an independent company. AmmoSync is its first client. AmmoSync does not own PaymentCo, does not control it, and is not an affiliate. Older notes that say "merchant one" mean this same thing: the first client.
 
 O.C.G.A. § 7-9-2 defines self-acquiring as a merchant, for itself or through an affiliate, doing acquiring or settlement for payments that merchant or affiliate receives for its own goods and services. Section 7-9-12(e) prohibits it. The fine is $1,000 per impermissible transaction. Rule 80-12-12.
 
 Rule 80-12-4-.02 adds a control test. A merchant controls the MALPB, its holding company, or an affiliate if the merchant can vote 5 percent of any class of voting securities, can elect a majority of directors, or exercises a controlling influence. That merchant cannot have that control.
 
-Charging merchants a processing fee is not itself self-acquiring.
+Charging a client a processing fee is not itself self-acquiring.
 
-Consequence for this company: if Four Peaks or AmmoSync controls PaymentCo, PaymentCo's MALPB cannot acquire AmmoSync's own card sales. AmmoSync remains a merchant of a sponsor bank. The charter, if granted, is for other merchants. The affiliate line is counsel's to draw. The statute is why Stage A does not wait on Georgia, and why "merchant one" cannot be the MALPB's reason for existing.
+Under the structure above, AmmoSync's card sales are a client's sales. The MALPB can acquire them. The rule to keep is the independence itself: AmmoSync stays a client, stays under 5 percent of any voting class, and does not elect the board or run the charter. PaymentCo does not acquire payments for its own goods. Stage A still does not wait on Georgia, because the charter is later and the first client can be boarded on a sponsor pipe before the charter is open.
 
 ## Where it sits on the build
 
 The charter is the legal piece that can remove the sponsor bank from the card path for merchants the MALPB is allowed to board. It does not remove Visa or Mastercard. It does not remove the need for the switch, the vault, the ledger, or a second settlement path while the charter is pending.
 
-Use it after the processor software can show real acquiring operations, a five-year acquiring chief executive, a Georgia staff plan, and a merchant book that is not our own store. Filing before that experience exists is what the guidelines say they will not charter: they admit applicants who have already demonstrated technical expertise in merchant acquiring.
+Use it after the processor software can show real acquiring operations, a five-year acquiring chief executive, and a Georgia staff plan. AmmoSync can be on that book as the first client. PaymentCo still cannot acquire payments for goods PaymentCo itself sells. Filing before the acquiring experience exists is what the guidelines say they will not charter: they admit applicants who have already demonstrated technical expertise in merchant acquiring.

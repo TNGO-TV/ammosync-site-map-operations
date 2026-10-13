@@ -1,9 +1,9 @@
 # PaymentCo
 
-PaymentCo is **our own Stripe**. Standalone processor. Separate company.
+PaymentCo is an independent processor. Separate company. Separate ownership.
 Rivals: Payroc, Tactical Payments, Gearfire Payments. We do not board at them.
 Available to **every legal industry**, not a 2A-only boutique.
-AmmoSync is **merchant one**.
+AmmoSync is the **first client**. It does not own or control PaymentCo.
 
 This Worker is the merchant app. It calls PaymentCo. It is not PaymentCo.
 
@@ -12,7 +12,7 @@ This Worker is the merchant app. It calls PaymentCo. It is not PaymentCo.
 | Party | Role |
 | --- | --- |
 | PaymentCo | Processor we are building. Gateway, ledger, boarding, capture, refund, payout |
-| AmmoSync | First merchant |
+| AmmoSync | First client. Not an owner |
 | Payroc / Tactical / Gearfire | Competitors. Same layer. Not vendors |
 | Old Glory Bank | Possible operating bank and 2A-friendly deposit home. Not the processor |
 | Commercial Bank of California / other sponsor banks | Possible acquiring sponsor underneath PaymentCo. Conversation, not a brand we wear |
