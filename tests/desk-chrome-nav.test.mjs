@@ -122,6 +122,15 @@ test("sections are Client Portal, Dealer Portal, and Control room", async () => 
   assert.doesNotMatch(ops, /portalLabel="Operations"/);
 });
 
+test("live money stays last and does not block the rest", async () => {
+  const glossary = await readRel("docs/GLOSSARY.md");
+  const capture = await readRel("lib/central-node/contracts.ts");
+  assert.match(glossary, /Live money stays off until the site is fully ready/);
+  assert.match(glossary, /That is last/);
+  assert.match(glossary, /Do not wait on money to finish/);
+  assert.match(capture, /export function stripeProductionCaptureAllowed\(_status\?: ConnectionStatus\): false/);
+});
+
 test("client dashboard opens on a next move, not a blank positions sheet", async () => {
   const dash = await readRel("app/customer-dashboard.tsx");
   const dealer = await readRel("app/dealer-dashboard.tsx");

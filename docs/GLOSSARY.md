@@ -173,6 +173,10 @@ Live headlines and live Texas counts are not on this Worker.
 
 ## Money
 
+Live money stays off until the site is fully ready. That is last. Do not wait on money to finish Figma, Intercom, chrome, vocabulary, identity, warehouse, carrier, or a TEST walk.
+
+`stripeProductionCaptureAllowed()` stays false. Stripe TEST and sandbox rails stay. PaymentCo stays parked. Do not invent an integration.
+
 | Name | Meaning |
 | --- | --- |
 | Customer pays AmmoSync | No pay-the-shop storefront. |
