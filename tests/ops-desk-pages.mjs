@@ -42,15 +42,15 @@ export async function assertConsumerHomeDesks() {
     assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(dash, /label: "Dashboard"/);
-  assert.match(dash, /label: "Place order"/);
-  assert.match(dash, /label: "Vault"/);
+  assert.match(dash, /label: "Scoop"/);
+  assert.match(dash, /label: "Stack"/);
   assert.match(dash, /label: "Group Buy"/);
-  assert.match(dash, /label: "Trade"/);
+  assert.match(dash, /label: "Float"/);
   assert.match(dash, /label: "Deliver"/);
   assert.match(dash, /Release a Flare/);
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
-  assert.match(dash, /Create Trade Offer/);
+  assert.match(dash, /Send a Float/);
   assert.match(dash, /Request Release/);
   assert.doesNotMatch(source, /\/dealer\/signals/);
   assert.doesNotMatch(dash, /Dealer Pool/);

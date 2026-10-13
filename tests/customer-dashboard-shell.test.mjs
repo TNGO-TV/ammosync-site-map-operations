@@ -20,14 +20,14 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
 
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
-  assert.match(dash, /Create Trade Offer/);
+  assert.match(dash, /Send a Float/);
   assert.match(dash, /Request Release/);
   assert.match(dash, /Release a Flare/);
-  assert.match(dash, /label: "Place order"/);
+  assert.match(dash, /label: "Scoop"/);
   assert.match(dash, /label: "Deliver"/);
   assert.match(dash, /Account value/);
   assert.match(dash, /Caliber · qty · status · value/);
-  assert.match(dash, /Place order, Vault, Group Buy, Trade, Deliver/);
+  assert.match(dash, /Scoop, Stack, Group Buy, Float, Deliver/);
   assert.match(dash, /Open Group Buy/);
   assert.match(dash, /Deposit Ammo opens Stripe test Checkout/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
@@ -48,7 +48,7 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(chrome, /Collapse/);
   assert.doesNotMatch(chrome, /href="\/dealer"/);
   assert.match(pathChrome, /ClientPortalChrome/);
-  assert.match(pathChrome, /label: "Place order"/);
+  assert.match(pathChrome, /label: "Scoop"/);
   assert.match(pathChrome, /label: "RangeSync"/);
   assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 
@@ -106,7 +106,7 @@ test("vault rounds never render NaN when pack size is missing", async () => {
   assert.match(dash, /function finiteNonNeg/);
   assert.match(dash, /function formatRounds/);
   assert.match(dash, /pack size missing or zero/);
-  assert.match(dash, /Lots are on the book, but countable rounds are 0/);
+  assert.match(dash, /Sealed boxes are on the book, but countable rounds are 0/);
   assert.match(dash, /!Number\.isFinite\(value\) \|\| value <= 0/);
   assert.doesNotMatch(dash, /Math\.max\(0, lot\.sealedBoxes\) \* Math\.max\(0, lot\.packSize\)/);
   assert.match(store, /const packSizeRaw = Number\(row\.packSize\)/);

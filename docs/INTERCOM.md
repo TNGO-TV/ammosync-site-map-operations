@@ -20,7 +20,7 @@ Help is `[data-intercom-help]`. The default bubble stays hidden. `Intercom('show
 
 Read the `audience` custom attribute before you type.
 
-- `CONSUMER` — Place order, Vault, Trade, Deliver, Group Buy, Buyback, Flare from the client desk. Never send them to `/dealer`.
+- `CONSUMER` — Scoop, Stack, Vault, Float, Deliver, Group Buy, Buyback, Flare from the client desk. Never send them to `/dealer`.
 - `DEALER` — Signals, Rescue, Dealer Buy, Bulk Batch, Consign, Payouts ACCRUED, Claim. Never send them to `/app`.
 
 A dealer function is never a client function.
@@ -33,4 +33,4 @@ Fin stays off until that article is published and locked. Fin will invent lots, 
 
 ## Do not say in Inbox
 
-hot deal · steal · fire sale · lots as a product name · offers as a product name · shelf · demo · Group Buy on a dealer thread · Bulk Batch on a consumer thread · pay-the-shop
+hot deal · steal · fire sale · lots as a product name · offers as a product name · shelf · demo · Place order · Trade as a product name · Group Buy on a dealer thread · Bulk Batch on a consumer thread · pay-the-shop

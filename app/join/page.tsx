@@ -76,7 +76,7 @@ export default async function JoinAudiencePage({
     {
       audience: "CONSUMER",
       title: "Join as a client",
-      body: "Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare.",
+      body: "Scoop, Stack, Group Buy, Float, Deliver, and Release a Flare.",
       primary: requestedAudience !== "DEALER",
     },
     {

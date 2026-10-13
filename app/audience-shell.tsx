@@ -50,7 +50,7 @@ export function AudienceShell({
         </div>
         <nav className={styles.nav} aria-label={`${roleLabel} navigation`}>
           <Link href="/">Marketing</Link>
-          {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Place order</Link>}
+          {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Scoop yours</Link>}
           <Link href="/operations">Operations</Link>
           <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
         </nav>

@@ -104,7 +104,7 @@ export function ConsignDesk({ email }: { email: string }) {
                 <p>Trainer step. AmmoSync inspects in the live machine. Payment is not live.</p>
               </div>
             ) : null}
-            {item.status === "LISTED" ? <p>Vault Verified listing is live on Trade for AmmoSync accounts. This is not a shop payout.</p> : null}
+            {item.status === "LISTED" ? <p>Vault Verified listing is live for AmmoSync accounts. This is not a shop payout.</p> : null}
           </article>
         ))}
       </section>

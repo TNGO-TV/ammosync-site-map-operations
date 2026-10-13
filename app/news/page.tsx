@@ -41,7 +41,7 @@ export default function NewsPage() {
           These are AmmoSync briefs. The world wire lands when Tervory is wired — not invented tonight.
         </p>
         <p className={styles.lede}>
-          After a brief, <Link href="/app/buy">Place order</Link> to send sealed boxes to vault or pickup.
+          After a brief, <Link href="/app/buy">Scoop yours</Link> to send sealed boxes to your Stack.
         </p>
         <ul className={styles.grid}>
           {feed.map((row) => (

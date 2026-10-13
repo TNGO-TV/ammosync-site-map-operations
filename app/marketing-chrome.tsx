@@ -6,7 +6,7 @@ export type MarketingSurface = "home" | "offers" | "news" | "dealers" | "map" | 
 
 const NAV: Array<{ href: string; label: string; surfaces: MarketingSurface[] }> = [
   { href: "/news", label: "News", surfaces: ["home", "offers", "news", "dealers", "map", "join"] },
-  { href: "/app/buy", label: "Place order", surfaces: ["home", "offers", "news", "dealers", "map", "join"] },
+  { href: "/app/buy", label: "Scoop yours", surfaces: ["home", "offers", "news", "dealers", "map", "join"] },
   { href: "/dealers", label: "Dealers", surfaces: ["offers", "news", "dealers", "map", "join"] },
 ];
 
@@ -83,7 +83,7 @@ export function MarketingChrome({
             </>
           ) : null}
           {" · "}
-          <Link href="/app/buy">Place order</Link>
+          <Link href="/app/buy">Scoop yours</Link>
         </span>
       </footer>
     </div>

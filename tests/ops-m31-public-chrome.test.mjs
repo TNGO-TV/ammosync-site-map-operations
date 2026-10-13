@@ -4,8 +4,8 @@ import { readRel } from "./ops-desk-pages.mjs";
 
 test("public share cards use AmmoSync voice and launch-ready copy", async () => {
   const layout = await readRel("app/layout.tsx");
-  assert.match(layout, /Buy Ammo Smarter\. Trade It Easier/);
-  assert.match(layout, /Place an order into vault or pickup/);
+  assert.match(layout, /Scoop yours\. Build your Stack/);
+  assert.match(layout, /Scoop yours\. Build your Stack\. Float it/);
   assert.doesNotMatch(layout, /[Dd]emo shelf/);
   assert.doesNotMatch(layout, /Public demo/);
   assert.doesNotMatch(layout, /If it exists we will find it/);

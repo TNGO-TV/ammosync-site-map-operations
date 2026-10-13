@@ -11,12 +11,12 @@ import styles from "./offers.module.css";
 
 const FILTERS: Array<{ key: "ALL" | OfferPathKey; label: string }> = [
   { key: "ALL", label: "All six" },
-  { key: "BUY", label: "Buy" },
+  { key: "BUY", label: "Scoop" },
   { key: "GROUP_BUY", label: "Group Buy" },
-  { key: "TRADE", label: "Trade" },
+  { key: "TRADE", label: "Float" },
   { key: "BUYBACK", label: "Buyback" },
   { key: "DELIVER", label: "Deliver" },
-  { key: "STORE", label: "Store" },
+  { key: "STORE", label: "Stack" },
 ];
 
 export function OffersBoard() {

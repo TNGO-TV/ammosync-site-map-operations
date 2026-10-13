@@ -49,7 +49,7 @@ export function TradeDesk({ email }: { email: string }) {
         }),
       });
       await load();
-      setNotice("Offer listed. Waiting for a buyer to accept.");
+      setNotice("Floated. Waiting for a buyer to accept.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "List failed.");
     } finally {
@@ -75,7 +75,7 @@ export function TradeDesk({ email }: { email: string }) {
       await load();
       setNotice("Accepted and payment sent. Confirm and custody move follow on the stepper.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Trade failed.");
+      setNotice(error instanceof Error ? error.message : "Float failed.");
     } finally {
       setBusy(false);
     }
@@ -86,9 +86,9 @@ export function TradeDesk({ email }: { email: string }) {
   const positions = model?.positions ?? [];
 
   return (
-    <PathChrome title="Trade" email={email}>
-      <h1>Trade</h1>
-      <p className={styles.lede}>Member-to-member through the vault. Offer → accept → pay → payment confirmed → custody moves. No hand-to-hand.</p>
+    <PathChrome title="Float" email={email}>
+      <h1>Float</h1>
+      <p className={styles.lede}>Float ammunition from your Stack. The trade is not done until both sides confirm. No meetup.</p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
         <label>Boxes <input type="number" min={1} max={25} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
@@ -97,11 +97,11 @@ export function TradeDesk({ email }: { email: string }) {
       <section className={styles.layout}>
         {positions.map((position: any) => (
           <article key={position.productId} className={styles.card}>
-            <small>Offer from vault</small>
+            <small>Float from your Stack</small>
             <strong>{position.manufacturer} {position.mpn}</strong>
             <p>{position.availableForBuybackBoxes ?? position.sealedBoxes} boxes free</p>
             <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void listBox(position.productId)}>Post offer</button>
+              <button type="button" disabled={busy} onClick={() => void listBox(position.productId)}>Float it</button>
             </div>
           </article>
         ))}
@@ -119,7 +119,7 @@ export function TradeDesk({ email }: { email: string }) {
           const active = stepIndex(trade.status);
           return (
             <article key={trade.id} className={styles.card}>
-              <small>Trade · {trade.status}</small>
+              <small>Float · {trade.status}</small>
               <strong>{trade.productId || trade.id}</strong>
               <p>{STEPS.map((label, index) => `${index <= active ? "●" : "○"} ${label}`).join("  ")}</p>
             </article>

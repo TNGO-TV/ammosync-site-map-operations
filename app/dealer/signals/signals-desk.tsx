@@ -31,7 +31,7 @@ export function SignalsDesk({ email }: { email: string }) {
       const requests = (body.signals ?? []).filter((row: any) => row.source === "CUSTOMER_SEARCH" && row.status === "OPEN").length;
       setNotice(requests
         ? `${requests} Flare${requests === 1 ? " is" : "s are"} waiting. Same-hub first. Rescue of a customer Flare accrues what we owe this shop. We have not paid you yet.`
-        : "Flares land here when Place order has no stock at that hub. Same-hub rows list first. Nearest-shop routing is not live.");
+        : "Flares land here when a customer cannot find stock at that hub. Same-hub rows list first. Nearest-shop routing is not live.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }

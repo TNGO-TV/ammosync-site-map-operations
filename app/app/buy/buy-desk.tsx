@@ -132,7 +132,7 @@ export function BuyDesk({
   const [loadError, setLoadError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("STORAGE");
-  const [notice, setNotice] = useState("Loading Place order…");
+  const [notice, setNotice] = useState("Loading Scoop…");
   const [busy, setBusy] = useState(false);
   const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
   const [hubs, setHubs] = useState<HubSite[]>([]);
@@ -166,7 +166,7 @@ export function BuyDesk({
         setNotice("Ready. If a hub has no stock, release a Flare. That is not a purchase.");
       }
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Could not load Place order.");
+      setLoadError(error instanceof Error ? error.message : "Could not load Scoop.");
     }
   }, []);
 
@@ -270,7 +270,7 @@ export function BuyDesk({
 
   async function placeOrder(paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     if (!model?.purchasingAccount.accountId) {
-      setNotice("Place order needs a purchasing account. Refresh this page once, then try again.");
+      setNotice("Scoop needs a purchasing account. Refresh this page once, then try again.");
       await load();
       return;
     }
@@ -358,25 +358,25 @@ export function BuyDesk({
       await load();
       setNotice(
         fulfillment === "PICKUP"
-          ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
-          : `Order placed: ${placed.join("; ")}. Open Vault to see the sealed boxes.`,
+          ? `Scooped. Added to your Stack. ${placed.join("; ")}. Open Deliver for warehouse pickup.`
+          : `Scooped. Added to your Stack. ${placed.join("; ")}.`,
       );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Place order failed.");
+      setNotice(error instanceof Error ? error.message : "Scoop failed.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <PathChrome title="Place order" email={email}>
+    <PathChrome title="Scoop" email={email}>
       <div className={styles.shell}>
       <main className={styles.main}>
         <div className={styles.deskHead}>
           <p className={styles.deskEyebrow}>Desk · secondary to your Dashboard positions</p>
-          <h1 className={styles.deskTitle}>Place order</h1>
+          <h1 className={styles.deskTitle}>Scoop</h1>
           <p className={styles.lede}>
-            Place order for this hub. Add boxes to cart, or Release a Flare when the hub is empty
+            Scoop yours for this hub. Add boxes to cart, or Release a Flare when the hub is empty
             (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
@@ -388,7 +388,7 @@ export function BuyDesk({
               ))}
             </select>
           </label>
-          <p className={styles.meta}>Showing {selectedHubName}. Place order still allocates from Four Peaks Arizona.</p>
+          <p className={styles.meta}>Showing {selectedHubName}. Scoop still allocates from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>
@@ -466,17 +466,17 @@ export function BuyDesk({
             <label className={styles.fulfill}>
               Fulfillment
               <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "STORAGE" | "PICKUP")}>
-                <option value="STORAGE">Keep in vault</option>
+                <option value="STORAGE">Keep in Vault</option>
                 <option value="PICKUP">Warehouse pickup</option>
               </select>
             </label>
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
             <p className={styles.meta}>AmmoSync credit {formatMoney(Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0))}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
-              {busy ? "Working…" : "Place order"}
+              {busy ? "Working…" : "Scoop yours"}
             </button>
             <button type="button" className={styles.place} onClick={() => void placeOrder("AMMOSYNC_CREDIT")} disabled={busy || cartRows.length === 0}>
-              Place order with credit
+              Scoop with credit
             </button>
             {model?.recentOrders?.length ? (
               <div className={styles.orders}>

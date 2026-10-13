@@ -23,16 +23,16 @@ test("public chrome is launch-ready and does not invent shelf, offers, or lots",
 
   const publicChrome = [layout, landing, chrome, offers, news, brief, shelf, dealers, mapPage, signIn].join("\n");
 
-  assert.match(layout, /Buy Ammo Smarter\. Trade It Easier/);
-  assert.match(layout, /Place an order into vault or pickup/);
-  assert.match(landing, /Buy Ammo Smarter/);
-  assert.match(landing, /Place order/);
+  assert.match(layout, /Scoop yours\. Build your Stack/);
+  assert.match(layout, /Scoop yours\. Build your Stack\. Float it/);
+  assert.match(landing, /Scoop yours/);
+  assert.match(landing, /Build your Stack/);
   assert.match(landing, /Sealed boxes/);
-  assert.match(chrome, /label: "Place order"/);
+  assert.match(chrome, /label: "Scoop yours"/);
   assert.match(chrome, /href="\/app\/buy"/);
-  assert.match(offers, /Place order/);
-  assert.match(news, /Place order/);
-  assert.match(brief, /Place order/);
+  assert.match(offers, /Scoop yours/);
+  assert.match(news, /Scoop yours/);
+  assert.match(brief, /Scoop yours/);
 
   assert.doesNotMatch(landing, /[Bb]rowse the shelf/);
   assert.doesNotMatch(landing, /[Bb]rowse lots/);

@@ -7,13 +7,13 @@ const root = new URL("../", import.meta.url);
 
 test("marketing landing is a live shelf, not a brochure", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
-  assert.match(landing, /Buy Ammo Smarter/);
+  assert.match(landing, /Scoop yours/);
   assert.match(landing, /PublicShelf/);
   assert.match(landing, /href="\/app\/buy"/);
   assert.doesNotMatch(landing, /href="\/dealer"/);
-  assert.match(landing, /PLACE ORDER/);
+  assert.match(landing, /SCOOP/);
   assert.match(landing, /GROUP BUY/);
-  assert.match(landing, /TRADE/);
+  assert.match(landing, /FLOAT/);
   assert.match(landing, /BUYBACK/);
   assert.match(landing, /DELIVER/);
 });

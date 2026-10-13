@@ -6,24 +6,24 @@ import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
-  { key: "PLACE ORDER", title: "Place order", href: "/app/buy", body: "Sealed boxes. Vault or warehouse pickup. No stock? Release a Flare." },
-  { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Designated roster. All commit. All confirm. Buy starts when it is full." },
-  { key: "TRADE", title: "Trade", href: "/app/trade", body: "Vault to vault. No meetup." },
-  { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm offer. Credit or cash with a 14-day hold." },
+  { key: "SCOOP", title: "Scoop", href: "/app/buy", body: "Scoop yours. Vault or warehouse pickup. Can’t find it? Release a Flare." },
+  { key: "GROUP BUY", title: "Group Buy", href: "/app/group-buy", body: "Start a Group Buy with your Inner Circle. Being included does not commit them to buying." },
+  { key: "FLOAT", title: "Float", href: "/app/trade", body: "Float ammunition from your Stack. The trade is not done until both sides confirm." },
+  { key: "BUYBACK", title: "Buyback", href: "/app/buyback", body: "Sealed boxes. Firm ask. Credit or cash with a 14-day hold." },
   { key: "DELIVER", title: "Deliver", href: "/app/deliver", body: "Vault hold or warehouse pickup across Four Peaks sites." },
-  { key: "VAULT", title: "Vault", href: "/app/vault", body: "Exact SKU. Cost basis. Availability." },
+  { key: "STACK", title: "Stack", href: "/app/vault", body: "Your Stack, held in your Vault. Exact SKU. Cost basis. Availability." },
 ] as const;
 
 const PILLARS = [
-  { title: "Place order", body: "Sign in and send sealed boxes to vault or pick up at a Four Peaks warehouse." },
-  { title: "Vault custody", body: "Sealed boxes held for you with exact cost basis." },
-  { title: "Trade & deliver", body: "Move vaulted boxes without a meetup or stranger ship." },
+  { title: "Scoop yours", body: "Buy ammunition through AmmoSync. Scooped boxes go to your Stack." },
+  { title: "Stack up", body: "Your Stack, held in your Vault. Store with us." },
+  { title: "Float it", body: "Put ammunition from your Stack forward for trade. No meetup." },
 ] as const;
 
 const STEPS = [
-  { n: "01", title: "Place order", body: "Sign in and send sealed boxes to vault or pickup." },
-  { n: "02", title: "Vault or pickup", body: "Sealed boxes sit in vault custody, or you pick them up at a Four Peaks warehouse." },
-  { n: "03", title: "Hold or move", body: "Keep them in the vault, trade them, sell them back, or pick them up." },
+  { n: "01", title: "Scoop yours", body: "Sign in and Scoop. Scooped boxes are added to your Stack." },
+  { n: "02", title: "Vaulted", body: "Your Stack sits in your Vault, or you pick it up at a Four Peaks warehouse." },
+  { n: "03", title: "Stack up or Float", body: "Build your Stack over time, Float it, sell it back, or pick it up." },
 ] as const;
 
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
@@ -57,18 +57,18 @@ export function MarketingLanding({
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>U.S. ammunition platform</p>
-              <p className={styles.heroBadge}>Vault or warehouse pickup</p>
+              <p className={styles.heroBadge}>Stack up. Store with us.</p>
               <h1 id="landing-hero-title">
-                Buy Ammo Smarter.
-                <span className={styles.heroLine2}>Trade It Easier.</span>
+                Scoop yours.
+                <span className={styles.heroLine2}>Build your Stack.</span>
               </h1>
               <p className={styles.lede}>
-                One checkout to AmmoSync. Sealed boxes sit in vault custody until you
-                trade, pick up, or sell them back.
+                Scoop through AmmoSync. Your Stack sits in your Vault until you
+                Float it, pick it up, or sell it back.
               </p>
               <div className={styles.ctaRow}>
                 <Link href="/app/buy" className={styles.ctaPrimary}>
-                  Place order
+                  Scoop yours
                   <span aria-hidden>→</span>
                 </Link>
                 <a href="#how" className={styles.ctaGhost}>
@@ -77,13 +77,13 @@ export function MarketingLanding({
               </div>
             </div>
             <ul className={styles.heroFacts} aria-label="What you do here">
-              <li>Place order, then vault or pick up</li>
-              <li>Vault sealed boxes with exact cost basis</li>
-              <li>Trade or deliver without a meetup or stranger ship</li>
+              <li>Scoop yours, then vault or pick up</li>
+              <li>Your Stack, held in your Vault</li>
+              <li>Float it. No meetup. No stranger ship.</li>
             </ul>
             <p className={styles.heroCaption}>
               <small>VAULT</small>
-              <strong>Sealed boxes. Exact SKU. Held for you.</strong>
+              <strong>Your Stack, held in your Vault.</strong>
             </p>
           </div>
         </section>
@@ -102,11 +102,11 @@ export function MarketingLanding({
           <div className={styles.sectionHead}>
             <p className={styles.sectionEyebrow}>How it works</p>
             <h2 id="how-title" className={styles.sectionTitle}>
-              Browse. Order. Hold or move.
+              Scoop. Vault. Stack up.
             </h2>
             <p className={styles.sectionLede}>
-              Not another search page ranked by ads. Place an order into vault or
-              pickup, then move the same sealed boxes.
+              Not another search page ranked by ads. Scoop into your Stack, then
+              hold it in your Vault or Float the same boxes.
             </p>
           </div>
           <ol className={styles.stepRail}>
@@ -137,8 +137,8 @@ export function MarketingLanding({
               </Link>
             </div>
           </div>
-          <div className={styles.briefShelf} aria-label="Place order">
-            <p className={styles.sectionEyebrow}>Then Place order</p>
+          <div className={styles.briefShelf} aria-label="Ammo Drop">
+            <p className={styles.sectionEyebrow}>Then Scoop the Drop</p>
             <PublicShelf query={query} caliber={caliber} action="/" />
           </div>
         </section>
@@ -146,11 +146,11 @@ export function MarketingLanding({
         <section id="flare" className={styles.flare} aria-labelledby="flare-promo-title">
           <p className={styles.flareEyebrow}>Flare</p>
           <h2 id="flare-promo-title" className={styles.flareTitle}>
-            No stock? Release a Flare.
+            Can’t find it? Release a Flare.
           </h2>
           <p className={styles.flareLede}>
-            A Flare tells licensed shops you need a SKU we do not hold.
-            You still pay AmmoSync. It is not a purchase until a shop fills it
+            A Flare signals demand for ammunition you cannot find available.
+            You still pay AmmoSync. It is not a Scoop until a shop Rescues it
             and you confirm.
           </p>
           <Link href="/app/buy" className={styles.ctaInk}>
@@ -163,7 +163,7 @@ export function MarketingLanding({
           <div className={styles.sectionHead}>
             <p className={styles.sectionEyebrow}>What a cart does not do</p>
             <h2 id="paths-title" className={styles.sectionTitle}>
-              Place order · Group Buy · Trade · Deliver · Vault · Buyback
+              Scoop · Group Buy · Float · Deliver · Stack · Buyback
             </h2>
           </div>
           <ul className={styles.pathIndex}>

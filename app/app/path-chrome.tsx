@@ -8,10 +8,10 @@ import chromeStyles from "../customer-dashboard.module.css";
 
 const PRIMARY = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
-  { id: "vault", label: "Vault", href: "/app/vault" },
-  { id: "buy", label: "Place order", href: "/app/buy" },
+  { id: "vault", label: "Stack", href: "/app/vault" },
+  { id: "buy", label: "Scoop", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
-  { id: "trade", label: "Trade", href: "/app/trade" },
+  { id: "trade", label: "Float", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ] as const;
 

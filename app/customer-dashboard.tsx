@@ -146,10 +146,10 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
   href: string;
 }> = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
-  { id: "vault", label: "Vault", href: "/app/vault" },
-  { id: "buy", label: "Place order", href: "/app/buy" },
+  { id: "vault", label: "Stack", href: "/app/vault" },
+  { id: "buy", label: "Scoop", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
-  { id: "trade", label: "Trade", href: "/app/trade" },
+  { id: "trade", label: "Float", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ];
 
@@ -554,7 +554,7 @@ export function CustomerDashboard({
 
       <p className={styles.disclosure}>
         Book values are the signed-in client ledger, or an honest empty state.
-        Place order, Vault, Group Buy, Trade, Deliver, and Release a Flare are client rails.
+        Scoop, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
         Customers never see /dealer or dealer sell signals.
         Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
         RangeSync remains on the existing desk.
@@ -651,7 +651,7 @@ function DashboardHome({
       <div className={styles.welcomeRow}>
         <div>
           <h1>Your positions</h1>
-          <p>Vault holdings and status first. Place order is a separate desk when you need sealed boxes.</p>
+          <p>Your Stack, held in your Vault. Scoop is a separate desk when you need sealed boxes.</p>
         </div>
         <div className={styles.welcomeActions}>
           <button
@@ -716,23 +716,23 @@ function DashboardHome({
             <p className={styles.exploreEyebrow}>Then explore</p>
             <h2 id="explore-title">Opportunities on AmmoSync</h2>
             <p className={styles.exploreLede}>
-              Place order, Flare, Group Buy, and Trade — come back for the next win, not another order form.
+              Scoop, Flare, Group Buy, and Float — come back for the next win, not another order form.
             </p>
           </div>
         </header>
         <ul className={styles.exploreGrid}>
           <li>
             <Link className={styles.exploreCard} href="/news" onClick={onIntelligence}>
-              <span>Signals</span>
-              <strong>Live market signals</strong>
+              <span>Market Lab</span>
+              <strong>Live market briefs</strong>
               <small>Trends and briefs first — open for chart + facts.</small>
             </Link>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-              <span>Place order</span>
-              <strong>Place order</strong>
-              <small>Buy sealed boxes into vault or pickup. Secondary to your holdings.</small>
+              <span>Scoop</span>
+              <strong>Scoop yours</strong>
+              <small>Scoop sealed boxes into your Stack or pickup. Secondary to your holdings.</small>
             </DeskControl>
           </li>
           <li>
@@ -751,9 +751,9 @@ function DashboardHome({
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-              <span>Trade</span>
-              <strong>Create a trade offer</strong>
-              <small>Vault to vault. Verified. No meetup.</small>
+              <span>Float</span>
+              <strong>Send a Float</strong>
+              <small>Stack to Stack. Verified. No meetup.</small>
             </DeskControl>
           </li>
           <li>
@@ -766,7 +766,7 @@ function DashboardHome({
         </ul>
         <nav className={styles.ecosystem} aria-label="Whole client ecosystem">
           <span>Also here</span>
-          <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Vault</DeskControl>
+          <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Stack</DeskControl>
           <DeskControl className={styles.ecoLink} link={deskLinks?.range ?? { href: CUSTOMER_DESK_HREFS.range }}>RangeSync</DeskControl>
           <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.buyback}>Buyback</Link>
           <Link className={styles.ecoLink} href={deskLinks?.account?.href ?? CUSTOMER_DESK_HREFS.account}>Account</Link>
@@ -797,7 +797,7 @@ function DashboardHome({
                 <h2 id="market-stream-title">Book tape · not executable</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-                Open trade desk →
+                Open Float desk →
               </DeskControl>
             </header>
             {hotDeals.length > 0 || quoteRows.length > 0 ? (
@@ -826,8 +826,8 @@ function DashboardHome({
             ) : (
               <EmptyState
                 title="No market tape yet"
-                body="When listings exist on this account book, they appear here. Placeholder prices are not shown. Create a trade offer on the existing desk — this shell does not invent live exchange liquidity."
-                actionLabel="Open trade desk"
+                body="When listings exist on this account book, they appear here. Placeholder prices are not shown. Send a Float on the existing desk — this shell does not invent live exchange liquidity."
+                actionLabel="Open Float desk"
                 href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
             )}
@@ -852,7 +852,7 @@ function DashboardHome({
               </p>
             )}
             <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-              Create Trade Offer
+              Send a Float
             </DeskControl>
             <DeskControl className={styles.ghostButton} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
               Open Group Buy
@@ -867,7 +867,7 @@ function DashboardHome({
                 <small>Sandbox hub custody. Carrier dispatch is off.</small>
               </button>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-                Place order
+                Scoop yours
               </DeskControl>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Release a Flare
@@ -956,8 +956,8 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed boxes on this account book. Place order into vault and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
-          actionLabel="Open Buy desk"
+          body="No sealed boxes on this account book. Scoop into your Stack and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          actionLabel="Scoop yours"
           onAction={onShop}
           href={buyHref}
         />
@@ -1077,15 +1077,15 @@ function TradePanel({
     <section className={styles.card} aria-labelledby="quote-list-title">
       <header className={styles.cardHeader}>
         <div>
-          <p>Trade</p>
+          <p>Float</p>
           <h2 id="quote-list-title">Bid / ask list</h2>
         </div>
         <div className={styles.headerActions}>
           <DeskControl className={styles.ghostButton} link={deskLink ?? { href: CUSTOMER_DESK_HREFS.trade }}>
-            Create Trade Offer
+            Send a Float
           </DeskControl>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open trade desk →
+            Open Float desk →
           </DeskControl>
         </div>
       </header>

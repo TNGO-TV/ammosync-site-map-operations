@@ -17,7 +17,7 @@ test("one Flare/Rescue vocabulary across shells and nested desks", async () => {
   assert.match(vocab, /Listed for shops/);
   assert.match(vocab, /Sold from our vault/);
   assert.match(client, /Release a Flare/);
-  assert.match(client, /label: "Place order"/);
+  assert.match(client, /label: "Scoop"/);
   assert.match(dealer, /Customer Flare/);
   assert.match(dealer, /Rescue a Flare/);
   assert.match(signals, /Send a Flare/);
