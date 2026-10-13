@@ -51,6 +51,23 @@ test("Inner Circle is parked and does not sit on Group Buy", async () => {
   assert.doesNotMatch(glossary, /Start a Group Buy with your Inner Circle/);
 });
 
+test("Share Box and Share Can are parked \u2014 Group Buy and box stay", async () => {
+  const landing = await readRel("app/marketing-landing.tsx");
+  const desk = await readRel("app/app/group-buy/group-buy-desk.tsx");
+  const dash = await readRel("app/customer-dashboard.tsx");
+  const glossary = await readRel("docs/GLOSSARY.md");
+
+  for (const source of [landing, desk, dash]) {
+    assert.doesNotMatch(source, /Share Box/);
+    assert.doesNotMatch(source, /Share Can/);
+  }
+  assert.match(glossary, /\| Share Box \| Share is the wrong verb/);
+  assert.match(glossary, /\| Share Can \| Can is a SKU, not a product word/);
+  assert.match(glossary, /The unit is already box/);
+  assert.match(glossary, /The path is already Group Buy/);
+  assert.doesNotMatch(glossary, /Start a Share Box/);
+});
+
 test("client dashboard opens on a next move, not a blank positions sheet", async () => {
   const dash = await readRel("app/customer-dashboard.tsx");
   const dealer = await readRel("app/dealer-dashboard.tsx");

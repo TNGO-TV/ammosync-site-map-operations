@@ -35,6 +35,8 @@ Do not invent synonyms. URLs stay until a rename is approved.
 | Term | Why it is off |
 | --- | --- |
 | Inner Circle | Club language. It does not fit Group Buy. Group Buy is a roster: commit, then confirm. The buy starts when the roster is full. Do not put Inner Circle on a page until a different use is named. |
+| Share Box | Share is the wrong verb. Nobody splits a box. Group Buy is a roster: commit, then confirm. The unit is already box. The path is already Group Buy. Do not put Share Box on a page. |
+| Share Can | Can is a SKU, not a product word. The unit is already box. Do not put Share Can on a page. |
 
 ## Word to URL
 
