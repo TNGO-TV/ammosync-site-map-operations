@@ -2,16 +2,17 @@
   --navy: #0c1829;
   --navy-2: #12243a;
   --navy-3: #1b3658;
-  --bone: #f4f1ea;
+  --bone: #f3ebe3;
   --muted: #b7c2d0;
   --line: rgba(255, 255, 255, 0.12);
   --line-soft: rgba(255, 255, 255, 0.08);
-  --amber: #f3b42a;
+  --copper: #c4845a;
+  --amber: var(--copper);
   --ink: #07080a;
   min-height: 100vh;
   background:
     radial-gradient(ellipse 70% 42% at 88% -8%, rgba(27, 54, 88, 0.62), transparent 58%),
-    radial-gradient(ellipse 46% 28% at 8% 0%, rgba(243, 180, 42, 0.08), transparent 46%),
+    radial-gradient(ellipse 46% 28% at 8% 0%, rgba(196, 132, 90, 0.08), transparent 46%),
     linear-gradient(180deg, var(--navy) 0%, var(--ink) 46%, var(--ink) 100%);
   color: var(--bone);
 }
@@ -113,10 +114,10 @@
 
 .headerCta {
   padding: 9px 16px;
-  border: 1px solid rgba(243, 180, 42, 0.45);
+  border: 1px solid rgba(196, 132, 90, 0.45);
   border-radius: 999px;
   color: var(--amber) !important;
-  background: rgba(243, 180, 42, 0.1);
+  background: rgba(196, 132, 90, 0.1);
 }
 
 .headerCta:hover {

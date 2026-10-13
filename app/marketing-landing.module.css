@@ -65,7 +65,7 @@
   width: fit-content;
   margin: 0 0 18px;
   padding: 7px 12px;
-  border: 1px solid rgba(243, 180, 42, 0.45);
+  border: 1px solid rgba(196, 132, 90, 0.45);
   color: var(--amber);
   font-size: 13px;
   font-weight: 700;
@@ -273,7 +273,7 @@
   right: 0;
   top: 18px;
   height: 1px;
-  background: linear-gradient(90deg, var(--amber), rgba(243, 180, 42, 0.15));
+  background: linear-gradient(90deg, var(--amber), rgba(196, 132, 90, 0.15));
 }
 
 .stepCard {

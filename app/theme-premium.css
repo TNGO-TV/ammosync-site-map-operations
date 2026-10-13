@@ -1,4 +1,6 @@
-/* Restores the pre-beige AmmoSync surface. Do not invert these tokens again. */
+/* Public surface. Copper is locked — it plays on ink and on bone.
+   --amber keeps the existing token name and now points at Copper.
+   Hit stays --green. Do not invert ink back to beige. */
 :root {
   --ink: #07080a;
   --ink-2: #101216;
@@ -6,10 +8,12 @@
   --panel-2: #1b1e25;
   --line: #2c3038;
   --line-soft: #22252c;
-  --bone: #f6f3ec;
+  --bone: #f3ebe3;
   --muted: #b8b4a8;
-  --amber: #f3b42a;
-  --amber-2: #ffd36a;
+  --copper: #c4845a;
+  --copper-light: #e0a06a;
+  --amber: var(--copper);
+  --amber-2: var(--copper-light);
   --green: #3dd68c;
   --red: #ff6f64;
 }
@@ -22,6 +26,6 @@ body {
 }
 
 ::selection {
-  background: rgba(243, 180, 42, 0.28);
+  background: rgba(196, 132, 90, 0.28);
   color: var(--bone);
 }
