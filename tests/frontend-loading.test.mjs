@@ -1,12 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
+function ensureHeroDecoded() {
+  const jpg = join(root, "public/ammosync-home-hero.jpg");
+  if (!existsSync(jpg)) {
+    const decoded = spawnSync(process.execPath, [join(root, "scripts/decode-home-hero.mjs")], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    assert.equal(decoded.status, 0, decoded.stderr || decoded.stdout);
+  }
+}
+
 test("the public hero uses compressed modern formats (no vinext optimizer)", () => {
+  ensureHeroDecoded();
   const source = readFileSync(join(root, "app/marketing-landing.tsx"), "utf8");
   const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
   assert.match(source, /import heroImage from "\.\.\/public\/ammosync-home-hero\.jpg"/);
@@ -23,6 +36,7 @@ test("the public hero uses compressed modern formats (no vinext optimizer)", () 
 });
 
 test("homepage hero assets stay under the LCP weight budget", () => {
+  ensureHeroDecoded();
   const webp = statSync(join(root, "public/ammosync-home-hero.webp")).size;
   const avif = statSync(join(root, "public/ammosync-home-hero.avif")).size;
   const jpg = statSync(join(root, "public/ammosync-home-hero.jpg")).size;
