@@ -44,5 +44,18 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-US"><body>{children}</body></html>;
+  return (
+    <html lang="en-US">
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/ammosync-home-hero.webp"
+          type="image/webp"
+          fetchPriority="high"
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }

@@ -18,6 +18,9 @@ if [[ ! -x "${vinext}" ]]; then
   exit 69
 fi
 
+echo "Decoding compressed home hero assets..."
+node "${script_dir}/decode-home-hero.mjs"
+
 echo "Running bounded vinext build..."
 "${SITES_PROJECT_ROOT}/node_modules/.bin/tsc" --noEmit --incremental false
 node --experimental-strip-types --test --test-concurrency=4 tests/tervory-*.test.mjs

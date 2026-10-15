@@ -86,8 +86,10 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   const socialCard = await stat(new URL("dist/client/og-v2.png", root));
   assert.ok(socialCard.size > 10_000, "social preview card was not packaged");
 
-  const homepageHero = await stat(new URL("dist/client/ammosync-home-hero.png", root));
-  assert.ok(homepageHero.size > 10_000, "consumer homepage hero was not packaged");
+  const homepageHeroWebp = await stat(new URL("dist/client/ammosync-home-hero.webp", root));
+  assert.ok(homepageHeroWebp.size > 5_000 && homepageHeroWebp.size < 80_000, "compressed WebP homepage hero was not packaged");
+  const homepageHeroJpg = await stat(new URL("dist/client/ammosync-home-hero.jpg", root));
+  assert.ok(homepageHeroJpg.size > 10_000 && homepageHeroJpg.size < 160_000, "JPEG homepage hero fallback was not packaged");
 
   const brandMark = await stat(new URL("dist/client/ammosync-mark.svg", root));
   assert.ok(brandMark.size > 300, "the proportion-locked AmmoSync mark was not packaged");

@@ -159,3 +159,43 @@ declare module "*.png" {
   };
   export default image;
 }
+
+declare module "*.jpg" {
+  const image: {
+    src: string;
+    width: number;
+    height: number;
+    blurDataURL?: string;
+  };
+  export default image;
+}
+
+declare module "*.jpeg" {
+  const image: {
+    src: string;
+    width: number;
+    height: number;
+    blurDataURL?: string;
+  };
+  export default image;
+}
+
+declare module "*.webp" {
+  const image: {
+    src: string;
+    width: number;
+    height: number;
+    blurDataURL?: string;
+  };
+  export default image;
+}
+
+declare module "*.avif" {
+  const image: {
+    src: string;
+    width: number;
+    height: number;
+    blurDataURL?: string;
+  };
+  export default image;
+}
