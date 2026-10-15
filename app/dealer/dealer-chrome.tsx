@@ -1,6 +1,6 @@
 "use client";
 
-// Desk labels stay in this file so chrome tests can see "Payouts" / Signals / Dealer Buy / Bulk Batch / Tiers.
+// Desk labels stay in this file so chrome tests can see "Payouts" / Signals / Dealer Buy / Bulk Batch / Tiers / Claim / Questionnaire.
 import { usePathname } from "next/navigation";
 import { ownerSignOutPath } from "@/lib/owner-auth-paths";
 import {
@@ -15,6 +15,7 @@ import {
   IconMap,
   IconPayouts,
   IconPos,
+  IconResearch,
   IconSignals,
   IconTiers,
   PortalDashboardShell,
@@ -40,14 +41,25 @@ const NAV_ICONS = {
   tiers: <IconTiers />,
 } as const;
 
+function secondaryIcon(id: string) {
+  if (id === "consign") return <IconConsign />;
+  if (id === "map" || id === "claim") return <IconMap />;
+  if (id === "pos") return <IconPos />;
+  if (id === "questionnaire") return <IconResearch />;
+  return <IconTiers />;
+}
+
 function navIdFromPath(pathname: string) {
   if (pathname.startsWith("/dealer/signals") || pathname.startsWith("/dealer/requests")) return "signals";
   if (pathname.startsWith("/dealer/buy")) return "buy";
-  if (pathname.startsWith("/dealer/bulk-batch") || pathname.startsWith("/dealer/group-buy")) return "batch";
+  // Live Bulk Batch path only — the retired group-buy alias redirects server-side and is not a nav target.
+  if (pathname.startsWith("/dealer/bulk-batch")) return "batch";
   if (pathname.startsWith("/dealer/payouts")) return "payouts";
   if (pathname.startsWith("/dealer/tiers")) return "tiers";
   if (pathname.startsWith("/dealer/consign")) return "consign";
   if (pathname.startsWith("/dealer/pos")) return "pos";
+  if (pathname.startsWith("/dealer/questionnaire")) return "questionnaire";
+  if (pathname.startsWith("/dealer-map/claim")) return "claim";
   if (pathname.startsWith("/dealer-map")) return "map";
   return "dashboard";
 }
@@ -76,7 +88,7 @@ export function DealerChrome({
       }))}
       secondaryItems={DEALER_SECONDARY_NAV.map((item) => ({
         ...item,
-        icon: item.id === "consign" ? <IconConsign /> : item.id === "map" ? <IconMap /> : item.id === "pos" ? <IconPos /> : <IconTiers />,
+        icon: secondaryIcon(item.id),
       }))}
       nav={current}
       onNav={() => undefined}

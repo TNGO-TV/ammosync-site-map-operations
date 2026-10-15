@@ -39,7 +39,7 @@ export default async function DealerTiersOverviewPage() {
         {
           label: "Ladder 2",
           title: "Buying Group",
-          body: "Contribution: commercial profile current. Unlock: group buys / allocated opportunities.",
+          body: "Contribution: commercial profile current. Unlock: Bulk Batch and allocated FFL opportunities.",
         },
         {
           label: "Ladder 3",
@@ -73,7 +73,7 @@ export default async function DealerTiersOverviewPage() {
         {
           label: "Network",
           title: "Back to dealer portal",
-          body: "Return to the dealer dashboard—map, claim, questionnaire, POS, Group Buy, stock request, and this tiers overview.",
+          body: "Return to the Dealer Portal — Signals, Dealer Buy, Bulk Batch, Consign, Claim, Questionnaire, POS, Map, and this tiers overview.",
           href: "/dealer",
           cta: "Back to /dealer",
         },
