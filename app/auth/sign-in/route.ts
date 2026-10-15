@@ -3,13 +3,28 @@ import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 export const dynamic = "force-dynamic";
 
 /**
- * Ops Web M37: AmmoSync-branded sign-in page (200 HTML).
- * Continue with Google → /auth/sign-in/google (existing OAuth start).
+ * AmmoSync product sign-in (Figma Auth · Sign-in 49:2).
+ * Frames: desktop default 49:7, desktop Google-failed 49:35,
+ * mobile default 49:68, mobile Google-failed 49:96.
+ * Google Continue only. Copper accents. Wordmark = Inter Bold text.
+ * Error banner when ?error=google (OAuth failures redirect here).
  */
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const returnTo = safeRelativeReturnPath(url.searchParams.get("return_to") ?? "/");
   const googleHref = `/auth/sign-in/google?return_to=${encodeURIComponent(returnTo)}`;
+  const showGoogleError = url.searchParams.get("error") === "google";
+
+  const errorBanner = showGoogleError
+    ? `<div class="error" role="alert" data-testid="google-sign-in-failed">
+        <span class="error-dot" aria-hidden="true"></span>
+        <div class="error-copy">
+          <p class="error-title">Google sign-in failed</p>
+          <p class="error-body error-body-desktop">We couldn’t complete sign-in with Google. Check your connection and try again. No password is required.</p>
+          <p class="error-body error-body-mobile">Couldn’t connect to Google. Try again.</p>
+        </div>
+      </div>`
+    : "";
 
   const body = `<!doctype html>
 <html lang="en">
@@ -18,149 +33,323 @@ export async function GET(request: Request): Promise<Response> {
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/>
   <title>Sign in · AmmoSync</title>
+  <link rel="stylesheet" href="/fonts/sign-in.css"/>
   <style>
     :root {
-      --ink: #080b0d;
-      --panel: #12181c;
-      --panel-2: #171e22;
-      --line: #263138;
-      --line-soft: #1d272d;
-      --bone: #f2eee4;
-      --muted: #8d999f;
-      --amber: #ffb800;
+      --ink: #07080a;
+      --card: #1c1713;
+      --card-line: #2a241f;
+      --bone: #f3ebe3;
+      --muted: #b5a394;
+      --copper: #c4845a;
+      --find-dot: #b42318;
+      --error-bg: #2a1210;
+      --google-stroke: #747775;
+      --google-label: #1F1F1F;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       min-height: 100%;
-      background:
-        radial-gradient(circle at 24% 0%, rgba(255,184,0,.055), transparent 23rem),
-        var(--ink);
+      background: var(--ink);
       color: var(--bone);
       font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif;
     }
-    main {
+    .shell {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 2rem clamp(1rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 20px 48px;
+      background: var(--ink);
+      flex: 0 0 auto;
+    }
+    .nav-wordmark {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      line-height: normal;
+      color: var(--bone);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-path {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      line-height: normal;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .main {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 136px 24px 48px; /* Figma desktop default card top 200 − nav 64 */
+    }
+    .shell:has(.card[data-state="google-error"]) .main {
+      padding-top: 75px; /* Figma desktop error card top 139 − nav 64 */
     }
     .card {
-      width: min(26rem, 100%);
-      border: 1px solid var(--line);
+      width: 420px;
+      max-width: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-line);
       border-radius: 16px;
-      background: var(--panel);
-      padding: 1.6rem 1.5rem 1.7rem;
-      box-shadow: 0 26px 80px rgba(0,0,0,.3);
-      display: grid;
-      gap: 1rem;
-      justify-items: stretch;
-    }
-    .brand {
-      display: inline-flex;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0;
-      color: var(--amber);
-      letter-spacing: .025em;
-      font-family: ui-rounded, "Arial Rounded MT Bold", "Avenir Next Rounded", "Avenir Next", sans-serif;
-      font-size: 18px;
-      line-height: 1;
-      text-decoration: none;
+      gap: 24px;
+      overflow: hidden;
     }
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      flex: 0 0 38px;
-      display: block;
-      background: url("/ammosync-mark.svg") center / contain no-repeat;
+    .copper-rule {
+      width: 48px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--copper);
+      flex: 0 0 auto;
     }
-    .brand strong {
-      color: var(--bone);
-      font-weight: 850;
-      letter-spacing: -.015em;
-      margin-left: 9px;
+    .card-wordmark {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: normal;
+      color: var(--copper);
+      white-space: nowrap;
     }
-    .brand > span:last-child { font-weight: 700; }
     .eyebrow {
-      margin: 0.35rem 0 0;
-      color: var(--amber);
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      line-height: normal;
+      color: var(--copper);
+      white-space: nowrap;
     }
     h1 {
       margin: 0;
-      font-size: 1.55rem;
-      letter-spacing: -.03em;
-      font-weight: 730;
+      font-family: Inter, sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: normal;
+      color: var(--bone);
+      text-align: center;
+      white-space: nowrap;
     }
     .lede {
       margin: 0;
-      color: #9aa6ac;
-      font-size: 0.95rem;
-      line-height: 1.55;
+      width: 340px;
+      max-width: 100%;
+      font-family: Inter, sans-serif;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: normal;
+      color: var(--muted);
+      text-align: center;
     }
-    .cta {
+    .error {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--find-dot);
+      background: var(--error-bg);
+      overflow: hidden;
+    }
+    .error-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--find-dot);
+      flex: 0 0 8px;
+    }
+    .error-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .error-title {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: normal;
+      color: var(--bone);
+      white-space: nowrap;
+    }
+    .error-body {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: normal;
+      color: var(--muted);
+    }
+    .error-body-mobile { display: none; }
+    .google {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.55rem;
-      min-height: 48px;
-      margin-top: 0.35rem;
-      padding: 0 1.15rem;
-      border-radius: 10px;
-      border: 1px solid var(--amber);
-      background: var(--amber);
-      color: var(--ink);
-      font-size: 0.92rem;
-      font-weight: 850;
+      gap: 12px;
+      width: 340px;
+      max-width: 100%;
+      height: 48px;
+      padding: 0 16px 0 12px;
+      border-radius: 4px;
+      border: 1px solid var(--google-stroke);
+      background: #fff;
+      color: var(--google-label);
+      font-family: Roboto, Inter, sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 20px;
       text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
     }
-    .cta:hover { background: #ffd466; border-color: #ffd466; }
-    .cta svg { flex: 0 0 auto; }
-    .footnote {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.78rem;
-      line-height: 1.45;
+    .google:hover { filter: brightness(0.97); }
+    .google:focus-visible {
+      outline: 2px solid var(--copper);
+      outline-offset: 2px;
     }
-    .home {
+    .g-pad {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      overflow: hidden;
+    }
+    .g-pad img {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .only-method {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: normal;
       color: var(--muted);
-      font-size: 0.8rem;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .legal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      font-size: 12px;
+    }
+    .legal-copy {
+      margin: 0;
+      width: 360px;
+      max-width: 100%;
+      font-family: Inter, sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: normal;
+      color: var(--muted);
+      text-align: center;
+    }
+    .legal-copy-mobile { display: none; }
+    .legal-links {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--copper);
+      white-space: nowrap;
+    }
+    .legal-links a {
+      color: var(--copper);
       text-decoration: none;
     }
-    .home:hover { color: var(--bone); }
+    .legal-links a:hover { text-decoration: underline; }
+    .copper-hairline {
+      height: 2px;
+      width: 100%;
+      background: var(--copper);
+      flex: 0 0 auto;
+    }
+    @media (max-width: 640px) {
+      .nav { padding: 20px; }
+      .main { padding: 187px 24px 40px; } /* Figma mobile default card top 251 − nav 64 */
+      .shell:has(.card[data-state="google-error"]) .main {
+        padding-top: 140px; /* Figma mobile error card top 204 − nav 64 */
+      }
+      .card {
+        width: 342px;
+        padding: 16px;
+        gap: 12px;
+      }
+      .card-wordmark { font-size: 22px; }
+      h1 { font-size: 20px; }
+      .lede { width: 294px; }
+      .google { width: 310px; }
+      .error-body-desktop { display: none; }
+      .error-body-mobile { display: block; font-size: 11px; }
+      .legal-copy-desktop { display: none; }
+      .legal-copy-mobile { display: block; font-size: 11px; width: 300px; }
+      .copper-hairline { display: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <section class="card" aria-labelledby="sign-in-title">
-      <a class="brand" href="/" aria-label="AmmoSync home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <strong>Ammo</strong><span>Sync</span>
-      </a>
-      <p class="eyebrow">Secure sign-in</p>
-      <h1 id="sign-in-title">Sign in to AmmoSync</h1>
-      <p class="lede">
-        Continue with Google to open the client, dealer, or operations portal.
-        No passwords on this page.
-      </p>
-      <a class="cta" href="${escapeHtmlAttr(googleHref)}" data-testid="continue-with-google">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/>
-          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16.1 19 14 24 14c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.3 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.7-6.5 7.1l.1.1 6.2 5.2C36.8 39.2 44 34 44 24c0-1.3-.1-2.5-.4-3.5z"/>
-        </svg>
-        Continue with Google
-      </a>
-      <p class="footnote">
-        After Google confirms your account, you return to where you left off.
-      </p>
-      <a class="home" href="/">← Back to AmmoSync</a>
-    </section>
-  </main>
+  <div class="shell">
+    <header class="nav">
+      <a class="nav-wordmark" href="/" aria-label="AmmoSync home">AmmoSync</a>
+      <p class="nav-path">/auth/sign-in</p>
+    </header>
+    <main class="main">
+      <section class="card" aria-labelledby="sign-in-title"${showGoogleError ? ' data-state="google-error"' : ""}>
+        <div class="copper-rule" aria-hidden="true"></div>
+        <p class="card-wordmark">AmmoSync</p>
+        <p class="eyebrow">SIGN IN</p>
+        <h1 id="sign-in-title">Continue to AmmoSync</h1>
+        <p class="lede">Use your Google account. No password on AmmoSync.</p>
+        ${errorBanner}
+        <a class="google" href="${escapeHtmlAttr(googleHref)}" data-testid="continue-with-google">
+          <span class="g-pad" aria-hidden="true"><img src="/google-g.svg" width="20" height="20" alt=""/></span>
+          Continue with Google
+        </a>
+        <p class="only-method">Google is the only sign-in method.</p>
+        <div class="legal">
+          <p class="legal-copy legal-copy-desktop">By continuing with Google, you agree to AmmoSync’s Terms of Use and Privacy Policy.</p>
+          <p class="legal-copy legal-copy-mobile">By continuing you agree to Terms and Privacy.</p>
+          <div class="legal-links">
+            <a href="mailto:support@ammosync.com">Terms</a>
+            <a href="mailto:support@ammosync.com">Privacy</a>
+            <a href="mailto:support@ammosync.com">Support</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="copper-hairline" aria-hidden="true"></div>
+  </div>
 </body>
 </html>`;
 

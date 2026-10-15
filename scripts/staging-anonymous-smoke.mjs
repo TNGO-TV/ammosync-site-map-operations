@@ -79,8 +79,14 @@ function evaluate(c, status, location, body) {
       if (!/Continue with Google/.test(html)) {
         return { ok: false, detail: "200 HTML missing Continue with Google" };
       }
-      if (!/ammosync-mark\.svg/.test(html)) {
-        return { ok: false, detail: "200 HTML missing ammosync-mark.svg" };
+      if (!/google-g\.svg/.test(html)) {
+        return { ok: false, detail: "200 HTML missing google-g.svg" };
+      }
+      if (!/#c4845a/.test(html)) {
+        return { ok: false, detail: "200 HTML missing Copper #c4845a" };
+      }
+      if (!/Continue to AmmoSync/.test(html)) {
+        return { ok: false, detail: "200 HTML missing Continue to AmmoSync" };
       }
       if (!/\/auth\/sign-in\/google/.test(html)) {
         return { ok: false, detail: "200 HTML missing /auth/sign-in/google CTA" };

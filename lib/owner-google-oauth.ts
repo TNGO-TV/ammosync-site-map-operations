@@ -88,11 +88,8 @@ export async function completeGoogleOwnerSignIn(input: {
   const url = new URL(input.request.url);
   const error = url.searchParams.get("error");
   if (error) {
-    return htmlStatus(
-      403,
-      "Google sign-in was denied or cancelled.",
-      "OWNER_AUTH_DENIED",
-    );
+    const deniedState = await verifyOAuthState(url.searchParams.get("state"), input.environment);
+    return redirectGoogleSignInFailed(deniedState?.returnTo);
   }
 
   const config = readGoogleOAuthConfig(input.environment);
@@ -108,7 +105,7 @@ export async function completeGoogleOwnerSignIn(input: {
   const state = url.searchParams.get("state");
   const verifiedState = await verifyOAuthState(state, input.environment);
   if (!code || !verifiedState) {
-    return htmlStatus(400, "Invalid or expired OAuth state.", "OWNER_AUTH_STATE_INVALID");
+    return redirectGoogleSignInFailed(verifiedState?.returnTo);
   }
 
   const tokenResponse = await fetch(GOOGLE_TOKEN_URL, {
@@ -123,11 +120,11 @@ export async function completeGoogleOwnerSignIn(input: {
     }),
   });
   if (!tokenResponse.ok) {
-    return htmlStatus(502, "Google token exchange failed.", "OWNER_AUTH_TOKEN_EXCHANGE_FAILED");
+    return redirectGoogleSignInFailed(verifiedState.returnTo);
   }
   const tokenJson = await tokenResponse.json() as { access_token?: unknown };
   if (typeof tokenJson.access_token !== "string" || !tokenJson.access_token) {
-    return htmlStatus(502, "Google token response was incomplete.", "OWNER_AUTH_TOKEN_INVALID");
+    return redirectGoogleSignInFailed(verifiedState.returnTo);
   }
 
   const userinfoResponse = await fetch(GOOGLE_USERINFO_URL, {
@@ -135,7 +132,7 @@ export async function completeGoogleOwnerSignIn(input: {
     cache: "no-store",
   });
   if (!userinfoResponse.ok) {
-    return htmlStatus(502, "Google userinfo request failed.", "OWNER_AUTH_USERINFO_FAILED");
+    return redirectGoogleSignInFailed(verifiedState.returnTo);
   }
   const profile = await userinfoResponse.json() as {
     sub?: unknown;
@@ -150,7 +147,7 @@ export async function completeGoogleOwnerSignIn(input: {
   const name = typeof profile.name === "string" ? profile.name.trim() : email;
 
   if (!sub || !email || !emailVerified) {
-    return htmlStatus(403, "Google account email is missing or unverified.", "OWNER_AUTH_EMAIL_UNVERIFIED");
+    return redirectGoogleSignInFailed(verifiedState.returnTo);
   }
   // Issue a Google identity session for every verified account.
   // Owner privilege (allowlist) and audience membership are checked later by
@@ -186,7 +183,23 @@ export function ownerSignOutResponse(returnTo: string): Response {
   });
 }
 
+function redirectGoogleSignInFailed(returnTo?: string): Response {
+  const params = new URLSearchParams({ error: "google" });
+  if (returnTo) {
+    params.set("return_to", safeRelativeReturnPath(returnTo));
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: `/auth/sign-in?${params.toString()}`,
+      "cache-control": "private, no-store",
+    },
+  });
+}
+
 function htmlStatus(status: number, message: string, code: string): Response {
+  // keep plain HTML for non-Google config errors only
+
   const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>${escapeHtml(code)}</title></head><body><h1>${status}</h1><p>${escapeHtml(message)}</p><p><code>${escapeHtml(code)}</code></p><p><a href="/auth/sign-in">Try again</a></p></body></html>`;
   return new Response(body, {
     status,
