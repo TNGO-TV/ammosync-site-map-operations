@@ -1,4 +1,5 @@
 {
+  // Top-level = STAGING (unchanged). Deploy staging with: npx wrangler deploy
   "name": "ammosync-site-staging",
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-07",
@@ -20,5 +21,40 @@
       "binding": "RESEARCH_EVIDENCE",
       "bucket_name": "ammosync-site-staging-evidence"
     }
-  ]
+  ],
+
+  "env": {
+    // PRODUCTION for https://ammosync.com. NOT DEPLOYED.
+    // Deploy only after Review + Command merge + Zenas approval:
+    //   npx wrangler deploy --env production
+    // Fill every REPLACE_WITH_* placeholder first. Money off: Stripe production
+    // capture is code-locked false in lib/central-node/contracts.ts. No secrets here.
+    // Never point ammosync.com at Boston nginx.
+    "production": {
+      "name": "ammosync-site",
+      // account_id of the account that OWNS the ammosync.com zone (may differ from staging).
+      "account_id": "REPLACE_WITH_PROD_ACCOUNT_ID",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "ammosync.com", "custom_domain": true },
+        { "pattern": "www.ammosync.com", "custom_domain": true }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ammosync-site",
+          "database_id": "REPLACE_WITH_PROD_D1_DATABASE_ID"
+        }
+      ],
+      "vars": {
+        "INTERCOM_APP_ID": "ma1583j3"
+      },
+      "r2_buckets": [
+        {
+          "binding": "RESEARCH_EVIDENCE",
+          "bucket_name": "REPLACE_WITH_PROD_R2_BUCKET_NAME"
+        }
+      ]
+    }
+  }
 }
