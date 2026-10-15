@@ -8,10 +8,22 @@ export const metadata = {
 
 const ASSETS = [
   {
-    path: "/ammosync-home-hero.png",
-    name: "Home hero",
-    kind: "PNG",
-    notes: "Marketing hero imagery",
+    path: "/ammosync-home-hero.webp",
+    name: "Home hero (WebP)",
+    kind: "WebP",
+    notes: "Primary LCP hero (~35KB). Preloaded on marketing home.",
+  },
+  {
+    path: "/ammosync-home-hero.avif",
+    name: "Home hero (AVIF)",
+    kind: "AVIF",
+    notes: "Modern LCP hero alternate (~35KB).",
+  },
+  {
+    path: "/ammosync-home-hero.jpg",
+    name: "Home hero (JPEG)",
+    kind: "JPEG",
+    notes: "Fallback hero (~96KB). Replaces the former 1.6MB PNG.",
   },
   {
     path: "/ammosync-mark.svg",

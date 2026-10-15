@@ -14,10 +14,14 @@
   inset: 0;
 }
 
+.heroMedia picture,
 .heroMedia img {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.heroMedia img {
   object-fit: cover;
   object-position: 72% 42%;
   transform: scale(1.04);
@@ -59,18 +63,6 @@
   height: 2px;
   margin-top: 14px;
   background: var(--amber);
-}
-
-.heroBadge {
-  width: fit-content;
-  margin: 0 0 18px;
-  padding: 7px 12px;
-  border: 1px solid rgba(196, 132, 90, 0.45);
-  color: var(--amber);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background: rgba(7, 8, 10, 0.35);
 }
 
 .hero h1 {
@@ -147,55 +139,6 @@
   color: var(--amber);
   background: #07080a;
   border: 1px solid #07080a;
-}
-
-.heroFacts {
-  list-style: none;
-  margin: 36px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid rgba(246, 243, 236, 0.16);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 28px;
-}
-
-.heroFacts li {
-  position: relative;
-  padding-left: 18px;
-  color: var(--bone);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.heroFacts li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 7px;
-  height: 7px;
-  background: var(--amber);
-}
-
-.heroCaption {
-  margin: 28px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 22rem;
-}
-
-.heroCaption small {
-  color: var(--amber);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.16em;
-}
-
-.heroCaption strong {
-  color: var(--bone);
-  font-size: 15px;
-  font-weight: 650;
 }
 
 .pillarStrip {
@@ -318,14 +261,9 @@
   border-bottom: 1px solid rgba(246, 243, 236, 0.08);
 }
 
-.briefCopy,
-.briefShelf {
+.briefCopy {
   width: min(1240px, calc(100% - 40px));
   margin: 0 auto;
-}
-
-.briefShelf {
-  margin-top: 40px;
 }
 
 .flare {
@@ -414,7 +352,6 @@
     max-width: 20ch;
   }
 
-  .heroFacts,
   .pillarStrip,
   .stepRail {
     grid-template-columns: 1fr;
