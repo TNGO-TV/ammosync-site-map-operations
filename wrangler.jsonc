@@ -25,9 +25,9 @@
 
   "env": {
     // PRODUCTION for https://ammosync.com. NOT DEPLOYED.
-    // NOTE: ammosync.com + www are currently custom domains of the
-    // ammosync-site-staging Worker. Deploying this env will move them to
-    // ammosync-site. Requires Review + Command merge + Zenas approval first:
+    // NOTE: all five hostnames below are currently custom domains of the
+    // ammosync-site-staging Worker (plus zone routes). Deploying this env will
+    // move them to ammosync-site. Requires Review + Command merge + Zenas approval:
     //   npx wrangler d1 migrations apply ammosync-site --env production --remote
     //   npx wrangler deploy --env production
     // Money off: Stripe production capture is code-locked false in
@@ -38,7 +38,10 @@
       "workers_dev": false,
       "routes": [
         { "pattern": "ammosync.com", "custom_domain": true },
-        { "pattern": "www.ammosync.com", "custom_domain": true }
+        { "pattern": "www.ammosync.com", "custom_domain": true },
+        { "pattern": "clients.ammosync.com", "custom_domain": true },
+        { "pattern": "dealers.ammosync.com", "custom_domain": true },
+        { "pattern": "operations.ammosync.com", "custom_domain": true }
       ],
       "d1_databases": [
         {
