@@ -47,7 +47,8 @@
         {
           "binding": "DB",
           "database_name": "ammosync-site",
-          "database_id": "25a31a36-f85e-4293-b5b0-34279286b5a4"
+          "database_id": "25a31a36-f85e-4293-b5b0-34279286b5a4",
+          "migrations_dir": "drizzle"
         }
       ],
       "vars": {
