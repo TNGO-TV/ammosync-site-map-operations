@@ -52,7 +52,7 @@ function secondaryIcon(id: string) {
 function navIdFromPath(pathname: string) {
   if (pathname.startsWith("/dealer/signals") || pathname.startsWith("/dealer/requests")) return "signals";
   if (pathname.startsWith("/dealer/buy")) return "buy";
-  // Live Bulk Batch path only — old /dealer/group-buy redirects server-side and is not a nav target.
+  // Live Bulk Batch path only — the retired group-buy alias redirects server-side and is not a nav target.
   if (pathname.startsWith("/dealer/bulk-batch")) return "batch";
   if (pathname.startsWith("/dealer/payouts")) return "payouts";
   if (pathname.startsWith("/dealer/tiers")) return "tiers";
