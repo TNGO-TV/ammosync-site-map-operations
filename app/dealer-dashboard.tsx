@@ -11,6 +11,8 @@ import {
   IconDashboard,
   IconMap,
   IconPayouts,
+  IconPos,
+  IconResearch,
   IconSignals,
   IconTiers,
   PORTAL_SHELL_NOTICE,
@@ -101,6 +103,7 @@ export type DealerDashboardProps = {
     tiers?: PortalDeskLink;
     map?: PortalDeskLink;
     claim?: PortalDeskLink;
+    questionnaire?: PortalDeskLink;
   };
 };
 
@@ -123,12 +126,15 @@ export const DEALER_DESK_HREFS = {
   tiers: "/dealer/tiers",
   map: "/dealer-map",
   claim: "/dealer-map/claim",
+  questionnaire: "/dealer/questionnaire",
 } as const;
 
 export const DEALER_SECONDARY_NAV: ReadonlyArray<{ id: string; label: string; href: string }> = [
   { id: "consign", label: "Consign", href: "/dealer/consign" },
   { id: "pos", label: "POS", href: "/dealer/pos" },
   { id: "map", label: "Dealer map", href: "/dealer-map" },
+  { id: "claim", label: "Claim", href: "/dealer-map/claim" },
+  { id: "questionnaire", label: "Questionnaire", href: "/dealer/questionnaire" },
 ];
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -237,8 +243,10 @@ export function DealerDashboard({
   const secondaryItems = useMemo<ReadonlyArray<PortalNavItem<string>>>(
     () => [
       { id: "consign", label: "Consign", icon: <IconConsign />, href: deskLinks?.consign?.href ?? DEALER_DESK_HREFS.consign },
-      { id: "pos", label: "POS", icon: <IconTiers />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
+      { id: "pos", label: "POS", icon: <IconPos />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
       { id: "map", label: "Dealer map", icon: <IconMap />, href: deskLinks?.map?.href ?? DEALER_DESK_HREFS.map },
+      { id: "claim", label: "Claim", icon: <IconMap />, href: deskLinks?.claim?.href ?? DEALER_DESK_HREFS.claim },
+      { id: "questionnaire", label: "Questionnaire", icon: <IconResearch />, href: deskLinks?.questionnaire?.href ?? DEALER_DESK_HREFS.questionnaire },
     ],
     [deskLinks],
   );
@@ -872,7 +880,7 @@ function BatchPanel({
       </header>
       <p className={styles.emptyCopy}>
         FFL shops commit together, then confirm into vault or pickup. Customers cannot join.
-        This is not a consumer Group Buy. Confirm does not pay your shop.
+        FFL shops only — Bulk Batch, not a customer roster. Confirm does not pay your shop.
       </p>
       {batches.length === 0 ? (
         <EmptyState
@@ -1009,6 +1017,9 @@ function TiersPanel({
         </li>
         <li>
           <DeskControl link={deskLinks?.pos}>POS orientation (read-only)</DeskControl>
+        </li>
+        <li>
+          <DeskControl link={deskLinks?.questionnaire}>Questionnaire</DeskControl>
         </li>
         <li>
           <DeskControl link={deskLinks?.map}>Dealer map</DeskControl>
