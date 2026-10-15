@@ -103,11 +103,11 @@ export function publicPreviewRestrictionForRequest(
     return null;
   }
 
-  // Owner-approved public dealer directory. Exact method/path matches only;
-  // the claim handler still enforces sign-in, same-origin JSON and validation.
+  // Claim handlers may cross the public-preview gate; they still enforce DEALER
+  // sign-in, same-origin JSON and validation. The directory list (/api/dealer-map)
+  // is DEALER-only and must not be public — requireDealerClaimActor gates it.
   // Management and all existing transaction/research APIs remain isolated.
-  if ((request.method === "GET" && url.pathname === "/api/dealer-map")
-    || ((request.method === "POST" || request.method === "GET") && url.pathname === "/api/dealer-map/claim")) return null;
+  if ((request.method === "POST" || request.method === "GET") && url.pathname === "/api/dealer-map/claim") return null;
 
   const isApiPath = isReservedApiPath(url.pathname);
   const isSafePageMethod = request.method === "GET" || request.method === "HEAD";

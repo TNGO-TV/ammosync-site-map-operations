@@ -107,11 +107,11 @@ test("public experience is browser-session-only and covers the full private trad
 });
 
 
-test("only explicit dealer directory and claim routes cross the public demo gate", () => {
-  for (const [method, path] of [["GET", "/api/dealer-map"], ["POST", "/api/dealer-map/claim"], ["GET", "/api/dealer-map/claim"]]) {
+test("only dealer claim routes cross the public demo gate; directory list stays isolated", () => {
+  for (const [method, path] of [["POST", "/api/dealer-map/claim"], ["GET", "/api/dealer-map/claim"]]) {
     assert.equal(publicPreviewRestrictionForRequest(new Request("https://ammosync.co.za" + path, { method }), {}), null);
   }
-  for (const [method, path] of [["POST", "/api/dealer-map"], ["GET", "/api/dealer-map/manage"], ["GET", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/manage"], ["GET", "/api/tervory/registry"], ["GET", "/api/commerce/model"], ["GET", "/api/dealer-map/"], ["GET", "/api/%64ealer-map"]]) {
+  for (const [method, path] of [["GET", "/api/dealer-map"], ["POST", "/api/dealer-map"], ["GET", "/api/dealer-map/manage"], ["GET", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/claims"], ["POST", "/api/dealer-map/manage"], ["GET", "/api/tervory/registry"], ["GET", "/api/commerce/model"], ["GET", "/api/dealer-map/"], ["GET", "/api/%64ealer-map"]]) {
     assert.equal(publicPreviewRestrictionForRequest(new Request("https://ammosync.co.za" + path, { method }), {})?.status, 403);
   }
 });

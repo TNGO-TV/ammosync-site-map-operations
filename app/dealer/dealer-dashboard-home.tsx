@@ -179,6 +179,7 @@ export function DealerDashboardHome({
         tiers: { href: DEALER_DESK_HREFS.tiers },
         map: { href: DEALER_DESK_HREFS.map },
         claim: { href: DEALER_DESK_HREFS.claim },
+        questionnaire: { href: DEALER_DESK_HREFS.questionnaire },
       }}
     />
   );

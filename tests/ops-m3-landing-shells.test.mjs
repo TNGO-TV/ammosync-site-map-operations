@@ -24,6 +24,11 @@ test("anonymous home uses marketing landing; signed-in members go to /app", asyn
   assert.doesNotMatch(landing, /href="\/dealer"/);
   assert.doesNotMatch(landing, /\/dealer-map/);
   assert.match(landing, /Release a Flare/);
+  assert.doesNotMatch(landing, /PublicShelf/);
+  assert.doesNotMatch(landing, /Place order/);
+  assert.doesNotMatch(landing, /\bshelf\b/i);
+  assert.doesNotMatch(landing, /\blots\b/i);
+  assert.doesNotMatch(landing, /\bdemo\b/i);
 });
 
 test("consumer and dealer shells use audience access and link to operations", async () => {
@@ -45,7 +50,9 @@ test("consumer and dealer shells use audience access and link to operations", as
 test("assets page lists current public files", async () => {
   const assets = await readFile(new URL("app/assets/page.tsx", root), "utf8");
   for (const path of [
-    "/ammosync-home-hero.png",
+    "/ammosync-home-hero.webp",
+    "/ammosync-home-hero.avif",
+    "/ammosync-home-hero.jpg",
     "/ammosync-mark.svg",
     "/favicon.svg",
     "/og-v2.png",
@@ -56,6 +63,7 @@ test("assets page lists current public files", async () => {
   ]) {
     assert.match(assets, new RegExp(path.replaceAll("/", "\\/")));
   }
+  assert.doesNotMatch(assets, /ammosync-home-hero\.png/);
 });
 
 test("SITE-IA documents auth layers and CF vs VPS boundary", async () => {

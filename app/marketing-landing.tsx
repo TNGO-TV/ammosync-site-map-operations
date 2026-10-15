@@ -1,8 +1,7 @@
 import Link from "next/link";
-import heroImage from "../public/ammosync-home-hero.png";
+import heroImage from "../public/ammosync-home-hero.jpg";
 import { getMarketLabBrief } from "@/lib/market-lab-feed";
 import { MarketingChrome } from "./marketing-chrome";
-import { PublicShelf } from "./public-shelf";
 import styles from "./marketing-landing.module.css";
 
 const PATHS = [
@@ -29,42 +28,38 @@ const STEPS = [
 const LEAD = getMarketLabBrief("cotton-to-powder")!;
 
 const heroSrc = typeof heroImage === "string" ? heroImage : heroImage.src;
-const heroWidth = typeof heroImage === "string" ? undefined : heroImage.width;
-const heroHeight = typeof heroImage === "string" ? undefined : heroImage.height;
+const heroWidth = typeof heroImage === "string" ? 1672 : heroImage.width;
+const heroHeight = typeof heroImage === "string" ? 941 : heroImage.height;
 
-export function MarketingLanding({
-  query = "",
-  caliber = "All",
-}: {
-  query?: string;
-  caliber?: string;
-}) {
+export function MarketingLanding() {
   return (
     <MarketingChrome surface="home" navLabel="Marketing">
       <main id="main">
         <section className={styles.hero} aria-labelledby="landing-hero-title">
           <div className={styles.heroMedia} aria-hidden>
-            <img
-              src={heroSrc}
-              alt=""
-              width={heroWidth}
-              height={heroHeight}
-              decoding="async"
-              fetchPriority="high"
-            />
+            <picture>
+              <source srcSet="/ammosync-home-hero.avif" type="image/avif" />
+              <source srcSet="/ammosync-home-hero.webp" type="image/webp" />
+              <img
+                src={heroSrc}
+                alt=""
+                width={heroWidth}
+                height={heroHeight}
+                decoding="async"
+                fetchPriority="high"
+              />
+            </picture>
           </div>
           <div className={styles.heroShade} aria-hidden />
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>U.S. ammunition platform</p>
-              <p className={styles.heroBadge}>Stack up. Store with us.</p>
+              <p className={styles.eyebrow}>Scoop yours. Build your Stack.</p>
               <h1 id="landing-hero-title">
                 Scoop yours.
                 <span className={styles.heroLine2}>Build your Stack.</span>
               </h1>
               <p className={styles.lede}>
-                Scoop through AmmoSync. Your Stack sits in your Vault until you
-                Float it, pick it up, or sell it back.
+                Float it, pick it up, or sell it back. Scooped boxes go to your Vault.
               </p>
               <div className={styles.ctaRow}>
                 <Link href="/app/buy" className={styles.ctaPrimary}>
@@ -76,15 +71,6 @@ export function MarketingLanding({
                 </a>
               </div>
             </div>
-            <ul className={styles.heroFacts} aria-label="What you do here">
-              <li>Scoop yours, then vault or pick up</li>
-              <li>Your Stack, held in your Vault</li>
-              <li>Float it. No meetup. No stranger ship.</li>
-            </ul>
-            <p className={styles.heroCaption}>
-              <small>VAULT</small>
-              <strong>Your Stack, held in your Vault.</strong>
-            </p>
           </div>
         </section>
 
@@ -102,11 +88,10 @@ export function MarketingLanding({
           <div className={styles.sectionHead}>
             <p className={styles.sectionEyebrow}>How it works</p>
             <h2 id="how-title" className={styles.sectionTitle}>
-              Scoop. Vault. Stack up.
+              Scoop yours. Vaulted. Stack up or Float.
             </h2>
             <p className={styles.sectionLede}>
-              Not another search page ranked by ads. Scoop into your Stack, then
-              hold it in your Vault or Float the same boxes.
+              Sign in and Scoop. Scooped boxes are added to your Stack, then held in your Vault or picked up.
             </p>
           </div>
           <ol className={styles.stepRail}>
@@ -122,11 +107,13 @@ export function MarketingLanding({
 
         <section id="market-lab" className={styles.brief} aria-labelledby="lead-title">
           <div className={styles.briefCopy}>
-            <p className={styles.sectionEyebrow}>Market Lab · POWDER WATCH</p>
+            <p className={styles.sectionEyebrow}>Market Lab</p>
             <h2 id="lead-title" className={styles.sectionTitle}>
-              {LEAD.title}
+              Today’s brief sits next to Scoop.
             </h2>
-            <p className={styles.sectionLede}>{LEAD.dek}</p>
+            <p className={styles.sectionLede}>
+              Market Lab is the news brief. Public assessment is Hit or Miss. After the brief, Scoop yours is the next move.
+            </p>
             <div className={styles.ctaRow}>
               <Link href={`/news/${LEAD.slug}`} className={styles.ctaPrimary}>
                 Today’s brief
@@ -137,10 +124,6 @@ export function MarketingLanding({
               </Link>
             </div>
           </div>
-          <div className={styles.briefShelf} aria-label="Ammo Drop">
-            <p className={styles.sectionEyebrow}>Then Scoop the Drop</p>
-            <PublicShelf query={query} caliber={caliber} action="/" />
-          </div>
         </section>
 
         <section id="flare" className={styles.flare} aria-labelledby="flare-promo-title">
@@ -150,8 +133,7 @@ export function MarketingLanding({
           </h2>
           <p className={styles.flareLede}>
             A Flare signals demand for ammunition you cannot find available.
-            You still pay AmmoSync. It is not a Scoop until a shop Rescues it
-            and you confirm.
+            You still pay AmmoSync.
           </p>
           <Link href="/app/buy" className={styles.ctaInk}>
             Release a Flare
@@ -161,9 +143,9 @@ export function MarketingLanding({
 
         <section id="audiences" className={styles.paths} aria-labelledby="paths-title">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionEyebrow}>What a cart does not do</p>
+            <p className={styles.sectionEyebrow}>The paths</p>
             <h2 id="paths-title" className={styles.sectionTitle}>
-              Scoop · Group Buy · Float · Deliver · Stack · Buyback
+              Scoop, Group Buy, Float, Deliver, Stack, Buyback
             </h2>
           </div>
           <ul className={styles.pathIndex}>

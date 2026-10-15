@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import heroImage from "../public/ammosync-home-hero.png";
+import heroImage from "../public/ammosync-home-hero.jpg";
 import styles from "./public-demo-experience.module.css";
 
 type MarketSignal = "BETTER_OFFERS" | "GREAT_OPPORTUNITY" | "WITHIN_MARKET";

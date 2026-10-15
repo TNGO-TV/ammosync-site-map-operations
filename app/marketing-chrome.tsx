@@ -37,6 +37,7 @@ export function MarketingChrome({
         </Link>
         <nav className={styles.headerNav} aria-label={navLabel}>
           {surface === "home" ? <a href="#how">How it works</a> : <Link href="/">Home</Link>}
+          {surface === "home" ? <a href="#market-lab">Market Lab</a> : null}
           {links.map((item) => (
             <Link
               key={item.href}
@@ -54,6 +55,7 @@ export function MarketingChrome({
           <summary>Menu</summary>
           <nav aria-label={`${navLabel} menu`}>
             {surface === "home" ? <a href="#how">How it works</a> : <Link href="/">Home</Link>}
+            {surface === "home" ? <a href="#market-lab">Market Lab</a> : null}
             {links.map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
