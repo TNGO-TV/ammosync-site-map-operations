@@ -25,15 +25,16 @@
 
   "env": {
     // PRODUCTION for https://ammosync.com. NOT DEPLOYED.
-    // Deploy only after Review + Command merge + Zenas approval:
+    // NOTE: ammosync.com + www are currently custom domains of the
+    // ammosync-site-staging Worker. Deploying this env will move them to
+    // ammosync-site. Requires Review + Command merge + Zenas approval first:
+    //   npx wrangler d1 migrations apply ammosync-site --env production --remote
     //   npx wrangler deploy --env production
-    // Fill every REPLACE_WITH_* placeholder first. Money off: Stripe production
-    // capture is code-locked false in lib/central-node/contracts.ts. No secrets here.
-    // Never point ammosync.com at Boston nginx.
+    // Money off: Stripe production capture is code-locked false in
+    // lib/central-node/contracts.ts. No secrets here. Never point at Boston nginx.
     "production": {
       "name": "ammosync-site",
-      // account_id of the account that OWNS the ammosync.com zone (may differ from staging).
-      "account_id": "REPLACE_WITH_PROD_ACCOUNT_ID",
+      "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
       "workers_dev": false,
       "routes": [
         { "pattern": "ammosync.com", "custom_domain": true },
@@ -43,7 +44,7 @@
         {
           "binding": "DB",
           "database_name": "ammosync-site",
-          "database_id": "REPLACE_WITH_PROD_D1_DATABASE_ID"
+          "database_id": "25a31a36-f85e-4293-b5b0-34279286b5a4"
         }
       ],
       "vars": {
@@ -52,7 +53,7 @@
       "r2_buckets": [
         {
           "binding": "RESEARCH_EVIDENCE",
-          "bucket_name": "REPLACE_WITH_PROD_R2_BUCKET_NAME"
+          "bucket_name": "ammosync-site-evidence"
         }
       ]
     }
