@@ -46,9 +46,11 @@ test("Task 6 chrome walk includes Claim and Questionnaire; Bulk Batch is live pa
   assert.match(chrome, /pathname\.startsWith\("\/dealer\/bulk-batch"\)/);
 });
 
-test("Task 6 old group-buy URL only redirects; never a live dealer page name", async () => {
+test("Task 6 old group-buy URL gates DEALER then redirects; never a live dealer page name", async () => {
   const page = await readRel("app/dealer/group-buy/page.tsx");
+  assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer\/bulk-batch"\)/);
   assert.match(page, /redirect\("\/dealer\/bulk-batch"\)/);
+  assert.ok(page.indexOf("await requireAudienceAccess") < page.indexOf("redirect(\"/dealer/bulk-batch\")"));
   assert.doesNotMatch(page, /Group Buy/);
   assert.doesNotMatch(page, /DealerBulkBatchDesk|GroupBuyDesk/);
 });
@@ -127,4 +129,26 @@ test("Task 6 walk labels stay on glossary dealer words", async () => {
   assert.match(dash, /ACCRUED/);
   assert.match(dash, /Dealer Portal/);
   assert.match(dash, /Rescue/);
+});
+
+test("Task 6 GET /api/dealer-map requires DEALER before registry JSON", async () => {
+  const route = await readRel("app/api/dealer-map/route.ts");
+  assert.match(route, /requireDealerClaimActor/);
+  assert.match(route, /ReviewHttpError/);
+  assert.ok(
+    route.indexOf("requireDealerClaimActor") < route.indexOf("readMapRegistry"),
+    "auth must run before registry read",
+  );
+  assert.ok(
+    route.indexOf("requireDealerClaimActor") < route.indexOf("listDeskDealerMap"),
+    "auth must run before DEMO fallback list",
+  );
+  assert.doesNotMatch(route, /cache-control": "public/);
+  assert.match(route, /cache-control": "private, no-store"/);
+
+  const preview = await readRel("lib/public-preview.ts");
+  assert.doesNotMatch(
+    preview,
+    /request\.method === "GET" && url\.pathname === "\/api\/dealer-map"/,
+  );
 });
