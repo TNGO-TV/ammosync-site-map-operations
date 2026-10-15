@@ -23,8 +23,9 @@ test("dealer Bulk Batch page does not import the consumer Group Buy desk", async
   assert.match(consumer, /requireAudienceAccess\("CONSUMER", "\/app\/group-buy"\)/);
 });
 
-test("Signals still refuse to train nearest routing as live", async () => {
+test("Signals fan out by location (Task 14)", async () => {
   const desk = await readRel("app/dealer/signals/signals-desk.tsx");
-  assert.match(desk, /Nearest-shop routing is not live/);
+  assert.doesNotMatch(desk, /Nearest-shop routing is not live/);
+  assert.match(desk, /Flares fan to shops by location/);
   assert.match(desk, /A customer cannot see this page/);
 });

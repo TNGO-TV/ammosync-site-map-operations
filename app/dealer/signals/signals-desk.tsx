@@ -5,6 +5,7 @@ import { DealerChrome } from "../dealer-chrome";
 import { flareStatusLabel, signalSourceLabel } from "@/lib/clerk-vocab";
 import { readJson } from "../../app/path-api";
 import styles from "../../app/path-desk.module.css";
+import board from "./signals.module.css";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const DEFAULT_HUB = "FP-AZ-01";
@@ -31,7 +32,7 @@ export function SignalsDesk({ email }: { email: string }) {
       const requests = (body.signals ?? []).filter((row: any) => row.source === "CUSTOMER_SEARCH" && row.status === "OPEN").length;
       setNotice(requests
         ? `${requests} Flare${requests === 1 ? " is" : "s are"} waiting. Same-hub first. Rescue of a customer Flare accrues what we owe this shop. We have not paid you yet.`
-        : "Flares land here when a customer cannot find stock at that hub. Same-hub rows list first. Nearest-shop routing is not live.");
+        : "Flares land here when a customer cannot find stock at that hub. Same-hub first, then Flares fan to shops by location — nearest hub next.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -95,16 +96,40 @@ export function SignalsDesk({ email }: { email: string }) {
     ? data.warehouses
     : [{ code: DEFAULT_HUB, name: "Four Peaks Arizona", stateCode: "AZ" }];
 
+  const rows = data?.signals ?? [];
+  const lane = (source: string) => source === "CUSTOMER_SEARCH" || source === "CONSUMER_ORDER" ? "Customer Flare" : source === "DEALER_OFFER" ? "Listed for shops" : "Shop Flare";
+  const pill = (status: string) => status === "OPEN" ? board.open : status === "RESERVED" ? board.reserved : board.taken;
+
   return (
     <DealerChrome title="Signals" email={email}>
-      <h1>Signals</h1>
-      <p className={styles.lede}>
-        Licensed shops only. A Flare is wanting — a SKU we do not hold. A Rescue is the claim.
-        Same-hub Flares list first, then the board expands. Rescue on a customer Flare accrues what we owe this shop.
-        We have not paid you yet. Payment is not live. Nearest-shop routing is not live.
+      <div className={board.topbar}>
+        <a className={board.help} href="#signals-help">Help</a>
+        <span className={board.test}>TEST · capture off</span>
+      </div>
+      <section className={board.hero}>
+        <div>
+          <small className={board.eyebrow}>SIGNALS</small>
+          <h1>Flares land here. Claim a Rescue.</h1>
+          <p>A Flare is wanting — a SKU we do not hold. A Rescue is the claim. Same-hub first. Customers never see this board.</p>
+        </div>
+        <button type="button" className={board.cta} onClick={() => document.getElementById("signals-board")?.scrollIntoView()}>Rescue a Flare</button>
+      </section>
+      <p id="signals-help" className={styles.lede}>
+        Licensed shops only. Flares fan to shops by location: same-hub first, then the nearest hub, then the next.
+        Rescue on a customer Flare accrues what we owe this shop. We have not paid you yet. Payment is not live.
         List stock for shops is not a sale to AmmoSync and not a Four Peaks allocation.
         A customer cannot see this page. Customers never see it.
       </p>
+      <div className={board.legend}>
+        <strong>Internal status</strong>
+        <span className={board.open}>OPEN</span><span className={board.reserved}>RESERVED</span><span className={board.taken}>TAKEN</span>
+        <span>Customers never see this board.</span>
+      </div>
+      <div className={board.lanes}>
+        {["Customer Flare", "Listed for shops", "Shop Flare", "Sold from our vault"].map((name) => (
+          <div key={name} className={board.lane}><small>LANE</small><strong>{name}</strong></div>
+        ))}
+      </div>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
         <label>
@@ -134,27 +159,31 @@ export function SignalsDesk({ email }: { email: string }) {
           {busy === "offer" ? "Listing…" : "List stock for shops"}
         </button>
       </div>
-      <section className={styles.layout}>
-        {(data?.signals ?? []).map((row: any) => (
-          <article key={row.id} className={styles.card}>
-            <small>{sourceLabel(row.source)} · {statusLabel(row)}</small>
-            <strong>{row.manufacturer} {row.mpn}</strong>
-            <p>{row.caliber || "Exact lot"} · {row.boxes} boxes{row.amountCents ? ` · ${money.format(row.amountCents / 100)}` : ""} · {row.warehouseCode}</p>
-            {row.status === "OPEN" ? (
-              <div className={styles.row}>
-                <button type="button" disabled={busy === row.id} onClick={() => void take(row.id, row.source)}>
-                  {busy === row.id ? "Rescuing…" : "Rescue"}
-                </button>
-              </div>
-            ) : row.status === "RESERVED" ? (
-              <p>Rescued at your shop. AmmoSync owns the lot. Accrued on Payouts. Money has not left AmmoSync. Payment is not live.</p>
-            ) : (
-              <p>Rescued.</p>
-            )}
-          </article>
-        ))}
-        {(data?.signals ?? []).length === 0 ? <p className={styles.empty}>No Flares yet.</p> : null}
-      </section>
+      <table id="signals-board" className={board.table}>
+        <thead><tr><th>Flare</th><th>Hub</th><th>Boxes</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {rows.map((row: any) => (
+            <tr key={row.id}>
+              <td><strong>{row.manufacturer} {row.mpn}</strong><small>{lane(row.source)} · {row.caliber || "Exact lot"}{row.amountCents ? ` · ${money.format(row.amountCents / 100)}` : ""}</small></td>
+              <td>{row.warehouseCode}{row.ring > 0 ? <small>Nearest hub +{row.ring}</small> : null}</td>
+              <td>{row.boxes}</td>
+              <td><span className={pill(row.status)}>{row.status}</span></td>
+              <td>
+                {row.status === "OPEN" ? (
+                  <button type="button" className={board.rescue} disabled={busy === row.id} onClick={() => void take(row.id, row.source)}>
+                    {busy === row.id ? "Rescuing…" : "Rescue"}
+                  </button>
+                ) : row.status === "RESERVED" ? (
+                  <span title="Rescued at your shop. AmmoSync owns the lot. Money has not left AmmoSync. Payment is not live.">Accrued on Payouts</span>
+                ) : (
+                  <span>Rescued</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length === 0 ? <p className={styles.empty}>No Flares yet.</p> : null}
     </DealerChrome>
   );
 }
