@@ -1,3 +1,4 @@
+import { authErrorResponse, wantsStyledAuthError } from "./error-pages.ts";
 import { base64Url, constantTimeEqual } from "./crypto.ts";
 
 export const CSRF_COOKIE = "ammosync_csrf";
@@ -123,7 +124,16 @@ export const CSRF_FAIL_BODY = {
   message: "Sign-in form expired. Refresh and try again.",
 } as const;
 
-export function csrfFailResponse(): Response {
+/** JSON for API callers. Browsers and form posts get the 500-style form-expired page. */
+export function csrfFailResponse(request?: Request, signInHref = "/auth/sign-in"): Response {
+  if (request && wantsStyledAuthError(request)) {
+    return authErrorResponse(request, {
+      status: 403,
+      code: CSRF_FAIL_BODY.code,
+      message: CSRF_FAIL_BODY.message,
+      signInHref,
+    });
+  }
   return Response.json(CSRF_FAIL_BODY, {
     status: 403,
     headers: { "cache-control": "private, no-store" },

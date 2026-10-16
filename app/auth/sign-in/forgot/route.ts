@@ -1,4 +1,5 @@
 import { assertLoginCsrf, csrfFailResponse } from "@/lib/auth/csrf";
+import { authErrorResponse, authSignInHref, wantsStyledAuthError } from "@/lib/auth/error-pages";
 import { requestMagicOrResetLink } from "@/lib/auth/magic-link";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
@@ -24,9 +25,11 @@ export async function POST(request: Request): Promise<Response> {
     csrf = String(form?.get("csrf") ?? "");
   }
 
+  const safeReturn = safeRelativeReturnPath(returnTo);
+  const wantsHtml = wantsStyledAuthError(request);
   const csrfGate = await assertLoginCsrf(request, csrf, environment);
   if (!csrfGate.ok) {
-    return csrfFailResponse();
+    return csrfFailResponse(request, authSignInHref(safeReturn));
   }
 
   const result = await requestMagicOrResetLink({
@@ -37,16 +40,17 @@ export async function POST(request: Request): Promise<Response> {
     returnTo,
   });
 
-  const safeReturn = safeRelativeReturnPath(returnTo);
-  const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
-
   if (!result.ok) {
-    const headers: Record<string, string> = { "cache-control": "private, no-store" };
-    if (result.retryAfterSeconds) headers["retry-after"] = String(result.retryAfterSeconds);
-    return Response.json(
-      { code: result.code, message: result.message },
-      { status: result.status, headers },
-    );
+    const headers = new Headers({ "cache-control": "private, no-store" });
+    if (result.retryAfterSeconds) headers.set("retry-after", String(result.retryAfterSeconds));
+    return authErrorResponse(request, {
+      status: result.status,
+      code: result.code,
+      message: result.message,
+      retryAfterSeconds: result.retryAfterSeconds,
+      headers,
+      signInHref: authSignInHref(safeReturn),
+    });
   }
 
   if (wantsHtml) {

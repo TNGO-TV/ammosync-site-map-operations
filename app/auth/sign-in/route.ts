@@ -1,6 +1,7 @@
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 import { mintCsrfToken, buildCsrfSetCookie } from "@/lib/auth/csrf";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
+import { linkExpiredSection } from "@/lib/auth/error-pages";
 import {
   escapeHtml,
   LOGO_PLACEHOLDER_HTML,
@@ -24,6 +25,7 @@ export const dynamic = "force-dynamic";
  *   GET  /auth/sign-in/google
  * Server-driven states via ?view= password | sent | magic | forgot | expired
  * and ?error= google | password | expired | email_config.
+ * ?view=expired (frame 10) is the link-expired screen on this same page.
  * The live logo slot is a neutral placeholder (no logo copy).
  */
 export async function GET(request: Request): Promise<Response> {
@@ -40,21 +42,21 @@ export async function GET(request: Request): Promise<Response> {
 
   // Which screen the server shows first. The client script may fall back to
   // step 1 when step 2 or "sent" has no remembered email.
-  let screen: "email" | "password" | "sent" = "email";
+  let screen: "email" | "password" | "sent" | "expired" = "email";
   if (error === "password" || view === "password") screen = "password";
   else if (view === "sent") screen = "sent";
+  else if (view === "expired" || error === "expired") screen = "expired";
 
   const step1Alert =
     error === "google"
       ? `<div class="alert" role="alert" data-testid="google-sign-in-failed">We couldn’t sign you in with Google. Try again, or continue with email.</div>`
-      : error === "expired" || view === "expired"
-        ? `<div class="alert" role="alert" data-testid="link-expired">That link expired or was already used. Enter your email to get a new one.</div>`
-        : error === "email_config"
-          ? `<div class="alert" role="alert" data-testid="email-config">Sign-in links can’t be emailed right now. Use your password or Google.</div>`
-          : "";
+      : error === "email_config"
+        ? `<div class="alert" role="alert" data-testid="email-config">Sign-in links can’t be emailed right now. Use your password or Google.</div>`
+        : "";
   const passwordError = error === "password";
 
   const show = (name: typeof screen) => (screen === name ? "" : " hidden");
+  const backToSignIn = `/auth/sign-in?return_to=${encodeURIComponent(returnTo)}`;
 
   const inner = `
       <section data-screen="email" data-testid="step-email"${show("email")}>
@@ -83,6 +85,13 @@ export async function GET(request: Request): Promise<Response> {
           </div>
         </div>
       </section>
+
+      ${linkExpiredSection({
+        csrfFieldHtml: csrfField,
+        returnFieldHtml: returnField,
+        backHref: backToSignIn,
+        hidden: screen !== "expired",
+      })}
 
       <section data-screen="password" data-testid="step-password"${show("password")}>
         <div class="column">
@@ -151,7 +160,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   function show(name) {
     screens.forEach(function (el) { el.hidden = el.getAttribute("data-screen") !== name; });
-    var focus = name === "email" ? "email" : name === "password" ? "password" : null;
+    var focus = name === "email" ? "email" : name === "password" ? "password" : name === "expired" ? "expired-email" : null;
     if (focus) { var f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
   }
   function busy(btn, label) {
@@ -200,8 +209,11 @@ export async function GET(request: Request): Promise<Response> {
   });
   document.querySelectorAll("form[data-purpose]").forEach(function (form) {
     form.addEventListener("submit", function () {
+      var typed = form.querySelector("input[type='email']");
+      if (typed && typed.value.trim()) state.email = typed.value.trim();
       state.purpose = form.getAttribute("data-purpose");
       save(state);
+      if (state.email) setEmail(state.email);
     });
   });
 
@@ -226,6 +238,8 @@ export async function GET(request: Request): Promise<Response> {
   if (state.email) {
     setEmail(state.email);
     emailInput.value = currentName === "email" ? state.email : emailInput.value;
+    var expiredEmail = document.getElementById("expired-email");
+    if (expiredEmail) expiredEmail.value = state.email;
   }
   if (currentName === "sent" && state.purpose === "reset") {
     var copy = document.querySelector("[data-sent-copy]");
@@ -234,7 +248,11 @@ export async function GET(request: Request): Promise<Response> {
     document.getElementById("resend-form").setAttribute("action", "/auth/sign-in/forgot");
     document.getElementById("resend-form").setAttribute("data-purpose", "reset");
   }
-  if (currentName !== "email" && !state.email) show("email");
+  if (currentName === "expired") {
+    var expiredFocus = document.getElementById("expired-email");
+    if (expiredFocus) expiredFocus.focus({ preventScroll: true });
+  }
+  if (currentName !== "email" && currentName !== "expired" && !state.email) show("email");
   window.__ammosyncSignIn = { show: show, setInvalid: setInvalid, busy: busy };
 })();
 </script>`;
