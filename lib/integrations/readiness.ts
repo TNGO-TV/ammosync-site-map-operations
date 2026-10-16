@@ -112,7 +112,7 @@ export function parseRuntimeMode(environment: Environment, context: RuntimeModeC
   return { ok: true, mode: trimmed as RuntimeMode };
 }
 
-/** Non-throwing view for readiness panels, health checks and banners. */
+/** Non-throwing view for the ops readiness panel and health checks. */
 export function resolveRuntimeModeOrBlocked(environment: Environment, context: RuntimeModeContext = {}): ResolvedRuntimeMode {
   const parsed = parseRuntimeMode(environment, context);
   return parsed.ok ? parsed.mode : "LIVE_BLOCKED";

@@ -10,7 +10,6 @@ import {
   resolveRuntimeModeOrBlocked,
   runtimeModeHealth,
 } from "../lib/integrations/readiness.ts";
-import { runtimeBannerCopy } from "../lib/runtime-banner-copy.ts";
 import { stripeProductionCaptureAllowed } from "../lib/central-node/contracts.ts";
 
 const PRODUCTION_HOSTS = ["ammosync.com", "www.ammosync.com", "clients.ammosync.com", "dealers.ammosync.com", "operations.ammosync.com"];
@@ -33,8 +32,6 @@ for (const host of PRODUCTION_HOSTS) {
       }
       assert.throws(() => assertSimulatedMoneyMovementAllowed(env, { host }));
       assert.equal(evaluateIntegrationReadiness(env, { host }).externalWritesEnabled, false);
-      const copy = runtimeBannerCopy(resolved, true);
-      if (copy) assert.doesNotMatch(copy.text, /demo/i, "no 'demo' copy on production hosts");
     });
   }
 }
@@ -89,14 +86,6 @@ test("live-runtime-mode-explicit: no file outside readiness.ts reads AMMOSYNC_RU
   }
   for (const dir of ["app", "lib", "worker"]) await walk(path.join(root, dir));
   assert.deepEqual(offenders.filter((f) => f !== path.join("lib", "integrations", "readiness.ts")), []);
-});
-
-test("live-runtime-mode-explicit: banner copy per mode", () => {
-  assert.equal(runtimeBannerCopy("PRODUCTION", true), null);
-  assert.equal(runtimeBannerCopy("PILOT", true).text, "Payments locked: no money moves yet");
-  assert.equal(runtimeBannerCopy("LIVE_BLOCKED", true).text, "Configuration error: transactions disabled");
-  assert.equal(runtimeBannerCopy("DEMO", true).text, "Configuration error: transactions disabled");
-  assert.match(runtimeBannerCopy("DEMO", false).text, /^Demo:/);
 });
 
 test("live-capture-lock: stripeProductionCaptureAllowed() is false in every mode", () => {

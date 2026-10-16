@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./base.css";
 import "./theme-premium.css";
-import { RuntimeModeBanner } from "./runtime-mode-banner";
 
 const siteUrl = "https://ammosync.com";
 const siteTitle = "AmmoSync | Scoop yours. Build your Stack.";
@@ -56,7 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           fetchPriority="high"
         />
       </head>
-      <body><RuntimeModeBanner />{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
