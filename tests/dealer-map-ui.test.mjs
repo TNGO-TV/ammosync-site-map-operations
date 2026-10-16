@@ -26,12 +26,14 @@ test("dealer map reads real dealers only through the server search route", () =>
 });
 
 test("dealer map covers empty, loading, no-match, error, selected and results states", () => {
-  for (const id of ["dealer-map-empty", "dealer-map-loading", "dealer-map-no-match", "dealer-map-error", "dealer-card-selected", "dealer-results", "dealer-dot"]) {
+  for (const id of ["dealer-map-empty", "dealer-map-loading", "dealer-map-no-match", "dealer-map-error", "dealer-card-selected", "dealer-results", "dealer-summary"]) {
     assert.match(ui, new RegExp(`data-testid=(\\{[^}]*)?"?${id}`), id);
   }
   assert.match(ui, /The dealer list is taking a breather\./);
   assert.match(ui, /DEALER_MAP_SEARCH_DEBOUNCE_MS = \d{3}/);
   assert.match(ui, /\{d\.name\} · \{d\.city\}, \{d\.state\}/);
+  assert.match(ui, /No dealers match your search\./);
+  assert.match(ui, /FINDING DEALERS…/);
 });
 
 test("Map Claim is not a Rescue: separate, disabled, never grouped", () => {
@@ -40,10 +42,20 @@ test("Map Claim is not a Rescue: separate, disabled, never grouped", () => {
   assert.doesNotMatch(ui, /label: "Map Claim"[^\n]*Rescue|Rescue[^\n]*label: "Map Claim"/);
 });
 
-test("no explanatory or meta copy on the page", () => {
-  for (const banned of [/Map Claim is not a Rescue/, /ATF list/, /Grey until claimed/, /Dots sit/, /never the street/, /isn’t open yet/, /Pulling licensed/, /Showing the first/, /Each dealer shows/, /Too many searches/]) {
-    assert.doesNotMatch(ui.replace(/^\s*\/\/.*$/gm, ""), banned);
-  }
+test("copy matches the approved frames; no footer line", () => {
+  const visible = ui.replace(/^\s*\/\/.*$/gm, "");
+  assert.match(visible, /Map Claim is not a Rescue\./);
+  assert.match(visible, /Search by street, city or dealer name\. Each dealer shows as a name and a dot\. Grey until claimed\. Claim turns green\./);
+  assert.match(visible, /Map Claim isn’t open yet\. It opens when the dealer list goes live\./);
+  for (const banned of [/Dots sit/, /never the street/, /Pulling licensed/, /Showing the first/, /styles\.foot/]) assert.doesNotMatch(visible, banned);
+});
+
+test("real OpenStreetMap basemap with attribution, no grid, no key", () => {
+  assert.match(ui, /tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/);
+  assert.match(ui, /OpenStreetMap<\/a> contributors/);
+  assert.match(ui, /from "leaflet"|import\("leaflet"\)/);
+  assert.doesNotMatch(css, /linear-gradient/);
+  assert.doesNotMatch(ui, /api[_-]?key|access_token/i);
 });
 
 test("dealer map uses glossary nav, light #f4f6f8 design, no pink and no TEST chrome", () => {

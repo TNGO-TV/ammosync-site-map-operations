@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   REGISTRY_ENDPOINT, centroidFor, clearDealerSearchCache, parseDealerSearch, projectDealer, projectRegistryResponse, searchDealers,
 } from "../lib/dealer-map/street-search.ts";
-import { layoutDealers } from "../app/dealer-map/dealer-map-layout.ts";
+import { stackByCity } from "../app/dealer-map/dealer-map-layout.ts";
 
 const record = (over = {}) => ({
   licenseId: "9-86-005-01-AB-12345", licenseNumber: "9-86-005-01-AB-12345", licenseName: "SMITH, JOHN",
@@ -71,14 +71,13 @@ test("registry failures surface as errors with no fake data", async () => {
   assert.throws(() => projectRegistryResponse({ nope: 1 }, "NV"));
 });
 
-test("layout gives every dealer its own dot, inside the box, and stacks shared cities", () => {
-  const dealers = [
-    { id: "a", name: "A", lat: 36.17, lon: -115.14 }, { id: "b", name: "B", lat: 36.17, lon: -115.14 },
-    { id: "c", name: "C", lat: 39.53, lon: -119.81 },
-  ];
-  const pts = layoutDealers(dealers, 960, 400);
-  assert.equal(pts.length, 3);
-  assert.notDeepEqual([pts[0].x, pts[0].y], [pts[1].x, pts[1].y]);
-  for (const p of pts) { assert.ok(p.x >= 0 && p.x <= 960); assert.ok(p.y >= 0 && p.y <= 400); }
-  assert.deepEqual(layoutDealers([], 960, 400), []);
+test("same-city dealers stack as separate name + dot rows; solo dealers sit on the true point", () => {
+  const slots = stackByCity([
+    { id: "a", lat: 36.17, lon: -115.14 }, { id: "b", lat: 36.17, lon: -115.14 }, { id: "c", lat: 39.53, lon: -119.81 },
+  ]);
+  const by = Object.fromEntries(slots.map((s) => [s.id, s]));
+  assert.notEqual(by.a.dy, by.b.dy);
+  assert.equal(by.c.dx, 0);
+  assert.equal(by.c.dy, 0);
+  assert.equal(stackByCity([]).length, 0);
 });
