@@ -47,24 +47,27 @@ export async function loginWithPassword(input: {
 
   await ensureAuthTables(db);
 
-  const ipLimit = await consumeRateLimit(db, `password:ip:${clientIpForRateLimit(input.request)}`, 20, 15 * 60);
-  if (!ipLimit.ok) {
+  const ip = clientIpForRateLimit(input.request);
+  // Tight per email+IP; looser per-email so one attacker IP cannot lock the mailbox.
+  // Google OAuth never uses these buckets.
+  const emailIpLimit = await consumeRateLimit(db, `password:emailip:${email}:${ip}`, 12, 15 * 60);
+  if (!emailIpLimit.ok) {
     return {
       ok: false,
       status: 429,
       code: "AUTH_RATE_LIMITED",
       message: "Too many attempts. Try again later.",
-      retryAfterSeconds: ipLimit.retryAfterSeconds,
+      retryAfterSeconds: emailIpLimit.retryAfterSeconds,
     };
   }
-  const emailLimit = await consumeRateLimit(db, `password:email:${email}`, 10, 15 * 60);
+  const emailLimit = await consumeRateLimit(db, `password:email:${email}`, 40, 15 * 60);
   if (!emailLimit.ok) {
     return {
       ok: false,
       status: 429,
       code: "AUTH_RATE_LIMITED",
       message: "Too many attempts. Try again later.",
-      retryAfterSeconds: emailLimit.retryAfterSeconds,
+      retryAfterSeconds: Math.min(emailLimit.retryAfterSeconds, 60),
     };
   }
 

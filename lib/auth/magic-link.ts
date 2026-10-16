@@ -10,7 +10,6 @@ import {
 import { readAuthEmailConfig, sendAuthEmail } from "./email.ts";
 import { clientIpForRateLimit, consumeRateLimit } from "./rate-limit.ts";
 import {
-  bumpLocalSessionEpoch,
   ensureAuthTables,
   findMagicTokenByHash,
   getCredential,
@@ -85,29 +84,33 @@ export async function requestMagicOrResetLink(input: {
   }
   await ensureAuthTables(db);
 
-  const ipLimit = await consumeRateLimit(
+  const ip = clientIpForRateLimit(input.request);
+  // Tight email+IP bucket; looser per-email with short window (progressive backoff via retry-after).
+  // Google OAuth never uses these buckets.
+  const emailIpLimit = await consumeRateLimit(
     db,
-    `magic:ip:${input.purpose}:${clientIpForRateLimit(input.request)}`,
-    10,
-    60 * 60,
+    `magic:emailip:${input.purpose}:${email}:${ip}`,
+    8,
+    15 * 60,
   );
-  if (!ipLimit.ok) {
+  if (!emailIpLimit.ok) {
     return {
       ok: false,
       status: 429,
       code: "AUTH_RATE_LIMITED",
       message: "Too many attempts. Try again later.",
-      retryAfterSeconds: ipLimit.retryAfterSeconds,
+      retryAfterSeconds: emailIpLimit.retryAfterSeconds,
     };
   }
-  const emailLimit = await consumeRateLimit(db, `magic:email:${input.purpose}:${email}`, 5, 60 * 60);
+  const emailLimit = await consumeRateLimit(db, `magic:email:${input.purpose}:${email}`, 40, 15 * 60);
   if (!emailLimit.ok) {
+    const retryAfterSeconds = Math.min(emailLimit.retryAfterSeconds, 60);
     return {
       ok: false,
       status: 429,
       code: "AUTH_RATE_LIMITED",
       message: "Too many attempts. Try again later.",
-      retryAfterSeconds: emailLimit.retryAfterSeconds,
+      retryAfterSeconds,
     };
   }
 
@@ -138,15 +141,10 @@ export async function requestMagicOrResetLink(input: {
     expiresAt,
   });
 
-  // Password reset invalidates prior local sessions for this email.
-  if (input.purpose === "password_reset") {
-    await bumpLocalSessionEpoch(db, email);
-  }
-
   const origin = new URL(input.request.url).origin;
   const consumePath =
     input.purpose === "password_reset"
-      ? `/auth/sign-in?view=password&reset_token=${encodeURIComponent(raw)}`
+      ? `/auth/sign-in/reset?token=${encodeURIComponent(raw)}&return_to=${encodeURIComponent(returnTo)}`
       : `/auth/magic?token=${encodeURIComponent(raw)}&return_to=${encodeURIComponent(returnTo)}`;
   const link = `${origin}${consumePath}`;
 

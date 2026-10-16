@@ -113,7 +113,10 @@ test("email resolution prefers Google cookie; OAI fallback disabled unless ENABL
   // Unset / default: ChatGPT Sites + OAI dual-read retired — no live OAI path
   assert.equal(isOwnerAuthOaiFallbackEnabled({}), false);
   assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "DISABLED" }), false);
-  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "enabled" }), true);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "enabled" }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "ENABLED" }), true);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: " ENABLED " }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "ENABLED", AMMOSYNC_RUNTIME_MODE: "PRODUCTION" }), true);
 
   const oaiOnlyDefault = await resolveAuthenticatedEmailFromRequest(
     new Request("https://ammosync.co.za/api/model", {

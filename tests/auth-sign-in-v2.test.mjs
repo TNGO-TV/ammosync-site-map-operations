@@ -437,3 +437,80 @@ test("magic/password request paths refuse owner emails in source", async () => {
   assert.match(password, /isOwnerAllowlistedEmail/);
   assert.match(password, /AUTH_BAD_CREDENTIALS/);
 });
+
+
+test("r3: bumpLocalSessionEpoch not on reset request; only on password-set", async () => {
+  const magic = await readFile(new URL("../lib/auth/magic-link.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(magic, /bumpLocalSessionEpoch/);
+  assert.match(magic, /\/auth\/sign-in\/reset/);
+  const reset = await readFile(new URL("../lib/auth/password-reset.ts", import.meta.url), "utf8");
+  assert.match(reset, /bumpLocalSessionEpoch/);
+  assert.match(reset, /markMagicTokenUsed/);
+  assert.match(reset, /password_reset/);
+  assert.match(reset, /upsertCredential/);
+  const route = await readFile(new URL("../app/auth/sign-in/reset/route.ts", import.meta.url), "utf8");
+  assert.match(route, /export async function GET/);
+  assert.match(route, /export async function POST/);
+  assert.match(route, /completePasswordReset/);
+  assert.match(route, /assertLoginCsrf/);
+  assert.match(route, /data-logo-slot/);
+  assert.match(route, /Client Portal/);
+  const getBlock = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
+  assert.doesNotMatch(getBlock, /completePasswordReset/);
+});
+
+test("r3: email rate limits use email+IP and looser per-email; Google OAuth untouched", async () => {
+  const password = await readFile(new URL("../lib/auth/password-login.ts", import.meta.url), "utf8");
+  assert.match(password, /password:emailip:/);
+  assert.match(password, /password:email:/);
+  assert.match(password, /Math\.min\(emailLimit\.retryAfterSeconds, 60\)/);
+  const magic = await readFile(new URL("../lib/auth/magic-link.ts", import.meta.url), "utf8");
+  assert.match(magic, /magic:emailip:/);
+  assert.match(magic, /magic:email:/);
+  const google = await readFile(new URL("../app/auth/sign-in/google/route.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(google, /consumeRateLimit/);
+  assert.doesNotMatch(google, /emailip/);
+});
+
+test("r3: GET /auth/sign-out does not sign out; POST requires CSRF", async () => {
+  const src = await readFile(new URL("../app/auth/sign-out/route.ts", import.meta.url), "utf8");
+  const getBlock = src.slice(src.indexOf("export async function GET"), src.indexOf("export async function POST"));
+  assert.doesNotMatch(getBlock, /ownerSignOutResponse/);
+  assert.doesNotMatch(getBlock, /bumpLocalSessionEpoch/);
+  assert.match(getBlock, /Confirm to sign out|Sign out/);
+  assert.match(getBlock, /data-testid="sign-out-form"/);
+  assert.match(src, /assertLoginCsrf/);
+  assert.match(src, /ownerSignOutResponse/);
+  const chrome = await readFile(new URL("../app/client-portal-chrome.tsx", import.meta.url), "utf8");
+  assert.match(chrome, /method="post" action="\/auth\/sign-out"/);
+  assert.doesNotMatch(chrome, /<Link[^>]*signOutHref/);
+});
+
+test("r3: OAI fallback fail-closed exact ENABLED", async () => {
+  const { isOwnerAuthOaiFallbackEnabled } = await import("../lib/owner-auth-request.ts");
+  assert.equal(isOwnerAuthOaiFallbackEnabled({}), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "DISABLED" }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "enabled" }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "Enabled" }), false);
+  assert.equal(isOwnerAuthOaiFallbackEnabled({ AMMOSYNC_OWNER_AUTH_OAI_FALLBACK: "ENABLED" }), true);
+});
+
+test("r3: wrong-purpose reset token not consumed by password-reset mark", async () => {
+  const db = makeDb();
+  await ensureAuthTables(db);
+  const raw = randomToken(32);
+  const tokenHash = await sha256Hex(raw);
+  const now = 1_700_000_000;
+  await insertMagicToken(db, {
+    id: "tok-reset-purpose",
+    email: "you@email.com",
+    tokenHash,
+    purpose: "magic_link",
+    expiresAt: now + 900,
+  });
+  const row = await findMagicTokenByHash(db, tokenHash);
+  const claimed = await markMagicTokenUsed(db, row.id, now + 1, "password_reset");
+  assert.equal(claimed, false);
+  const after = await findMagicTokenByHash(db, tokenHash);
+  assert.equal(after.used_at, null);
+});
