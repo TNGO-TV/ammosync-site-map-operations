@@ -1,0 +1,38 @@
+name: PR check
+
+on:
+  pull_request:
+    branches: [cursor/desk-site-figma-3e2d]
+  push:
+    branches: [cursor/desk-site-figma-3e2d]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-check:
+    name: PR check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (locked)
+        run: npm run install:ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm run test:fast
+      # `npm run check:pr` also runs lint. Lint is not gating yet: the base has
+      # 55 existing lint errors (78 problems). Switch this job to
+      # `npm run check:pr` once those are fixed.
+      - name: Lint (informational)
+        run: npm run lint
+        continue-on-error: true
