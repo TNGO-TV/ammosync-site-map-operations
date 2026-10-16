@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/csrf";
 import { bumpLocalSessionEpoch, ensureAuthTables } from "@/lib/auth/store";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
+import { LOGO_PLACEHOLDER_HTML, signInDocument } from "@/lib/auth/sign-in-theme";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { ownerSignOutResponse } from "@/lib/owner-google-oauth";
 import {
@@ -37,56 +38,21 @@ export async function GET(request: Request): Promise<Response> {
     ? `<input type="hidden" name="csrf" value="${escapeHtmlAttr(csrf)}"/>`
     : "";
 
-  const body = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex,nofollow"/>
-  <title>Sign out · Client Portal</title>
-  <link rel="stylesheet" href="/fonts/sign-in.css"/>
-  <style>
-    :root {
-      --ink: #100e0c; --card: #1c1713; --line: #302822;
-      --bone: #f3ebe3; --muted: #b5a394; --copper: #c4845a;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; min-height: 100%; background: var(--ink); color: var(--bone);
-      font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif;
-    }
-    .shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
-    .card {
-      width: 420px; max-width: 100%; background: var(--card); border: 1px solid var(--line);
-      border-radius: 16px; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px;
-    }
-    .logo-slot { width: 168px; height: 40px; border: 1.5px dashed var(--copper); border-radius: 6px; }
-    h1 { margin: 0; font-size: 24px; font-weight: 700; }
-    .sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
-      border-radius: 10px; border: none; background: var(--copper); color: #100e0c;
-      font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
-    }
-    .ghost { color: var(--muted); font-size: 13px; text-align: center; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <div class="card">
-      <div class="logo-slot" aria-hidden="true" data-logo-slot="true"></div>
-      <h1>Client Portal</h1>
-      <p class="sub">Confirm to sign out of Client Portal on this device.</p>
-      <form method="post" action="/auth/sign-out" data-testid="sign-out-form">
-        ${csrfField}
-        <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
-        <button type="submit" class="btn" data-testid="sign-out-confirm">Sign out</button>
-      </form>
-      <a class="ghost" href="${escapeHtmlAttr(returnTo)}">Cancel</a>
-    </div>
-  </div>
-</body>
-</html>`;
+  const body = signInDocument({
+    title: "Sign out · Client Portal",
+    inner: `
+      ${LOGO_PLACEHOLDER_HTML}
+      <h1>Sign out</h1>
+      <p class="sub">Confirm to sign out of the Client Portal on this device.</p>
+      <div class="body">
+        <form method="post" action="/auth/sign-out" data-testid="sign-out-form">
+          ${csrfField}
+          <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
+          <button type="submit" class="btn btn-primary" data-testid="sign-out-confirm">Sign out</button>
+        </form>
+        <p class="foot"><a class="link link-muted" href="${escapeHtmlAttr(returnTo)}">Cancel</a></p>
+      </div>`,
+  });
 
   const headers = new Headers({
     "content-type": "text/html; charset=utf-8",

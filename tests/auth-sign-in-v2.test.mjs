@@ -207,17 +207,19 @@ test("email helpers", () => {
 test("sign-in HTML forbids Scoop yours / LOGO TBD / audience chrome", async () => {
   const { readFile } = await import("node:fs/promises");
   const src = await readFile(new URL("../app/auth/sign-in/route.ts", import.meta.url), "utf8");
+  const theme = await readFile(new URL("../lib/auth/sign-in-theme.ts", import.meta.url), "utf8");
   assert.match(src, /Continue with Google/);
-  assert.match(src, /Magic link/);
-  assert.match(src, /Email \+ Password/);
-  assert.match(src, /data-logo-slot/);
-  assert.doesNotMatch(src, /Scoop yours/i);
-  assert.doesNotMatch(src, /CONSUMER audience/);
-  assert.doesNotMatch(src, /LOGO TBD/);
-  assert.match(src, /#c4845a/);
-  assert.match(src, /google-g\.svg/);
+  assert.match(src, /Continue with email/);
+  assert.match(src, /Email me a sign-in link instead/);
+  assert.match(src, /LOGO_PLACEHOLDER_HTML/);
+  assert.match(theme, /data-logo-slot/);
+  assert.doesNotMatch(src + theme, /Scoop yours/i);
+  assert.doesNotMatch(src + theme, /CONSUMER audience/);
+  assert.doesNotMatch(src + theme, /LOGO TBD|TBD/);
+  assert.doesNotMatch(src + theme, /\bdesk\b|\bdemo\b/i);
+  assert.match(theme, /#b87333/);
+  assert.match(theme, /#0b0b0c/);
 });
-
 
 test("CSRF missing cookie returns fail (would be 403)", async () => {
   const token = await mintCsrfToken(SECRET, 1_700_000_000);
@@ -393,7 +395,7 @@ test("GET /auth/magic does not create a session (confirm-only)", async () => {
   const getBlock = src.slice(src.indexOf("export async function GET"), src.indexOf("export async function POST"));
   assert.doesNotMatch(getBlock, /consumeMagicLink/);
   assert.match(getBlock, /Confirm sign-in/);
-  assert.match(getBlock, /data-logo-slot/);
+  assert.match(getBlock, /LOGO_PLACEHOLDER_HTML/);
   assert.match(getBlock, /Client Portal/);
   assert.match(src, /export async function POST/);
   assert.match(src, /consumeMagicLink/);
@@ -453,7 +455,7 @@ test("r3: bumpLocalSessionEpoch not on reset request; only on password-set", asy
   assert.match(route, /export async function POST/);
   assert.match(route, /completePasswordReset/);
   assert.match(route, /assertLoginCsrf/);
-  assert.match(route, /data-logo-slot/);
+  assert.match(route, /LOGO_PLACEHOLDER_HTML/);
   assert.match(route, /Client Portal/);
   const getBlock = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
   assert.doesNotMatch(getBlock, /completePasswordReset/);

@@ -13,10 +13,9 @@ test("branded /auth/sign-in returns HTML CTA; google path starts OAuth", async (
   const google = await readRel("app/auth/sign-in/google/route.ts");
 
   assert.match(signIn, /Continue with Google/);
-  assert.match(signIn, /Magic link/);
-  assert.match(signIn, /Email \+ Password/);
-  assert.match(signIn, /#c4845a/);
-  assert.match(signIn, /data-logo-slot/);
+  assert.match(signIn, /Continue with email/);
+  assert.match(signIn, /Email me a sign-in link instead/);
+  assert.match(signIn, /LOGO_PLACEHOLDER_HTML/);
   assert.match(signIn, /\/auth\/sign-in\/google/);
   assert.match(signIn, /status:\s*200/);
   assert.doesNotMatch(signIn, /beginGoogleOwnerSignIn/);
