@@ -15,14 +15,15 @@ const ROWS = [
 const db = { calls: [], prepare(sql) { const self = this; return { bind(...a) { self.calls.push({ sql, a }); return this; },
   async first() { return sql.includes("registry_snapshots") ? { source_period: "2026-09", record_count: 77438 } : { n: 1 }; },
   async all() { const c = self.calls.at(-1); return { results: ROWS.filter(r => r.premise_state === c.a[0]).slice(0, c.a.at(-1)) }; } }; } };
-const env = { REGISTRY_API_TOKEN: TOKEN, DB: db };
+const allow = { async limit() { return { success: true }; } };
+const env = { REGISTRY_API_TOKEN: TOKEN, DB: db, REGISTRY_RL: allow };
 const call = (path, init = {}) => worker.fetch(new Request("https://registry.ammosync.com" + path, init), env);
 const auth = { headers: { authorization: `Bearer ${TOKEN}` } };
 
 test("auth: missing token is 401", async () => { const r = await call("/v1/registry?state=NV"); assert.equal(r.status, 401); assert.equal(r.headers.get("cache-control"), "no-store"); });
 test("auth: wrong token is 401", async () => { assert.equal((await call("/v1/registry?state=NV", { headers: { authorization: "Bearer nope" } })).status, 401); });
 test("auth: non-Bearer scheme is 401", async () => { assert.equal((await call("/v1/registry?state=NV", { headers: { authorization: TOKEN } })).status, 401); });
-test("auth: unset server token is 401", async () => { const r = await worker.fetch(new Request("https://x/v1/registry?state=NV", auth), { DB: db }); assert.equal(r.status, 401); });
+test("auth: unset server token is 401", async () => { const r = await worker.fetch(new Request("https://x/v1/registry?state=NV", auth), { DB: db, REGISTRY_RL: allow }); assert.equal(r.status, 401); });
 test("auth: right token is 200 with contract shape", async () => {
   const r = await call("/v1/registry?state=NV&limit=5", auth); assert.equal(r.status, 200);
   assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("access-control-allow-origin"), null);
@@ -31,15 +32,33 @@ test("auth: right token is 200 with contract shape", async () => {
 });
 test("field allowlist: no street, phone, mail or expiry", async () => {
   const d = await (await call("/v1/registry?state=NV", auth)).json();
-  assert.deepEqual(Object.keys(d.records[0]), ["licenseId", "licenseNumber", "licenseName", "businessName", "premiseCity", "premiseState", "premiseZip", "website"]);
-  const s = JSON.stringify(d); for (const bad of ["8200 DEAN", "street", "7025550100", "PO BOX", "phone", "mail", "xprdte", "expir"]) assert.ok(!s.toLowerCase().includes(bad.toLowerCase()), bad);
-  assert.ok(!/SELECT[^;]*(street|phone|mail|xprdte|expir)/i.test(db.calls.map(c => c.sql).join(";")));
+  assert.deepEqual(Object.keys(d.records[0]), ["licenseId", "licenseNumber", "licenseName", "businessName", "premiseCity", "premiseState", "website"]);
+  assert.equal(d.records[0].premiseCity, "LAS VEGAS"); assert.equal(d.records[0].premiseState, "NV"); assert.equal("premiseZip" in d.records[0], false);
+  const s = JSON.stringify(d); for (const bad of ["8200 DEAN", "street", "7025550100", "PO BOX", "phone", "mail", "xprdte", "expir", "89139", "premiseZip", "premise_zip"]) assert.ok(!s.toLowerCase().includes(bad.toLowerCase()), bad);
+  assert.ok(!/SELECT[^;]*(street|phone|mail|xprdte|expir|zip)/i.test(db.calls.map(c => c.sql).join(";")));
 });
 test("state lock: every record matches requested state", async () => {
   const d = await (await call("/v1/registry?state=AZ", auth)).json(); assert.ok(d.records.length > 0); assert.ok(d.records.every(r => r.premiseState === "AZ"));
 });
 test("state lock: missing/invalid state is 400", async () => { for (const s of ["", "?state=nv", "?state=NEV", "?state=N1"]) assert.equal((await call("/v1/registry" + s, auth)).status, 400, s); });
-test("q validation", async () => { assert.equal((await call("/v1/registry?state=NV&q=a", auth)).status, 400); assert.equal((await call(`/v1/registry?state=NV&q=${"a".repeat(101)}`, auth)).status, 400); assert.equal((await call("/v1/registry?state=NV&q=bass", auth)).status, 200); });
+test("q validation", async () => {
+  assert.equal((await call("/v1/registry?state=NV&q=a", auth)).status, 400); assert.equal((await call(`/v1/registry?state=NV&q=${"a".repeat(101)}`, auth)).status, 400); assert.equal((await call("/v1/registry?state=NV&q=bass", auth)).status, 200);
+  assert.ok(!db.calls.at(-2).sql.includes("premise_zip")); assert.match(db.calls.at(-2).sql, /premise_city/);
+});
+test("rate limit: stubbed limiter returns 429", async () => {
+  const before = db.calls.length;
+  const r = await worker.fetch(new Request("https://registry.ammosync.com/v1/registry?state=NV", { headers: { ...auth.headers, "cf-connecting-ip": "203.0.113.4" } }), { ...env, REGISTRY_RL: { async limit() { return { success: false }; } } });
+  assert.equal(r.status, 429); assert.equal(r.headers.get("retry-after"), "60"); assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await r.json(), { message: "Too many requests." }); assert.equal(db.calls.length, before);
+});
+test("rate limit: unauthenticated requests count toward the limit", async () => {
+  const keys = [];
+  const rl = { async limit({ key }) { keys.push(key); return { success: keys.length < 2 }; } };
+  const hit = ip => worker.fetch(new Request("https://registry.ammosync.com/v1/registry?state=NV", { headers: { "cf-connecting-ip": ip } }), { ...env, REGISTRY_RL: rl });
+  const first = await hit("203.0.113.9"); assert.equal(first.status, 401); assert.deepEqual(keys, ["203.0.113.9"]);
+  const second = await hit("203.0.113.9"); assert.equal(second.status, 429); assert.equal(second.headers.get("retry-after"), "60");
+  assert.deepEqual(await second.json(), { message: "Too many requests." }); assert.deepEqual(keys, ["203.0.113.9", "203.0.113.9"]);
+});
 test("limit: >100, 0, junk rejected; default and bound 100", async () => {
   for (const l of ["101", "0", "-1", "abc", "1e2"]) assert.equal((await call(`/v1/registry?state=NV&limit=${l}`, auth)).status, 400, l);
   await call("/v1/registry?state=NV", auth); assert.equal(db.calls.filter(c => c.a.length).at(-2).a.at(-1), 100);
