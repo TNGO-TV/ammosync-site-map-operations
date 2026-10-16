@@ -1,12 +1,15 @@
 "use client";
 // Dealer map to approved Figma frames 107:2 / 111:86 (map + search), 107:90 / 111:193 (selected dealer),
 // 107:180 (results), 107:268 (no match), 107:356 (loading), 107:444 (error). File bVqvNlazATZxZRQiWl0N4f, page Dealer.
-// Real dealers only, read through GET /api/dealer-map/search (the server reads the registry API and strips address fields).
-// Each dealer is a name and a dot. Street is never shown; it is only searchable through q.
-// Map Claim is not a Rescue and stays disabled. No writes, no money.
+// Real dealers only, via GET /api/dealer-map/search (the server reads the registry API and strips address fields).
+// Basemap: free OpenStreetMap tiles (no key) through Leaflet, muted to the frames. Dots sit at true city centroids.
+// Each dealer is a name and a dot. Street is only searchable through q. Map Claim stays disabled. No writes, no money.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { layoutDealers } from "./dealer-map-layout";
+import type * as Leaflet from "leaflet";
+import "leaflet/dist/leaflet.css";
+import stateCentroidsJson from "@/lib/dealer-map/data/us-state-centroids.json";
+import { stackByCity } from "./dealer-map-layout";
 import styles from "./dealer-map-ui.module.css";
 
 export const DEALER_MAP_NAV = [
@@ -22,6 +25,8 @@ export const DEALER_MAP_MORE_NAV = [
 ] as const;
 export const DEALER_MAP_CAPTURE = false;
 export const DEALER_MAP_SEARCH_DEBOUNCE_MS = 350;
+export const DEALER_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+export const DEALER_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 export const DEALER_MAP_STATES = [
   "AK","AL","AR","AZ","CA","CO","CT","DC","DE","FL","GA","HI","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT",
   "NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","PR","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY",
@@ -39,69 +44,65 @@ export type MapDealer = {
   placement: "city" | "state";
 };
 
-type Status = "loading" | "ready" | "error";
-type Payload = { dealers?: MapDealer[]; stateRecordCount?: number };
+type Payload = { dealers?: MapDealer[] };
+type Result = { key: string; ok: boolean; dealers: MapDealer[] };
 
-const DEFAULT_SIZE = { w: 960, h: 400 };
+async function load(state: string, q: string, signal: AbortSignal): Promise<MapDealer[]> {
+  const params = new URLSearchParams({ state, ...(q ? { q } : {}) });
+  const res = await fetch(`/api/dealer-map/search?${params}`, { credentials: "same-origin", signal, headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error("unavailable");
+  const body = (await res.json()) as Payload;
+  return Array.isArray(body.dealers) ? body.dealers : [];
+}
+
+function escapeHtml(v: string) {
+  return v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+}
+
+function useDealers(state: string, q: string, attempt: number) {
+  const [all, setAll] = useState<Result>({ key: "", ok: true, dealers: [] });
+  const [hits, setHits] = useState<Result>({ key: "", ok: true, dealers: [] });
+  const allKey = `${state}|${attempt}`;
+  const hitKey = `${state}|${q}|${attempt}`;
+  useEffect(() => {
+    const c = new AbortController();
+    load(state, "", c.signal).then((dealers) => setAll({ key: allKey, ok: true, dealers }), () => { if (!c.signal.aborted) setAll({ key: allKey, ok: false, dealers: [] }); });
+    return () => c.abort();
+  }, [state, allKey]);
+  useEffect(() => {
+    if (!q) return;
+    const c = new AbortController();
+    load(state, q, c.signal).then((dealers) => setHits({ key: hitKey, ok: true, dealers }), () => { if (!c.signal.aborted) setHits({ key: hitKey, ok: false, dealers: [] }); });
+    return () => c.abort();
+  }, [state, q, hitKey]);
+  const allReady = all.key === allKey, hitReady = !q || hits.key === hitKey;
+  const status: "loading" | "ready" | "error" = (allReady && !all.ok) || (q && hitReady && !hits.ok) ? "error" : allReady && hitReady ? "ready" : "loading";
+  const dealers = status === "ready" ? all.dealers : [];
+  const matches = status === "ready" && q ? hits.dealers : null;
+  // A match can be outside the first page of the state list; keep it on the map.
+  const merged = matches ? [...dealers, ...matches.filter((m) => !dealers.some((d) => d.id === m.id))] : dealers;
+  return { status, dealers: merged, matches };
+}
 
 export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) {
   const [state, setState] = useState(initialState);
   const [input, setInput] = useState("");
   const [q, setQ] = useState("");
-  const [result, setResult] = useState<{ key: string; ok: boolean; dealers: MapDealer[]; total: number }>({ key: "", ok: true, dealers: [], total: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
   const [attempt, setAttempt] = useState(0);
-  const request = useRef(0);
-  const mapRef = useRef<HTMLElement | null>(null);
-  const [size, setSize] = useState(DEFAULT_SIZE);
-
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      if (width > 0 && height > 0) setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setQ(input.trim().length >= 2 ? input.trim() : ""), DEALER_MAP_SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [input]);
 
-  const key = `${state}|${q}|${attempt}`;
-  useEffect(() => {
-    const id = ++request.current;
-    const controller = new AbortController();
-    const params = new URLSearchParams({ state, ...(q ? { q } : {}) });
-    fetch(`/api/dealer-map/search?${params}`, { credentials: "same-origin", signal: controller.signal, headers: { accept: "application/json" } })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("unavailable");
-        const body = (await res.json()) as Payload;
-        if (id !== request.current) return;
-        setResult({ key, ok: true, dealers: Array.isArray(body.dealers) ? body.dealers : [], total: typeof body.stateRecordCount === "number" ? body.stateRecordCount : 0 });
-        setSelectedId(null);
-        setZoom(1);
-      })
-      .catch(() => {
-        if (id !== request.current || controller.signal.aborted) return;
-        setResult({ key, ok: false, dealers: [], total: 0 });
-      });
-    return () => controller.abort();
-  }, [state, q, attempt, key]);
-
-  const status: Status = result.key !== key ? "loading" : result.ok ? "ready" : "error";
-  const dealers = useMemo(() => (status === "ready" ? result.dealers : []), [status, result.dealers]);
-  const total = result.total;
-  const points = useMemo(() => layoutDealers(dealers, size.w, size.h, zoom), [dealers, size, zoom]);
+  const { status, dealers, matches } = useDealers(state, q, attempt);
+  const matchIds = useMemo(() => (matches ? new Set(matches.map((m) => m.id)) : null), [matches]);
   const selected = dealers.find((d) => d.id === selectedId) ?? null;
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  const searching = q.length > 0;
-  const noMatch = status === "ready" && searching && dealers.length === 0;
-  const empty = status === "ready" && !searching && dealers.length === 0;
+  const noMatch = status === "ready" && matches !== null && matches.length === 0;
+  const cities = new Set(dealers.map((d) => `${d.city}, ${d.state}`));
+  const place = cities.size === 1 ? [...cities][0] : state;
 
   return (
     <div className={styles.frame} data-node-id="107:2">
@@ -128,6 +129,7 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             <div>
               <p className={styles.eyebrow}>DEALER MAP</p>
               <h2>Find a dealer.</h2>
+              <p className={styles.lede}>Search by street, city or dealer name. Each dealer shows as a name and a dot. Grey until claimed. Claim turns green.</p>
             </div>
             <button type="button" className={styles.claim} disabled aria-disabled="true">Map Claim</button>
           </section>
@@ -139,7 +141,7 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             </label>
             <label className={styles.stateSelect}>
               <span className={styles.srOnly}>State</span>
-              <select value={state} onChange={(e) => { setState(e.target.value); }} aria-label="State">
+              <select value={state} onChange={(e) => { setState(e.target.value); setSelectedId(null); }} aria-label="State">
                 {DEALER_MAP_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
@@ -149,53 +151,37 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             <span><i className={styles.grey} />Grey = unjoined</span>
             <span><i className={styles.green} />Green = claimed</span>
             <span><i className={styles.amber} />Amber = paused</span>
-            {status === "ready" && searching && dealers.length > 0 && (
-              <span className={styles.note}>{`${dealers.length} ${dealers.length === 1 ? "dealer matches" : "dealers match"} “${q}”`}</span>
+            {status === "loading" ? (
+              <span className={styles.finding}>Finding dealers…</span>
+            ) : matches && matches.length > 0 ? (
+              <span className={styles.note}>{`${matches.length} ${matches.length === 1 ? "dealer matches" : "dealers match"} “${q}”. Matching ${matches.length === 1 ? "dot is" : "dots are"} outlined.`}</span>
+            ) : (
+              <span className={styles.note}>Map Claim is not a Rescue.</span>
             )}
           </div>
 
-          <section ref={mapRef} className={styles.map} aria-label="Dealer map" aria-busy={status === "loading"} data-pin-count={status === "ready" ? dealers.length : 0} data-state={status}>
-            <svg className={styles.canvas} viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Dealers in ${state}`}>
-              {status === "ready" && points.map((p) => {
-                const isSel = p.id === selectedId;
-                return (
-                  <g key={p.id} className={styles.pin} data-testid="dealer-dot" onClick={() => setSelectedId(p.id)} role="button" tabIndex={0} aria-label={p.name}
-                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSelectedId(p.id); }}>
-                    <title>{p.name}</title>
-                    <circle cx={p.x} cy={p.y} r={isSel ? 9 : 6.5} className={isSel ? styles.dotSelected : styles.dot} />
-                    {(p.showLabel || isSel) && <text x={p.labelLeft ? p.x - 11 : p.x + 11} y={p.y + 4} textAnchor={p.labelLeft ? "end" : "start"} className={styles.label}>{isSel ? p.name : p.label ?? p.name}</text>}
-                  </g>
-                );
-              })}
-            </svg>
-            {status === "ready" && dealers.length > 0 && (
-              <div className={styles.zoom}>
-                <button type="button" onClick={() => setZoom((z) => Math.min(z * 1.6, 12))} aria-label="Zoom in">+</button>
-                <button type="button" onClick={() => setZoom((z) => Math.max(z / 1.6, 1))} aria-label="Zoom out" disabled={zoom <= 1}>−</button>
-              </div>
-            )}
-            {status === "loading" && (
-              <div className={styles.overlay} role="status" data-testid="dealer-map-loading"><span className={styles.spinner} aria-hidden="true" /><strong>Loading dealers…</strong></div>
-            )}
-            {empty && (
-              <div className={styles.overlay} role="status" data-testid="dealer-map-empty">
-                <strong>No dealers listed in {state} yet</strong>
-              </div>
-            )}
-          </section>
+          <DealerBasemap state={state} dealers={dealers} matchIds={matchIds} selectedId={selectedId} onSelect={setSelectedId} muted={status === "error"} />
 
+          {status === "loading" && (
+            <article className={styles.card} data-testid="dealer-map-loading" role="status" aria-label="Finding dealers">
+              <p className={styles.cardKicker}>FINDING DEALERS…</p>
+              <span className={styles.skeleton} style={{ width: "22%" }} />
+              <span className={styles.skeleton} style={{ width: "39%" }} />
+            </article>
+          )}
           {status === "error" && (
             <article className={styles.card} role="alert" data-testid="dealer-map-error">
               <p className={styles.cardKicker}>TRY AGAIN SHORTLY</p>
               <h3>The dealer list is taking a breather.</h3>
+              <p>Too many searches came in at once, or the list is briefly unavailable. Wait a minute, then search again.</p>
               <button type="button" className={styles.retry} onClick={retry}>Try again</button>
             </article>
           )}
           {noMatch && (
             <article className={styles.card} role="status" data-testid="dealer-map-no-match">
               <p className={styles.cardKicker}>NO MATCH</p>
-              <h3>No dealers match “{q}”.</h3>
-              <button type="button" className={styles.retry} onClick={() => setInput("")}>Clear search</button>
+              <h3>No dealers match your search.</h3>
+              <p>Check the spelling, or try a city or dealer name instead.</p>
             </article>
           )}
           {status === "ready" && selected && (
@@ -204,27 +190,98 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
               <h3>{selected.name}</h3>
               <p>{selected.city}, {selected.state}</p>
               <p>{selected.website ? <a href={selected.website} target="_blank" rel="noopener noreferrer nofollow">{selected.website.replace(/^https?:\/\//, "")}</a> : "Website not listed"}</p>
-              <div className={styles.cardActions}>
-                <button type="button" className={styles.claim} disabled aria-disabled="true">Map Claim</button>
-                <button type="button" className={styles.retry} onClick={() => setSelectedId(null)}>Close</button>
-              </div>
+              <p>Map Claim isn’t open yet. It opens when the dealer list goes live.</p>
+              <button type="button" className={styles.claim} disabled aria-disabled="true">Map Claim</button>
             </article>
           )}
-          {status === "ready" && !selected && dealers.length > 0 && (
-            <article className={styles.card} data-testid={searching ? "dealer-results" : "dealer-summary"}>
-              <p className={styles.cardKicker}>
-                {searching ? `${dealers.length} ${dealers.length === 1 ? "DEALER MATCHES" : "DEALERS MATCH"} “${q.toUpperCase()}”` : `${dealers.length} DEALERS ON THIS MAP${total > dealers.length ? ` · ${total} IN ${state}` : ""}`}
-              </p>
-              <h3>{searching ? "Results" : state}</h3>
+          {status === "ready" && !selected && matches && matches.length > 0 && (
+            <article className={styles.card} data-testid="dealer-results">
+              <p className={styles.cardKicker}>{`${matches.length} ${matches.length === 1 ? "DEALER MATCHES" : "DEALERS MATCH"} “${q.toUpperCase()}”`}</p>
+              <h3>Results</h3>
               <ul className={styles.results}>
-                {dealers.map((d) => (
+                {matches.map((d) => (
                   <li key={d.id}><button type="button" onClick={() => setSelectedId(d.id)}>{d.name} · {d.city}, {d.state}</button></li>
                 ))}
               </ul>
             </article>
           )}
+          {status === "ready" && !selected && !matches && dealers.length > 0 && (
+            <article className={styles.card} data-testid="dealer-summary">
+              <p className={styles.cardKicker}>{`${dealers.length} ${dealers.length === 1 ? "DEALER" : "DEALERS"} ON THIS MAP`}</p>
+              <h3>{place}</h3>
+              <p>Each dot is a licensed dealer from the ATF list. Select a dot to see the dealer. Grey until claimed.</p>
+            </article>
+          )}
+          {status === "ready" && !matches && dealers.length === 0 && (
+            <article className={styles.card} role="status" data-testid="dealer-map-empty">
+              <p className={styles.cardKicker}>0 DEALERS ON THIS MAP</p>
+              <h3>{state}</h3>
+            </article>
+          )}
         </div>
       </main>
     </div>
+  );
+}
+
+function DealerBasemap({ state, dealers, matchIds, selectedId, onSelect, muted }: {
+  state: string; dealers: MapDealer[]; matchIds: Set<string> | null; selectedId: string | null; onSelect: (id: string) => void; muted: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const map = useRef<Leaflet.Map | null>(null);
+  const layer = useRef<Leaflet.LayerGroup | null>(null);
+  const lib = useRef<typeof Leaflet | null>(null);
+  const select = useRef(onSelect);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { select.current = onSelect; }, [onSelect]);
+
+  useEffect(() => {
+    let disposed = false;
+    void import("leaflet").then((mod) => {
+      const L = ((mod as unknown as { default?: typeof Leaflet }).default ?? mod) as typeof Leaflet;
+      if (disposed || !root.current) return;
+      lib.current = L;
+      map.current = L.map(root.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true }).setView([38.6, -116.8], 6);
+      map.current.attributionControl.setPrefix(false);
+      L.tileLayer(DEALER_MAP_TILES, { maxZoom: 18, attribution: DEALER_MAP_ATTRIBUTION, referrerPolicy: "strict-origin-when-cross-origin" }).addTo(map.current);
+      layer.current = L.layerGroup().addTo(map.current);
+      setReady(true);
+    });
+    return () => { disposed = true; map.current?.remove(); map.current = null; layer.current = null; };
+  }, []);
+
+  const pointsKey = JSON.stringify(dealers.map((d) => [d.lat, d.lon]));
+  useEffect(() => {
+    const L = lib.current, m = map.current;
+    if (!ready || !L || !m) return;
+    const pts = JSON.parse(pointsKey) as [number, number][];
+    m.invalidateSize();
+    const centre = (stateCentroidsJson as unknown as Record<string, [number, number]>)[state];
+    if (pts.length) m.fitBounds(pts, { padding: [60, 60], maxZoom: 13, animate: false });
+    else if (centre) m.setView(centre, state === "AK" || state === "TX" || state === "CA" ? 5 : 6, { animate: false });
+  }, [ready, pointsKey, state]);
+
+  useEffect(() => {
+    const L = lib.current, g = layer.current;
+    if (!ready || !L || !g) return;
+    g.clearLayers();
+    const byId = new Map(dealers.map((d) => [d.id, d]));
+    for (const slot of stackByCity(dealers)) {
+      const d = byId.get(slot.id)!;
+      const isSel = d.id === selectedId;
+      const isMatch = matchIds?.has(d.id) ?? false;
+      const faded = (selectedId !== null && !isSel) || (matchIds !== null && !isMatch);
+      const cls = [styles.pin, isSel ? styles.pinSelected : "", isMatch ? styles.pinMatch : "", faded ? styles.pinFaded : ""].filter(Boolean).join(" ");
+      const html = `<span class="${cls}" style="transform:translate(${slot.dx}px,${slot.dy}px)"><i></i><b>${escapeHtml(d.name)}</b></span>`;
+      const marker = L.marker([d.lat, d.lon], { icon: L.divIcon({ html, className: styles.pinWrap, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: true, title: d.name, alt: d.name, zIndexOffset: isSel || isMatch ? 1000 : 0 });
+      marker.on("click", () => select.current(d.id));
+      marker.addTo(g);
+    }
+  }, [ready, dealers, matchIds, selectedId]);
+
+  return (
+    <section className={`${styles.map} ${muted ? styles.mapMuted : ""}`} aria-label="Dealer map" data-pin-count={dealers.length}>
+      <div ref={root} className={styles.canvas} />
+    </section>
   );
 }
