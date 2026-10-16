@@ -235,7 +235,18 @@ export function PortalDashboardShell<Id extends string>({
             <CollapseIcon collapsed={collapsed} />
             <span className={styles.navLabel}>{collapsed ? "Expand" : "Collapse"}</span>
           </button>
-          {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
+          {signOutHref ? (
+            <form method="post" action="/auth/sign-out" className={styles.signOutForm}>
+              {signOutHref.includes("return_to=") ? (
+                <input
+                  type="hidden"
+                  name="return_to"
+                  value={decodeURIComponent((signOutHref.split("return_to=")[1] || "/").split("&")[0])}
+                />
+              ) : null}
+              <button type="submit" className={styles.signOut}>Log out</button>
+            </form>
+          ) : null}
         </div>
       </aside>
 

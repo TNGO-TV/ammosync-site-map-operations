@@ -52,7 +52,10 @@ export function AudienceShell({
           <Link href="/">Marketing</Link>
           {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Scoop yours</Link>}
           <Link href="/operations">Operations</Link>
-          <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
+          <form method="post" action="/auth/sign-out" style={{ display: "inline" }}>
+            <input type="hidden" name="return_to" value={homeHref} />
+            <button type="submit" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0, textDecoration: "underline" }}>Sign out</button>
+          </form>
         </nav>
       </header>
       <main className={styles.main}>

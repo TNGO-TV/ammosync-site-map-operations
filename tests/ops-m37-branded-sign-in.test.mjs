@@ -13,10 +13,17 @@ test("branded /auth/sign-in returns HTML CTA; google path starts OAuth", async (
   const google = await readRel("app/auth/sign-in/google/route.ts");
 
   assert.match(signIn, /Continue with Google/);
-  assert.match(signIn, /ammosync-mark\.svg/);
+  assert.match(signIn, /Magic link/);
+  assert.match(signIn, /Email \+ Password/);
+  assert.match(signIn, /#c4845a/);
+  assert.match(signIn, /data-logo-slot/);
   assert.match(signIn, /\/auth\/sign-in\/google/);
   assert.match(signIn, /status:\s*200/);
   assert.doesNotMatch(signIn, /beginGoogleOwnerSignIn/);
+  assert.doesNotMatch(signIn, /Scoop yours/i);
+  assert.doesNotMatch(signIn, /CONSUMER audience/);
+  assert.doesNotMatch(signIn, /LOGO TBD/);
+  assert.doesNotMatch(signIn, /ammosync-mark\.svg/);
 
   assert.match(google, /beginGoogleOwnerSignIn/);
   assert.match(google, /return_to/);
@@ -35,7 +42,6 @@ test("smoke matrix expects branded 200 + google CTA redirect", async () => {
   assert.match(smoke, /200-branded-sign-in/);
   assert.match(smoke, /\/auth\/sign-in\/google/);
   assert.match(smoke, /Continue with Google/);
-  assert.match(smoke, /ammosync-mark\.svg/);
   assert.match(smoke, /accounts\.google\.com/);
   assert.doesNotMatch(
     smoke,

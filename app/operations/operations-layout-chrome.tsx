@@ -66,7 +66,7 @@ export function OperationsLayoutChrome({
       onNav={() => undefined}
       notice={null}
       onDismissNotice={() => undefined}
-      signOutHref="/auth/sign-out"
+      signOutHref="/auth/sign-out?return_to=%2Foperations"
       environmentMode="DEMO"
       bookLabel="Control room"
       accountName="Owner"
