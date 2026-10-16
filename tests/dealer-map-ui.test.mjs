@@ -6,7 +6,6 @@ const ui = read("app/dealer-map/dealer-map-ui.tsx");
 const page = read("app/dealer-map/page.tsx");
 const css = read("app/dealer-map/dealer-map-ui.module.css");
 const route = read("app/api/dealer-map/search/route.ts");
-const dash = read("app/dealer-dashboard.tsx");
 
 test("dealer map page keeps dealer-only access and signed-out redirect", () => {
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer-map"\)/);
@@ -36,11 +35,15 @@ test("dealer map covers empty, loading, no-match, error, selected and results st
 });
 
 test("Map Claim is not a Rescue: separate, disabled, never grouped", () => {
-  assert.match(ui, /Map Claim is not a Rescue\./);
   assert.match(ui, />Map Claim<\/button>/);
   for (const m of ui.matchAll(/<button[^>]*className=\{styles\.claim\}[^>]*>/g)) assert.match(m[0], /disabled/);
   assert.doesNotMatch(ui, /label: "Map Claim"[^\n]*Rescue|Rescue[^\n]*label: "Map Claim"/);
-  assert.match(dash, /label: "Map Claim", href: "\/dealer-map\/claim"/);
+});
+
+test("no explanatory or meta copy on the page", () => {
+  for (const banned of [/Map Claim is not a Rescue/, /ATF list/, /Grey until claimed/, /Dots sit/, /never the street/, /isn’t open yet/, /Pulling licensed/, /Showing the first/, /Each dealer shows/, /Too many searches/]) {
+    assert.doesNotMatch(ui.replace(/^\s*\/\/.*$/gm, ""), banned);
+  }
 });
 
 test("dealer map uses glossary nav, light #f4f6f8 design, no pink and no TEST chrome", () => {

@@ -128,9 +128,8 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             <div>
               <p className={styles.eyebrow}>DEALER MAP</p>
               <h2>Find a dealer.</h2>
-              <p className={styles.lede}>Search by street, city or dealer name. Each dealer shows as a name and a dot. Grey until claimed. Claim turns green.</p>
             </div>
-            <button type="button" className={styles.claim} disabled aria-disabled="true" title="Map Claim opens when the dealer list goes live">Map Claim</button>
+            <button type="button" className={styles.claim} disabled aria-disabled="true">Map Claim</button>
           </section>
 
           <div className={styles.searchRow}>
@@ -150,11 +149,9 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             <span><i className={styles.grey} />Grey = unjoined</span>
             <span><i className={styles.green} />Green = claimed</span>
             <span><i className={styles.amber} />Amber = paused</span>
-            <span className={styles.note}>
-              {status === "ready" && searching && dealers.length > 0
-                ? `${dealers.length} ${dealers.length === 1 ? "dealer matches" : "dealers match"} “${q}”.`
-                : "Map Claim is not a Rescue."}
-            </span>
+            {status === "ready" && searching && dealers.length > 0 && (
+              <span className={styles.note}>{`${dealers.length} ${dealers.length === 1 ? "dealer matches" : "dealers match"} “${q}”`}</span>
+            )}
           </div>
 
           <section ref={mapRef} className={styles.map} aria-label="Dealer map" aria-busy={status === "loading"} data-pin-count={status === "ready" ? dealers.length : 0} data-state={status}>
@@ -183,23 +180,14 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             {empty && (
               <div className={styles.overlay} role="status" data-testid="dealer-map-empty">
                 <strong>No dealers listed in {state} yet</strong>
-                <span>The ATF list has no dealers for this state right now. Try another state.</span>
               </div>
             )}
           </section>
 
-          {status === "loading" && (
-            <article className={styles.card} data-testid="dealer-card-loading">
-              <p className={styles.cardKicker}>LOADING</p>
-              <h3>Finding dealers…</h3>
-              <p>Pulling licensed dealers from the ATF list.</p>
-            </article>
-          )}
           {status === "error" && (
             <article className={styles.card} role="alert" data-testid="dealer-map-error">
               <p className={styles.cardKicker}>TRY AGAIN SHORTLY</p>
               <h3>The dealer list is taking a breather.</h3>
-              <p>Too many searches came in at once, or the list is briefly unavailable. Wait a minute, then search again.</p>
               <button type="button" className={styles.retry} onClick={retry}>Try again</button>
             </article>
           )}
@@ -207,7 +195,6 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
             <article className={styles.card} role="status" data-testid="dealer-map-no-match">
               <p className={styles.cardKicker}>NO MATCH</p>
               <h3>No dealers match “{q}”.</h3>
-              <p>Check the spelling, or search a street, city or dealer name in {state}.</p>
               <button type="button" className={styles.retry} onClick={() => setInput("")}>Clear search</button>
             </article>
           )}
@@ -217,7 +204,6 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
               <h3>{selected.name}</h3>
               <p>{selected.city}, {selected.state}</p>
               <p>{selected.website ? <a href={selected.website} target="_blank" rel="noopener noreferrer nofollow">{selected.website.replace(/^https?:\/\//, "")}</a> : "Website not listed"}</p>
-              <p>Map Claim isn’t open yet. It opens when the dealer list goes live.</p>
               <div className={styles.cardActions}>
                 <button type="button" className={styles.claim} disabled aria-disabled="true">Map Claim</button>
                 <button type="button" className={styles.retry} onClick={() => setSelectedId(null)}>Close</button>
@@ -235,10 +221,8 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
                   <li key={d.id}><button type="button" onClick={() => setSelectedId(d.id)}>{d.name} · {d.city}, {d.state}</button></li>
                 ))}
               </ul>
-              {!searching && total > dealers.length && <p>Showing the first {dealers.length}. Search a street, city or name to narrow it down.</p>}
             </article>
           )}
-          <p className={styles.foot}>Dots sit at the dealer’s city, never the street. Dealers from the ATF list. Map Claim is not a Rescue.</p>
         </div>
       </main>
     </div>

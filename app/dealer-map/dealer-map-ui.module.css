@@ -8,7 +8,7 @@
 .help{border:1px solid #c4845a;border-radius:1399px;padding:7px 14px;font-size:13px;line-height:15px;font-weight:700;color:#100e0c;text-decoration:none}
 .workspace{display:flex;flex-direction:column;gap:17px;padding:25px 28px;max-width:1540px}
 .command{display:flex;align-items:center;justify-content:space-between;gap:28px;background:#fff;border-radius:25px;padding:31px 28px 28px}.command>div{display:flex;flex-direction:column;gap:11px}
-.eyebrow{margin:0;font-size:11px;line-height:14px;font-weight:700;color:#c4845a}.command h2{margin:0;font-size:34px;line-height:42px;font-weight:700}.lede{margin:0;font-size:15px;line-height:21px;color:#6b5e52}
+.eyebrow{margin:0;font-size:11px;line-height:14px;font-weight:700;color:#c4845a}.command h2{margin:0;font-size:34px;line-height:42px;font-weight:700}
 .claim{background:#e2e7ee;border:0;border-radius:1399px;padding:13px 20px;font:700 14px/17px Inter,ui-sans-serif,system-ui,sans-serif;color:#5c6b7a;flex-shrink:0}.claim:disabled{cursor:not-allowed}
 .searchRow{display:flex;gap:11px}
 .search{flex:1;min-width:0;display:flex;gap:11px;align-items:center;background:#fff;border:1px solid #e2e7ee;border-radius:1399px;padding:0 20px;height:42px;font-size:15px;color:#5c6b7a}
@@ -33,12 +33,11 @@
 .cardActions{display:flex;gap:11px;align-items:center;margin-top:6px}
 .retry{align-self:flex-start;border:1px solid #c4845a;border-radius:1399px;background:#fff;padding:8px 17px;font:700 14px/17px Inter,ui-sans-serif,system-ui,sans-serif;color:#100e0c;cursor:pointer}
 .results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:308px;overflow:auto}.results button{border:0;background:none;padding:3px 0;text-align:left;font:700 14px/20px Inter,ui-sans-serif,system-ui,sans-serif;color:#100e0c;cursor:pointer}.results button:hover{color:#c4845a}
-.foot{margin:0;font-size:14px;line-height:20px;color:#6b5e52}
 @media(max-width:800px){
 .frame{flex-direction:column}.sidebar{display:none}
 .topbar{padding:14px 16px}.topbar h1{font-size:17px}.help{font-size:11px;padding:6px 12px}
 .workspace{padding:16px;gap:12px}
-.command{padding:18px}.command h2{font-size:22px;line-height:28px}.lede,.command .claim{display:none}
+.command{padding:18px}.command h2{font-size:22px;line-height:28px}.command .claim{display:none}
 .search{height:38px;font-size:14px}.search input{font-size:14px}.stateSelect{flex-shrink:0}.stateSelect select{height:40px;font-size:13px}
 .legend{font-size:11px}.map{aspect-ratio:auto;height:300px}
 .card h3{font-size:17px;line-height:22px}.card p,.results button{font-size:13px;line-height:18px}.card .cardKicker{font-size:10px}
