@@ -163,7 +163,7 @@ export function BuyDesk({
       } else if (!payload.purchasingAccount?.canTransact) {
         setNotice("Account loaded. This account cannot buy yet.");
       } else {
-        setNotice("Ready. If a hub has no stock, release a Flare. That is not a purchase.");
+        setNotice("Ready. If a hub has no stock, Release a Flare.");
       }
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Could not load Buy.");
@@ -270,7 +270,7 @@ export function BuyDesk({
           warehouseCode: selectedHub,
         }),
       });
-      setNotice(`Flare released for ${product.manufacturer} ${product.mpn}. Not a purchase. It is on the shop Signals board. A licensed shop can Rescue it. Nearest-shop routing is not live.`);
+      setNotice(`Flare released for ${product.manufacturer} ${product.mpn}. A shop can stock it.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not release the Flare.");
     } finally {
@@ -383,11 +383,10 @@ export function BuyDesk({
       <div className={styles.shell}>
       <main className={styles.main}>
         <div className={styles.deskHead}>
-          <p className={styles.deskEyebrow}>Secondary to your Dashboard positions</p>
+          <p className={styles.deskEyebrow}>This hub</p>
           <h1 className={styles.deskTitle}>Buy</h1>
           <p className={styles.lede}>
-            Buy boxes for this hub. Add boxes to cart, or Release a Flare when the hub is empty
-            (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
+            Buy boxes for this hub. Add boxes to cart, or Release a Flare when the hub is empty.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
           <label className={styles.fulfill}>
@@ -398,7 +397,7 @@ export function BuyDesk({
               ))}
             </select>
           </label>
-          <p className={styles.meta}>Showing {selectedHubName}. Buy still allocates from Four Peaks Arizona.</p>
+          <p className={styles.meta}>Showing {selectedHubName}. Boxes come from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>

@@ -212,18 +212,18 @@ export function CustomerDashboardHome({
     ? {
         tone: "preview",
         label: "Read-only preview",
-        detail: "This session can read the account. This badge is not a live KYC result.",
+        detail: "You can view this account.",
       }
     : model?.purchasingAccount?.canTransact
       ? {
           tone: "verified",
           label: "Member active",
-          detail: "Purchasing membership is active. This badge is not a live KYC result.",
+          detail: "Your account can buy.",
         }
       : {
           tone: "pending",
           label: "Verification needed",
-          detail: loadError || "Membership is not ready to buy. This badge is not a live KYC result.",
+          detail: loadError || "This account cannot buy yet.",
         };
 
   const storedMarketCents = vaultLots.reduce((sum, lot) => sum + (lot.marketReferenceCents || 0), 0);

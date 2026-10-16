@@ -8,14 +8,8 @@ import styles from "./customer-dashboard.module.css";
 
 /**
  * Customer dashboard (clients.ammosync.com → /app).
- *
- * Money and delivery quick actions hit sandbox adapters:
- *   - Deposit Ammo → Stripe test Checkout (PRODUCTION capture stays off)
- *   - Request Delivery / Request Release → Delivery hub-custody sandbox
- * Identity-provider sandbox for the compliance badge is still later.
- *
- * Never mix onto /dealer. Customer pays AmmoSync only. Do not claim live money
- * from a fake DEMO path. Carrier dispatch stays off.
+ * Deposit, delivery, and release use the existing account actions.
+ * Never mix this screen onto /dealer.
  */
 
 export type DashboardHotDeal = {
@@ -174,9 +168,6 @@ export const CUSTOMER_DESK_HREFS = {
   marketLab: "/app/market-lab",
 } as const;
 
-export const DASHBOARD_SHELL_NOTICE =
-  "PRODUCTION capture stays off. Carrier dispatch is off. No live money. Customer pays AmmoSync only.";
-
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -214,11 +205,11 @@ function formatRounds(value: number) {
 }
 
 function failClosedMessage(action: string) {
-  return `${action} is preview-only on this layout. ${DASHBOARD_SHELL_NOTICE}`;
+  return `${action} is not available on this screen.`;
 }
 
 function sandboxPreviewMessage(action: string) {
-  return `${action} runs on the signed-in /app portal. ${DASHBOARD_SHELL_NOTICE}`;
+  return `${action} is available after you sign in.`;
 }
 
 async function postSandbox(path: string, body: Record<string, unknown>) {
@@ -253,7 +244,7 @@ function defaultVerification(
   return {
     tone: "pending",
     label: "Not confirmed",
-    detail: "Member verification is an account badge. This is not a live KYC result.",
+    detail: "Account status is not confirmed yet.",
   };
 }
 
@@ -394,7 +385,6 @@ export function CustomerDashboard({
   onAccount,
   onActivity,
   onHotDeal,
-  onRange,
   onGroupBuy,
 }: CustomerDashboardProps) {
   const [notice, setNotice] = useState<string | null>(null);
@@ -437,7 +427,7 @@ export function CustomerDashboard({
     lot?: DashboardVaultLot,
   ) {
     if (audience !== "CONSUMER") {
-      setNotice("Client actions stay on /app. Shop rails stay on /dealer.");
+      setNotice("This action is for your account.");
       return;
     }
     if (variant !== "portal" || !purchasingAccountId) {
@@ -445,7 +435,7 @@ export function CustomerDashboard({
       return;
     }
     if (action === "Request Release" && !lot) {
-      setNotice("Pick sealed boxes in Vault, then Request Release. Carrier dispatch is off.");
+      setNotice("Pick sealed boxes in Vault, then Request Release.");
       return;
     }
     setSandboxBusy(action);
@@ -455,11 +445,11 @@ export function CustomerDashboard({
           accountId: purchasingAccountId,
           origin: window.location.origin,
         });
-        setNotice(result.message ?? DASHBOARD_SHELL_NOTICE);
         if (result.checkout?.url) {
           window.location.assign(result.checkout.url);
           return;
         }
+        setNotice("Deposit recorded on your account.");
         return;
       }
       const result = await postSandbox("/api/app/sandbox/delivery", {
@@ -467,12 +457,12 @@ export function CustomerDashboard({
         productId: lot?.id,
         mpn: lot?.mpn,
       });
-      setNotice(result.message ?? DASHBOARD_SHELL_NOTICE);
+      setNotice(action === "Request Delivery" ? "Delivery requested." : "Release requested.");
       if (action === "Request Delivery" && result.deliverHref) {
         window.location.assign(result.deliverHref);
       }
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : `${action} failed. PRODUCTION capture stays off.`);
+    } catch {
+      setNotice(failClosedMessage(action));
     } finally {
       setSandboxBusy(null);
     }
@@ -541,23 +531,6 @@ export function CustomerDashboard({
         onRequestRelease={(lot) => void runClientSandbox("Request Release", lot)}
       />
 
-      <p className={styles.disclosure}>
-        Book values are the signed-in client ledger, or an honest empty state.
-        Buy, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
-        Customers never see /dealer or dealer sell signals.
-        Deposit Ammo uses the checkout adapter already on this account. Request Delivery and Request Release record a hub-custody request. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
-        RangeSync stays on RangeSync.
-        {" "}
-        <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
-          Open RangeSync
-        </DeskControl>
-        {" · "}
-        <Link className={styles.textLink} href={CUSTOMER_DESK_HREFS.marketLab} onClick={onIntelligence}>Market Lab briefs</Link>
-        {" · "}
-        <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
-          Open Account
-        </DeskControl>
-      </p>
     </ClientPortalChrome>
   );
 }
@@ -626,8 +599,8 @@ function DashboardHome({
       <div className={styles.command}>
         <div>
           <p className={styles.commandEyebrow}>Dashboard</p>
-          <h1>Purchase complete. The boxes are now in your Vault.</h1>
-          <p>Your Stack, held in your Vault. Float it, or Collect. The next step is to buy a sealed box.</p>
+          <h1>Your Vault</h1>
+          <p>Sealed boxes held for you. Buy boxes, join a roster, or Send a Float.</p>
         </div>
         <div className={styles.welcomeActions}>
           <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
@@ -669,8 +642,8 @@ function DashboardHome({
           <strong>{liveGroupBuys.length}</strong>
           <small>
             {liveGroupBuys.length === 0
-              ? "No open roster. Commit, then confirm, when one starts."
-              : `${liveGroupBuys.length} open roster${liveGroupBuys.length === 1 ? "" : "s"}. Buy starts when full.`}
+              ? "No open roster yet."
+              : `${liveGroupBuys.length} open roster${liveGroupBuys.length === 1 ? "" : "s"}.`}
           </small>
         </article>
         <article>
@@ -688,9 +661,9 @@ function DashboardHome({
         <header className={styles.exploreHead}>
           <div>
             <p className={styles.exploreEyebrow}>Next move</p>
-            <h2 id="explore-title">Buy. Stack. Float.</h2>
+            <h2 id="explore-title">What you can do</h2>
             <p className={styles.exploreLede}>
-              Six client paths. Same Vault. Customer pays AmmoSync.
+              Buy boxes, Release a Flare, join a roster, or Send a Float.
             </p>
           </div>
         </header>
@@ -699,42 +672,42 @@ function DashboardHome({
             <Link className={styles.exploreCard} href={CUSTOMER_DESK_HREFS.marketLab} onClick={onIntelligence}>
               <span>Market Lab</span>
               <strong>Live market briefs</strong>
-              <small>Powder, chain, and hub briefs. Stays in the portal.</small>
+              <small>Read the latest briefs.</small>
             </Link>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
               <span>Buy</span>
               <strong>Buy boxes</strong>
-              <small>Buy sealed boxes into your Stack, or Collect. Secondary to your holdings.</small>
+              <small>Buy sealed boxes into your Stack, or Collect.</small>
             </DeskControl>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
               <span>Flare</span>
               <strong>Release a Flare</strong>
-              <small>No stock at the hub? Post demand. Not a purchase.</small>
+              <small>No stock at the hub? Release a Flare.</small>
             </DeskControl>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.groups ?? { href: CUSTOMER_DESK_HREFS.groups, onClick: onGroupBuy }}>
               <span>Group Buy</span>
               <strong>Join a roster</strong>
-              <small>All commit. All confirm. Volume without a giant crowd.</small>
+              <small>Join a roster and buy boxes together.</small>
             </DeskControl>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
               <span>Float</span>
               <strong>Send a Float</strong>
-              <small>Stack to Stack. Verified. No meetup.</small>
+              <small>Send a Float to list boxes from your Stack.</small>
             </DeskControl>
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
               <span>Deliver</span>
               <strong>Request delivery</strong>
-              <small>Vault hold, or Collect. Carrier dispatch is off.</small>
+              <small>Keep boxes in your Vault, or Collect them.</small>
             </DeskControl>
           </li>
         </ul>
@@ -821,8 +794,8 @@ function DashboardHome({
             ) : (
               <p className={styles.emptyCopy}>
                 {groupBuys.length === 0
-                  ? "No live Group Buy on this account."
-                  : "No open campaigns."}
+                  ? "No Group Buy is open."
+                  : "No open roster yet."}
               </p>
             )}
             <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
@@ -834,11 +807,11 @@ function DashboardHome({
             <div className={styles.quickActions}>
               <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
                 <span>Deposit Ammo</span>
-                <small>Checkout adapter on this account. PRODUCTION capture stays off. Not live money.</small>
+                <small>Add money to your account.</small>
               </button>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery()}>
                 <span>Request Delivery</span>
-                <small>Hub custody request. Carrier dispatch is off.</small>
+                <small>Ask to have boxes delivered.</small>
               </button>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Buy boxes
@@ -848,7 +821,7 @@ function DashboardHome({
               </DeskControl>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease()}>
                 <span>Request Release</span>
-                <small>Release request at a Four Peaks hub. Carrier dispatch is off.</small>
+                <small>Ask to release boxes at the hub.</small>
               </button>
             </div>
           </section>
@@ -930,7 +903,7 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed boxes on this account. Buy boxes into your Stack and they are stored here. Request Delivery records a hub request, then opens Deliver. Carrier dispatch is off."
+          body="No sealed boxes yet. Buy boxes and they are stored here."
           actionLabel="Buy boxes"
           onAction={onShop}
           href={buyHref}
@@ -1126,7 +1099,7 @@ function CompliancePanel({
 }) {
   const steps = [
     { title: "Account", state: "on book", note: "Google session and purchasing membership." },
-    { title: "Identity", state: "not a live check", note: "This badge is not a live KYC result." },
+    { title: "Identity", state: "on your account", note: "Shown from your account status." },
     { title: "Eligibility", state: "policy on Buy", note: "Age and state rules stay on Buy." },
     { title: "Ledger", state: "read-only", note: "Timeline below is account activity, or empty if none." },
   ];

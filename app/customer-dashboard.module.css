@@ -377,14 +377,12 @@
   padding: 28px 28px 26px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background:
-    radial-gradient(ellipse 42% 90% at 100% 0%, rgba(196, 132, 90, 0.18), transparent 58%),
-    #ffffff;
+  background: #ffffff;
 }
 
 .commandEyebrow {
   margin: 0 0 10px;
-  color: var(--copper);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -394,10 +392,12 @@
 .welcomeRow h1,
 .command h1 {
   margin: 0;
-  font-size: clamp(32px, 4vw, 52px);
-  letter-spacing: -0.05em;
-  line-height: 0.96;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
   max-width: 16ch;
+  color: #24303a;
+  font-weight: 650;
 }
 
 .welcomeRow p,
@@ -450,6 +450,31 @@
 .ghostButton:hover {
   background: #f4f6f8;
   border-color: #100e0c;
+}
+
+.command .primaryButton,
+.command .ghostButton,
+.swapCard .primaryButton,
+.swapCard .ghostButton,
+.quickActions .primaryButton,
+.quickActions .ghostButton,
+.rowActions button {
+  border: 1px solid #d5dde4;
+  color: #24303a;
+  background: #ffffff;
+  filter: none;
+}
+
+.command .primaryButton:hover,
+.command .ghostButton:hover,
+.swapCard .primaryButton:hover,
+.swapCard .ghostButton:hover,
+.quickActions .primaryButton:hover,
+.quickActions .ghostButton:hover,
+.rowActions button:hover {
+  background: #f4f6f8;
+  border-color: #c5ced6;
+  filter: none;
 }
 
 .creditLine {
@@ -1335,7 +1360,7 @@
 }
 .exploreEyebrow {
   margin: 0 0 6px;
-  color: var(--amber, #c4845a);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -1378,11 +1403,11 @@
   box-shadow: var(--shadow);
 }
 .exploreCard:hover {
-  border-color: rgba(196, 132, 90, 0.55);
+  border-color: #c5ced6;
   background: #ffffff;
 }
 .exploreCard span {
-  color: var(--copper);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -1426,5 +1451,5 @@
   font: inherit;
 }
 .ecoLink:hover {
-  color: var(--amber, #c4845a);
+  color: #24303a;
 }

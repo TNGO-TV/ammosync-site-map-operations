@@ -141,7 +141,10 @@ test("client dashboard opens on a next move, not a blank positions sheet", async
   const dash = await readRel("app/customer-dashboard.tsx");
   const dealer = await readRel("app/dealer-dashboard.tsx");
   const css = await readRel("app/customer-dashboard.module.css");
-  assert.match(dash, /Purchase complete\. The boxes are now in your Vault\./);
+  const buy = await readRel("app/app/buy/buy-desk.tsx");
+  assert.match(dash, /Your Vault/);
+  assert.doesNotMatch(dash, /Purchase complete/);
+  assert.match(buy, /Purchase complete\. The boxes are now in your Vault\./);
   assert.match(dash, /className=\{styles\.command\}/);
   assert.match(dash, /Buy boxes/);
   assert.match(dash, /Release a Flare/);
@@ -149,7 +152,8 @@ test("client dashboard opens on a next move, not a blank positions sheet", async
   assert.match(dash, /Send a Float/);
   assert.doesNotMatch(dash, /Scoop/);
   assert.doesNotMatch(dash, /href="\/app\/buyback"/);
-  assert.match(dash, /Buy\. Stack\. Float\./);
+  assert.doesNotMatch(dash, /Buy\. Stack\. Float\./);
+  assert.match(dash, /What you can do/);
   assert.doesNotMatch(dash, /Your positions/);
   assert.doesNotMatch(dash, /Then explore/);
   assert.match(dealer, /Signals are open\./);
