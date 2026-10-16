@@ -15,7 +15,6 @@ export const DEALER_SEARCH_LIMIT = 100;
 export const DEALER_SEARCH_CACHE_SECONDS = 300;
 export const REGISTRY_REQUESTS_PER_MINUTE = 60;
 export const DEALER_SEARCH_DEFAULT_STATE = "AZ";
-const STATE = /^[A-Z]{2}$/;
 
 export const US_STATES = Object.keys(stateCentroids).sort();
 
@@ -48,8 +47,8 @@ export class DealerSearchError extends Error {
 }
 
 export function parseDealerSearch(params: URLSearchParams): DealerSearchQuery {
-  const state = (params.get("state") ?? DEALER_SEARCH_DEFAULT_STATE).trim().toUpperCase();
-  if (!STATE.test(state) || !US_STATES.includes(state)) throw new DealerSearchError(400, "Choose a US state.");
+  // Arizona only for now: any client-sent state is ignored, so no input can widen the search.
+  const state = DEALER_SEARCH_DEFAULT_STATE;
   const q = (params.get("q") ?? "").trim().replace(/\s+/g, " ");
   if (q.length === 1 || q.length > 100) throw new DealerSearchError(400, "Search needs 2 to 100 characters.");
   return { state, q, limit: DEALER_SEARCH_LIMIT };

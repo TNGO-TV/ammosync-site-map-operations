@@ -29,10 +29,6 @@ export const DEALER_MAP_CAPTURE = false;
 export const DEALER_MAP_SEARCH_DEBOUNCE_MS = 350;
 export const DEALER_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 export const DEALER_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-export const DEALER_MAP_STATES = [
-  "AK","AL","AR","AZ","CA","CO","CT","DC","DE","FL","GA","HI","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT",
-  "NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","PR","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY",
-] as const;
 
 export type MapDealer = {
   id: string;
@@ -86,8 +82,11 @@ function useDealers(state: string, q: string, attempt: number) {
   return { status, dealers: merged, matches };
 }
 
-export function DealerMapUi({ initialState = "AZ" }: { initialState?: string }) {
-  const [state, setState] = useState(initialState);
+// Arizona only for now: no state picker; the server also pins the state to AZ.
+export const DEALER_MAP_STATE = "AZ";
+
+export function DealerMapUi() {
+  const state = DEALER_MAP_STATE;
   const [input, setInput] = useState("");
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -140,12 +139,6 @@ export function DealerMapUi({ initialState = "AZ" }: { initialState?: string }) 
             <label className={styles.search}>
               <span aria-hidden="true">⌕</span>
               <input type="search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search street, city or dealer" aria-label="Search street, city or dealer" maxLength={100} />
-            </label>
-            <label className={styles.stateSelect}>
-              <span className={styles.srOnly}>State</span>
-              <select value={state} onChange={(e) => { setState(e.target.value); setSelectedId(null); }} aria-label="State">
-                {DEALER_MAP_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
             </label>
           </div>
 

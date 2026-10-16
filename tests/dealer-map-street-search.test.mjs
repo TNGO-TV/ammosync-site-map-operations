@@ -45,7 +45,8 @@ test("records from another state or with junk are dropped; unknown cities fall b
 test("query parsing validates state and q", () => {
   assert.deepEqual(parseDealerSearch(new URLSearchParams("state=az&q=%20Route%20%2066 ")), { state: "AZ", q: "Route 66", limit: 100 });
   assert.equal(parseDealerSearch(new URLSearchParams("")).state, "AZ");
-  assert.throws(() => parseDealerSearch(new URLSearchParams("state=ZZ")));
+  assert.equal(parseDealerSearch(new URLSearchParams("state=NV")).state, "AZ");
+  assert.equal(parseDealerSearch(new URLSearchParams("state=ZZ")).state, "AZ");
   assert.throws(() => parseDealerSearch(new URLSearchParams("q=a")));
 });
 
