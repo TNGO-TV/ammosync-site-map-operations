@@ -6,7 +6,7 @@ import {
   sha256Hex,
 } from "./crypto.ts";
 import { readAuthEmailConfig, sendAuthEmail } from "./email.ts";
-import { consumeRateLimit } from "./rate-limit.ts";
+import { clientIpForRateLimit, consumeRateLimit } from "./rate-limit.ts";
 import {
   ensureAuthTables,
   findMagicTokenByHash,
@@ -21,14 +21,6 @@ import { safeRelativeReturnPath } from "../owner-auth-paths.ts";
 const MAGIC_TTL_SECONDS = 15 * 60;
 const GENERIC_QUEUED =
   "If that email can receive a link, you will get one shortly.";
-
-function clientIp(request: Request): string {
-  return (
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
-}
 
 export type MagicRequestResult =
   | { ok: true; message: string; emailConfigured: true }
@@ -82,7 +74,7 @@ export async function requestMagicOrResetLink(input: {
 
   const ipLimit = await consumeRateLimit(
     db,
-    `magic:ip:${input.purpose}:${clientIp(input.request)}`,
+    `magic:ip:${input.purpose}:${clientIpForRateLimit(input.request)}`,
     10,
     60 * 60,
   );

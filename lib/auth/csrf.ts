@@ -74,3 +74,58 @@ export function readCsrfFromCookieHeader(cookieHeader: string | null): string | 
   }
   return null;
 }
+
+/**
+ * Accept same-origin mutations only: Sec-Fetch-Site=same-origin, or Origin
+ * exactly matching the request URL origin. Missing both → reject (cross-site
+ * POSTs must not slip through when browsers omit cookies under SameSite=Lax).
+ */
+export function isSameOriginMutation(request: Request): boolean {
+  const site = (request.headers.get("sec-fetch-site") || "").trim().toLowerCase();
+  if (site === "same-origin") return true;
+  const origin = (request.headers.get("origin") || "").trim();
+  if (!origin) return false;
+  try {
+    return origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+export type CsrfGateResult = { ok: true } | { ok: false; reason: "token" | "cookie" | "origin" };
+
+/**
+ * Double-submit CSRF: form token must verify, cookie must be present and
+ * constant-time equal to the form token, and the request must be same-origin.
+ * A missing cookie (typical cross-site POST with SameSite=Lax) is a hard 403.
+ */
+export async function assertLoginCsrf(
+  request: Request,
+  formToken: string,
+  environment: Record<string, unknown>,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): Promise<CsrfGateResult> {
+  if (!(await verifyCsrfToken(formToken, environment, nowSeconds))) {
+    return { ok: false, reason: "token" };
+  }
+  const cookieCsrf = readCsrfFromCookieHeader(request.headers.get("cookie"));
+  if (!cookieCsrf || !constantTimeEqual(cookieCsrf, formToken)) {
+    return { ok: false, reason: "cookie" };
+  }
+  if (!isSameOriginMutation(request)) {
+    return { ok: false, reason: "origin" };
+  }
+  return { ok: true };
+}
+
+export const CSRF_FAIL_BODY = {
+  code: "AUTH_CSRF",
+  message: "Sign-in form expired. Refresh and try again.",
+} as const;
+
+export function csrfFailResponse(): Response {
+  return Response.json(CSRF_FAIL_BODY, {
+    status: 403,
+    headers: { "cache-control": "private, no-store" },
+  });
+}

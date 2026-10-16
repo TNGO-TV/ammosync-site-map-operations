@@ -4,7 +4,7 @@ import {
   normalizeEmail,
   verifyPassword,
 } from "./crypto.ts";
-import { consumeRateLimit } from "./rate-limit.ts";
+import { clientIpForRateLimit, consumeRateLimit } from "./rate-limit.ts";
 import { ensureAuthTables, getCredential } from "./store.ts";
 import { issueLocalAuthSession } from "./session-issue.ts";
 import { safeRelativeReturnPath } from "../owner-auth-paths.ts";
@@ -14,14 +14,6 @@ const GENERIC_FAIL = "That email or password did not match.";
 export type PasswordLoginResult =
   | { ok: true; returnTo: string; setCookie: string }
   | { ok: false; status: number; code: string; message: string; retryAfterSeconds?: number };
-
-function clientIp(request: Request): string {
-  return (
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
-}
 
 export async function loginWithPassword(input: {
   request: Request;
@@ -52,7 +44,7 @@ export async function loginWithPassword(input: {
 
   await ensureAuthTables(db);
 
-  const ipLimit = await consumeRateLimit(db, `password:ip:${clientIp(input.request)}`, 20, 15 * 60);
+  const ipLimit = await consumeRateLimit(db, `password:ip:${clientIpForRateLimit(input.request)}`, 20, 15 * 60);
   if (!ipLimit.ok) {
     return {
       ok: false,

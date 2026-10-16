@@ -10,8 +10,19 @@ import {
   normalizeEmail,
   isValidEmail,
 } from "../lib/auth/crypto.ts";
-import { evaluateFixedWindow } from "../lib/auth/rate-limit.ts";
-import { mintCsrfToken, verifyCsrfToken } from "../lib/auth/csrf.ts";
+import {
+  evaluateFixedWindow,
+  consumeRateLimit,
+  clientIpForRateLimit,
+  SHARED_RATE_LIMIT_IP,
+} from "../lib/auth/rate-limit.ts";
+import {
+  mintCsrfToken,
+  verifyCsrfToken,
+  assertLoginCsrf,
+  CSRF_COOKIE,
+} from "../lib/auth/csrf.ts";
+import { isOwnerAllowlistedEmail } from "../lib/owner-allowlist.ts";
 import {
   ensureAuthTables,
   insertMagicToken,
@@ -200,4 +211,131 @@ test("sign-in HTML forbids Scoop yours / LOGO TBD / audience chrome", async () =
   assert.doesNotMatch(src, /LOGO TBD/);
   assert.match(src, /#c4845a/);
   assert.match(src, /google-g\.svg/);
+});
+
+
+test("CSRF missing cookie returns fail (would be 403)", async () => {
+  const token = await mintCsrfToken(SECRET, 1_700_000_000);
+  assert.ok(token);
+  const request = new Request("https://ammosync.com/auth/sign-in/password", {
+    method: "POST",
+    headers: {
+      origin: "https://ammosync.com",
+      "sec-fetch-site": "same-origin",
+    },
+  });
+  const gate = await assertLoginCsrf(request, token, SECRET, 1_700_000_000);
+  assert.equal(gate.ok, false);
+  assert.equal(gate.reason, "cookie");
+});
+
+test("CSRF mismatched cookie returns fail (would be 403)", async () => {
+  const token = await mintCsrfToken(SECRET, 1_700_000_000);
+  const other = await mintCsrfToken(SECRET, 1_700_000_001);
+  assert.ok(token && other);
+  const request = new Request("https://ammosync.com/auth/sign-in/password", {
+    method: "POST",
+    headers: {
+      origin: "https://ammosync.com",
+      "sec-fetch-site": "same-origin",
+      cookie: `${CSRF_COOKIE}=${other}`,
+    },
+  });
+  const gate = await assertLoginCsrf(request, token, SECRET, 1_700_000_050);
+  assert.equal(gate.ok, false);
+  assert.equal(gate.reason, "cookie");
+});
+
+test("CSRF cross-site Origin is rejected", async () => {
+  const token = await mintCsrfToken(SECRET, 1_700_000_000);
+  assert.ok(token);
+  const request = new Request("https://ammosync.com/auth/sign-in/password", {
+    method: "POST",
+    headers: {
+      origin: "https://evil.example",
+      "sec-fetch-site": "cross-site",
+      cookie: `${CSRF_COOKIE}=${token}`,
+    },
+  });
+  const gate = await assertLoginCsrf(request, token, SECRET, 1_700_000_000);
+  assert.equal(gate.ok, false);
+  assert.equal(gate.reason, "origin");
+});
+
+test("CSRF same-origin with matching cookie passes", async () => {
+  const token = await mintCsrfToken(SECRET, 1_700_000_000);
+  assert.ok(token);
+  const request = new Request("https://ammosync.com/auth/sign-in/password", {
+    method: "POST",
+    headers: {
+      origin: "https://ammosync.com",
+      cookie: `${CSRF_COOKIE}=${token}`,
+    },
+  });
+  const gate = await assertLoginCsrf(request, token, SECRET, 1_700_000_000);
+  assert.equal(gate.ok, true);
+});
+
+test("rate-limit IP ignores x-forwarded-for", () => {
+  const spoofed = new Request("https://ammosync.com/auth/sign-in/password", {
+    headers: {
+      "x-forwarded-for": "203.0.113.99, 198.51.100.1",
+    },
+  });
+  assert.equal(clientIpForRateLimit(spoofed), SHARED_RATE_LIMIT_IP);
+
+  const cf = new Request("https://ammosync.com/auth/sign-in/password", {
+    headers: {
+      "cf-connecting-ip": "198.51.100.42",
+      "x-forwarded-for": "203.0.113.99",
+    },
+  });
+  assert.equal(clientIpForRateLimit(cf), "198.51.100.42");
+});
+
+test("atomic rate limit holds under concurrent hits", async () => {
+  const db = makeDb();
+  await ensureAuthTables(db);
+  const limit = 5;
+  const windowSeconds = 60;
+  const now = 2_000_000_000;
+  const results = await Promise.all(
+    Array.from({ length: 40 }, () =>
+      consumeRateLimit(db, "concurrent:test", limit, windowSeconds, now),
+    ),
+  );
+  const okCount = results.filter((r) => r.ok).length;
+  const blockedCount = results.filter((r) => !r.ok).length;
+  assert.equal(okCount, limit);
+  assert.equal(blockedCount, 40 - limit);
+  const row = await db
+    .prepare(`SELECT hit_count FROM auth_rate_limits WHERE bucket_key = ? LIMIT 1`)
+    .bind("concurrent:test")
+    .first();
+  assert.equal(row.hit_count, limit);
+});
+
+test("magic-link session email is allowlist-gated for owner privilege", async () => {
+  // Any email can receive a local session (Client Portal), but owner/ops
+  // privilege keys off isOwnerAllowlistedEmail(session.email) — unlisted
+  // emails get no privileged access.
+  assert.equal(isOwnerAllowlistedEmail("you@email.com", {}), false);
+  assert.equal(isOwnerAllowlistedEmail("zenas.capetown@gmail.com", {}), true);
+  assert.equal(
+    isOwnerAllowlistedEmail("extra@example.com", {
+      AMMOSYNC_OWNER_EMAILS: "extra@example.com",
+    }),
+    true,
+  );
+  const issued = await issueLocalAuthSession({
+    environment: SECRET,
+    email: "stranger@example.com",
+    method: "magic_link",
+  });
+  assert.ok(issued?.setCookie);
+  const match = /ammosync_owner_session=([^;]+)/.exec(issued.setCookie);
+  assert.ok(match);
+  const claims = await verifyOwnerSessionToken(match[1], SECRET);
+  assert.equal(claims?.email, "stranger@example.com");
+  assert.equal(isOwnerAllowlistedEmail(claims?.email, {}), false);
 });
