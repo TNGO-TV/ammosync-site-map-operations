@@ -18,9 +18,11 @@ test("v3 sign-in is email first and wires the existing endpoints", async () => {
   assert.match(src, /safeRelativeReturnPath/);
   assert.match(src, /applyAuthPageSecurityHeaders/);
   assert.match(src, /buildCsrfSetCookie/);
-  // Every POST form carries the CSRF field; step 1 never posts (no account lookup).
+  // Every POST form in this page carries the CSRF field; step 1 never posts (no account lookup).
+  // Frame 10 adds one more POST, built by linkExpiredSection, to the existing magic endpoint.
   const postForms = src.match(/<form method="post"/g) ?? [];
   assert.equal(postForms.length, 4);
+  assert.match(src, /linkExpiredSection\(\{/);
   assert.match(src, /const hidden = `\$\{csrfField\}\$\{returnField\}/);
   assert.match(src, /<form id="email-form" novalidate/);
   assert.doesNotMatch(src, /fetch\(/);

@@ -1,4 +1,5 @@
 import { assertLoginCsrf, csrfFailResponse } from "@/lib/auth/csrf";
+import { authErrorResponse, authSignInHref, wantsStyledAuthError } from "@/lib/auth/error-pages";
 import { requestMagicOrResetLink } from "@/lib/auth/magic-link";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
@@ -24,9 +25,11 @@ export async function POST(request: Request): Promise<Response> {
     csrf = String(form?.get("csrf") ?? "");
   }
 
+  const safeReturn = safeRelativeReturnPath(returnTo);
+  const wantsHtml = wantsStyledAuthError(request);
   const csrfGate = await assertLoginCsrf(request, csrf, environment);
   if (!csrfGate.ok) {
-    return csrfFailResponse();
+    return csrfFailResponse(request, authSignInHref(safeReturn));
   }
 
   const result = await requestMagicOrResetLink({
@@ -37,24 +40,26 @@ export async function POST(request: Request): Promise<Response> {
     returnTo,
   });
 
-  const safeReturn = safeRelativeReturnPath(returnTo);
-  const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
-
   if (!result.ok) {
-    const headers: Record<string, string> = { "cache-control": "private, no-store" };
-    if (result.retryAfterSeconds) headers["retry-after"] = String(result.retryAfterSeconds);
+    const headers = new Headers({ "cache-control": "private, no-store" });
+    if (result.retryAfterSeconds) headers.set("retry-after", String(result.retryAfterSeconds));
     if (wantsHtml && result.code === "AUTH_EMAIL_NOT_CONFIGURED") {
       const params = new URLSearchParams({
         view: "magic",
         error: "email_config",
         return_to: safeReturn,
       });
-      return new Response(null, { status: 303, headers: { ...headers, location: `/auth/sign-in?${params}` } });
+      headers.set("location", `/auth/sign-in?${params}`);
+      return new Response(null, { status: 303, headers });
     }
-    return Response.json(
-      { code: result.code, message: result.message },
-      { status: result.status, headers },
-    );
+    return authErrorResponse(request, {
+      status: result.status,
+      code: result.code,
+      message: result.message,
+      retryAfterSeconds: result.retryAfterSeconds,
+      headers,
+      signInHref: authSignInHref(safeReturn),
+    });
   }
 
   if (wantsHtml) {

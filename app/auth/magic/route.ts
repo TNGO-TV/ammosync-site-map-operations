@@ -1,4 +1,5 @@
 import { assertLoginCsrf, csrfFailResponse, mintCsrfToken, buildCsrfSetCookie } from "@/lib/auth/csrf";
+import { authErrorResponse, authSignInHref } from "@/lib/auth/error-pages";
 import { consumeMagicLink } from "@/lib/auth/magic-link";
 import { clientIpForRateLimit, consumeRateLimit } from "@/lib/auth/rate-limit";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
@@ -114,7 +115,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const csrfGate = await assertLoginCsrf(request, csrf, environment);
   if (!csrfGate.ok) {
-    return csrfFailResponse();
+    return csrfFailResponse(request, authSignInHref(safeReturn));
   }
 
   try {
@@ -132,16 +133,22 @@ export async function POST(request: Request): Promise<Response> {
         "retry-after": String(ipLimit.retryAfterSeconds),
       });
       applyAuthPageSecurityHeaders(headers);
-      return Response.json(
-        { code: "AUTH_RATE_LIMITED", message: "Too many attempts. Try again later." },
-        { status: 429, headers },
-      );
+      return authErrorResponse(request, {
+        status: 429,
+        code: "AUTH_RATE_LIMITED",
+        message: "Too many attempts. Try again later.",
+        retryAfterSeconds: ipLimit.retryAfterSeconds,
+        headers,
+        signInHref: authSignInHref(safeReturn),
+      });
     }
   } catch {
-    return Response.json(
-      { code: "AUTH_STORE_UNAVAILABLE", message: "Sign-in is temporarily unavailable." },
-      { status: 503, headers: { "cache-control": "private, no-store" } },
-    );
+    return authErrorResponse(request, {
+      status: 503,
+      code: "AUTH_STORE_UNAVAILABLE",
+      message: "Sign-in is temporarily unavailable.",
+      signInHref: authSignInHref(safeReturn),
+    });
   }
 
   const result = await consumeMagicLink({

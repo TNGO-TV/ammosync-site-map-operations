@@ -1,4 +1,5 @@
 import { assertLoginCsrf, csrfFailResponse } from "@/lib/auth/csrf";
+import { authErrorResponse, authSignInHref, wantsStyledAuthError } from "@/lib/auth/error-pages";
 import { loginWithPassword } from "@/lib/auth/password-login";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
@@ -27,30 +28,31 @@ export async function POST(request: Request): Promise<Response> {
     csrf = String(form?.get("csrf") ?? "");
   }
 
+  const safeReturn = safeRelativeReturnPath(returnTo);
+  const wantsHtml = wantsStyledAuthError(request);
   const csrfGate = await assertLoginCsrf(request, csrf, environment);
   if (!csrfGate.ok) {
-    return csrfFailResponse();
+    return csrfFailResponse(request, authSignInHref(safeReturn));
   }
 
   const result = await loginWithPassword({ request, environment, email, password, returnTo });
   if (!result.ok) {
-    const headers: Record<string, string> = { "cache-control": "private, no-store" };
-    if (result.retryAfterSeconds) headers["retry-after"] = String(result.retryAfterSeconds);
-    const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
+    const headers = new Headers({ "cache-control": "private, no-store" });
+    if (result.retryAfterSeconds) headers.set("retry-after", String(result.retryAfterSeconds));
     if (wantsHtml && result.code === "AUTH_BAD_CREDENTIALS") {
-      const params = new URLSearchParams({ view: "password", error: "password", return_to: safeRelativeReturnPath(returnTo) });
-      return new Response(null, {
-        status: 303,
-        headers: { ...headers, location: `/auth/sign-in?${params}` },
-      });
+      const params = new URLSearchParams({ view: "password", error: "password", return_to: safeReturn });
+      headers.set("location", `/auth/sign-in?${params}`);
+      return new Response(null, { status: 303, headers });
     }
-    return Response.json(
-      { code: result.code, message: result.message },
-      { status: result.status, headers },
-    );
+    return authErrorResponse(request, {
+      status: result.status,
+      code: result.code,
+      message: result.message,
+      retryAfterSeconds: result.retryAfterSeconds,
+      headers,
+      signInHref: authSignInHref(safeReturn),
+    });
   }
-
-  const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
   if (wantsHtml) {
     return new Response(null, {
       status: 303,

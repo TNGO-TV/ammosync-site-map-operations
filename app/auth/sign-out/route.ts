@@ -5,6 +5,7 @@ import {
   csrfFailResponse,
   mintCsrfToken,
 } from "@/lib/auth/csrf";
+import { authSignInHref } from "@/lib/auth/error-pages";
 import { bumpLocalSessionEpoch, ensureAuthTables } from "@/lib/auth/store";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
 import { LOGO_PLACEHOLDER_HTML, signInDocument } from "@/lib/auth/sign-in-theme";
@@ -95,7 +96,7 @@ export async function POST(request: Request): Promise<Response> {
       applyAuthPageSecurityHeaders(headers);
       return new Response(null, { status: 303, headers });
     }
-    return csrfFailResponse();
+    return csrfFailResponse(request, authSignInHref(safeReturn));
   }
 
   const raw = readCookieValue(request.headers.get("cookie"), OWNER_SESSION_COOKIE);

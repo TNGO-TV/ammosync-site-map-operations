@@ -4,6 +4,7 @@ import {
   csrfFailResponse,
   mintCsrfToken,
 } from "@/lib/auth/csrf";
+import { authErrorResponse, authSignInHref } from "@/lib/auth/error-pages";
 import { completePasswordReset, MIN_PASSWORD_LEN } from "@/lib/auth/password-reset";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
 import { LOGO_PLACEHOLDER_HTML, signInDocument } from "@/lib/auth/sign-in-theme";
@@ -113,7 +114,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const safeReturn = safeRelativeReturnPath(returnTo);
   const csrfGate = await assertLoginCsrf(request, csrf, environment);
-  if (!csrfGate.ok) return csrfFailResponse();
+  if (!csrfGate.ok) return csrfFailResponse(request, authSignInHref(safeReturn));
 
   const result = await completePasswordReset({
     request,
@@ -128,10 +129,14 @@ export async function POST(request: Request): Promise<Response> {
       const headers = new Headers({ "cache-control": "private, no-store" });
       if (result.retryAfterSeconds) headers.set("retry-after", String(result.retryAfterSeconds));
       applyAuthPageSecurityHeaders(headers);
-      return Response.json(
-        { code: result.code, message: result.message },
-        { status: 429, headers },
-      );
+      return authErrorResponse(request, {
+        status: 429,
+        code: result.code,
+        message: result.message,
+        retryAfterSeconds: result.retryAfterSeconds,
+        headers,
+        signInHref: authSignInHref(safeReturn),
+      });
     }
     const params = new URLSearchParams({
       token,
