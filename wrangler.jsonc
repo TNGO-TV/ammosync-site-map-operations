@@ -14,7 +14,10 @@
     }
   ],
   "vars": {
-    "INTERCOM_APP_ID": "ma1583j3"
+    "INTERCOM_APP_ID": "ma1583j3",
+    // Staging may simulate money, but only when DEMO is set explicitly.
+    "AMMOSYNC_RUNTIME_MODE": "DEMO",
+    "WORKER_NAME": "ammosync-site-staging"
   },
   "r2_buckets": [
     {
@@ -52,8 +55,13 @@
         }
       ],
       "vars": {
-        "INTERCOM_APP_ID": "ma1583j3"
+        "INTERCOM_APP_ID": "ma1583j3",
+        // Explicit and reviewable. Missing/invalid/DEMO fails closed on production hosts.
+        // A var, never a secret. Capture stays code-locked off (stripeProductionCaptureAllowed() === false).
+        "AMMOSYNC_RUNTIME_MODE": "PRODUCTION",
+        "WORKER_NAME": "ammosync-site"
       },
+      "observability": { "enabled": true },
       "r2_buckets": [
         {
           "binding": "RESEARCH_EVIDENCE",
