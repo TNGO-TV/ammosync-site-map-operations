@@ -17,13 +17,24 @@ import {
   reconciliationStatus,
 } from "../lib/reconciliation.ts";
 
-test("demo is the safe default and cannot be mistaken for pilot readiness", () => {
+test("a missing runtime mode never defaults to DEMO; it fails closed", () => {
   const readiness = evaluateIntegrationReadiness({});
-  assert.equal(resolveRuntimeMode({}), "DEMO");
+  assert.throws(() => resolveRuntimeMode({}), { code: "RUNTIME_MODE_NOT_EXPLICIT" });
+  assert.equal(readiness.externalWritesEnabled, false);
+  assert.ok(readiness.blockers.includes("RUNTIME_MODE_NOT_EXPLICIT"));
+  assert.ok(!readiness.blockers.includes("RUNTIME_MODE_DEMO"));
+  assert.ok(readiness.providers.every((provider) => provider.status !== "SIMULATION"));
+  assert.throws(() => assertSimulatedMoneyMovementAllowed({}), { code: "RUNTIME_MODE_NOT_EXPLICIT" });
+});
+
+test("explicit DEMO off production stays the simulated, non-ready mode", () => {
+  const environment = { AMMOSYNC_RUNTIME_MODE: "DEMO" };
+  const readiness = evaluateIntegrationReadiness(environment);
+  assert.equal(resolveRuntimeMode(environment), "DEMO");
   assert.equal(readiness.externalWritesEnabled, false);
   assert.ok(readiness.blockers.includes("RUNTIME_MODE_DEMO"));
   assert.ok(readiness.providers.every((provider) => provider.status === "SIMULATION"));
-  assert.doesNotThrow(() => assertSimulatedMoneyMovementAllowed({}));
+  assert.doesNotThrow(() => assertSimulatedMoneyMovementAllowed(environment));
 });
 
 test("pilot mode fails closed while any required integration is absent", () => {

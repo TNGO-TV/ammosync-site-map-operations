@@ -1,3 +1,4 @@
+import { resolveRuntimeModeOrBlocked } from "./integrations/readiness.ts";
 export const PRIVATE_EXCHANGE_QA_SCENARIOS = [
   "PAUSE_BEFORE_AUTOMATED_VERIFICATION",
   "FORCE_VERIFICATION_EXCEPTION",
@@ -163,7 +164,7 @@ export function resolvePrivateExchangeQaConfiguration(
 
   if (
     environment.AMMOSYNC_INTERNAL_QA_HARNESS !== "ENABLED"
-    || environment.AMMOSYNC_RUNTIME_MODE !== "DEMO"
+    || resolveRuntimeModeOrBlocked(environment, { host: safeHostname(requestUrl) }) !== "DEMO"
     || environment.AMMOSYNC_PRIVATE_TRANSACTION_SANDBOX !== "ENABLED"
     || environment.AMMOSYNC_ARIZONA_PILOT_ENABLED !== "false"
     || environment.AMMOSYNC_PUBLIC_PREVIEW_MODE !== undefined
@@ -270,4 +271,12 @@ export function parsePrivateExchangeQaAuditEvidence(input: {
   }
 
   return { directiveId, scenario, targetSha256 };
+}
+
+function safeHostname(requestUrl: string | URL): string | null {
+  try {
+    return new URL(String(requestUrl)).hostname;
+  } catch {
+    return null;
+  }
 }
