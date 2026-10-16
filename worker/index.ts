@@ -3,6 +3,8 @@ import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } fr
 import handler from "vinext/server/app-router-entry";
 import { runGroupBuyLifecycleMaintenance } from "../lib/group-buy-lifecycle";
 import { portalEntryPathForHost } from "../lib/portal-hosts";
+import { runtimeModeHealth } from "../lib/integrations/readiness";
+import { isProductionRuntimeHost } from "../lib/runtime-hosts";
 import {
   isOwnerCaptureBridgeRequest,
   publicPreviewBlockedResponse,
@@ -30,6 +32,8 @@ interface Env extends MigrationEnvironment {
   TERVORY_CLOUD_WORKER_ENABLED?: string;
   AMMOSYNC_OWNER_CAPTURE_CLOUD_ENGINE_ENABLED?: string;
   AMMOSYNC_PUBLIC_PREVIEW_MODE?: string;
+  AMMOSYNC_RUNTIME_MODE?: string;
+  WORKER_NAME?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   AUTH_SECRET?: string;
@@ -54,6 +58,34 @@ interface ScheduledController {
   scheduledTime: number;
 }
 
+let runtimeModeLogged = false;
+
+/** Fail-closed runtime-mode gate. Returns a response when the request must stop here. */
+export function runtimeModeGate(request: Request, env: Record<string, unknown>): Response | null {
+  const url = new URL(request.url);
+  const health = runtimeModeHealth(env, { host: url.hostname });
+  if (url.pathname === "/healthz") {
+    return Response.json(
+      { runtimeMode: health.runtimeMode, explicit: health.explicit, hostClass: health.hostClass, reason: health.reason },
+      { status: health.healthy ? 200 : 503, headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (health.healthy) return null;
+  if (!runtimeModeLogged && (health.hostClass === "production" || isProductionRuntimeHost(url.hostname))) {
+    runtimeModeLogged = true;
+    console.error(JSON.stringify({ event: "runtime_mode_not_explicit", host: url.hostname, reason: health.reason }));
+  }
+  const stateChanging = request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS";
+  if (stateChanging && url.pathname.startsWith("/api/")) {
+    return Response.json({
+      code: "RUNTIME_MODE_NOT_EXPLICIT",
+      message: "Transactions are disabled: the runtime configuration is not set for this site.",
+      status: 503,
+    }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
+  return null;
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -74,6 +106,8 @@ const worker = {
         });
       }
     }
+    const runtimeGate = runtimeModeGate(request, env as unknown as Record<string, unknown>);
+    if (runtimeGate) return runtimeGate;
     if (url.pathname === MIGRATION_PATH) return handleMigrationExport(request, env);
     if (migrationPaused(env)) {
       return new Response("AmmoSync is briefly paused for a verified data backup. Please retry shortly.", {
