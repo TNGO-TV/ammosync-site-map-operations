@@ -24,10 +24,10 @@ export function parseQuery(params) {
   return { state, q, limit };
 }
 
-// Explicit allowlist. Street address, ZIP, phone, mailing address and expiry are never selected.
-const SELECT = "SELECT license_id, license_number, license_name, business_name, premise_city, premise_state, website FROM registry_licenses";
+// Explicit allowlist. ZIP, phone, mailing address and expiry are never selected.
+const SELECT = "SELECT license_id, license_number, license_name, business_name, premise_street, premise_city, premise_state, website FROM registry_licenses";
 export const project = r => ({ licenseId: r.license_id, licenseNumber: r.license_number, licenseName: r.license_name, businessName: r.business_name ?? null,
-  premiseCity: r.premise_city, premiseState: r.premise_state, website: r.website ?? null });
+  premiseStreet: r.premise_street, premiseCity: r.premise_city, premiseState: r.premise_state, website: r.website ?? null });
 
 export default {
   async fetch(request, env) {
@@ -42,7 +42,7 @@ export default {
     const snap = await env.DB.prepare("SELECT source_period, record_count FROM registry_snapshots WHERE current = 1 LIMIT 1").first();
     const like = `%${query.q.toLowerCase().replace(/[\\%_]/g, c => "\\" + c)}%`;
     const stmt = query.q
-      ? env.DB.prepare(`${SELECT} WHERE premise_state = ?1 AND (lower(license_name) LIKE ?2 ESCAPE '\\' OR lower(coalesce(business_name,'')) LIKE ?2 ESCAPE '\\' OR lower(premise_city) LIKE ?2 ESCAPE '\\' OR lower(license_number) LIKE ?2 ESCAPE '\\') ORDER BY license_name LIMIT ?3`).bind(query.state, like, query.limit)
+      ? env.DB.prepare(`${SELECT} WHERE premise_state = ?1 AND (lower(license_name) LIKE ?2 ESCAPE '\\' OR lower(coalesce(business_name,'')) LIKE ?2 ESCAPE '\\' OR lower(premise_city) LIKE ?2 ESCAPE '\\' OR lower(premise_street) LIKE ?2 ESCAPE '\\' OR lower(license_number) LIKE ?2 ESCAPE '\\') ORDER BY license_name LIMIT ?3`).bind(query.state, like, query.limit)
       : env.DB.prepare(`${SELECT} WHERE premise_state = ?1 ORDER BY license_name LIMIT ?2`).bind(query.state, query.limit);
     const records = ((await stmt.all()).results ?? []).map(project).filter(r => r.premiseState === query.state);
     const stateCount = await env.DB.prepare("SELECT count(*) AS n FROM registry_licenses WHERE premise_state = ?1").bind(query.state).first();
