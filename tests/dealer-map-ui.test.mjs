@@ -5,31 +5,50 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8"
 const ui = read("app/dealer-map/dealer-map-ui.tsx");
 const page = read("app/dealer-map/page.tsx");
 const css = read("app/dealer-map/dealer-map-ui.module.css");
+const route = read("app/api/dealer-map/search/route.ts");
+const dash = read("app/dealer-dashboard.tsx");
 
-test("dealer map renders a clean empty state with zero pins", () => {
-  assert.match(ui, /DEALER_MAP_PINS: ReadonlyArray<never> = \[\]/);
-  assert.match(ui, /pins\.length === 0/);
-  assert.match(ui, /data-testid="dealer-map-empty"/);
-  assert.match(ui, /No pins yet/);
-  assert.match(ui, /basemap-geographic\.png/);
-  assert.match(page, /DealerMapUi/);
+test("dealer map page keeps dealer-only access and signed-out redirect", () => {
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer-map"\)/);
+  assert.match(page, /DealerMapUi/);
+  assert.match(route, /requireDealerClaimActor\(\)/);
 });
 
-test("dealer map makes no network or data calls", () => {
-  for (const src of [ui, page]) {
-    assert.doesNotMatch(src, /\bfetch\s*\(|XMLHttpRequest|EventSource|WebSocket|sendBeacon/);
-    assert.doesNotMatch(src, /\/api\/dealer-map|registry\.ammosync\.com/);
-    assert.doesNotMatch(src, /drizzle|\bD1\b|getDb|lib\/db|DEMO_LOCATIONS|contracts/);
-    assert.doesNotMatch(src, /"use client"/);
-  }
+test("dealer map reads real dealers only through the server search route", () => {
+  assert.match(ui, /\/api\/dealer-map\/search/);
+  assert.doesNotMatch(ui, /registry\.ammosync\.com|REGISTRY_API_TOKEN|Authorization/i);
+  for (const src of [ui, route]) assert.doesNotMatch(src, /drizzle|getD1|getDb|lib\/db|DEMO_LOCATIONS|listDeskDealerMap|demo-dealer/);
+  assert.doesNotMatch(ui, /premiseStreet|premiseZip|\bstreet\s*:|\bzip\b/i);
+  assert.match(route, /REGISTRY_API_TOKEN/);
+  assert.match(route, /cloudflare:workers/);
+  assert.doesNotMatch(route, /\.(prepare|run|exec)\(|method:\s*"(POST|PUT|PATCH|DELETE)"/);
   assert.match(ui, /DEALER_MAP_CAPTURE = false/);
+  assert.doesNotMatch(ui + route, /stripe|checkout|payment/i);
 });
 
-test("dealer map uses glossary nav only, page background matches Figma", () => {
-  for (const label of ["Signals", "Rescue", "Dealer Buy", "Bulk Batch", "Payouts", "Consign"]) assert.match(ui, new RegExp(`label: "${label}"`));
-  for (const hidden of ["Dashboard", "Tiers", "POS", "Dealer map\", href"]) assert.ok(!ui.includes(`label: "${hidden}`), hidden);
+test("dealer map covers empty, loading, no-match, error, selected and results states", () => {
+  for (const id of ["dealer-map-empty", "dealer-map-loading", "dealer-map-no-match", "dealer-map-error", "dealer-card-selected", "dealer-results", "dealer-dot"]) {
+    assert.match(ui, new RegExp(`data-testid=(\\{[^}]*)?"?${id}`), id);
+  }
+  assert.match(ui, /The dealer list is taking a breather\./);
+  assert.match(ui, /DEALER_MAP_SEARCH_DEBOUNCE_MS = \d{3}/);
+  assert.match(ui, /\{d\.name\} · \{d\.city\}, \{d\.state\}/);
+});
+
+test("Map Claim is not a Rescue: separate, disabled, never grouped", () => {
+  assert.match(ui, /Map Claim is not a Rescue\./);
+  assert.match(ui, />Map Claim<\/button>/);
+  for (const m of ui.matchAll(/<button[^>]*className=\{styles\.claim\}[^>]*>/g)) assert.match(m[0], /disabled/);
+  assert.doesNotMatch(ui, /label: "Map Claim"[^\n]*Rescue|Rescue[^\n]*label: "Map Claim"/);
+  assert.match(dash, /label: "Map Claim", href: "\/dealer-map\/claim"/);
+});
+
+test("dealer map uses glossary nav, light #f4f6f8 design, no pink and no TEST chrome", () => {
+  for (const label of ["Signals", "Rescue", "Dealer Buy", "Bulk Batch", "Payouts", "Consign", "Dealer map"]) assert.match(ui, new RegExp(`label: "${label}"`));
   assert.match(css, /background:#f4f6f8/);
+  assert.match(css, /font-family:Inter/);
+  assert.doesNotMatch(css, /#f3ebe3/i);
+  assert.doesNotMatch(ui, /TEST · capture|PLACEHOLDER/);
   for (const banned of [/Scoop/i, /\bStack\b/i, /\bFloat\b/i, /Group Buy/i, /Ammo Drop/i]) {
     assert.doesNotMatch(ui, banned);
     assert.doesNotMatch(page, banned);
