@@ -1,6 +1,6 @@
 // GET /api/dealer-map/search?state=NV&q=... : dealer-only, read-only registry search.
 // Token comes from the Worker env (REGISTRY_API_TOKEN), server-side only. No D1, no writes.
-// The browser only ever sees name, city, state, website and a city/state centroid. Never street or ZIP.
+// Street + city + state are geocoded server-side; the browser only ever sees name, city, state, website and lat/lon. Never street or ZIP.
 import { env } from "cloudflare:workers";
 import { requireDealerClaimActor } from "@/lib/audience-access";
 import { ReviewHttpError } from "@/lib/review-error";
