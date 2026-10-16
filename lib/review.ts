@@ -1,5 +1,6 @@
 import { getGoogleIdentity, getOwnerUser, type GoogleIdentity, type OwnerUser } from "@/lib/owner-user";
 import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
+import { sessionGrantsOwnerPrivilege } from "@/lib/auth/owner-session-gate";
 import { getD1 } from "@/db";
 import { activeMemberNeedsSync } from "@/lib/active-member-sync";
 import { ensureLockersOnce } from "@/lib/locker-once";
@@ -66,8 +67,12 @@ export async function requireActiveMember(
 
   const db = getD1();
   const id = crypto.randomUUID();
+  // Ops/owner role only for Google-method sessions on the allowlist.
+  // Magic-link / password identities stay CUSTOMER even if the email is listed.
+  const sessionMethod = "sessionMethod" in user ? user.sessionMethod : null;
   const initialRole: MemberRole = (
-    PERMANENT_OPERATIONS_EMAILS.has(email) || isOwnerAllowlistedEmail(email, environment)
+    sessionMethod != null
+    && sessionGrantsOwnerPrivilege({ method: sessionMethod, email }, environment)
   ) ? "OPERATIONS" : "CUSTOMER";
   const existingByUserId = await db.prepare(`
     SELECT id, email, display_name AS displayName,
@@ -146,16 +151,22 @@ export async function requireActiveMember(
 
   if (!member) throw new ReviewHttpError(503, "MEMBER_UNAVAILABLE", "The review workspace is unavailable.");
   if (member.status !== "ACTIVE") throw new ReviewHttpError(403, "MEMBER_DISABLED", "This reviewer is disabled.");
+  const role: MemberRole =
+    sessionMethod === "google" ? member.role : "CUSTOMER";
   return {
     id: member.id,
     platformUserId: member.platformUserId,
     displayName: member.displayName,
-    role: member.role,
+    role,
   };
 }
 
 export async function requireOperationsMember(): Promise<ActiveMember> {
-  const member = await requireActiveMember();
+  const owner = await getOwnerUser();
+  if (!owner) {
+    throw new ReviewHttpError(403, "OPERATIONS_REQUIRED", "This test operation requires an internal operations reviewer.");
+  }
+  const member = await requireActiveMember(owner);
   if (member.role !== "OPERATIONS") {
     throw new ReviewHttpError(403, "OPERATIONS_REQUIRED", "This test operation requires an internal operations reviewer.");
   }

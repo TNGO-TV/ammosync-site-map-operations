@@ -1,7 +1,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getD1 } from "@/db";
+import { ensureAuthTables, getLocalSessionEpoch } from "@/lib/auth/store";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
-import { isOwnerAllowlistedEmail } from "@/lib/owner-allowlist";
+import { sessionGrantsOwnerPrivilege } from "@/lib/auth/owner-session-gate";
 import {
   isOwnerAuthOaiFallbackEnabled,
   resolveAuthenticatedEmailFromRequest,
@@ -15,14 +17,16 @@ import {
   OWNER_SESSION_COOKIE,
   readOwnerSessionFromCookieHeader,
   verifyOwnerSessionToken,
+  type AuthSessionMethod,
   type OwnerGoogleSessionClaims,
 } from "@/lib/owner-google-session";
 
 export type OwnerAuthProvider = "google" | "oai-headers";
 
 /**
- * Verified Google identity (or retired OAI-shaped identity when explicitly enabled).
- * Holding this does NOT imply owner privilege or audience membership.
+ * Verified identity session (cookie). Holding this does NOT imply owner
+ * privilege or audience membership. Owner requires sessionMethod==="google"
+ * plus allowlist.
  */
 export type GoogleIdentity = {
   userId: string;
@@ -30,9 +34,10 @@ export type GoogleIdentity = {
   email: string;
   fullName: string | null;
   authProvider: OwnerAuthProvider;
+  sessionMethod: AuthSessionMethod;
 };
 
-/** Allowlisted owner (Google session; OAI only if explicitly ENABLED). */
+/** Allowlisted owner via Google session method only (OAI only if explicitly ENABLED). */
 export type OwnerUser = GoogleIdentity;
 
 export {
@@ -50,28 +55,49 @@ function identityFromGoogleClaims(claims: OwnerGoogleSessionClaims): GoogleIdent
     email: claims.email,
     fullName: claims.name || null,
     authProvider: "google",
+    sessionMethod: claims.method,
   };
+}
+
+async function localSessionEpochStillValid(
+  claims: OwnerGoogleSessionClaims,
+): Promise<boolean> {
+  if (claims.method === "google") return true;
+  try {
+    const db = getD1();
+    await ensureAuthTables(db);
+    const epoch = await getLocalSessionEpoch(db, claims.email);
+    const sv = typeof claims.sv === "number" ? claims.sv : 0;
+    return sv === epoch;
+  } catch {
+    // Fail closed for local sessions when the store is unavailable.
+    return false;
+  }
 }
 
 async function readGoogleSessionClaims(
   environment: Record<string, unknown>,
 ): Promise<OwnerGoogleSessionClaims | null> {
   let token: string | undefined;
+  let claims: OwnerGoogleSessionClaims | null;
   try {
     const jar = await cookies();
     token = jar.get(OWNER_SESSION_COOKIE)?.value;
+    claims = await verifyOwnerSessionToken(token, environment);
   } catch {
     const requestHeaders = await headers();
-    return readOwnerSessionFromCookieHeader(
+    claims = await readOwnerSessionFromCookieHeader(
       requestHeaders.get("cookie"),
       environment,
     );
   }
-  return verifyOwnerSessionToken(token, environment);
+  if (!claims) return null;
+  if (!(await localSessionEpochStillValid(claims))) return null;
+  return claims;
 }
 
 /**
- * Any verified Google identity session (cookie), without owner allowlist.
+ * Any verified identity session (cookie), without owner allowlist.
  * Does not include OAI header fallback — that remains owner-soak only when
  * AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is explicitly ENABLED.
  */
@@ -84,16 +110,22 @@ export async function getGoogleIdentity(
 }
 
 /**
- * Prefer Google session cookie **and** owner allowlist. ChatGPT / OAI
- * dual-read is retired: only when AMMOSYNC_OWNER_AUTH_OAI_FALLBACK is
- * explicitly ENABLED, accept oai-authenticated-user-* request headers.
+ * Owner privilege: Google session method + allowlist only.
+ * Magic-link / password sessions never grant owner even for allowlisted emails.
+ * ChatGPT / OAI dual-read is retired: only when AMMOSYNC_OWNER_AUTH_OAI_FALLBACK
+ * is explicitly ENABLED, accept oai-authenticated-user-* request headers.
  */
 export async function getOwnerUserFromGoogleSession(
   environment: Record<string, unknown> = getServerEnvironment(),
 ): Promise<OwnerUser | null> {
   const identity = await getGoogleIdentity(environment);
   if (!identity) return null;
-  if (!isOwnerAllowlistedEmail(identity.email, environment)) return null;
+  if (!sessionGrantsOwnerPrivilege(
+    { method: identity.sessionMethod, email: identity.email },
+    environment,
+  )) {
+    return null;
+  }
   return identity;
 }
 
@@ -119,6 +151,8 @@ async function readOaiOwnerIdentityFromHeaders(): Promise<OwnerUser | null> {
     email: email.trim().toLowerCase(),
     fullName,
     authProvider: "oai-headers",
+    // OAI soak path is not a Google session; keep it off the google-method gate.
+    sessionMethod: "google",
   };
 }
 

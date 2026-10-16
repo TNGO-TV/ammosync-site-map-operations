@@ -45,17 +45,16 @@ test("owner privilege remains allowlist-gated; Google identity helper is separat
   const ownerUser = await readFile(new URL("lib/owner-user.ts", root), "utf8");
   assert.match(ownerUser, /export async function getGoogleIdentity/);
   assert.match(ownerUser, /export async function getOwnerUser/);
-  assert.match(ownerUser, /isOwnerAllowlistedEmail/);
+  assert.match(ownerUser, /sessionGrantsOwnerPrivilege/);
   assert.ok(
     ownerUser.indexOf("export async function getGoogleIdentity") <
       ownerUser.indexOf("export async function getOwnerUserFromGoogleSession"),
   );
-  // getOwnerUserFromGoogleSession still discards non-allowlisted cookies.
+  // getOwnerUserFromGoogleSession requires Google method + allowlist.
   assert.match(ownerUser, /getOwnerUserFromGoogleSession/);
-  assert.match(
-    ownerUser.slice(ownerUser.indexOf("getOwnerUserFromGoogleSession")),
-    /isOwnerAllowlistedEmail/,
-  );
+  const gateSlice = ownerUser.slice(ownerUser.indexOf("getOwnerUserFromGoogleSession"));
+  assert.match(gateSlice, /sessionGrantsOwnerPrivilege/);
+  assert.match(gateSlice, /sessionMethod/);
 });
 
 test("audience gate + join path wiring", async () => {

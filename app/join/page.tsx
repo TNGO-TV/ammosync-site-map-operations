@@ -121,7 +121,10 @@ export default async function JoinAudiencePage({
         </div>
         <div className={styles.links}>
           <Link href="/">Home</Link>
-          <Link href={ownerSignOutPath(returnTo)}>Sign out</Link>
+          <form method="post" action="/auth/sign-out" style={{ display: "inline" }}>
+            <input type="hidden" name="return_to" value={returnTo} />
+            <button type="submit" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0, textDecoration: "underline" }}>Sign out</button>
+          </form>
         </div>
       </section>
     </main>
