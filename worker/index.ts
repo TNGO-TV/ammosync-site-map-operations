@@ -5,6 +5,7 @@ import { runGroupBuyLifecycleMaintenance } from "../lib/group-buy-lifecycle";
 import { portalEntryPathForHost } from "../lib/portal-hosts";
 import { runtimeModeHealth } from "../lib/integrations/readiness";
 import { isProductionRuntimeHost } from "../lib/runtime-hosts";
+import { BUILD_GIT_SHA, BUILD_GIT_SHA_SHORT } from "../lib/build-info";
 import {
   isOwnerCaptureBridgeRequest,
   publicPreviewBlockedResponse,
@@ -66,7 +67,14 @@ export function runtimeModeGate(request: Request, env: Record<string, unknown>):
   const health = runtimeModeHealth(env, { host: url.hostname });
   if (url.pathname === "/healthz") {
     return Response.json(
-      { runtimeMode: health.runtimeMode, explicit: health.explicit, hostClass: health.hostClass, reason: health.reason },
+      {
+        runtimeMode: health.runtimeMode,
+        explicit: health.explicit,
+        hostClass: health.hostClass,
+        reason: health.reason,
+        gitSha: BUILD_GIT_SHA,
+        gitShaShort: BUILD_GIT_SHA_SHORT,
+      },
       { status: health.healthy ? 200 : 503, headers: { "cache-control": "no-store" } },
     );
   }
