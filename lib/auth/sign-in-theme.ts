@@ -10,10 +10,10 @@ export const SIGN_IN_COPPER = "#b87333";
 
 export function escapeHtml(value: string): string {
   return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll("&", "&")
+    .replaceAll('"', """)
+    .replaceAll("<", "<")
+    .replaceAll(">", ">");
 }
 
 /** Neutral placeholder logo (Figma 99:6) until the real AmmoSync logo files land. */
@@ -56,7 +56,7 @@ export const SIGN_IN_CSS = `
     font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  body { position: relative; overflow-x: hidden; }
+  body { position: relative; overflow-x: hidden; overflow-x: clip; }
   .glow {
     position: absolute; left: 50%; top: -342px;
     width: 900px; height: 540px; margin-left: -450px;
@@ -178,7 +178,7 @@ export const SIGN_IN_CSS = `
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   [hidden] { display: none !important; }
   @media (max-width: 600px) {
-    .glow { top: -197.6px; width: 520px; height: 312px; margin-left: -260px; filter: blur(60px); }
+    .glow { top: -197.6px; width: min(520px, 100vw); height: 312px; margin-left: calc(min(520px, 100vw) / -2); filter: blur(60px); }
     .stage { padding: 72px 15px 192px; align-items: safe center; }
   }
 `;
