@@ -1,3 +1,4 @@
+import { isProductionRuntimeHost, isProductionWorker } from "../runtime-hosts.ts";
 import { OUTBOX_PUBLISHER_REGISTERED } from "./outbox-registry.ts";
 
 export const RUNTIME_MODES = ["DEMO", "PILOT", "PRODUCTION"] as const;
@@ -79,16 +80,78 @@ function configuredValue(environment: Environment, key: string): boolean {
   return normalized.length >= 2;
 }
 
-export function resolveRuntimeMode(environment: Environment): RuntimeMode {
+/**
+ * Fail-closed state. Returned when the mode is missing or invalid anywhere, or when
+ * DEMO is requested on a production host / the production Worker. Never simulates money.
+ */
+export type ResolvedRuntimeMode = RuntimeMode | "LIVE_BLOCKED";
+
+export type RuntimeModeParse =
+  | { ok: true; mode: RuntimeMode }
+  | { ok: false; reason: "RUNTIME_MODE_MISSING" | "RUNTIME_MODE_INVALID" | "RUNTIME_MODE_DEMO_REFUSED"; raw: string | null };
+
+export type RuntimeModeContext = { host?: string | null };
+
+export function isProductionRuntime(environment: Environment, context: RuntimeModeContext = {}): boolean {
+  return isProductionWorker(environment) || isProductionRuntimeHost(context.host);
+}
+
+/** Exact match on the trimmed value. No case folding: "production" is INVALID, never DEMO. */
+export function parseRuntimeMode(environment: Environment, context: RuntimeModeContext = {}): RuntimeModeParse {
   const value = environment.AMMOSYNC_RUNTIME_MODE;
-  return RUNTIME_MODES.includes(value as RuntimeMode) ? value as RuntimeMode : "DEMO";
+  if (value == null || (typeof value === "string" && value.trim() === "")) {
+    return { ok: false, reason: "RUNTIME_MODE_MISSING", raw: null };
+  }
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  if (!RUNTIME_MODES.includes(trimmed as RuntimeMode)) {
+    return { ok: false, reason: "RUNTIME_MODE_INVALID", raw: typeof value === "string" ? value.slice(0, 32) : null };
+  }
+  if (trimmed === "DEMO" && isProductionRuntime(environment, context)) {
+    return { ok: false, reason: "RUNTIME_MODE_DEMO_REFUSED", raw: trimmed };
+  }
+  return { ok: true, mode: trimmed as RuntimeMode };
+}
+
+/** Non-throwing view for the ops readiness panel and health checks. */
+export function resolveRuntimeModeOrBlocked(environment: Environment, context: RuntimeModeContext = {}): ResolvedRuntimeMode {
+  const parsed = parseRuntimeMode(environment, context);
+  return parsed.ok ? parsed.mode : "LIVE_BLOCKED";
+}
+
+/**
+ * Mode for state-changing code paths. Never defaults to DEMO: a missing, invalid or
+ * refused mode throws RUNTIME_MODE_NOT_EXPLICIT (HTTP 503), the strictest branch.
+ */
+export function resolveRuntimeMode(environment: Environment, context: RuntimeModeContext = {}): RuntimeMode {
+  const parsed = parseRuntimeMode(environment, context);
+  if (!parsed.ok) {
+    throw new IntegrationConfigurationError(
+      "RUNTIME_MODE_NOT_EXPLICIT",
+      "Transactions are disabled: the runtime configuration is not set for this site.",
+    );
+  }
+  return parsed.mode;
+}
+
+export function runtimeModeHealth(environment: Environment, context: RuntimeModeContext = {}) {
+  const parsed = parseRuntimeMode(environment, context);
+  const production = isProductionRuntime(environment, context);
+  const runtimeMode: ResolvedRuntimeMode = parsed.ok ? parsed.mode : "LIVE_BLOCKED";
+  const healthy = parsed.ok && (!production || parsed.mode !== "DEMO");
+  return {
+    runtimeMode,
+    explicit: parsed.ok,
+    hostClass: production ? "production" as const : "staging_or_local" as const,
+    reason: parsed.ok ? null : parsed.reason,
+    healthy,
+  };
 }
 
 export function evaluateIntegrationReadiness(
   environment: Environment,
-  options: { launchApprovalActive?: boolean } = {},
+  options: { launchApprovalActive?: boolean; host?: string | null } = {},
 ) {
-  const runtimeMode = resolveRuntimeMode(environment);
+  const runtimeMode = resolveRuntimeModeOrBlocked(environment, { host: options.host });
   const arizonaPilotEnabled = environment.AMMOSYNC_ARIZONA_PILOT_ENABLED === "true";
   const compliancePolicyConfigured = configuredValue(environment, "COMPLIANCE_POLICY_VERSION")
     && configuredValue(environment, "CUSTOMER_TERMS_SHA256");
@@ -127,6 +190,7 @@ export function evaluateIntegrationReadiness(
   const launchApprovalActive = options.launchApprovalActive === true;
   const blockers = [
     ...(runtimeMode === "DEMO" ? ["RUNTIME_MODE_DEMO"] : []),
+    ...(runtimeMode === "LIVE_BLOCKED" ? ["RUNTIME_MODE_NOT_EXPLICIT"] : []),
     ...(!arizonaPilotEnabled ? ["ARIZONA_PILOT_DISABLED"] : []),
     ...(!compliancePolicyConfigured ? ["COMPLIANCE_POLICY_NOT_CONFIGURED"] : []),
     ...(!INTEGRATION_EXECUTION_PLANE_IMPLEMENTED && runtimeMode !== "DEMO" ? ["INTEGRATION_EXECUTION_PLANE_NOT_IMPLEMENTED"] : []),
@@ -155,9 +219,9 @@ export function evaluateIntegrationReadiness(
   };
 }
 
-export function assertSimulatedMoneyMovementAllowed(environment: Environment): void {
-  const runtimeMode = resolveRuntimeMode(environment);
-  if (runtimeMode !== "DEMO") {
+export function assertSimulatedMoneyMovementAllowed(environment: Environment, context: RuntimeModeContext = {}): void {
+  const runtimeMode = resolveRuntimeMode(environment, context);
+  if (runtimeMode !== "DEMO" || isProductionRuntime(environment, context)) {
     throw new IntegrationConfigurationError(
       "PAYMENT_ADAPTER_REQUIRED",
       "Real-money mode is fail-closed until the approved PaymentCo adapter and webhook verification are connected.",

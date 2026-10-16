@@ -1,4 +1,5 @@
 {
+  // Top-level = STAGING (unchanged). Deploy staging with: npx wrangler deploy
   "name": "ammosync-site-staging",
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-07",
@@ -13,12 +14,60 @@
     }
   ],
   "vars": {
-    "INTERCOM_APP_ID": "ma1583j3"
+    "INTERCOM_APP_ID": "ma1583j3",
+    // Staging may simulate money, but only when DEMO is set explicitly.
+    "AMMOSYNC_RUNTIME_MODE": "DEMO",
+    "WORKER_NAME": "ammosync-site-staging"
   },
   "r2_buckets": [
     {
       "binding": "RESEARCH_EVIDENCE",
       "bucket_name": "ammosync-site-staging-evidence"
     }
-  ]
+  ],
+
+  "env": {
+    // PRODUCTION for https://ammosync.com. NOT DEPLOYED.
+    // NOTE: all five hostnames below are currently custom domains of the
+    // ammosync-site-staging Worker (plus zone routes). Deploying this env will
+    // move them to ammosync-site. Requires Review + Command merge + Zenas approval:
+    //   npx wrangler d1 migrations apply ammosync-site --env production --remote
+    //   npx wrangler deploy --env production
+    // Money off: Stripe production capture is code-locked false in
+    // lib/central-node/contracts.ts. No secrets here. Never point at Boston nginx.
+    "production": {
+      "name": "ammosync-site",
+      "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "ammosync.com", "custom_domain": true },
+        { "pattern": "www.ammosync.com", "custom_domain": true },
+        { "pattern": "clients.ammosync.com", "custom_domain": true },
+        { "pattern": "dealers.ammosync.com", "custom_domain": true },
+        { "pattern": "operations.ammosync.com", "custom_domain": true }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ammosync-site",
+          "database_id": "25a31a36-f85e-4293-b5b0-34279286b5a4",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "vars": {
+        "INTERCOM_APP_ID": "ma1583j3",
+        // Explicit and reviewable. Missing/invalid/DEMO fails closed on production hosts.
+        // A var, never a secret. Capture stays code-locked off (stripeProductionCaptureAllowed() === false).
+        "AMMOSYNC_RUNTIME_MODE": "PRODUCTION",
+        "WORKER_NAME": "ammosync-site"
+      },
+      "observability": { "enabled": true },
+      "r2_buckets": [
+        {
+          "binding": "RESEARCH_EVIDENCE",
+          "bucket_name": "ammosync-site-evidence"
+        }
+      ]
+    }
+  }
 }

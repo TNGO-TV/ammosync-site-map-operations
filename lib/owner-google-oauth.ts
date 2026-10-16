@@ -120,6 +120,22 @@ export async function completeGoogleOwnerSignIn(input: {
     }),
   });
   if (!tokenResponse.ok) {
+    let googleError = "unknown";
+    let googleDescription = "";
+    try {
+      const body = await tokenResponse.json() as { error?: unknown; error_description?: unknown };
+      if (typeof body.error === "string") googleError = body.error.slice(0, 64);
+      if (typeof body.error_description === "string") googleDescription = body.error_description.slice(0, 200);
+    } catch { /* non-JSON body */ }
+    // No secrets, codes or tokens are logged; only Google's error fields and the redirect_uri we sent.
+    console.error(JSON.stringify({
+      event: "owner_auth_token_exchange_failed",
+      status: tokenResponse.status,
+      google_error: googleError,
+      google_error_description: googleDescription,
+      redirect_uri: oauthCallbackUrl(input.request.url),
+    }));
+    // Keep Client Portal UX from sign-in-v2 Review: send user to the Google-failed frame.
     return redirectGoogleSignInFailed(verifiedState.returnTo);
   }
   const tokenJson = await tokenResponse.json() as { access_token?: unknown };

@@ -2,7 +2,7 @@ import { reapExpiredWorkflowLeases } from "./workflow-commands.ts";
 import {
   evaluateIntegrationReadiness,
   INTEGRATION_EXECUTION_PLANE_IMPLEMENTED,
-  resolveRuntimeMode,
+  resolveRuntimeModeOrBlocked,
 } from "./integrations/readiness.ts";
 import {
   processRegisteredWorkflowBatch,
@@ -68,7 +68,8 @@ export async function runWorkflowMaintenance(
   const now = input.now ?? Math.floor(Date.now() / 1000);
   const batchSize = input.batchSize ?? WORKFLOW_MAINTENANCE_BATCH_SIZE;
   const environment = input.environment ?? {};
-  const runtimeMode = resolveRuntimeMode(environment);
+  // Maintenance must still recover leases when the mode is not explicit; LIVE_BLOCKED is the strict branch.
+  const runtimeMode = resolveRuntimeModeOrBlocked(environment);
   const policyVersion = typeof environment.COMPLIANCE_POLICY_VERSION === "string"
     ? environment.COMPLIANCE_POLICY_VERSION.trim()
     : "";
