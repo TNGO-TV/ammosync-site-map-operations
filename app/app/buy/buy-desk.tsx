@@ -209,7 +209,7 @@ export function BuyDesk({
   useEffect(() => {
     const sku = new URLSearchParams(window.location.search).get("sku");
     if (!sku || !model) return;
-    document.getElementById(`scoop-${sku}`)?.scrollIntoView({ block: "nearest" });
+    document.getElementById(`buy-${sku}`)?.scrollIntoView({ block: "nearest" });
   }, [model]);
 
   const products = model?.products ?? [];
@@ -409,7 +409,7 @@ export function BuyDesk({
               const hubBoxes = boxesAtHub(product.id);
               const out = hubBoxes < product.offer.minimumBoxes;
               return (
-                <article key={product.id} id={`scoop-${product.id}`} className={styles.card}>
+                <article key={product.id} id={`buy-${product.id}`} className={styles.card}>
                   <small>{product.caliber} · {product.packSize}-rd</small>
                   <strong>{product.manufacturer} {product.productName}</strong>
                   <p>{product.specification} · {product.mpn}</p>

@@ -1,6 +1,7 @@
 import { getD1 } from "@/db";
 import type { PurchasingContext } from "@/lib/commerce-audience";
 import { BUY_SHELF_SEED, seedBuyShelf } from "@/lib/commerce-locker";
+import { toClientExchangeListing } from "@/lib/client-exchange-listing";
 import { readConsumerGroupBuy } from "@/lib/group-buy-seed";
 import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -173,7 +174,7 @@ async function readBuybacks(db: DeskDb, memberId: string) {
 async function readListings(db: DeskDb, memberId: string) {
   try {
     const rows = await db.prepare(`
-      SELECT id, seller_member_id AS sellerMemberId, seller_label AS sellerLabel,
+      SELECT id, seller_member_id AS sellerMemberId,
         product_id AS productId, quantity_listed AS quantityListed,
         quantity_available AS quantityAvailable, ask_unit_price_cents AS askUnitPriceCents,
         status
@@ -184,7 +185,6 @@ async function readListings(db: DeskDb, memberId: string) {
     `).all<{
       id: string;
       sellerMemberId: string | null;
-      sellerLabel: string;
       productId: string;
       quantityListed: number;
       quantityAvailable: number;
@@ -193,10 +193,9 @@ async function readListings(db: DeskDb, memberId: string) {
     }>();
     return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
-      return {
+      return toClientExchangeListing({
         id: row.id,
         sellerMemberId: row.sellerMemberId,
-        sellerLabel: row.sellerLabel || `${meta?.manufacturer ?? "AmmoSync"} ${meta?.mpn ?? row.productId}`,
         productId: row.productId,
         quantityListed: Number(row.quantityListed),
         quantityAvailable: Number(row.quantityAvailable),
@@ -206,8 +205,7 @@ async function readListings(db: DeskDb, memberId: string) {
         productName: meta?.productName ?? row.productId,
         caliber: meta?.caliber ?? "",
         mpn: meta?.mpn ?? row.productId,
-        ownedByMe: row.sellerMemberId === memberId,
-      };
+      }, memberId);
     });
   } catch {
     return [];

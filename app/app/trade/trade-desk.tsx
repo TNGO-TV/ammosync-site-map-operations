@@ -108,12 +108,14 @@ export function TradeDesk({ email }: { email: string }) {
         ))}
         {listings.map((listing: any) => (
           <article key={listing.id} className={styles.card}>
-            <small>{listing.sellerMemberId ? "Member offer" : "Dealer vault offer"} · {listing.status}</small>
-            <strong>{listing.sellerLabel || listing.productId}</strong>
+            <small>{listing.ownedByMe ? "Your Float" : "Listed"} · {listing.status}</small>
+            <strong>{[listing.manufacturer, listing.mpn || listing.productName].filter(Boolean).join(" ") || listing.productId}</strong>
             <p>{listing.quantityAvailable ?? listing.quantityListed} boxes · {((listing.askUnitPriceCents ?? 0) / 100).toFixed(2)} / box</p>
-            <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Accept and pay</button>
-            </div>
+            {listing.ownedByMe ? null : (
+              <div className={styles.row}>
+                <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Accept and pay</button>
+              </div>
+            )}
           </article>
         ))}
         {positions.length === 0 && listings.length === 0 && trades.length === 0 ? (
