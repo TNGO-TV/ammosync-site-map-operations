@@ -4,7 +4,7 @@ import { BuyDesk } from "./buy-desk";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Scoop · Client · AmmoSync",
+  title: "Buy · Client · AmmoSync",
   robots: { index: false, follow: false },
 };
 

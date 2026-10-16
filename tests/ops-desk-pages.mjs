@@ -38,11 +38,11 @@ export async function assertConsumerHomeDesks() {
   assert.match(home, /requireAudienceAccess\("CONSUMER", "\/app"\)/);
   assert.match(home, /CustomerDashboardHome/);
   assert.doesNotMatch(home, /AudienceShell/);
-  for (const href of ["/app/buy", "/app/group-buy", "/app/trade", "/app/buyback", "/app/deliver", "/app/vault", "/app/account"]) {
+  for (const href of ["/app/buy", "/app/group-buy", "/app/trade", "/app/deliver", "/app/vault", "/app/account", "/app/range"]) {
     assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(dash, /label: "Dashboard"/);
-  assert.match(dash, /label: "Scoop"/);
+  assert.match(dash, /label: "Buy"/);
   assert.match(dash, /label: "Stack"/);
   assert.match(dash, /label: "Group Buy"/);
   assert.match(dash, /label: "Float"/);
@@ -51,6 +51,10 @@ export async function assertConsumerHomeDesks() {
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
   assert.match(dash, /Send a Float/);
+  assert.match(dash, /label: "RangeSync"/);
+  assert.doesNotMatch(dash, /label: "Buyback"/);
+  assert.doesNotMatch(source, /href="\/app\/buyback"/);
+  assert.doesNotMatch(source, /href: "\/app\/buyback"/);
   assert.match(dash, /Request Release/);
   assert.doesNotMatch(source, /\/dealer\/signals/);
   assert.doesNotMatch(dash, /Dealer Pool/);

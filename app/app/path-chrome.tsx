@@ -8,21 +8,21 @@ import styles from "./path-desk.module.css";
 const PRIMARY = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
   { id: "vault", label: "Stack", href: "/app/vault" },
-  { id: "buy", label: "Scoop", href: "/app/buy" },
+  { id: "buy", label: "Buy", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
   { id: "trade", label: "Float", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ] as const;
 
 const SECONDARY = [
+  { id: "market", label: "Market Lab", href: "/app/market-lab" },
   { id: "range", label: "RangeSync", href: "/app/range" },
-  { id: "buyback", label: "Buyback", href: "/app/buyback" },
   { id: "account", label: "Account", href: "/app/account" },
 ] as const;
 
 function navIdFromPath(pathname: string) {
-  if (pathname.startsWith("/app/buyback")) return "buyback";
-  if (pathname.startsWith("/app/buy")) return "buy";
+  if (pathname.startsWith("/app/market-lab")) return "market";
+  if (pathname === "/app/buy" || pathname.startsWith("/app/buy/")) return "buy";
   if (pathname.startsWith("/app/vault") || pathname.startsWith("/app/store")) return "vault";
   if (pathname.startsWith("/app/group-buy")) return "groups";
   if (pathname.startsWith("/app/trade")) return "trade";
@@ -65,9 +65,7 @@ export function PathChrome({
       accountEmail={email}
       accountHref="/app/account"
       signOutHref={ownerSignOutPath("/app")}
-      environmentMode="DEMO"
       bookLabel={title}
-      banner="TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off"
     >
       <div className={styles.workspace}>
         {children}
@@ -133,18 +131,19 @@ function DeskNavIcon({ id }: { id: string }) {
 }
 
 function DeskSecondaryIcon({ id }: { id: string }) {
+  if (id === "market") {
+    return (
+      <svg {...iconProps}>
+        <path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M8 15l3.2-3.2 2.3 2.1L19 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (id === "range") {
     return (
       <svg {...iconProps}>
         <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
         <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
-      </svg>
-    );
-  }
-  if (id === "buyback") {
-    return (
-      <svg {...iconProps}>
-        <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3-3M7 17l3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }

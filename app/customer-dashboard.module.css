@@ -7,8 +7,8 @@
   --ink: #100e0c;
   --muted: #6b5e52;
   --line: #e4d8cc;
-  --paper: #f3ebe3;
-  --card: #fffdfb;
+  --paper: #f4f6f8;
+  --card: #ffffff;
   --good: #1f7a4d;
   --warn: #b45309;
   --bad: #b42318;
@@ -26,6 +26,7 @@
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
   background: var(--paper);
   color: var(--ink);
+  color-scheme: light;
   font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
   transition: grid-template-columns 0.2s ease;
 }
@@ -47,7 +48,7 @@
   min-height: 100vh;
   padding: 20px 12px 16px;
   border-right: 1px solid var(--line);
-  background: #faf6f1;
+  background: #f4f6f8;
 }
 
 .brandBlock {
@@ -338,7 +339,7 @@
   padding: 10px 14px;
   border: 1px solid #e4d8cc;
   border-radius: 12px;
-  background: #faf6f1;
+  background: #f4f6f8;
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
@@ -376,14 +377,12 @@
   padding: 28px 28px 26px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background:
-    radial-gradient(ellipse 42% 90% at 100% 0%, rgba(196, 132, 90, 0.18), transparent 58%),
-    #fffdfb;
+  background: #ffffff;
 }
 
 .commandEyebrow {
   margin: 0 0 10px;
-  color: var(--copper);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -393,10 +392,12 @@
 .welcomeRow h1,
 .command h1 {
   margin: 0;
-  font-size: clamp(32px, 4vw, 52px);
-  letter-spacing: -0.05em;
-  line-height: 0.96;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
   max-width: 16ch;
+  color: #24303a;
+  font-weight: 650;
 }
 
 .welcomeRow p,
@@ -439,7 +440,7 @@
 .ghostButton {
   border: 1px solid #100e0c;
   color: #100e0c;
-  background: #fffdfb;
+  background: #ffffff;
 }
 
 .primaryButton:hover {
@@ -447,8 +448,33 @@
 }
 
 .ghostButton:hover {
-  background: #f3ebe3;
+  background: #f4f6f8;
   border-color: #100e0c;
+}
+
+.command .primaryButton,
+.command .ghostButton,
+.swapCard .primaryButton,
+.swapCard .ghostButton,
+.quickActions .primaryButton,
+.quickActions .ghostButton,
+.rowActions button {
+  border: 1px solid #d5dde4;
+  color: #24303a;
+  background: #ffffff;
+  filter: none;
+}
+
+.command .primaryButton:hover,
+.command .ghostButton:hover,
+.swapCard .primaryButton:hover,
+.swapCard .ghostButton:hover,
+.quickActions .primaryButton:hover,
+.quickActions .ghostButton:hover,
+.rowActions button:hover {
+  background: #f4f6f8;
+  border-color: #c5ced6;
+  filter: none;
 }
 
 .creditLine {
@@ -750,12 +776,15 @@
   border-top: 1px solid #eef1f5;
 }
 
-.stream button {
+.stream button,
+.stream a {
   border: 0;
   padding: 0;
   background: transparent;
   cursor: pointer;
   text-align: left;
+  color: inherit;
+  text-decoration: none;
 }
 
 .stream strong,
@@ -1331,7 +1360,7 @@
 }
 .exploreEyebrow {
   margin: 0 0 6px;
-  color: var(--amber, #c4845a);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -1374,11 +1403,11 @@
   box-shadow: var(--shadow);
 }
 .exploreCard:hover {
-  border-color: rgba(196, 132, 90, 0.55);
-  background: #fffdfb;
+  border-color: #c5ced6;
+  background: #ffffff;
 }
 .exploreCard span {
-  color: var(--copper);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -1422,5 +1451,5 @@
   font: inherit;
 }
 .ecoLink:hover {
-  color: var(--amber, #c4845a);
+  color: #24303a;
 }

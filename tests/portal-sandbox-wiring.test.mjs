@@ -61,7 +61,7 @@ test("PRODUCTION capture stays off and sandbox honesty never claims live money",
   assert.match(delivery, /carrierDispatch: false/);
   assert.match(payout, /paymentToShopLive: false/);
   assert.match(payout, /statusKept: "ACCRUED"/);
-  assert.match(clientDash, /Not live money|not live money|PRODUCTION capture/);
+  assert.doesNotMatch(clientDash, /PRODUCTION capture|Not live money|not live money|Carrier dispatch is off/);
   assert.match(dealerDash, /Payment to you is not live/);
   assert.doesNotMatch(clientDash, /live capture enabled|money has moved|DEMO success/i);
   assert.doesNotMatch(dealerDash, /bank transfer complete|marked PAID|Pay the shop/i);

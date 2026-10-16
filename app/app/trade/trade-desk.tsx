@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -18,7 +19,7 @@ function stepIndex(status: string) {
 
 export function TradeDesk({ email }: { email: string }) {
   const [model, setModel] = useState<any>(null);
-  const [notice, setNotice] = useState("Loading Exchange…");
+  const [notice, setNotice] = useState("Loading Float…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(1);
   const [ask, setAsk] = useState(15);
@@ -107,20 +108,25 @@ export function TradeDesk({ email }: { email: string }) {
         ))}
         {listings.map((listing: any) => (
           <article key={listing.id} className={styles.card}>
-            <small>{listing.sellerMemberId ? "Member offer" : "Dealer vault offer"} · {listing.status}</small>
-            <strong>{listing.sellerLabel || listing.productId}</strong>
+            <small>{listing.ownedByMe ? "Your Float" : "Listed"} · {listing.status}</small>
+            <strong>{[listing.manufacturer, listing.mpn || listing.productName].filter(Boolean).join(" ") || listing.productId}</strong>
             <p>{listing.quantityAvailable ?? listing.quantityListed} boxes · {((listing.askUnitPriceCents ?? 0) / 100).toFixed(2)} / box</p>
-            <div className={styles.row}>
-              <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Accept and pay</button>
-            </div>
+            {listing.ownedByMe ? null : (
+              <div className={styles.row}>
+                <button type="button" disabled={busy} onClick={() => void takeListing(listing.id)}>Accept and pay</button>
+              </div>
+            )}
           </article>
         ))}
+        {positions.length === 0 && listings.length === 0 && trades.length === 0 ? (
+          <p className={styles.empty}>Nothing listed yet. <Link href="/app/buy">Buy boxes</Link> into the Stack, then Send a Float from here.</p>
+        ) : null}
         {trades.map((trade: any) => {
           const active = stepIndex(trade.status);
           return (
             <article key={trade.id} className={styles.card}>
               <small>Float · {trade.status}</small>
-              <strong>{trade.productId || trade.id}</strong>
+              <strong>{trade.manufacturer ? `${trade.manufacturer} ${trade.mpn ?? ""}`.trim() : (trade.productId || trade.id)}</strong>
               <p>{STEPS.map((label, index) => `${index <= active ? "●" : "○"} ${label}`).join("  ")}</p>
             </article>
           );

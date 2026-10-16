@@ -10,9 +10,9 @@ export default function ConsumerAppError({
   reset: () => void;
 }) {
   return (
-    <main style={{ maxWidth: 640, margin: "4rem auto", padding: "0 1.25rem", color: "#e8eef2" }}>
-      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 12 }}>Consumer app</p>
-      <h1 style={{ fontSize: "1.75rem", margin: "0.5rem 0 1rem" }}>The consumer app hit a snag</h1>
+    <main style={{ maxWidth: 640, margin: "0 auto", minHeight: "100vh", padding: "4rem 1.25rem", background: "#f4f6f8", color: "#100e0c" }}>
+      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 12 }}>Client Portal</p>
+      <h1 style={{ fontSize: "1.75rem", margin: "0.5rem 0 1rem" }}>The client portal could not load this page</h1>
       <p>{error.message || "The page failed while loading."}</p>
       <p style={{ display: "flex", gap: "1rem" }}>
         <button type="button" onClick={() => reset()}>
