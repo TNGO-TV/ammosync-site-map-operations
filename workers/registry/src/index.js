@@ -24,10 +24,10 @@ export function parseQuery(params) {
   return { state, q, limit };
 }
 
-// Explicit allowlist. Phone, mailing address and expiry are never selected.
-const SELECT = "SELECT license_id, license_number, license_name, business_name, premise_street, premise_city, premise_state, premise_zip, website FROM registry_licenses";
+// Explicit allowlist. Street address, phone, mailing address and expiry are never selected.
+const SELECT = "SELECT license_id, license_number, license_name, business_name, premise_city, premise_state, premise_zip, website FROM registry_licenses";
 export const project = r => ({ licenseId: r.license_id, licenseNumber: r.license_number, licenseName: r.license_name, businessName: r.business_name ?? null,
-  premiseStreet: r.premise_street, premiseCity: r.premise_city, premiseState: r.premise_state, premiseZip: r.premise_zip, website: r.website ?? null });
+  premiseCity: r.premise_city, premiseState: r.premise_state, premiseZip: r.premise_zip, website: r.website ?? null });
 
 export default {
   async fetch(request, env) {

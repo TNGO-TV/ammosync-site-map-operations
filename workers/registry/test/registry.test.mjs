@@ -29,11 +29,11 @@ test("auth: right token is 200 with contract shape", async () => {
   const d = await r.json(); assert.deepEqual(Object.keys(d), ["records", "snapshot"]); assert.deepEqual(d.snapshot, { sourcePeriod: "2026-09", recordCount: 1 });
   assert.equal(d.records.length, 1);
 });
-test("field allowlist: no phone, mail or expiry", async () => {
+test("field allowlist: no street, phone, mail or expiry", async () => {
   const d = await (await call("/v1/registry?state=NV", auth)).json();
-  assert.deepEqual(Object.keys(d.records[0]), ["licenseId", "licenseNumber", "licenseName", "businessName", "premiseStreet", "premiseCity", "premiseState", "premiseZip", "website"]);
-  const s = JSON.stringify(d); for (const bad of ["7025550100", "PO BOX", "phone", "mail", "xprdte", "expir"]) assert.ok(!s.toLowerCase().includes(bad.toLowerCase()), bad);
-  assert.ok(!/SELECT[^;]*(phone|mail|xprdte|expir)/i.test(db.calls.map(c => c.sql).join(";")));
+  assert.deepEqual(Object.keys(d.records[0]), ["licenseId", "licenseNumber", "licenseName", "businessName", "premiseCity", "premiseState", "premiseZip", "website"]);
+  const s = JSON.stringify(d); for (const bad of ["8200 DEAN", "street", "7025550100", "PO BOX", "phone", "mail", "xprdte", "expir"]) assert.ok(!s.toLowerCase().includes(bad.toLowerCase()), bad);
+  assert.ok(!/SELECT[^;]*(street|phone|mail|xprdte|expir)/i.test(db.calls.map(c => c.sql).join(";")));
 });
 test("state lock: every record matches requested state", async () => {
   const d = await (await call("/v1/registry?state=AZ", auth)).json(); assert.ok(d.records.length > 0); assert.ok(d.records.every(r => r.premiseState === "AZ"));
