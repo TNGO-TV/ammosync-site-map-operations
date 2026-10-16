@@ -2,14 +2,16 @@
 // Dealer map to approved Figma frames 107:2 / 111:86 (map + search), 107:90 / 111:193 (selected dealer),
 // 107:180 (results), 107:268 (no match), 107:356 (loading), 107:444 (error). File bVqvNlazATZxZRQiWl0N4f, page Dealer.
 // Real dealers only, via GET /api/dealer-map/search (the server reads the registry API and strips address fields).
-// Basemap: free OpenStreetMap tiles (no key) through Leaflet, muted to the frames. Dots sit at true city centroids.
+// Basemap: free OpenStreetMap tiles (no key) through Leaflet, muted to the frames. Dots sit at each dealer's geocoded location
+// (server-side; the browser only gets lat/lon). Dealers not yet geocoded sit at their city point, nudged so labels never overlap.
 // Each dealer is a name and a dot. Street is only searchable through q. Map Claim stays disabled. No writes, no money.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 import stateCentroidsJson from "@/lib/dealer-map/data/us-state-centroids.json";
-import { stackByCity } from "./dealer-map-layout";
+import { stateName } from "@/lib/dealer-map/states";
+import { nudgeApart } from "./dealer-map-layout";
 import styles from "./dealer-map-ui.module.css";
 
 export const DEALER_MAP_NAV = [
@@ -41,7 +43,7 @@ export type MapDealer = {
   status: "UNJOINED";
   lat: number;
   lon: number;
-  placement: "city" | "state";
+  placement: "address" | "city" | "state";
 };
 
 type Payload = { dealers?: MapDealer[] };
@@ -84,7 +86,7 @@ function useDealers(state: string, q: string, attempt: number) {
   return { status, dealers: merged, matches };
 }
 
-export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) {
+export function DealerMapUi({ initialState = "AZ" }: { initialState?: string }) {
   const [state, setState] = useState(initialState);
   const [input, setInput] = useState("");
   const [q, setQ] = useState("");
@@ -102,7 +104,7 @@ export function DealerMapUi({ initialState = "NV" }: { initialState?: string }) 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const noMatch = status === "ready" && matches !== null && matches.length === 0;
   const cities = new Set(dealers.map((d) => `${d.city}, ${d.state}`));
-  const place = cities.size === 1 ? [...cities][0] : state;
+  const place = cities.size === 1 ? [...cities][0] : stateName(state);
 
   return (
     <div className={styles.frame} data-node-id="107:2">
@@ -241,7 +243,7 @@ function DealerBasemap({ state, dealers, matchIds, selectedId, onSelect, muted }
       const L = ((mod as unknown as { default?: typeof Leaflet }).default ?? mod) as typeof Leaflet;
       if (disposed || !root.current) return;
       lib.current = L;
-      map.current = L.map(root.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true }).setView([38.6, -116.8], 6);
+      map.current = L.map(root.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 }).setView([34.2, -111.7], 6.5);
       map.current.attributionControl.setPrefix(false);
       L.tileLayer(DEALER_MAP_TILES, { maxZoom: 18, attribution: DEALER_MAP_ATTRIBUTION, referrerPolicy: "strict-origin-when-cross-origin" }).addTo(map.current);
       layer.current = L.layerGroup().addTo(map.current);
@@ -257,16 +259,29 @@ function DealerBasemap({ state, dealers, matchIds, selectedId, onSelect, muted }
     const pts = JSON.parse(pointsKey) as [number, number][];
     m.invalidateSize();
     const centre = (stateCentroidsJson as unknown as Record<string, [number, number]>)[state];
-    if (pts.length) m.fitBounds(pts, { padding: [60, 60], maxZoom: 13, animate: false });
+    // Frames 107:2 / 111:86: the dots sit centre-left with room for their names on the right.
+    const w = m.getSize().x, side = w >= 600 ? Math.round(w * 0.29) : 0;
+    const fit = w >= 600 ? { paddingTopLeft: [side, 40] as [number, number], paddingBottomRight: [side, 40] as [number, number] } : { paddingTopLeft: [36, 38] as [number, number], paddingBottomRight: [200, 38] as [number, number] };
+    if (pts.length) m.fitBounds(pts, { ...fit, maxZoom: 13, animate: false });
     else if (centre) m.setView(centre, state === "AK" || state === "TX" || state === "CA" ? 5 : 6, { animate: false });
   }, [ready, pointsKey, state]);
 
+  const [view, setView] = useState(0);
   useEffect(() => {
-    const L = lib.current, g = layer.current;
-    if (!ready || !L || !g) return;
+    const m = map.current;
+    if (!ready || !m) return;
+    const bump = () => setView((n) => n + 1);
+    m.on("zoomend resize", bump);
+    return () => { m.off("zoomend resize", bump); };
+  }, [ready]);
+
+  useEffect(() => {
+    const L = lib.current, g = layer.current, m = map.current;
+    if (!ready || !L || !g || !m) return;
     g.clearLayers();
     const byId = new Map(dealers.map((d) => [d.id, d]));
-    for (const slot of stackByCity(dealers)) {
+    const projected = dealers.map((d) => { const p = m.latLngToContainerPoint([d.lat, d.lon]); return { id: d.id, x: p.x, y: p.y, name: d.name }; });
+    for (const slot of nudgeApart(projected)) {
       const d = byId.get(slot.id)!;
       const isSel = d.id === selectedId;
       const isMatch = matchIds?.has(d.id) ?? false;
@@ -277,7 +292,7 @@ function DealerBasemap({ state, dealers, matchIds, selectedId, onSelect, muted }
       marker.on("click", () => select.current(d.id));
       marker.addTo(g);
     }
-  }, [ready, dealers, matchIds, selectedId]);
+  }, [ready, dealers, matchIds, selectedId, view, pointsKey]);
 
   return (
     <section className={`${styles.map} ${muted ? styles.mapMuted : ""}`} aria-label="Dealer map" data-pin-count={dealers.length}>

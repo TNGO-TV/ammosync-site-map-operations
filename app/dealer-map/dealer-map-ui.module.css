@@ -29,7 +29,7 @@
 .retry{align-self:flex-start;border:1px solid #c4845a;border-radius:1399px;background:#fff;padding:8px 17px;font:700 14px/17px Inter,ui-sans-serif,system-ui,sans-serif;color:#100e0c;cursor:pointer}
 .results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:308px;overflow:auto}.results button{border:0;background:none;padding:3px 0;text-align:left;font:700 14px/20px Inter,ui-sans-serif,system-ui,sans-serif;color:#100e0c;cursor:pointer}.results button:hover{color:#c4845a}
 @media(max-width:800px){
-.workspace{width:100%;min-width:0}.pin b{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.workspace{width:100%;min-width:0}.pin b{font-size:10px;line-height:14px}
 .legend .note,.legend .finding{display:none}
 .frame{flex-direction:column}.sidebar{display:none}
 .topbar{padding:14px 16px}.topbar h1{font-size:17px}.help{font-size:11px;padding:6px 12px}
