@@ -14,7 +14,7 @@
 .search{flex:1;min-width:0;display:flex;gap:11px;align-items:center;background:#fff;border:1px solid #e2e7ee;border-radius:1399px;padding:0 20px;height:42px;font-size:15px;color:#5c6b7a}
 .search input{flex:1;border:0;outline:0;background:transparent;font:400 15px Inter,ui-sans-serif,system-ui,sans-serif;color:#100e0c}
 .search:focus-within{border-color:#c4845a}
-
+.stateSelect{flex-shrink:0}.stateSelect select{height:45px;border:1px solid #e2e7ee;border-radius:1399px;background:#fff;padding:0 17px;font:600 15px Inter,ui-sans-serif,system-ui,sans-serif;color:#3e4d5c}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .frame *,.frame *::before,.frame *::after{box-sizing:border-box}
 .finding{color:#5c6b7a}
@@ -35,7 +35,7 @@
 .topbar{padding:14px 16px}.topbar h1{font-size:17px}.help{font-size:11px;padding:6px 12px}
 .workspace{padding:16px;gap:12px}
 .command{padding:18px}.command h2{font-size:22px;line-height:28px}.lede,.command .claim{display:none}
-.search{height:38px;font-size:14px}.search input{font-size:14px}
+.search{height:38px;font-size:14px}.search input{font-size:14px}.stateSelect{flex-shrink:0}.stateSelect select{height:40px;font-size:13px}
 .legend{font-size:11px}.map{aspect-ratio:auto;height:300px}
 .card h3{font-size:17px;line-height:22px}.card p,.results button{font-size:13px;line-height:18px}.card .cardKicker{font-size:10px}
 .claim,.retry{font-size:12px;padding:10px 16px}
