@@ -1,16 +1,20 @@
 import { getD1 } from "../../db/index.ts";
+import { isOwnerAllowlistedEmail } from "../owner-allowlist.ts";
 import {
   isValidEmail,
   normalizeEmail,
   randomToken,
   sha256Hex,
+  verifyPassword,
 } from "./crypto.ts";
 import { readAuthEmailConfig, sendAuthEmail } from "./email.ts";
 import { clientIpForRateLimit, consumeRateLimit } from "./rate-limit.ts";
 import {
+  bumpLocalSessionEpoch,
   ensureAuthTables,
   findMagicTokenByHash,
   getCredential,
+  getLocalSessionEpoch,
   insertMagicToken,
   markMagicTokenUsed,
   type AuthPurpose,
@@ -21,6 +25,14 @@ import { safeRelativeReturnPath } from "../owner-auth-paths.ts";
 const MAGIC_TTL_SECONDS = 15 * 60;
 const GENERIC_QUEUED =
   "If that email can receive a link, you will get one shortly.";
+
+/** Dummy PBKDF2 work so missing-account / allowlist-refuse paths match happy-path cost. */
+async function equalizeAuthWork(): Promise<void> {
+  await verifyPassword(
+    "timing-equalize-dummy-password",
+    "pbkdf2-sha256$310000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  );
+}
 
 export type MagicRequestResult =
   | { ok: true; message: string; emailConfigured: true }
@@ -46,6 +58,7 @@ export async function requestMagicOrResetLink(input: {
         message: "Email delivery is not configured yet.",
       };
     }
+    await equalizeAuthWork();
     return { ok: true, message: GENERIC_QUEUED, emailConfigured: true };
   }
 
@@ -98,10 +111,17 @@ export async function requestMagicOrResetLink(input: {
     };
   }
 
-  // Password reset: only send when a credential exists (no fake send). Same client message either way.
+  // Owner-allowlisted emails must use Google — refuse magic/reset without revealing why.
+  if (isOwnerAllowlistedEmail(email, input.environment)) {
+    await equalizeAuthWork();
+    return { ok: true, message: GENERIC_QUEUED, emailConfigured: true };
+  }
+
+  // Password reset: only send when a credential exists. Same client message either way.
   if (input.purpose === "password_reset") {
     const existing = await getCredential(db, email);
     if (!existing) {
+      await equalizeAuthWork();
       return { ok: true, message: GENERIC_QUEUED, emailConfigured: true };
     }
   }
@@ -117,6 +137,11 @@ export async function requestMagicOrResetLink(input: {
     purpose: input.purpose,
     expiresAt,
   });
+
+  // Password reset invalidates prior local sessions for this email.
+  if (input.purpose === "password_reset") {
+    await bumpLocalSessionEpoch(db, email);
+  }
 
   const origin = new URL(input.request.url).origin;
   const consumePath =
@@ -160,7 +185,8 @@ export async function consumeMagicLink(input: {
   environment: Record<string, unknown>;
   token: string;
   returnTo: string;
-  purpose?: AuthPurpose;
+  /** Required — wrong purpose must not consume the token. */
+  purpose: AuthPurpose;
   nowSeconds?: number;
 }): Promise<MagicConsumeResult> {
   const returnTo = safeRelativeReturnPath(input.returnTo);
@@ -187,8 +213,14 @@ export async function consumeMagicLink(input: {
   if (!row) {
     return { ok: false, status: 400, code: "AUTH_TOKEN_INVALID", message: "This link is invalid or expired.", expired: true };
   }
-  if (input.purpose && row.purpose !== input.purpose) {
+
+  // Purpose must match BEFORE any consume. Wrong purpose leaves the token unused.
+  if (row.purpose !== input.purpose) {
     return { ok: false, status: 400, code: "AUTH_TOKEN_INVALID", message: "This link is invalid or expired.", expired: true };
+  }
+  if (row.purpose === "password_reset") {
+    // Reset tokens are consumed by the password-set flow; magic consume is magic_link only.
+    return { ok: false, status: 400, code: "AUTH_TOKEN_INVALID", message: "This link is invalid.", expired: true };
   }
   if (row.used_at != null) {
     return { ok: false, status: 400, code: "AUTH_TOKEN_USED", message: "This link was already used.", expired: true };
@@ -197,20 +229,22 @@ export async function consumeMagicLink(input: {
     return { ok: false, status: 400, code: "AUTH_TOKEN_EXPIRED", message: "This link expired.", expired: true };
   }
 
-  const claimed = await markMagicTokenUsed(db, row.id, now);
+  // Owner-allowlisted emails cannot mint local sessions via magic consume.
+  if (isOwnerAllowlistedEmail(row.email, input.environment)) {
+    return { ok: false, status: 400, code: "AUTH_TOKEN_INVALID", message: "This link is invalid or expired.", expired: true };
+  }
+
+  const claimed = await markMagicTokenUsed(db, row.id, now, input.purpose);
   if (!claimed) {
     return { ok: false, status: 400, code: "AUTH_TOKEN_USED", message: "This link was already used.", expired: true };
   }
 
-  if (row.purpose === "password_reset") {
-    // Reset tokens are consumed by the password-set flow separately; magic consume is for magic_link only
-    return { ok: false, status: 400, code: "AUTH_TOKEN_INVALID", message: "This link is invalid.", expired: true };
-  }
-
+  const sessionEpoch = await getLocalSessionEpoch(db, row.email);
   const session = await issueLocalAuthSession({
     environment: input.environment,
     email: row.email,
     method: "magic_link",
+    sessionEpoch,
   });
   if (!session) {
     return {
@@ -223,4 +257,4 @@ export async function consumeMagicLink(input: {
   return { ok: true, returnTo, setCookie: session.setCookie };
 }
 
-export { MAGIC_TTL_SECONDS, GENERIC_QUEUED };
+export { MAGIC_TTL_SECONDS, GENERIC_QUEUED, equalizeAuthWork };

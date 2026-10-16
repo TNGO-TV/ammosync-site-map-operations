@@ -23,6 +23,7 @@ import {
   CSRF_COOKIE,
 } from "../lib/auth/csrf.ts";
 import { isOwnerAllowlistedEmail } from "../lib/owner-allowlist.ts";
+import { sessionGrantsOwnerPrivilege } from "../lib/auth/owner-session-gate.ts";
 import {
   ensureAuthTables,
   insertMagicToken,
@@ -30,10 +31,14 @@ import {
   markMagicTokenUsed,
   upsertCredential,
   getCredential,
+  bumpLocalSessionEpoch,
+  getLocalSessionEpoch,
 } from "../lib/auth/store.ts";
 import { readAuthEmailConfig } from "../lib/auth/email.ts";
 import { signOwnerSessionToken, verifyOwnerSessionToken } from "../lib/owner-google-session.ts";
 import { issueLocalAuthSession } from "../lib/auth/session-issue.ts";
+import { applyAuthPageSecurityHeaders } from "../lib/auth/security-headers.ts";
+import { readFile } from "node:fs/promises";
 
 const SECRET = { AUTH_SECRET: "test-auth-secret-value-at-least-32-chars!!" };
 
@@ -315,27 +320,120 @@ test("atomic rate limit holds under concurrent hits", async () => {
   assert.equal(row.hit_count, limit);
 });
 
-test("magic-link session email is allowlist-gated for owner privilege", async () => {
-  // Any email can receive a local session (Client Portal), but owner/ops
-  // privilege keys off isOwnerAllowlistedEmail(session.email) — unlisted
-  // emails get no privileged access.
-  assert.equal(isOwnerAllowlistedEmail("you@email.com", {}), false);
-  assert.equal(isOwnerAllowlistedEmail("zenas.capetown@gmail.com", {}), true);
+test("magic-link or password session on allowlisted email gets NO owner access", async () => {
+  const ownerEmail = "zenas.capetown@gmail.com";
+  assert.equal(isOwnerAllowlistedEmail(ownerEmail, {}), true);
+
+  const magic = await signOwnerSessionToken(
+    { sub: "local:magic_link:abc", email: ownerEmail, name: "Z", method: "magic_link", sv: 0 },
+    SECRET,
+  );
+  const magicClaims = await verifyOwnerSessionToken(magic, SECRET);
+  assert.equal(magicClaims?.method, "magic_link");
   assert.equal(
-    isOwnerAllowlistedEmail("extra@example.com", {
-      AMMOSYNC_OWNER_EMAILS: "extra@example.com",
-    }),
+    sessionGrantsOwnerPrivilege({ method: magicClaims.method, email: magicClaims.email }, {}),
+    false,
+  );
+
+  const password = await signOwnerSessionToken(
+    { sub: "local:password:abc", email: ownerEmail, name: "Z", method: "password", sv: 0 },
+    SECRET,
+  );
+  const passwordClaims = await verifyOwnerSessionToken(password, SECRET);
+  assert.equal(passwordClaims?.method, "password");
+  assert.equal(
+    sessionGrantsOwnerPrivilege({ method: passwordClaims.method, email: passwordClaims.email }, {}),
+    false,
+  );
+
+  const google = await signOwnerSessionToken(
+    { sub: "google-sub-1", email: ownerEmail, name: "Z", method: "google" },
+    SECRET,
+  );
+  const googleClaims = await verifyOwnerSessionToken(google, SECRET);
+  assert.equal(googleClaims?.method, "google");
+  assert.equal(
+    sessionGrantsOwnerPrivilege({ method: googleClaims.method, email: googleClaims.email }, {}),
     true,
   );
-  const issued = await issueLocalAuthSession({
-    environment: SECRET,
-    email: "stranger@example.com",
-    method: "magic_link",
+});
+
+test("wrong-purpose magic token is not consumed", async () => {
+  const db = makeDb();
+  await ensureAuthTables(db);
+  const raw = randomToken(32);
+  const tokenHash = await sha256Hex(raw);
+  const now = 1_700_000_000;
+  await insertMagicToken(db, {
+    id: "tok-purpose",
+    email: "you@email.com",
+    tokenHash,
+    purpose: "password_reset",
+    expiresAt: now + 900,
   });
-  assert.ok(issued?.setCookie);
-  const match = /ammosync_owner_session=([^;]+)/.exec(issued.setCookie);
-  assert.ok(match);
-  const claims = await verifyOwnerSessionToken(match[1], SECRET);
-  assert.equal(claims?.email, "stranger@example.com");
-  assert.equal(isOwnerAllowlistedEmail(claims?.email, {}), false);
+  const row = await findMagicTokenByHash(db, tokenHash);
+  assert.equal(row.purpose, "password_reset");
+  // Simulate consumeMagicLink purpose gate: mismatch → do not mark used
+  assert.notEqual(row.purpose, "magic_link");
+  const claimed = await markMagicTokenUsed(db, row.id, now + 1, "magic_link");
+  assert.equal(claimed, false);
+  const after = await findMagicTokenByHash(db, tokenHash);
+  assert.equal(after.used_at, null);
+
+  // Correct purpose would consume
+  const claimedRight = await markMagicTokenUsed(db, row.id, now + 2, "password_reset");
+  assert.equal(claimedRight, true);
+  const used = await findMagicTokenByHash(db, tokenHash);
+  assert.equal(used.used_at, now + 2);
+});
+
+test("GET /auth/magic does not create a session (confirm-only)", async () => {
+  const src = await readFile(new URL("../app/auth/magic/route.ts", import.meta.url), "utf8");
+  // GET must not call consumeMagicLink; only POST does
+  const getBlock = src.slice(src.indexOf("export async function GET"), src.indexOf("export async function POST"));
+  assert.doesNotMatch(getBlock, /consumeMagicLink/);
+  assert.match(getBlock, /Confirm sign-in/);
+  assert.match(getBlock, /data-logo-slot/);
+  assert.match(getBlock, /Client Portal/);
+  assert.match(src, /export async function POST/);
+  assert.match(src, /consumeMagicLink/);
+  assert.match(src, /assertLoginCsrf/);
+});
+
+test("auth pages set CSP frame-ancestors none and X-Frame-Options DENY", async () => {
+  const headers = new Headers();
+  applyAuthPageSecurityHeaders(headers);
+  assert.equal(headers.get("X-Frame-Options"), "DENY");
+  assert.equal(headers.get("Content-Security-Policy"), "frame-ancestors 'none'");
+
+  const signIn = await readFile(new URL("../app/auth/sign-in/route.ts", import.meta.url), "utf8");
+  assert.match(signIn, /applyAuthPageSecurityHeaders/);
+  const magic = await readFile(new URL("../app/auth/magic/route.ts", import.meta.url), "utf8");
+  assert.match(magic, /applyAuthPageSecurityHeaders/);
+  const signOut = await readFile(new URL("../app/auth/sign-out/route.ts", import.meta.url), "utf8");
+  assert.match(signOut, /bumpLocalSessionEpoch/);
+});
+
+test("password error redirect uses safeRelativeReturnPath", async () => {
+  const src = await readFile(new URL("../app/auth/sign-in/password/route.ts", import.meta.url), "utf8");
+  assert.match(src, /safeRelativeReturnPath\(returnTo\)/);
+});
+
+test("local session epoch bump revokes prior cookies", async () => {
+  const db = makeDb();
+  await ensureAuthTables(db);
+  assert.equal(await getLocalSessionEpoch(db, "you@email.com"), 0);
+  const next = await bumpLocalSessionEpoch(db, "you@email.com");
+  assert.ok(next >= 1);
+  const again = await bumpLocalSessionEpoch(db, "you@email.com");
+  assert.equal(again, next + 1);
+});
+
+test("magic/password request paths refuse owner emails in source", async () => {
+  const magic = await readFile(new URL("../lib/auth/magic-link.ts", import.meta.url), "utf8");
+  assert.match(magic, /isOwnerAllowlistedEmail/);
+  assert.match(magic, /equalizeAuthWork/);
+  const password = await readFile(new URL("../lib/auth/password-login.ts", import.meta.url), "utf8");
+  assert.match(password, /isOwnerAllowlistedEmail/);
+  assert.match(password, /AUTH_BAD_CREDENTIALS/);
 });

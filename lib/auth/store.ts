@@ -35,6 +35,12 @@ export async function ensureAuthTables(db: D1Database): Promise<void> {
         hit_count INTEGER NOT NULL
       )
     `),
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS auth_local_session_epochs (
+        email TEXT PRIMARY KEY NOT NULL,
+        epoch INTEGER NOT NULL
+      )
+    `),
   ]);
 }
 
@@ -125,7 +131,18 @@ export async function markMagicTokenUsed(
   db: D1Database,
   id: string,
   usedAt: number,
+  purpose?: AuthPurpose,
 ): Promise<boolean> {
+  if (purpose) {
+    const result = await db
+      .prepare(
+        `UPDATE auth_magic_tokens SET used_at = ?
+         WHERE id = ? AND used_at IS NULL AND purpose = ?`,
+      )
+      .bind(usedAt, id, purpose)
+      .run();
+    return (result.meta?.changes ?? 0) > 0;
+  }
   const result = await db
     .prepare(
       `UPDATE auth_magic_tokens SET used_at = ?
@@ -134,4 +151,26 @@ export async function markMagicTokenUsed(
     .bind(usedAt, id)
     .run();
   return (result.meta?.changes ?? 0) > 0;
+}
+
+export async function getLocalSessionEpoch(db: D1Database, email: string): Promise<number> {
+  const row = await db
+    .prepare(`SELECT epoch FROM auth_local_session_epochs WHERE email = ? LIMIT 1`)
+    .bind(email)
+    .first<{ epoch: number }>();
+  return row?.epoch ?? 0;
+}
+
+/** Bump local session epoch so previously issued non-Google cookies become invalid. */
+export async function bumpLocalSessionEpoch(db: D1Database, email: string): Promise<number> {
+  const now = Math.floor(Date.now() / 1000);
+  await db
+    .prepare(
+      `INSERT INTO auth_local_session_epochs (email, epoch)
+       VALUES (?, ?)
+       ON CONFLICT(email) DO UPDATE SET epoch = auth_local_session_epochs.epoch + 1`,
+    )
+    .bind(email, now)
+    .run();
+  return getLocalSessionEpoch(db, email);
 }

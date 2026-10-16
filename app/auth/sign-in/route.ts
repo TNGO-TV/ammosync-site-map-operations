@@ -1,5 +1,6 @@
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 import { mintCsrfToken, buildCsrfSetCookie } from "@/lib/auth/csrf";
+import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 
 export const dynamic = "force-dynamic";
@@ -487,6 +488,7 @@ export async function GET(request: Request): Promise<Response> {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "private, no-store",
   });
+  applyAuthPageSecurityHeaders(headers);
   if (csrf) headers.append("set-cookie", buildCsrfSetCookie(csrf));
 
   return new Response(body, { status: 200, headers });

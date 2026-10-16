@@ -1,15 +1,18 @@
 import { getD1 } from "../../db/index.ts";
+import { isOwnerAllowlistedEmail } from "../owner-allowlist.ts";
 import {
   isValidEmail,
   normalizeEmail,
   verifyPassword,
 } from "./crypto.ts";
 import { clientIpForRateLimit, consumeRateLimit } from "./rate-limit.ts";
-import { ensureAuthTables, getCredential } from "./store.ts";
+import { ensureAuthTables, getCredential, getLocalSessionEpoch } from "./store.ts";
 import { issueLocalAuthSession } from "./session-issue.ts";
 import { safeRelativeReturnPath } from "../owner-auth-paths.ts";
 
 const GENERIC_FAIL = "That email or password did not match.";
+const DUMMY_HASH =
+  "pbkdf2-sha256$310000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 export type PasswordLoginResult =
   | { ok: true; returnTo: string; setCookie: string }
@@ -65,21 +68,27 @@ export async function loginWithPassword(input: {
     };
   }
 
+  // Owner-allowlisted emails must use Google — reject with the same generic error.
+  if (isOwnerAllowlistedEmail(email, input.environment)) {
+    await verifyPassword(password, DUMMY_HASH);
+    return { ok: false, status: 401, code: "AUTH_BAD_CREDENTIALS", message: GENERIC_FAIL };
+  }
+
   const credential = await getCredential(db, email);
   // Constant-ish work even when missing: verify against a dummy hash shape when absent
-  const hash =
-    credential?.password_hash ??
-    "pbkdf2-sha256$310000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+  const hash = credential?.password_hash ?? DUMMY_HASH;
   const match = await verifyPassword(password, hash);
   if (!credential || !match) {
     return { ok: false, status: 401, code: "AUTH_BAD_CREDENTIALS", message: GENERIC_FAIL };
   }
 
+  const sessionEpoch = await getLocalSessionEpoch(db, email);
   const session = await issueLocalAuthSession({
     environment: input.environment,
     email,
     displayName: credential.display_name,
     method: "password",
+    sessionEpoch,
   });
   if (!session) {
     return {

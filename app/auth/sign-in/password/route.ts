@@ -1,6 +1,7 @@
 import { assertLoginCsrf, csrfFailResponse } from "@/lib/auth/csrf";
 import { loginWithPassword } from "@/lib/auth/password-login";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
+import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function POST(request: Request): Promise<Response> {
     if (result.retryAfterSeconds) headers["retry-after"] = String(result.retryAfterSeconds);
     const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
     if (wantsHtml && result.code === "AUTH_BAD_CREDENTIALS") {
-      const params = new URLSearchParams({ view: "password", error: "password", return_to: returnTo });
+      const params = new URLSearchParams({ view: "password", error: "password", return_to: safeRelativeReturnPath(returnTo) });
       return new Response(null, {
         status: 303,
         headers: { ...headers, location: `/auth/sign-in?${params}` },

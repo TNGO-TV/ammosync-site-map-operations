@@ -154,7 +154,7 @@ export async function completeGoogleOwnerSignIn(input: {
   // getOwnerUser / requireAudienceAccess — not at OAuth complete.
 
   const sessionToken = await signOwnerSessionToken(
-    { sub, email, name: name || email },
+    { sub, email, name: name || email, method: "google" },
     input.environment,
   );
   if (!sessionToken) {

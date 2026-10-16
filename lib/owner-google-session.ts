@@ -3,8 +3,8 @@
  *
  * Cookie name `ammosync_owner_session` is historical: the token is a verified
  * Google identity (sub/email/name), not an owner-privilege grant. Owner
- * allowlist is enforced by getOwnerUser / requireOwnerUser; audience
- * membership by requireAudienceAccess.
+ * Owner privilege requires method==="google" AND allowlist (getOwnerUser);
+ * audience membership by requireAudienceAccess.
  *
  * Chosen instead of Auth.js v5 because vinext/Workers lacks a clean Auth.js
  * adapter surface in this repo (no next-auth; Cloudflare Workers env via
@@ -15,14 +15,41 @@ export const OWNER_SESSION_COOKIE = "ammosync_owner_session";
 export const OWNER_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14; // 14 days
 const OWNER_SESSION_VERSION = 1;
 
+/** How the session was minted. Owner/ops privilege requires method === "google". */
+export type AuthSessionMethod = "google" | "magic_link" | "password" | "password_reset";
+
 export type OwnerGoogleSessionClaims = {
   v: number;
   sub: string;
   email: string;
   name: string;
+  /** Auth method. Legacy tokens without this field are inferred from sub. */
+  method: AuthSessionMethod;
+  /** Local-session revocation epoch; ignored for Google. */
+  sv?: number;
   iat: number;
   exp: number;
 };
+
+export function inferAuthSessionMethod(
+  claims: { method?: unknown; sub?: unknown },
+): AuthSessionMethod {
+  const raw = typeof claims.method === "string" ? claims.method : "";
+  if (
+    raw === "google" ||
+    raw === "magic_link" ||
+    raw === "password" ||
+    raw === "password_reset"
+  ) {
+    return raw;
+  }
+  const sub = typeof claims.sub === "string" ? claims.sub : "";
+  if (sub.startsWith("local:magic_link:")) return "magic_link";
+  if (sub.startsWith("local:password_reset:")) return "password_reset";
+  if (sub.startsWith("local:password:")) return "password";
+  if (sub.startsWith("local:")) return "password";
+  return "google";
+}
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return Uint8Array.from(bytes).buffer;
@@ -70,20 +97,29 @@ async function hmacBase64Url(secret: Uint8Array, value: string): Promise<string>
 }
 
 export async function signOwnerSessionToken(
-  claims: Omit<OwnerGoogleSessionClaims, "v" | "iat" | "exp"> & { now?: number },
+  claims: Omit<OwnerGoogleSessionClaims, "v" | "iat" | "exp" | "method"> & {
+    now?: number;
+    method?: AuthSessionMethod;
+    sv?: number;
+  },
   environment: Record<string, unknown>,
 ): Promise<string | null> {
   const secret = authSecretBytes(environment);
   if (!secret) return null;
   const now = claims.now ?? Math.floor(Date.now() / 1000);
+  const method: AuthSessionMethod = claims.method ?? "google";
   const payload: OwnerGoogleSessionClaims = {
     v: OWNER_SESSION_VERSION,
     sub: claims.sub,
     email: claims.email.trim().toLowerCase(),
     name: claims.name.trim().slice(0, 120),
+    method,
     iat: now,
     exp: now + OWNER_SESSION_MAX_AGE_SECONDS,
   };
+  if (typeof claims.sv === "number" && Number.isSafeInteger(claims.sv)) {
+    payload.sv = claims.sv;
+  }
   const body = base64Url(new TextEncoder().encode(JSON.stringify(payload)));
   const signature = await hmacBase64Url(secret, `ammosync-owner-session-v1\n${body}`);
   return `${body}.${signature}`;
@@ -112,14 +148,20 @@ export async function verifyOwnerSessionToken(
     if (typeof claims.name !== "string") return null;
     if (!Number.isSafeInteger(claims.iat) || !Number.isSafeInteger(claims.exp)) return null;
     if (claims.exp < nowSeconds || claims.iat > nowSeconds + 60) return null;
-    return {
+    const method = inferAuthSessionMethod(claims);
+    const result: OwnerGoogleSessionClaims = {
       v: claims.v,
       sub: claims.sub,
       email: claims.email.trim().toLowerCase(),
       name: claims.name.trim().slice(0, 120),
+      method,
       iat: claims.iat,
       exp: claims.exp,
     };
+    if (typeof claims.sv === "number" && Number.isSafeInteger(claims.sv)) {
+      result.sv = claims.sv;
+    }
+    return result;
   } catch {
     return null;
   }
