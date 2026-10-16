@@ -10,10 +10,10 @@ export const SIGN_IN_COPPER = "#b87333";
 
 export function escapeHtml(value: string): string {
   return value
-    .replaceAll("&", "&")
-    .replaceAll('"', """)
-    .replaceAll("<", "<")
-    .replaceAll(">", ">");
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
 /** Neutral placeholder logo (Figma 99:6) until the real AmmoSync logo files land. */
