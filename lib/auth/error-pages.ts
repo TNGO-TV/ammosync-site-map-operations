@@ -164,8 +164,8 @@ export function rateLimitErrorDocument(retryAfterSeconds: number | undefined, si
 
 export function serverErrorDocument(
   signInHref: string,
-  alert = SERVER_ERROR_COPY.alert,
-  subtitle = SERVER_ERROR_COPY.subtitle,
+  alert: string = SERVER_ERROR_COPY.alert,
+  subtitle: string = SERVER_ERROR_COPY.subtitle,
 ): string {
   const primary = buttonLink("btn btn-primary", signInHref, SERVER_ERROR_COPY.primary, "auth-error-primary");
   const secondary = buttonLink("btn btn-outline", signInHref, SERVER_ERROR_COPY.secondary, "auth-error-secondary");
@@ -177,7 +177,7 @@ export function serverErrorDocument(
   );
 }
 
-export function formExpiredErrorDocument(signInHref: string, alert = FORM_EXPIRED_COPY.alert): string {
+export function formExpiredErrorDocument(signInHref: string, alert: string = FORM_EXPIRED_COPY.alert): string {
   const primary = buttonLink("btn btn-primary", signInHref, FORM_EXPIRED_COPY.primary, "auth-error-primary");
   const secondary = buttonLink("btn btn-outline", signInHref, FORM_EXPIRED_COPY.secondary, "auth-error-secondary");
   return errorDocument(
