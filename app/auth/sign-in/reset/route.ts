@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/csrf";
 import { completePasswordReset, MIN_PASSWORD_LEN } from "@/lib/auth/password-reset";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
+import { LOGO_PLACEHOLDER_HTML, signInDocument } from "@/lib/auth/sign-in-theme";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { safeRelativeReturnPath } from "@/lib/owner-auth-paths";
 
@@ -31,51 +32,7 @@ function redirectSignIn(view: string, returnTo: string, error?: string): Respons
 }
 
 function copperPage(bodyInner: string, csrf: string | null): Response {
-  const body = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex,nofollow"/>
-  <title>Reset password · Client Portal</title>
-  <link rel="stylesheet" href="/fonts/sign-in.css"/>
-  <style>
-    :root {
-      --ink: #100e0c; --card: #1c1713; --line: #302822;
-      --bone: #f3ebe3; --muted: #b5a394; --copper: #c4845a; --white: #ffffff;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; min-height: 100%; background: var(--ink); color: var(--bone);
-      font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif;
-    }
-    .shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
-    .card {
-      width: 420px; max-width: 100%; background: var(--card); border: 1px solid var(--line);
-      border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 36px 32px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-    .logo-slot { width: 168px; height: 40px; border: 1.5px dashed var(--copper); border-radius: 6px; }
-    h1 { margin: 0; font-size: 24px; font-weight: 700; color: var(--bone); }
-    .sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
-    label { display: block; font-size: 13px; color: var(--bone); margin-bottom: 6px; }
-    input[type=password] {
-      width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line);
-      padding: 0 12px; background: var(--white); color: #100e0c; font-size: 14px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
-      border-radius: 10px; border: none; background: var(--copper); color: #100e0c;
-      font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
-    }
-    .ghost { background: transparent; border: none; color: var(--muted); font-size: 13px; text-align: center; text-decoration: none; }
-    .alert { background: #fff5f3; color: #b42318; border-radius: 10px; padding: 12px; font-size: 13px; }
-  </style>
-</head>
-<body>
-  <div class="shell"><div class="card">${bodyInner}</div></div>
-</body>
-</html>`;
+  const body = signInDocument({ title: "Reset password · Client Portal", inner: bodyInner });
   const headers = new Headers({
     "content-type": "text/html; charset=utf-8",
     "cache-control": "private, no-store",
@@ -103,27 +60,30 @@ export async function GET(request: Request): Promise<Response> {
     : "";
   const err =
     error === "password"
-      ? `<div class="alert" role="alert">That password could not be saved. Choose another and try again.</div>`
+      ? `<div class="alert" role="alert">That password could not be saved. Choose another and try again.</div><div style="height:20px"></div>`
       : error === "expired"
-        ? `<div class="alert" role="alert">This reset link is invalid or expired.</div>`
+        ? `<div class="alert" role="alert">This reset link is invalid or expired.</div><div style="height:20px"></div>`
         : "";
 
   const inner = `
-    <div class="logo-slot" aria-hidden="true" data-logo-slot="true"></div>
-    <h1>Client Portal</h1>
-    <p class="sub">Choose a new password for your Client Portal account. Minimum ${MIN_PASSWORD_LEN} characters.</p>
-    ${err}
-    <form method="post" action="/auth/sign-in/reset">
-      ${csrfField}
-      <input type="hidden" name="token" value="${escapeHtmlAttr(token)}"/>
-      <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
-      <div>
-        <label for="password">New password</label>
-        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="${MIN_PASSWORD_LEN}" maxlength="200"/>
-      </div>
-      <button type="submit" class="btn" data-testid="reset-confirm">Save new password</button>
-    </form>
-    <a class="ghost" href="/auth/sign-in?return_to=${encodeURIComponent(returnTo)}">Cancel</a>
+    ${LOGO_PLACEHOLDER_HTML}
+    <h1>Choose a new password</h1>
+    <p class="sub">For your Client Portal account. Minimum ${MIN_PASSWORD_LEN} characters.</p>
+    <div class="body">
+      ${err}
+      <form method="post" action="/auth/sign-in/reset">
+        ${csrfField}
+        <input type="hidden" name="token" value="${escapeHtmlAttr(token)}"/>
+        <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
+        <div class="field">
+          <label for="password">New password</label>
+          <div class="input"><input id="password" name="password" type="password" autocomplete="new-password" required minlength="${MIN_PASSWORD_LEN}" maxlength="200"/></div>
+        </div>
+        <div style="height:16px"></div>
+        <button type="submit" class="btn btn-primary" data-testid="reset-confirm">Save new password</button>
+      </form>
+      <p class="foot"><a class="link link-muted" href="/auth/sign-in?return_to=${encodeURIComponent(returnTo)}">Cancel</a></p>
+    </div>
   `;
   return copperPage(inner, csrf);
 }

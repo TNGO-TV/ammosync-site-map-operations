@@ -2,6 +2,7 @@ import { assertLoginCsrf, csrfFailResponse, mintCsrfToken, buildCsrfSetCookie } 
 import { consumeMagicLink } from "@/lib/auth/magic-link";
 import { clientIpForRateLimit, consumeRateLimit } from "@/lib/auth/rate-limit";
 import { applyAuthPageSecurityHeaders } from "@/lib/auth/security-headers";
+import { LOGO_PLACEHOLDER_HTML, signInDocument } from "@/lib/auth/sign-in-theme";
 import { ensureAuthTables } from "@/lib/auth/store";
 import { getD1 } from "@/db";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
@@ -63,92 +64,22 @@ export async function GET(request: Request): Promise<Response> {
     ? `<input type="hidden" name="csrf" value="${escapeHtmlAttr(csrf)}"/>`
     : "";
 
-  const body = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex,nofollow"/>
-  <title>Confirm sign-in · Client Portal</title>
-  <link rel="stylesheet" href="/fonts/sign-in.css"/>
-  <style>
-    :root {
-      --ink: #100e0c;
-      --card: #1c1713;
-      --line: #302822;
-      --bone: #f3ebe3;
-      --muted: #b5a394;
-      --copper: #c4845a;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; min-height: 100%;
-      background: var(--ink);
-      color: var(--bone);
-      font-family: Inter, "Avenir Next", "Segoe UI", Arial, sans-serif;
-    }
-    .shell {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 48px 24px;
-    }
-    .card {
-      width: 420px; max-width: 100%;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
-      padding: 36px 32px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-    .logo-slot {
-      width: 168px; height: 40px;
-      border: 1.5px dashed var(--copper);
-      border-radius: 6px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 24px; font-weight: 700;
-      color: var(--bone);
-    }
-    .sub {
-      margin: 0;
-      font-size: 14px; color: var(--muted); line-height: 1.45;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 48px;
-      border-radius: 10px; border: none;
-      background: var(--copper); color: #100e0c;
-      font-size: 14px; font-weight: 600;
-      cursor: pointer; font-family: inherit;
-    }
-    .ghost {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 13px; cursor: pointer; font-family: inherit;
-      text-align: center; text-decoration: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <div class="card">
-      <div class="logo-slot" aria-hidden="true" data-logo-slot="true"></div>
-      <h1>Client Portal</h1>
-      <p class="sub">Confirm to finish signing in with your magic link. This step protects your account.</p>
-      <form method="post" action="/auth/magic">
-        ${csrfField}
-        <input type="hidden" name="token" value="${escapeHtmlAttr(token)}"/>
-        <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
-        <button type="submit" class="btn" data-testid="magic-confirm">Confirm sign-in</button>
-      </form>
-      <a class="ghost" href="/auth/sign-in?return_to=${encodeURIComponent(returnTo)}">Cancel</a>
-    </div>
-  </div>
-</body>
-</html>`;
+  const body = signInDocument({
+    title: "Confirm sign-in · Client Portal",
+    inner: `
+      ${LOGO_PLACEHOLDER_HTML}
+      <h1>Confirm sign-in</h1>
+      <p class="sub">Confirm to finish signing in to the Client Portal. This step protects your account.</p>
+      <div class="body">
+        <form method="post" action="/auth/magic">
+          ${csrfField}
+          <input type="hidden" name="token" value="${escapeHtmlAttr(token)}"/>
+          <input type="hidden" name="return_to" value="${escapeHtmlAttr(returnTo)}"/>
+          <button type="submit" class="btn btn-primary" data-testid="magic-confirm">Confirm sign-in</button>
+        </form>
+        <p class="foot"><a class="link link-muted" href="/auth/sign-in?return_to=${encodeURIComponent(returnTo)}">Cancel</a></p>
+      </div>`,
+  });
 
   const headers = new Headers({
     "content-type": "text/html; charset=utf-8",
