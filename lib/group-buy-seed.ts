@@ -177,6 +177,15 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
   };
 }
 
+/** Open roster already on the book. Does not insert a campaign. */
+export async function readConsumerGroupBuy(accountId: string): Promise<DeskCampaign | null> {
+  try {
+    return await loadDeskCampaign(accountId);
+  } catch {
+    return null;
+  }
+}
+
 export async function listDeskGroupBuys(accountId: string): Promise<DeskCampaign[]> {
   await ensureConsumerGroupBuyCampaign();
   const campaign = await loadDeskCampaign(accountId);

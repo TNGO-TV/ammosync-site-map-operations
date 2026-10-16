@@ -108,28 +108,18 @@ export function CustomerDashboardHome({
   signOutHref: string;
 }) {
   const [model, setModel] = useState<ModelPayload | null>(null);
-  const [sandbox, setSandbox] = useState<{ stripeConfigured?: boolean } | null>(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([
-      readJson("/api/model?audience=CONSUMER"),
-      readJson("/api/app/sandbox/deposit"),
-    ]).then((results) => {
+    readJson("/api/model?audience=CONSUMER").then((payload) => {
       if (cancelled) return;
-      const [modelResult, sandboxResult] = results;
-      if (modelResult.status === "fulfilled") {
-        setModel(modelResult.value as ModelPayload);
-        setLoadError("");
-      } else {
-        setModel(null);
-        setLoadError(modelResult.reason instanceof Error ? modelResult.reason.message : "The account could not be loaded.");
-      }
-      if (sandboxResult.status === "fulfilled") {
-        const body = sandboxResult.value as { configured?: boolean };
-        setSandbox({ stripeConfigured: body.configured === true });
-      }
+      setModel(payload as ModelPayload);
+      setLoadError("");
+    }).catch((error: unknown) => {
+      if (cancelled) return;
+      setModel(null);
+      setLoadError(error instanceof Error ? error.message : "The account could not be loaded.");
     });
     return () => {
       cancelled = true;
@@ -222,7 +212,7 @@ export function CustomerDashboardHome({
     ? {
         tone: "preview",
         label: "Read-only preview",
-        detail: "This session can read the book. Identity-provider sandbox is not connected in this shell.",
+        detail: "This session can read the book. This badge is not a live KYC result.",
       }
     : model?.purchasingAccount?.canTransact
       ? {
@@ -233,7 +223,7 @@ export function CustomerDashboardHome({
       : {
           tone: "pending",
           label: "Verification needed",
-          detail: loadError || "Membership is not transact-ready. Identity-provider sandbox wires next.",
+          detail: loadError || "Membership is not transact-ready. This badge is not a live KYC result.",
         };
 
   const storedMarketCents = vaultLots.reduce((sum, lot) => sum + (lot.marketReferenceCents || 0), 0);
@@ -263,10 +253,7 @@ export function CustomerDashboardHome({
       verification={verification}
       environmentMode={model?.environment?.mode ?? "DEMO"}
       purchasingAccountId={model?.purchasingAccount?.accountId ?? null}
-      sandbox={{
-        stripeConfigured: sandbox?.stripeConfigured,
-      }}
-      dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
+      dataLabel={loadError ? "Book unavailable" : undefined}
       deskLinks={{
         vault: { href: CUSTOMER_DESK_HREFS.vault },
         groups: { href: CUSTOMER_DESK_HREFS.groups },

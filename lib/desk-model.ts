@@ -1,6 +1,9 @@
 import { getD1 } from "@/db";
 import type { PurchasingContext } from "@/lib/commerce-audience";
 import { BUY_SHELF_SEED, seedBuyShelf } from "@/lib/commerce-locker";
+import { readConsumerGroupBuy } from "@/lib/group-buy-seed";
+import { resolveRuntimeMode } from "@/lib/integrations/readiness";
+import { getServerEnvironment } from "@/lib/integrations/server-environment";
 
 function shelfMeta(productId: string) {
   return BUY_SHELF_SEED.find((item) => item.id === productId);
@@ -45,17 +48,24 @@ async function readPositions(db: DeskDb, memberId: string) {
     return (rows.results ?? []).map((row) => {
       const meta = shelfMeta(row.productId);
       const sealedBoxes = Number(row.sealedBoxes);
+      const boxes = Number.isFinite(sealedBoxes) ? sealedBoxes : 0;
+      const unitCents = meta?.offerPriceCents ?? 0;
       return {
         productId: row.productId,
-        sealedBoxes,
+        sealedBoxes: boxes,
         totalCostCents: Number(row.totalCostCents),
         status: row.status,
         manufacturer: meta?.manufacturer ?? "AmmoSync",
         productName: meta?.productName ?? row.productId,
+        caliber: meta?.caliber ?? "",
+        specification: meta?.specification ?? "",
+        packSize: meta?.packSize ?? 0,
         mpn: meta?.mpn ?? row.productId,
-        availableForBuybackBoxes: sealedBoxes,
+        marketReferenceCents: unitCents * boxes,
+        availableForBuybackBoxes: boxes,
         buybackReservedBoxes: 0,
         exchangeReservedBoxes: 0,
+        reservedBoxes: 0,
       };
     });
   } catch {
@@ -168,10 +178,10 @@ async function readListings(db: DeskDb, memberId: string) {
         quantity_available AS quantityAvailable, ask_unit_price_cents AS askUnitPriceCents,
         status
       FROM exchange_listings
-      WHERE (seller_member_id = ? OR seller_member_id IS NULL) AND status = 'ACTIVE'
+      WHERE status = 'ACTIVE'
       ORDER BY created_at DESC
       LIMIT 20
-    `).bind(memberId).all<{
+    `).all<{
       id: string;
       sellerMemberId: string | null;
       sellerLabel: string;
@@ -193,7 +203,10 @@ async function readListings(db: DeskDb, memberId: string) {
         askUnitPriceCents: Number(row.askUnitPriceCents),
         status: row.status,
         manufacturer: meta?.manufacturer ?? "AmmoSync",
+        productName: meta?.productName ?? row.productId,
+        caliber: meta?.caliber ?? "",
         mpn: meta?.mpn ?? row.productId,
+        ownedByMe: row.sellerMemberId === memberId,
       };
     });
   } catch {
@@ -223,6 +236,7 @@ async function readTrades(db: DeskDb, memberId: string) {
         status: row.status,
         quantity: Number(row.quantity),
         manufacturer: meta?.manufacturer ?? "AmmoSync",
+        productName: meta?.productName ?? row.productId,
         mpn: meta?.mpn ?? row.productId,
       };
     });
@@ -268,7 +282,7 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
   const db = getD1();
   const products = seedBuyShelf();
 
-  const [positions, recentOrders, balanceRow, buybacks, listings, trades, consignments] = await Promise.all([
+  const [positions, recentOrders, balanceRow, buybacks, listings, trades, consignments, groupBuy] = await Promise.all([
     readPositions(db, memberId),
     readOrders(db, memberId),
     readBalanceRow(db, memberId),
@@ -276,6 +290,9 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     readListings(db, memberId),
     readTrades(db, memberId),
     readConsignments(db, memberId),
+    purchasingAccount.accountId
+      ? readConsumerGroupBuy(purchasingAccount.accountId)
+      : Promise.resolve(null),
   ]);
 
   let balances = balanceRow ?? ZERO_BALANCES;
@@ -291,7 +308,16 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     }
   }
 
+  let mode: "DEMO" | "PILOT" | "PRODUCTION" = "DEMO";
+  try {
+    const resolved = resolveRuntimeMode(getServerEnvironment());
+    if (resolved === "DEMO" || resolved === "PILOT" || resolved === "PRODUCTION") mode = resolved;
+  } catch {
+    mode = "DEMO";
+  }
+
   return {
+    environment: { mode },
     purchasingAccount,
     products,
     positions,
@@ -302,6 +328,6 @@ export async function getDeskModel(memberId: string, purchasingAccount: Purchasi
     trades,
     consignments,
     exchange: { listings, trades, consignments },
-    groupBuys: [] as Array<unknown>,
+    groupBuys: groupBuy ? [groupBuy] : [],
   };
 }

@@ -154,10 +154,11 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
 ];
 
 export const CUSTOMER_SECONDARY_NAV: ReadonlyArray<{
-  id: "range" | "buyback" | "account";
+  id: "market" | "range" | "buyback" | "account";
   label: string;
   href: string;
 }> = [
+  { id: "market", label: "Market Lab", href: "/app/market-lab" },
   { id: "range", label: "RangeSync", href: "/app/range" },
   { id: "buyback", label: "Buyback", href: "/app/buyback" },
   { id: "account", label: "Account", href: "/app/account" },
@@ -172,10 +173,11 @@ export const CUSTOMER_DESK_HREFS = {
   deliver: "/app/deliver",
   vault: "/app/vault",
   account: "/app/account",
+  marketLab: "/app/market-lab",
 } as const;
 
 export const DASHBOARD_SHELL_NOTICE =
-  "Sandbox paths. PRODUCTION capture stays off. Carrier dispatch is off. No live money. Customer pays AmmoSync only.";
+  "PRODUCTION capture stays off. Carrier dispatch is off. No live money. Customer pays AmmoSync only.";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -253,7 +255,7 @@ function defaultVerification(
   return {
     tone: "pending",
     label: "Not confirmed",
-    detail: "Member verification is a shell badge until the identity-provider sandbox is wired. This is not a live KYC result.",
+    detail: "Member verification is an account badge. This is not a live KYC result.",
   };
 }
 
@@ -281,8 +283,16 @@ function DeskControl({
   );
 }
 
-function SecondaryNavIcon({ id }: { id: "range" | "buyback" | "account" }) {
+function SecondaryNavIcon({ id }: { id: "market" | "range" | "buyback" | "account" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const };
+  if (id === "market") {
+    return (
+      <svg {...common}>
+        <path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M8 15l3.2-3.2 2.3 2.1L19 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (id === "range") {
     return (
       <svg {...common}>
@@ -387,7 +397,6 @@ export function CustomerDashboard({
   dataLabel,
   variant = "portal",
   purchasingAccountId,
-  sandbox,
   deskLinks,
   onShop,
   onIntelligence,
@@ -398,7 +407,6 @@ export function CustomerDashboard({
   onRange,
   onGroupBuy,
 }: CustomerDashboardProps) {
-  const [nav, setNav] = useState<DashboardNavId>("dashboard");
   const [notice, setNotice] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState<string | null>(null);
   const resolvedVerification = verification ?? defaultVerification(audience);
@@ -439,7 +447,7 @@ export function CustomerDashboard({
     lot?: DashboardVaultLot,
   ) {
     if (audience !== "CONSUMER") {
-      setNotice("Client sandbox actions stay on /app. Shop rails stay on /dealer.");
+      setNotice("Client actions stay on /app. Shop rails stay on /dealer.");
       return;
     }
     if (variant !== "portal" || !purchasingAccountId) {
@@ -484,9 +492,8 @@ export function CustomerDashboard({
     id: item.id,
     label: item.label,
     icon: <NavIcon id={item.id} />,
-    href: item.id === "dashboard" ? undefined : clientNavHref(item, deskLinks),
-    onClick: item.id === "dashboard" ? () => setNav(item.id) : deskLinkClick(item.id, deskLinks),
-    current: nav === item.id,
+    href: clientNavHref(item, deskLinks),
+    current: item.id === "dashboard",
   }));
 
   const secondaryNav: ClientPortalNavItem[] = CUSTOMER_SECONDARY_NAV.map((item) => ({
@@ -499,6 +506,7 @@ export function CustomerDashboard({
         ? deskLinks?.account?.href ?? item.href
         : item.href,
     onClick: item.id === "range" ? deskLinks?.range?.onClick : item.id === "account" ? deskLinks?.account?.onClick : undefined,
+    current: false,
   }));
 
   return (
@@ -513,13 +521,6 @@ export function CustomerDashboard({
       environmentMode={environmentMode}
       bookLabel={bookLabel}
       variant={variant}
-      banner={`TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off${
-        sandbox?.stripeConfigured === true
-          ? " · Stripe test Checkout attached"
-          : sandbox?.stripeConfigured === false
-            ? " · Stripe test key not attached yet"
-            : ""
-      }`}
       notice={notice}
       onDismissNotice={() => setNotice(null)}
     >
@@ -555,14 +556,14 @@ export function CustomerDashboard({
         Book values are the signed-in client ledger, or an honest empty state.
         Scoop, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
         Customers never see /dealer or dealer sell signals.
-        Deposit Ammo opens Stripe test Checkout when a test key is attached. Request Delivery and Request Release write hub-custody sandbox events. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
+        Deposit Ammo uses the checkout adapter already on this account. Request Delivery and Request Release record a hub-custody request. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
         RangeSync stays on RangeSync.
         {" "}
         <DeskControl className={styles.textLink} link={deskLinks?.range ?? { onClick: onRange }}>
           Open RangeSync
         </DeskControl>
         {" · "}
-        <Link className={styles.textLink} href="/news" onClick={onIntelligence}>Market Lab briefs</Link>
+        <Link className={styles.textLink} href={CUSTOMER_DESK_HREFS.marketLab} onClick={onIntelligence}>Market Lab briefs</Link>
         {" · "}
         <DeskControl className={styles.textLink} link={deskLinks?.account ?? { onClick: onAccount }}>
           Open Account
@@ -570,18 +571,6 @@ export function CustomerDashboard({
       </p>
     </ClientPortalChrome>
   );
-}
-
-function deskLinkClick(
-  id: DashboardNavId,
-  deskLinks?: CustomerDashboardProps["deskLinks"],
-) {
-  if (id === "buy") return deskLinks?.buy?.onClick;
-  if (id === "vault") return deskLinks?.vault?.onClick;
-  if (id === "groups") return deskLinks?.groups?.onClick;
-  if (id === "trade") return deskLinks?.trade?.onClick;
-  if (id === "deliver") return deskLinks?.deliver?.onClick;
-  return undefined;
 }
 
 function DashboardHome({
@@ -721,10 +710,10 @@ function DashboardHome({
         </header>
         <ul className={styles.exploreGrid}>
           <li>
-            <Link className={styles.exploreCard} href="/news" onClick={onIntelligence}>
+            <Link className={styles.exploreCard} href={CUSTOMER_DESK_HREFS.marketLab} onClick={onIntelligence}>
               <span>Market Lab</span>
               <strong>Live market briefs</strong>
-              <small>Trends and briefs first — open for chart + facts.</small>
+              <small>Powder, chain, and hub briefs. Stays in the portal.</small>
             </Link>
           </li>
           <li>
@@ -759,13 +748,14 @@ function DashboardHome({
             <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
               <span>Deliver</span>
               <strong>Request delivery</strong>
-              <small>Sandbox hub custody. Carrier dispatch off.</small>
+              <small>Vault hold or warehouse pickup. Carrier dispatch is off.</small>
             </DeskControl>
           </li>
         </ul>
         <nav className={styles.ecosystem} aria-label="Whole client ecosystem">
           <span>Also here</span>
           <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Stack</DeskControl>
+          <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.marketLab}>Market Lab</Link>
           <DeskControl className={styles.ecoLink} link={deskLinks?.range ?? { href: CUSTOMER_DESK_HREFS.range }}>RangeSync</DeskControl>
           <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.buyback}>Buyback</Link>
           <Link className={styles.ecoLink} href={deskLinks?.account?.href ?? CUSTOMER_DESK_HREFS.account}>Account</Link>
@@ -814,10 +804,10 @@ function DashboardHome({
                 {hotDeals.slice(0, 4).map((deal) => (
                   <li key={deal.id}>
                     <span className={styles.tape}>tape</span>
-                    <button type="button" onClick={() => onHotDeal(deal.id)}>
+                    <Link href={`${deskLinks?.buy?.href ?? CUSTOMER_DESK_HREFS.buy}?sku=${encodeURIComponent(deal.id)}`} onClick={() => onHotDeal(deal.id)}>
                       <strong>{deal.brand} {deal.productLine}</strong>
                       <small>{deal.caliber} · {deal.sku} · {deal.trendLabel}</small>
-                    </button>
+                    </Link>
                     <b>{money(deal.priceCents)}</b>
                   </li>
                 ))}
@@ -825,7 +815,7 @@ function DashboardHome({
             ) : (
               <EmptyState
                 title="No market tape yet"
-                body="When listings exist on this account, they appear here. Placeholder prices are not shown. Send a Float on Float — this shell does not invent live exchange liquidity."
+                body="When listings exist on this account, they appear here. Prices are the book. Send a Float on Float."
                 actionLabel="Open Float"
                 href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
@@ -859,11 +849,11 @@ function DashboardHome({
             <div className={styles.quickActions}>
               <button type="button" disabled={sandboxBusy !== null} onClick={onDepositAmmo}>
                 <span>Deposit Ammo</span>
-                <small>Stripe test Checkout. PRODUCTION capture off. Not live money.</small>
+                <small>Checkout adapter on this account. PRODUCTION capture stays off. Not live money.</small>
               </button>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestDelivery()}>
                 <span>Request Delivery</span>
-                <small>Sandbox hub custody. Carrier dispatch is off.</small>
+                <small>Hub custody request. Carrier dispatch is off.</small>
               </button>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Scoop yours
@@ -873,7 +863,7 @@ function DashboardHome({
               </DeskControl>
               <button type="button" disabled={sandboxBusy !== null} onClick={() => onRequestRelease()}>
                 <span>Request Release</span>
-                <small>Sandbox release at a Four Peaks hub. No sealed box leaves live custody.</small>
+                <small>Release request at a Four Peaks hub. Carrier dispatch is off.</small>
               </button>
             </div>
           </section>
@@ -955,7 +945,7 @@ function VaultPanel({
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed boxes on this account. Scoop into your Stack and they allocate here. Request Delivery writes a sandbox hub-custody event, then opens Deliver. Carrier dispatch is off."
+          body="No sealed boxes on this account. Scoop into your Stack and they allocate here. Request Delivery records a hub request, then opens Deliver. Carrier dispatch is off."
           actionLabel="Scoop yours"
           onAction={onShop}
           href={buyHref}
@@ -963,7 +953,7 @@ function VaultPanel({
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <caption className={styles.srOnly}>Vault sealed boxes with sandbox release and delivery actions</caption>
+            <caption className={styles.srOnly}>Vault sealed boxes with release and delivery actions</caption>
             <thead>
               <tr>
                 <th>Caliber</th>
@@ -1151,7 +1141,7 @@ function CompliancePanel({
 }) {
   const steps = [
     { title: "Account", state: "on book", note: "Google session and purchasing membership." },
-    { title: "Identity", state: "sandbox later", note: "Identity-provider sandbox is the next wiring milestone." },
+    { title: "Identity", state: "not a live check", note: "This badge is not a live KYC result." },
     { title: "Eligibility", state: "policy on Scoop", note: "Age/state rules stay on Scoop." },
     { title: "Ledger", state: "read-only", note: "Timeline below is account activity, or empty if none." },
   ];
@@ -1178,7 +1168,7 @@ function CompliancePanel({
         <article className={styles.ledgerSummary}>
           <span>Cash on book</span>
           <p>Pending {money(cashPendingCents)} · Available {money(cashAvailableCents)}</p>
-          <small>Withdraw rails attach with PaymentCo sandbox later. This shell does not send payouts.</small>
+          <small>Withdraw stays on Account. This page does not send payouts.</small>
         </article>
       </div>
       <ol className={styles.timeline}>

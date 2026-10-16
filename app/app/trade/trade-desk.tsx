@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -115,12 +116,15 @@ export function TradeDesk({ email }: { email: string }) {
             </div>
           </article>
         ))}
+        {positions.length === 0 && listings.length === 0 && trades.length === 0 ? (
+          <p className={styles.empty}>Nothing on the book yet. <Link href="/app/buy">Scoop yours</Link> into the Stack, then float a box from here.</p>
+        ) : null}
         {trades.map((trade: any) => {
           const active = stepIndex(trade.status);
           return (
             <article key={trade.id} className={styles.card}>
               <small>Float · {trade.status}</small>
-              <strong>{trade.productId || trade.id}</strong>
+              <strong>{trade.manufacturer ? `${trade.manufacturer} ${trade.mpn ?? ""}`.trim() : (trade.productId || trade.id)}</strong>
               <p>{STEPS.map((label, index) => `${index <= active ? "●" : "○"} ${label}`).join("  ")}</p>
             </article>
           );

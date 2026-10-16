@@ -2,7 +2,7 @@
   min-height: 0;
   background: transparent;
   color: var(--bone);
-  --ink: #f3ebe3;
+  --ink: #f7f6f4;
   --ink-2: #fffdfb;
   --panel: #fffdfb;
   --panel-2: #fffdfb;
@@ -173,7 +173,7 @@
   background: var(--ink-2);
   color: var(--bone);
   padding: 0 10px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .row input {
   width: 88px;
@@ -207,7 +207,7 @@
   border: 1px solid #100e0c;
 }
 .row button.secondary:hover, .secondary:hover {
-  background: #f3ebe3;
+  background: #f7f6f4;
   filter: none;
 }
 .cart {

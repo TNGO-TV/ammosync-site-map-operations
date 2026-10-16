@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { DESK_CAPTURE_BADGE, deskModeLabel } from "@/lib/desk-chrome-labels";
+import { deskModeLabel } from "@/lib/desk-chrome-labels";
 import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
@@ -50,6 +50,8 @@ export function ClientPortalChrome({
   const [collapsed, setCollapsed] = useState(false);
   const current = navItems.find((item) => item.current) ?? secondaryItems.find((item) => item.current);
   const navLabel = current?.label ?? "Dashboard";
+  const modeLabel = deskModeLabel(environmentMode);
+  const statusLabel = modeLabel === "TEST" ? bookLabel : `${modeLabel} · ${bookLabel}`;
 
   function toggleCollapsed() {
     setCollapsed((currentValue) => !currentValue);
@@ -98,10 +100,6 @@ export function ClientPortalChrome({
           </>
         ) : null}
         <div className={styles.sideFooter}>
-          <p className={styles.shellBadge}>
-            <i className={`${styles.statusDot} ${styles["tone-pending"]}`} aria-hidden />
-            {DESK_CAPTURE_BADGE}
-          </p>
           <button
             type="button"
             className={styles.collapseButton}
@@ -154,7 +152,7 @@ export function ClientPortalChrome({
           </div>
           <div className={styles.topbarMeta}>
             {accountEmail ? <IntercomHelpButton className={styles.intercomHelp} /> : null}
-            <span className={styles.modePill}>{deskModeLabel(environmentMode)} · {bookLabel}</span>
+            <span className={styles.modePill}>{statusLabel}</span>
             {accountHref ? (
               <Link className={styles.accountChip} href={accountHref}>
                 <b>{initials(accountName)}</b>

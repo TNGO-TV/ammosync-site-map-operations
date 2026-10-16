@@ -35,27 +35,35 @@ export async function consumeRateLimit(
   await db
     .prepare(
       `INSERT INTO auth_rate_limits (bucket_key, window_started_at, hit_count)
-       VALUES (?1, ?2, 0)
+       VALUES (?, ?, 0)
        ON CONFLICT(bucket_key) DO UPDATE SET
          window_started_at = CASE
-           WHEN ?2 - auth_rate_limits.window_started_at >= ?3 THEN ?2
+           WHEN ? - auth_rate_limits.window_started_at >= ? THEN ?
            ELSE auth_rate_limits.window_started_at
          END,
          hit_count = CASE
-           WHEN ?2 - auth_rate_limits.window_started_at >= ?3 THEN 0
+           WHEN ? - auth_rate_limits.window_started_at >= ? THEN 0
            ELSE auth_rate_limits.hit_count
          END`,
     )
-    .bind(bucketKey, nowSeconds, windowSeconds)
+    .bind(
+      bucketKey,
+      nowSeconds,
+      nowSeconds,
+      windowSeconds,
+      nowSeconds,
+      nowSeconds,
+      windowSeconds,
+    )
     .run();
 
   const updated = await db
     .prepare(
       `UPDATE auth_rate_limits
        SET hit_count = hit_count + 1
-       WHERE bucket_key = ?1
-         AND hit_count < ?2
-         AND ?3 - window_started_at < ?4
+       WHERE bucket_key = ?
+         AND hit_count < ?
+         AND ? - window_started_at < ?
        RETURNING window_started_at, hit_count`,
     )
     .bind(bucketKey, limit, nowSeconds, windowSeconds)
@@ -66,7 +74,7 @@ export async function consumeRateLimit(
   }
 
   const current = await db
-    .prepare(`SELECT window_started_at, hit_count FROM auth_rate_limits WHERE bucket_key = ?1 LIMIT 1`)
+    .prepare(`SELECT window_started_at, hit_count FROM auth_rate_limits WHERE bucket_key = ? LIMIT 1`)
     .bind(bucketKey)
     .first<{ window_started_at: number; hit_count: number }>();
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -98,6 +99,9 @@ export function BuybackDesk({ email }: { email: string }) {
         <label>Boxes <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} /></label>
       </div>
       <section className={styles.layout}>
+        {(model?.positions ?? []).length === 0 && (model?.buybacks ?? []).length === 0 ? (
+          <p className={styles.empty}>No vault boxes to sell back. <Link href="/app/buy">Scoop yours</Link> first.</p>
+        ) : null}
         {(model?.positions ?? []).map((position: any) => (
           <article key={position.productId} className={styles.card}>
             <small>Vault position</small>

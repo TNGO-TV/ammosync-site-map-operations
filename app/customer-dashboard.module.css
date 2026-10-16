@@ -7,7 +7,7 @@
   --ink: #100e0c;
   --muted: #6b5e52;
   --line: #e4d8cc;
-  --paper: #f3ebe3;
+  --paper: #f7f6f4;
   --card: #fffdfb;
   --good: #1f7a4d;
   --warn: #b45309;
@@ -26,6 +26,7 @@
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
   background: var(--paper);
   color: var(--ink);
+  color-scheme: light;
   font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
   transition: grid-template-columns 0.2s ease;
 }
@@ -447,7 +448,7 @@
 }
 
 .ghostButton:hover {
-  background: #f3ebe3;
+  background: #f7f6f4;
   border-color: #100e0c;
 }
 
@@ -750,12 +751,15 @@
   border-top: 1px solid #eef1f5;
 }
 
-.stream button {
+.stream button,
+.stream a {
   border: 0;
   padding: 0;
   background: transparent;
   cursor: pointer;
   text-align: left;
+  color: inherit;
+  text-decoration: none;
 }
 
 .stream strong,

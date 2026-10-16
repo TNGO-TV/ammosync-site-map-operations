@@ -29,10 +29,12 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(dash, /Caliber · qty · status · value/);
   assert.match(dash, /Scoop, Stack, Group Buy, Float, Deliver/);
   assert.match(dash, /Open Group Buy/);
-  assert.match(dash, /Deposit Ammo opens Stripe test Checkout/);
+  assert.match(dash, /PRODUCTION capture stays off/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
   assert.match(dash, /\/api\/app\/sandbox\/delivery/);
-  assert.match(dash, /TEST · Customer pays AmmoSync only/);
+  assert.match(dash, /\/app\/market-lab/);
+  assert.doesNotMatch(dash, /href="\/news"/);
+  assert.doesNotMatch(dash, /TEST ·/);
   assert.match(dash, /PRODUCTION capture/);
   assert.match(dash, /failClosedMessage/);
   assert.doesNotMatch(dash, /href="\/dealer"/);
@@ -70,6 +72,7 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
     ["buy desk css", await readRel("app/app/buy/buy-desk.module.css")],
   ]) {
     assert.doesNotMatch(source, purple, name);
+    assert.doesNotMatch(source, /#f3ebe3/i, name);
   }
 
   assert.match(home, /CustomerDashboardHome/);

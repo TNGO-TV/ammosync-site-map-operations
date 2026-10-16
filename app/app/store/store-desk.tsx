@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -32,7 +33,9 @@ export function StoreDesk({ email }: { email: string }) {
             <p>Free {position.availableForBuybackBoxes ?? 0} · buyback reserved {position.buybackReservedBoxes ?? 0} · trade reserved {position.exchangeReservedBoxes ?? 0}</p>
           </article>
         ))}
-        {(model?.positions ?? []).length === 0 ? <p className={styles.empty}>Vault is empty. Buy into storage first.</p> : null}
+        {(model?.positions ?? []).length === 0 ? (
+          <p className={styles.empty}>Vault is empty. <Link href="/app/buy">Scoop yours</Link> into storage and the sealed boxes land here.</p>
+        ) : null}
       </section>
     </PathChrome>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -107,7 +108,7 @@ export function DeliverDesk({ email }: { email: string }) {
             </article>
           );
         })}
-        {orders.length === 0 ? <p className={styles.empty}>No deliveries yet. A vault Buy order will show here.</p> : null}
+        {orders.length === 0 ? <p className={styles.empty}>No deliveries yet. <Link href="/app/buy">Scoop yours</Link> and a vault order shows here.</p> : null}
       </section>
       <section className={styles.layout}>
         <article className={styles.card}>

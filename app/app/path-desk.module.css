@@ -1,5 +1,7 @@
-.workspace {
-  --ink: #f3ebe3;
+.workspace,
+.shell {
+  color-scheme: light;
+  --ink: #f7f6f4;
   --ink-2: #fffdfb;
   --panel: #fffdfb;
   --panel-2: #fffdfb;
@@ -23,7 +25,7 @@
   color: #100e0c;
 }
 
-.shell { min-height: 100vh; background: var(--ink); color: var(--bone); }
+.shell { min-height: 100vh; background: var(--ink); color: var(--bone); color-scheme: light; }
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -33,7 +35,7 @@
   min-height: 72px;
   padding: 0 clamp(18px, 3vw, 44px);
   border-bottom: 1px solid var(--line);
-  background: rgba(27, 30, 37, 0.94);
+  background: #fffdfb;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -97,7 +99,7 @@
   background: var(--ink-2);
   color: var(--bone);
   padding: 0 10px;
-  color-scheme: dark;
+  color-scheme: light;
   font-variant-numeric: tabular-nums;
 }
 .row input:focus, .row select:focus, .row button:focus-visible {
@@ -128,7 +130,7 @@
   border: 1px solid #100e0c;
 }
 .row button.secondary:hover, .row a.secondary:hover, .secondary:hover {
-  background: #f3ebe3;
+  background: #f7f6f4;
   filter: none;
 }
 .empty { color: var(--muted); }

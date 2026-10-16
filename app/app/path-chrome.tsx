@@ -15,12 +15,14 @@ const PRIMARY = [
 ] as const;
 
 const SECONDARY = [
+  { id: "market", label: "Market Lab", href: "/app/market-lab" },
   { id: "range", label: "RangeSync", href: "/app/range" },
   { id: "buyback", label: "Buyback", href: "/app/buyback" },
   { id: "account", label: "Account", href: "/app/account" },
 ] as const;
 
 function navIdFromPath(pathname: string) {
+  if (pathname.startsWith("/app/market-lab")) return "market";
   if (pathname.startsWith("/app/buyback")) return "buyback";
   if (pathname.startsWith("/app/buy")) return "buy";
   if (pathname.startsWith("/app/vault") || pathname.startsWith("/app/store")) return "vault";
@@ -65,9 +67,7 @@ export function PathChrome({
       accountEmail={email}
       accountHref="/app/account"
       signOutHref={ownerSignOutPath("/app")}
-      environmentMode="DEMO"
       bookLabel={title}
-      banner="TEST · Customer pays AmmoSync only · PRODUCTION capture off · Carrier dispatch off"
     >
       <div className={styles.workspace}>
         {children}
@@ -133,6 +133,14 @@ function DeskNavIcon({ id }: { id: string }) {
 }
 
 function DeskSecondaryIcon({ id }: { id: string }) {
+  if (id === "market") {
+    return (
+      <svg {...iconProps}>
+        <path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M8 15l3.2-3.2 2.3 2.1L19 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (id === "range") {
     return (
       <svg {...iconProps}>

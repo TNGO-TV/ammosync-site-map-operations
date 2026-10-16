@@ -173,6 +173,7 @@ export function BuyDesk({
   useEffect(() => {
     setCart(readCart());
     const params = new URLSearchParams(window.location.search);
+    const sku = params.get("sku");
     if (params.get("stripe") === "cancel") {
       setNotice("Card checkout cancelled. Cart is still here.");
       window.history.replaceState({}, "", "/app/buy");
@@ -199,8 +200,17 @@ export function BuyDesk({
       }).finally(() => setBusy(false));
       return;
     }
-    void load();
+    void load().then(() => {
+      if (!sku) return;
+      setNotice(`Opened ${sku} from the dashboard tape.`);
+    });
   }, [load, persist]);
+
+  useEffect(() => {
+    const sku = new URLSearchParams(window.location.search).get("sku");
+    if (!sku || !model) return;
+    document.getElementById(`scoop-${sku}`)?.scrollIntoView({ block: "nearest" });
+  }, [model]);
 
   const products = model?.products ?? [];
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
@@ -400,7 +410,7 @@ export function BuyDesk({
               const hubBoxes = boxesAtHub(product.id);
               const out = hubBoxes < product.offer.minimumBoxes;
               return (
-                <article key={product.id} className={styles.card}>
+                <article key={product.id} id={`scoop-${product.id}`} className={styles.card}>
                   <small>{product.caliber} · {product.packSize}-rd</small>
                   <strong>{product.manufacturer} {product.productName}</strong>
                   <p>{product.specification} · {product.mpn}</p>

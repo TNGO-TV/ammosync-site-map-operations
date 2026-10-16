@@ -26,8 +26,11 @@ test("signed-in chrome uses the page name and More, not Overview or DEMO", async
     assert.doesNotMatch(source, /Sandbox · capture off/);
   }
 
-  assert.match(client, /DESK_CAPTURE_BADGE/);
-  assert.match(pathChrome, /TEST · Customer pays AmmoSync only/);
+  assert.doesNotMatch(client, /DESK_CAPTURE_BADGE/);
+  assert.doesNotMatch(client, /TEST · capture off/);
+  assert.match(pathChrome, /\/app\/market-lab/);
+  assert.doesNotMatch(pathChrome, /TEST ·/);
+  assert.doesNotMatch(customer, /href="\/news"/);
   assert.match(customer, /Client Portal/);
   assert.match(dealerDash, /Dealer Portal/);
   assert.doesNotMatch(customer, /Member book/);
