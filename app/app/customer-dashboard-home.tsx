@@ -191,17 +191,17 @@ export function CustomerDashboardHome({
       priceCents: product.offerPriceCents ?? 0,
       marketPriceCents: product.market?.indexPriceCents,
       trendLabel: typeof product.market?.changePct === "number"
-        ? `${Math.abs(product.market.changePct).toFixed(1)}% book movement`
-        : "Book row",
+        ? `${Math.abs(product.market.changePct).toFixed(1)}% price change`
+        : "Listed price",
       trendDirection: (product.market?.changePct ?? 0) > 0 ? "up" : (product.market?.changePct ?? 0) < 0 ? "down" : "steady",
       inventoryLabel: typeof product.inventoryBoxes === "number" ? `${product.inventoryBoxes} boxes on hand` : undefined,
     }))
   ), [model]);
 
   const recentActivity: DashboardActivity[] = useMemo(() => (
-    (model?.activity ?? []).slice(0, 8).map((item) => ({
+    (model?.activity ?? []).filter((item) => item.category !== "BUYBACK").slice(0, 8).map((item) => ({
       id: item.id,
-      title: item.category === "BUYBACK" ? "Buyback update" : item.category === "CUSTODY" ? "Stored inventory" : `${item.category.slice(0, 1)}${item.category.slice(1).toLowerCase()} update`,
+      title: item.category === "CUSTODY" ? "Stored inventory" : `${item.category.slice(0, 1)}${item.category.slice(1).toLowerCase()} update`,
       detail: item.detail,
       timestamp: formatTime(item.createdAt),
       status: item.state,
@@ -212,7 +212,7 @@ export function CustomerDashboardHome({
     ? {
         tone: "preview",
         label: "Read-only preview",
-        detail: "This session can read the book. This badge is not a live KYC result.",
+        detail: "This session can read the account. This badge is not a live KYC result.",
       }
     : model?.purchasingAccount?.canTransact
       ? {
@@ -223,7 +223,7 @@ export function CustomerDashboardHome({
       : {
           tone: "pending",
           label: "Verification needed",
-          detail: loadError || "Membership is not transact-ready. This badge is not a live KYC result.",
+          detail: loadError || "Membership is not ready to buy. This badge is not a live KYC result.",
         };
 
   const storedMarketCents = vaultLots.reduce((sum, lot) => sum + (lot.marketReferenceCents || 0), 0);
@@ -253,7 +253,7 @@ export function CustomerDashboardHome({
       verification={verification}
       environmentMode={model?.environment?.mode ?? "DEMO"}
       purchasingAccountId={model?.purchasingAccount?.accountId ?? null}
-      dataLabel={loadError ? "Book unavailable" : undefined}
+      dataLabel={loadError ? "Account unavailable" : undefined}
       deskLinks={{
         vault: { href: CUSTOMER_DESK_HREFS.vault },
         groups: { href: CUSTOMER_DESK_HREFS.groups },

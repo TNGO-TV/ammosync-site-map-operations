@@ -23,11 +23,14 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(dash, /Send a Float/);
   assert.match(dash, /Request Release/);
   assert.match(dash, /Release a Flare/);
-  assert.match(dash, /label: "Scoop"/);
+  assert.doesNotMatch(dash, /href="\/app\/buyback"/);
+  assert.doesNotMatch(dash, /label: "Buyback"/);
+  assert.match(dash, /label: "Buy"/);
+  assert.doesNotMatch(dash, /Scoop/);
   assert.match(dash, /label: "Deliver"/);
   assert.match(dash, /Account value/);
   assert.match(dash, /Caliber · qty · status · value/);
-  assert.match(dash, /Scoop, Stack, Group Buy, Float, Deliver/);
+  assert.match(dash, /Buy, Stack, Group Buy, Float, Deliver/);
   assert.match(dash, /Open Group Buy/);
   assert.match(dash, /PRODUCTION capture stays off/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
@@ -50,7 +53,8 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(chrome, /Collapse/);
   assert.doesNotMatch(chrome, /href="\/dealer"/);
   assert.match(pathChrome, /ClientPortalChrome/);
-  assert.match(pathChrome, /label: "Scoop"/);
+  assert.match(pathChrome, /label: "Buy"/);
+  assert.doesNotMatch(pathChrome, /Scoop/);
   assert.match(pathChrome, /label: "RangeSync"/);
   assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 

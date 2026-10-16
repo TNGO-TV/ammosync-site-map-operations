@@ -100,7 +100,7 @@ export function BuybackDesk({ email }: { email: string }) {
       </div>
       <section className={styles.layout}>
         {(model?.positions ?? []).length === 0 && (model?.buybacks ?? []).length === 0 ? (
-          <p className={styles.empty}>No vault boxes to sell back. <Link href="/app/buy">Scoop yours</Link> first.</p>
+          <p className={styles.empty}>No vault boxes to sell back. <Link href="/app/buy">Buy boxes</Link> first.</p>
         ) : null}
         {(model?.positions ?? []).map((position: any) => (
           <article key={position.productId} className={styles.card}>

@@ -132,7 +132,7 @@ export function BuyDesk({
   const [loadError, setLoadError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("STORAGE");
-  const [notice, setNotice] = useState("Loading Scoop…");
+  const [notice, setNotice] = useState("Loading Buy…");
   const [busy, setBusy] = useState(false);
   const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
   const [hubs, setHubs] = useState<HubSite[]>([]);
@@ -159,14 +159,14 @@ export function BuyDesk({
       setHubs(Array.isArray(network.warehouses) ? network.warehouses : []);
       setHubBalances(Array.isArray(network.hubBalances) ? network.hubBalances : []);
       if (!payload.purchasingAccount?.accountId) {
-        setNotice("Account loaded without a purchasing book. Refresh once, then place the order.");
+        setNotice("Account loaded without a purchasing account. Refresh once, then place the order.");
       } else if (!payload.purchasingAccount?.canTransact) {
-        setNotice("Account loaded. This book cannot transact yet.");
+        setNotice("Account loaded. This account cannot buy yet.");
       } else {
         setNotice("Ready. If a hub has no stock, release a Flare. That is not a purchase.");
       }
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Could not load Scoop.");
+      setLoadError(error instanceof Error ? error.message : "Could not load Buy.");
     }
   }, []);
 
@@ -192,17 +192,17 @@ export function BuyDesk({
         const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
         setNotice(
           orders.length
-            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the sealed boxes.`
-            : "Paid. Open Vault to see the sealed boxes.",
+            ? `Purchase complete. The boxes are now in your Vault. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}.`
+            : "Purchase complete. The boxes are now in your Vault.",
         );
       }).catch((error) => {
-        setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
+        setNotice(error instanceof Error ? error.message : "Card confirmation failed.");
       }).finally(() => setBusy(false));
       return;
     }
     void load().then(() => {
       if (!sku) return;
-      setNotice(`Opened ${sku} from the dashboard tape.`);
+      setNotice(`Opened ${sku} from the dashboard.`);
     });
   }, [load, persist]);
 
@@ -280,7 +280,7 @@ export function BuyDesk({
 
   async function placeOrder(paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     if (!model?.purchasingAccount.accountId) {
-      setNotice("Scoop needs a purchasing account. Refresh this page once, then try again.");
+      setNotice("You need a purchasing account before you can buy. Refresh this page once, then try again.");
       await load();
       return;
     }
@@ -328,7 +328,7 @@ export function BuyDesk({
         }
         persist([]);
         await load();
-        setNotice(`Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`);
+        setNotice(`Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}. Open Account to see the remaining credit.`);
         return;
       }
 
@@ -344,7 +344,7 @@ export function BuyDesk({
           }),
         });
         const url = (checkoutBody.checkout as { url?: string } | undefined)?.url;
-        if (!url) throw new Error("Stripe Checkout did not return a URL.");
+        if (!url) throw new Error("Card checkout did not return a URL.");
         window.location.assign(url);
         return;
       }
@@ -368,25 +368,25 @@ export function BuyDesk({
       await load();
       setNotice(
         fulfillment === "PICKUP"
-          ? `Scooped. Added to your Stack. ${placed.join("; ")}. Open Deliver for warehouse pickup.`
-          : `Scooped. Added to your Stack. ${placed.join("; ")}.`,
+          ? `Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}. Open Deliver to Collect.`
+          : `Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}.`,
       );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Scoop failed.");
+      setNotice(error instanceof Error ? error.message : "The purchase did not complete.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <PathChrome title="Scoop" email={email}>
+    <PathChrome title="Buy" email={email}>
       <div className={styles.shell}>
       <main className={styles.main}>
         <div className={styles.deskHead}>
           <p className={styles.deskEyebrow}>Secondary to your Dashboard positions</p>
-          <h1 className={styles.deskTitle}>Scoop</h1>
+          <h1 className={styles.deskTitle}>Buy</h1>
           <p className={styles.lede}>
-            Scoop yours for this hub. Add boxes to cart, or Release a Flare when the hub is empty
+            Buy boxes for this hub. Add boxes to cart, or Release a Flare when the hub is empty
             (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
@@ -398,7 +398,7 @@ export function BuyDesk({
               ))}
             </select>
           </label>
-          <p className={styles.meta}>Showing {selectedHubName}. Scoop still allocates from Four Peaks Arizona.</p>
+          <p className={styles.meta}>Showing {selectedHubName}. Buy still allocates from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>
@@ -418,7 +418,7 @@ export function BuyDesk({
                     {formatMoney(unit)} / box
                     <span>{hubBoxes} boxes at {selectedHubName}</span>
                   </p>
-                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Flare." : product.offer.fulfillmentSummary}</p>
+                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Flare." : String(product.offer.fulfillmentSummary).replace(/warehouse pickup/gi, "Collect")}</p>
                   <div className={styles.row}>
                     <label>
                       Qty
@@ -477,16 +477,16 @@ export function BuyDesk({
               Fulfillment
               <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "STORAGE" | "PICKUP")}>
                 <option value="STORAGE">Keep in Vault</option>
-                <option value="PICKUP">Warehouse pickup</option>
+                <option value="PICKUP">Collect</option>
               </select>
             </label>
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
             <p className={styles.meta}>AmmoSync credit {formatMoney(Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0))}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
-              {busy ? "Working…" : "Scoop yours"}
+              {busy ? "Working…" : "Buy boxes"}
             </button>
             <button type="button" className={styles.place} onClick={() => void placeOrder("AMMOSYNC_CREDIT")} disabled={busy || cartRows.length === 0}>
-              Scoop with credit
+              Buy with credit
             </button>
             {model?.recentOrders?.length ? (
               <div className={styles.orders}>

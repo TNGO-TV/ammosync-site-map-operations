@@ -26,7 +26,7 @@ function actionFor(order: DeskOrder): "RESERVE" | "CONFIRM" | null {
 }
 
 function actionLabel(action: "RESERVE" | "CONFIRM") {
-  return action === "RESERVE" ? "Request warehouse pickup" : "Confirm handoff";
+  return action === "RESERVE" ? "Collect" : "Confirm handoff";
 }
 
 export function DeliverDesk({ email }: { email: string }) {
@@ -42,7 +42,7 @@ export function DeliverDesk({ email }: { email: string }) {
       ]);
       setModel(nextModel);
       setWarehouses(Array.isArray(network.warehouses) ? network.warehouses : []);
-      setNotice("Vault-held orders can request pickup. Reserved pickup can be confirmed for FFL handoff.");
+      setNotice("Vault-held orders can be collected. A reserved order can be confirmed for FFL handoff.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -69,8 +69,8 @@ export function DeliverDesk({ email }: { email: string }) {
       await load();
       setNotice(
         result.order?.status === "READY_FOR_HANDOFF"
-          ? `${order.manufacturer} ${order.mpn} is ready at the warehouse for FFL pickup.`
-          : `${order.manufacturer} ${order.mpn} is reserved for warehouse pickup. Confirm when you want it handed off.`,
+          ? `${order.manufacturer} ${order.mpn} is ready to Collect at the warehouse.`
+          : `${order.manufacturer} ${order.mpn} is reserved to Collect. Confirm when you want it handed off.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Handoff failed.");
@@ -83,7 +83,7 @@ export function DeliverDesk({ email }: { email: string }) {
     <PathChrome title="Deliver" email={email}>
       <h1>Deliver</h1>
       <p className={styles.lede}>
-        Handoff board for purchases: vault hold or warehouse pickup. Request pickup from a vault order,
+        Handoff board for purchases: vault hold, or Collect. Use Collect on a vault order,
         then confirm the handoff. Boxes stay exact-lot. No meetup.
       </p>
       <p className={styles.notice}>{notice}</p>
@@ -103,12 +103,12 @@ export function DeliverDesk({ email }: { email: string }) {
                   </button>
                 </div>
               ) : order.status === "READY_FOR_HANDOFF" ? (
-                <p>Ready at the warehouse for FFL pickup.</p>
+                <p>Ready to Collect at the warehouse.</p>
               ) : null}
             </article>
           );
         })}
-        {orders.length === 0 ? <p className={styles.empty}>No deliveries yet. <Link href="/app/buy">Scoop yours</Link> and a vault order shows here.</p> : null}
+        {orders.length === 0 ? <p className={styles.empty}>No deliveries yet. <Link href="/app/buy">Buy boxes</Link> and a vault order shows here.</p> : null}
       </section>
       <section className={styles.layout}>
         <article className={styles.card}>

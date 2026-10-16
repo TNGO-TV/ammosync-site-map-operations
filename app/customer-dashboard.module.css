@@ -7,8 +7,8 @@
   --ink: #100e0c;
   --muted: #6b5e52;
   --line: #e4d8cc;
-  --paper: #f7f6f4;
-  --card: #fffdfb;
+  --paper: #f4f6f8;
+  --card: #ffffff;
   --good: #1f7a4d;
   --warn: #b45309;
   --bad: #b42318;
@@ -48,7 +48,7 @@
   min-height: 100vh;
   padding: 20px 12px 16px;
   border-right: 1px solid var(--line);
-  background: #faf6f1;
+  background: #f4f6f8;
 }
 
 .brandBlock {
@@ -339,7 +339,7 @@
   padding: 10px 14px;
   border: 1px solid #e4d8cc;
   border-radius: 12px;
-  background: #faf6f1;
+  background: #f4f6f8;
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
@@ -379,7 +379,7 @@
   border-radius: 24px;
   background:
     radial-gradient(ellipse 42% 90% at 100% 0%, rgba(196, 132, 90, 0.18), transparent 58%),
-    #fffdfb;
+    #ffffff;
 }
 
 .commandEyebrow {
@@ -440,7 +440,7 @@
 .ghostButton {
   border: 1px solid #100e0c;
   color: #100e0c;
-  background: #fffdfb;
+  background: #ffffff;
 }
 
 .primaryButton:hover {
@@ -448,7 +448,7 @@
 }
 
 .ghostButton:hover {
-  background: #f7f6f4;
+  background: #f4f6f8;
   border-color: #100e0c;
 }
 
@@ -1379,7 +1379,7 @@
 }
 .exploreCard:hover {
   border-color: rgba(196, 132, 90, 0.55);
-  background: #fffdfb;
+  background: #ffffff;
 }
 .exploreCard span {
   color: var(--copper);

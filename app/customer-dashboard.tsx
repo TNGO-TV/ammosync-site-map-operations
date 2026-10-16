@@ -147,20 +147,19 @@ export const CUSTOMER_DASHBOARD_NAV: ReadonlyArray<{
 }> = [
   { id: "dashboard", label: "Dashboard", href: "/app" },
   { id: "vault", label: "Stack", href: "/app/vault" },
-  { id: "buy", label: "Scoop", href: "/app/buy" },
+  { id: "buy", label: "Buy", href: "/app/buy" },
   { id: "groups", label: "Group Buy", href: "/app/group-buy" },
   { id: "trade", label: "Float", href: "/app/trade" },
   { id: "deliver", label: "Deliver", href: "/app/deliver" },
 ];
 
 export const CUSTOMER_SECONDARY_NAV: ReadonlyArray<{
-  id: "market" | "range" | "buyback" | "account";
+  id: "market" | "range" | "account";
   label: string;
   href: string;
 }> = [
   { id: "market", label: "Market Lab", href: "/app/market-lab" },
   { id: "range", label: "RangeSync", href: "/app/range" },
-  { id: "buyback", label: "Buyback", href: "/app/buyback" },
   { id: "account", label: "Account", href: "/app/account" },
 ];
 
@@ -169,7 +168,6 @@ export const CUSTOMER_DESK_HREFS = {
   groups: "/app/group-buy",
   range: "/app/range",
   trade: "/app/trade",
-  buyback: "/app/buyback",
   deliver: "/app/deliver",
   vault: "/app/vault",
   account: "/app/account",
@@ -283,7 +281,7 @@ function DeskControl({
   );
 }
 
-function SecondaryNavIcon({ id }: { id: "market" | "range" | "buyback" | "account" }) {
+function SecondaryNavIcon({ id }: { id: "market" | "range" | "account" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const };
   if (id === "market") {
     return (
@@ -299,13 +297,6 @@ function SecondaryNavIcon({ id }: { id: "market" | "range" | "buyback" | "accoun
         <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
         <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
         <path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (id === "buyback") {
-    return (
-      <svg {...common}>
-        <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3-3M7 17l3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -386,7 +377,6 @@ export function CustomerDashboard({
   storeCreditCents,
   cashPendingCents,
   cashAvailableCents,
-  activeBuybacks,
   hotDeals,
   recentActivity,
   vaultLots = [],
@@ -531,7 +521,6 @@ export function CustomerDashboard({
         storeCreditCents={storeCreditCents}
         cashPendingCents={cashPendingCents}
         cashAvailableCents={cashAvailableCents}
-        activeBuybacks={activeBuybacks}
         rounds={rounds}
         verification={resolvedVerification}
         allocation={allocation}
@@ -554,7 +543,7 @@ export function CustomerDashboard({
 
       <p className={styles.disclosure}>
         Book values are the signed-in client ledger, or an honest empty state.
-        Scoop, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
+        Buy, Stack, Group Buy, Float, Deliver, and Release a Flare are client rails.
         Customers never see /dealer or dealer sell signals.
         Deposit Ammo uses the checkout adapter already on this account. Request Delivery and Request Release record a hub-custody request. Carrier dispatch is off. PRODUCTION capture stays off. Not live money.
         RangeSync stays on RangeSync.
@@ -580,7 +569,6 @@ function DashboardHome({
   storeCreditCents,
   cashPendingCents,
   cashAvailableCents,
-  activeBuybacks,
   rounds,
   verification,
   allocation,
@@ -606,7 +594,6 @@ function DashboardHome({
   storeCreditCents: number;
   cashPendingCents: number;
   cashAvailableCents: number;
-  activeBuybacks: number;
   rounds: number;
   verification: DashboardVerification;
   allocation: { total: number; slices: Array<{ label: string; value: number; pct: number; start?: number; end?: number; color: string }> };
@@ -639,12 +626,12 @@ function DashboardHome({
       <div className={styles.command}>
         <div>
           <p className={styles.commandEyebrow}>Dashboard</p>
-          <h1>Scooped. Added to your Stack.</h1>
-          <p>Your Stack, held in your Vault. Float it, pick it up, or sell it back. Scoop is the next sealed box.</p>
+          <h1>Purchase complete. The boxes are now in your Vault.</h1>
+          <p>Your Stack, held in your Vault. Float it, or Collect. The next step is to buy a sealed box.</p>
         </div>
         <div className={styles.welcomeActions}>
           <DeskControl className={styles.primaryButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-            Scoop yours
+            Buy boxes
           </DeskControl>
           <DeskControl className={styles.ghostButton} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
             Release a Flare
@@ -654,7 +641,6 @@ function DashboardHome({
 
       <p className={styles.creditLine}>
         AmmoSync credit {money(storeCreditCents)}
-        {activeBuybacks > 0 ? ` · ${activeBuybacks} buyback${activeBuybacks === 1 ? "" : "s"} open` : ""}
         {cashPendingCents + cashAvailableCents > 0
           ? ` · pending ${money(cashPendingCents)} · available ${money(cashAvailableCents)}`
           : ""}
@@ -665,7 +651,7 @@ function DashboardHome({
         <article>
           <span>Account value</span>
           <strong>{money(storedMarketCents)}</strong>
-          <small>Indicative vault book. Not withdrawable cash.</small>
+          <small>Indicative value. Not withdrawable cash.</small>
         </article>
         <article>
           <span>Vault rounds</span>
@@ -702,7 +688,7 @@ function DashboardHome({
         <header className={styles.exploreHead}>
           <div>
             <p className={styles.exploreEyebrow}>Next move</p>
-            <h2 id="explore-title">Scoop. Stack. Float.</h2>
+            <h2 id="explore-title">Buy. Stack. Float.</h2>
             <p className={styles.exploreLede}>
               Six client paths. Same Vault. Customer pays AmmoSync.
             </p>
@@ -718,9 +704,9 @@ function DashboardHome({
           </li>
           <li>
             <DeskControl className={styles.exploreCard} link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-              <span>Scoop</span>
-              <strong>Scoop yours</strong>
-              <small>Scoop sealed boxes into your Stack or pickup. Secondary to your holdings.</small>
+              <span>Buy</span>
+              <strong>Buy boxes</strong>
+              <small>Buy sealed boxes into your Stack, or Collect. Secondary to your holdings.</small>
             </DeskControl>
           </li>
           <li>
@@ -748,7 +734,7 @@ function DashboardHome({
             <DeskControl className={styles.exploreCard} link={deskLinks?.deliver ?? { href: CUSTOMER_DESK_HREFS.deliver }}>
               <span>Deliver</span>
               <strong>Request delivery</strong>
-              <small>Vault hold or warehouse pickup. Carrier dispatch is off.</small>
+              <small>Vault hold, or Collect. Carrier dispatch is off.</small>
             </DeskControl>
           </li>
         </ul>
@@ -757,7 +743,6 @@ function DashboardHome({
           <DeskControl className={styles.ecoLink} link={deskLinks?.vault ?? { href: CUSTOMER_DESK_HREFS.vault, onClick: onStored }}>Stack</DeskControl>
           <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.marketLab}>Market Lab</Link>
           <DeskControl className={styles.ecoLink} link={deskLinks?.range ?? { href: CUSTOMER_DESK_HREFS.range }}>RangeSync</DeskControl>
-          <Link className={styles.ecoLink} href={CUSTOMER_DESK_HREFS.buyback}>Buyback</Link>
           <Link className={styles.ecoLink} href={deskLinks?.account?.href ?? CUSTOMER_DESK_HREFS.account}>Account</Link>
         </nav>
       </section>
@@ -783,7 +768,7 @@ function DashboardHome({
             <header className={styles.cardHeader}>
               <div>
                 <p>Market / trading stream</p>
-                <h2 id="market-stream-title">Book tape · not executable</h2>
+                <h2 id="market-stream-title">Market prices. Not an order.</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
                 Open Float →
@@ -803,7 +788,7 @@ function DashboardHome({
                 ))}
                 {hotDeals.slice(0, 4).map((deal) => (
                   <li key={deal.id}>
-                    <span className={styles.tape}>tape</span>
+                    <span className={styles.tape}>price</span>
                     <Link href={`${deskLinks?.buy?.href ?? CUSTOMER_DESK_HREFS.buy}?sku=${encodeURIComponent(deal.id)}`} onClick={() => onHotDeal(deal.id)}>
                       <strong>{deal.brand} {deal.productLine}</strong>
                       <small>{deal.caliber} · {deal.sku} · {deal.trendLabel}</small>
@@ -814,8 +799,8 @@ function DashboardHome({
               </ul>
             ) : (
               <EmptyState
-                title="No market tape yet"
-                body="When listings exist on this account, they appear here. Prices are the book. Send a Float on Float."
+                title="No listings yet"
+                body="When listings exist on this account, they appear here. Send a Float to list boxes."
                 actionLabel="Open Float"
                 href={deskLinks?.trade?.href ?? CUSTOMER_DESK_HREFS.trade}
               />
@@ -837,7 +822,7 @@ function DashboardHome({
               <p className={styles.emptyCopy}>
                 {groupBuys.length === 0
                   ? "No live Group Buy on this account."
-                  : "No open campaigns. This path does not invent a close."}
+                  : "No open campaigns."}
               </p>
             )}
             <DeskControl className={styles.primaryButton} link={deskLinks?.trade ?? { href: CUSTOMER_DESK_HREFS.trade }}>
@@ -856,7 +841,7 @@ function DashboardHome({
                 <small>Hub custody request. Carrier dispatch is off.</small>
               </button>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
-                Scoop yours
+                Buy boxes
               </DeskControl>
               <DeskControl link={deskLinks?.buy ?? { href: CUSTOMER_DESK_HREFS.buy, onClick: onShop }}>
                 Release a Flare
@@ -915,7 +900,7 @@ function VaultPanel({
         <div>
           <span>Account value</span>
           <strong>{money(storedMarketCents)}</strong>
-          <small>{formatRounds(rounds)} rounds · indicative book, not cash</small>
+          <small>{formatRounds(rounds)} rounds · indicative value, not cash</small>
         </div>
         {allocation.total > 0 ? (
           <div className={styles.allocation}>
@@ -937,16 +922,16 @@ function VaultPanel({
             </ul>
           </div>
         ) : lots.length === 0 ? (
-          <p className={styles.emptyCopy}>Vault is empty. Nothing is invented for an empty book.</p>
+          <p className={styles.emptyCopy}>Vault is empty.</p>
         ) : (
-          <p className={styles.emptyCopy}>Sealed boxes are on the book, but countable rounds are 0 (missing or zero pack size). Nothing is invented.</p>
+          <p className={styles.emptyCopy}>Sealed boxes are on the book, but countable rounds are 0 (missing or zero pack size).</p>
         )}
       </div>
       {lots.length === 0 ? (
         <EmptyState
           title="Vault is empty"
-          body="No sealed boxes on this account. Scoop into your Stack and they allocate here. Request Delivery records a hub request, then opens Deliver. Carrier dispatch is off."
-          actionLabel="Scoop yours"
+          body="No sealed boxes on this account. Buy boxes into your Stack and they are stored here. Request Delivery records a hub request, then opens Deliver. Carrier dispatch is off."
+          actionLabel="Buy boxes"
           onAction={onShop}
           href={buyHref}
         />
@@ -1079,8 +1064,8 @@ function TradePanel({
         </div>
       </header>
       <div className={styles.quoteGrid}>
-        <QuoteColumn title="Asks" rows={asks} empty="No asks on this book." />
-        <QuoteColumn title="Bids" rows={bids} empty="No bids posted. The book does not invent counterparties." />
+        <QuoteColumn title="Asks" rows={asks} empty="No asks yet." />
+        <QuoteColumn title="Bids" rows={bids} empty="No bids posted." />
       </div>
       {hotDeals.length > 0 ? (
         <ul className={styles.stream}>
@@ -1142,7 +1127,7 @@ function CompliancePanel({
   const steps = [
     { title: "Account", state: "on book", note: "Google session and purchasing membership." },
     { title: "Identity", state: "not a live check", note: "This badge is not a live KYC result." },
-    { title: "Eligibility", state: "policy on Scoop", note: "Age/state rules stay on Scoop." },
+    { title: "Eligibility", state: "policy on Buy", note: "Age and state rules stay on Buy." },
     { title: "Ledger", state: "read-only", note: "Timeline below is account activity, or empty if none." },
   ];
   return (

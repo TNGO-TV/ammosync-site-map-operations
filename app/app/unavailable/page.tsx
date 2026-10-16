@@ -38,7 +38,7 @@ export default async function ConsumerAppUnavailablePage({
         </div>
         <nav className={styles.nav}>
           <Link href="/app">Retry home</Link>
-          <Link href="/app/buy">Scoop</Link>
+          <Link href="/app/buy">Buy</Link>
           <form method="post" action="/auth/sign-out" style={{ display: "inline" }}>
             <input type="hidden" name="return_to" value={returnTo} />
             <button type="submit" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0, textDecoration: "underline" }}>Sign out</button>

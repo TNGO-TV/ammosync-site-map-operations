@@ -19,7 +19,7 @@ function stepIndex(status: string) {
 
 export function TradeDesk({ email }: { email: string }) {
   const [model, setModel] = useState<any>(null);
-  const [notice, setNotice] = useState("Loading Exchange…");
+  const [notice, setNotice] = useState("Loading Float…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(1);
   const [ask, setAsk] = useState(15);
@@ -117,7 +117,7 @@ export function TradeDesk({ email }: { email: string }) {
           </article>
         ))}
         {positions.length === 0 && listings.length === 0 && trades.length === 0 ? (
-          <p className={styles.empty}>Nothing on the book yet. <Link href="/app/buy">Scoop yours</Link> into the Stack, then float a box from here.</p>
+          <p className={styles.empty}>Nothing listed yet. <Link href="/app/buy">Buy boxes</Link> into the Stack, then Send a Float from here.</p>
         ) : null}
         {trades.map((trade: any) => {
           const active = stepIndex(trade.status);

@@ -2,10 +2,10 @@
   min-height: 0;
   background: transparent;
   color: var(--bone);
-  --ink: #f7f6f4;
-  --ink-2: #fffdfb;
-  --panel: #fffdfb;
-  --panel-2: #fffdfb;
+  --ink: #f4f6f8;
+  --ink-2: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #ffffff;
   --line: #e4d8cc;
   --line-soft: #ebe0d6;
   --bone: #100e0c;
@@ -202,12 +202,12 @@
 }
 /* Secondary: visible border + readable label (not ghost) */
 .row button.secondary, .secondary {
-  background: #fffdfb;
+  background: #ffffff;
   color: #100e0c;
   border: 1px solid #100e0c;
 }
 .row button.secondary:hover, .secondary:hover {
-  background: #f7f6f4;
+  background: #f4f6f8;
   filter: none;
 }
 .cart {

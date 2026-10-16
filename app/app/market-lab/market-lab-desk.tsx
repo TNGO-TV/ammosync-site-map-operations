@@ -31,7 +31,7 @@ export function MarketLabDesk({
         ))}
         <div className={styles.row}>
           <Link href="/app/market-lab">All briefs</Link>
-          <Link href="/app/buy">Scoop yours</Link>
+          <Link href="/app/buy">Buy boxes</Link>
         </div>
       </PathChrome>
     );
@@ -42,7 +42,7 @@ export function MarketLabDesk({
       <h1>Market Lab</h1>
       <p className={styles.lede}>
         Powder inputs, chain notes, and hub briefs. These stay in the client portal.
-        After a brief, Scoop yours is the next move.
+        After a brief, Buy boxes is the next move.
       </p>
       <section className={styles.layout}>
         {briefs.map((row) => (
@@ -56,7 +56,7 @@ export function MarketLabDesk({
             </div>
           </article>
         ))}
-        {briefs.length === 0 ? <p className={styles.empty}>No briefs on the book.</p> : null}
+        {briefs.length === 0 ? <p className={styles.empty}>No briefs yet.</p> : null}
       </section>
     </PathChrome>
   );

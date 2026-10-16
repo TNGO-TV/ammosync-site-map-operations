@@ -29,6 +29,9 @@ test("signed-in chrome uses the page name and More, not Overview or DEMO", async
   assert.doesNotMatch(client, /DESK_CAPTURE_BADGE/);
   assert.doesNotMatch(client, /TEST · capture off/);
   assert.match(pathChrome, /\/app\/market-lab/);
+  assert.match(pathChrome, /label: "RangeSync"/);
+  assert.doesNotMatch(pathChrome, /label: "Buyback"/);
+  assert.doesNotMatch(pathChrome, /href: "\/app\/buyback"/);
   assert.doesNotMatch(pathChrome, /TEST ·/);
   assert.doesNotMatch(customer, /href="\/news"/);
   assert.match(customer, /Client Portal/);
@@ -138,10 +141,15 @@ test("client dashboard opens on a next move, not a blank positions sheet", async
   const dash = await readRel("app/customer-dashboard.tsx");
   const dealer = await readRel("app/dealer-dashboard.tsx");
   const css = await readRel("app/customer-dashboard.module.css");
-  assert.match(dash, /Scooped\. Added to your Stack\./);
+  assert.match(dash, /Purchase complete\. The boxes are now in your Vault\./);
   assert.match(dash, /className=\{styles\.command\}/);
-  assert.match(dash, /Scoop yours/);
-  assert.match(dash, /Scoop\. Stack\. Float\./);
+  assert.match(dash, /Buy boxes/);
+  assert.match(dash, /Release a Flare/);
+  assert.match(dash, /Join a roster/);
+  assert.match(dash, /Send a Float/);
+  assert.doesNotMatch(dash, /Scoop/);
+  assert.doesNotMatch(dash, /href="\/app\/buyback"/);
+  assert.match(dash, /Buy\. Stack\. Float\./);
   assert.doesNotMatch(dash, /Your positions/);
   assert.doesNotMatch(dash, /Then explore/);
   assert.match(dealer, /Signals are open\./);
