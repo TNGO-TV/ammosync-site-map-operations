@@ -1,5 +1,5 @@
 import { requireAudienceAccess } from "@/lib/audience-access";
-import { DealerMap } from "./dealer-map";
+import { DealerMapUi } from "./dealer-map-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +12,5 @@ export const metadata = {
 
 export default async function DealerMapPage() {
   await requireAudienceAccess("DEALER", "/dealer-map");
-  return <DealerMap />;
+  return <DealerMapUi />;
 }
