@@ -133,7 +133,7 @@ export const DEALER_SECONDARY_NAV: ReadonlyArray<{ id: string; label: string; hr
   { id: "consign", label: "Consign", href: "/dealer/consign" },
   { id: "pos", label: "POS", href: "/dealer/pos" },
   { id: "map", label: "Dealer map", href: "/dealer-map" },
-  { id: "claim", label: "Map Claim", href: "/dealer-map/claim" },
+  { id: "claim", label: "Claim", href: "/dealer-map/claim" },
   { id: "questionnaire", label: "Questionnaire", href: "/dealer/questionnaire" },
 ];
 
@@ -245,7 +245,7 @@ export function DealerDashboard({
       { id: "consign", label: "Consign", icon: <IconConsign />, href: deskLinks?.consign?.href ?? DEALER_DESK_HREFS.consign },
       { id: "pos", label: "POS", icon: <IconPos />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
       { id: "map", label: "Dealer map", icon: <IconMap />, href: deskLinks?.map?.href ?? DEALER_DESK_HREFS.map },
-      { id: "claim", label: "Map Claim", icon: <IconMap />, href: deskLinks?.claim?.href ?? DEALER_DESK_HREFS.claim },
+      { id: "claim", label: "Claim", icon: <IconMap />, href: deskLinks?.claim?.href ?? DEALER_DESK_HREFS.claim },
       { id: "questionnaire", label: "Questionnaire", icon: <IconResearch />, href: deskLinks?.questionnaire?.href ?? DEALER_DESK_HREFS.questionnaire },
     ],
     [deskLinks],

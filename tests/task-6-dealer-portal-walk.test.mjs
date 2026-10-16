@@ -35,7 +35,7 @@ test("Task 6 chrome walk includes Claim and Questionnaire; Bulk Batch is live pa
   const dash = await readRel("app/dealer-dashboard.tsx");
   const source = `${chrome}\n${dash}`;
 
-  assert.match(source, /label: "Map Claim"/);
+  assert.match(source, /label: "Claim"/);
   assert.match(source, /\/dealer-map\/claim/);
   assert.match(source, /label: "Questionnaire"/);
   assert.match(source, /\/dealer\/questionnaire/);
@@ -123,7 +123,7 @@ test("Task 6 glossary lock: no Scoop/Stack/Float/Group Buy/Ammo Drop/demo on dea
 
 test("Task 6 walk labels stay on glossary dealer words", async () => {
   const dash = await readRel("app/dealer-dashboard.tsx");
-  for (const label of ["Signals", "Dealer Buy", "Bulk Batch", "Consign", "Payouts", "Map Claim", "Questionnaire"]) {
+  for (const label of ["Signals", "Dealer Buy", "Bulk Batch", "Consign", "Payouts", "Claim", "Questionnaire"]) {
     assert.match(dash, new RegExp(`label: "${label}"`));
   }
   assert.match(dash, /ACCRUED/);
