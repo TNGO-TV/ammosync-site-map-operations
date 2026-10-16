@@ -34,9 +34,10 @@ test("Intercom Messenger is signed-in only and splits CONSUMER from DEALER", asy
   assert.match(clientChrome, /IntercomHelpButton/);
   assert.match(clientChrome, /audience="CONSUMER"/);
   assert.match(dealerChrome, /PortalDashboardShell/);
-  assert.match(portalShell, /audience="DEALER"/);
+  // Dealer Intercom is parked; dealer Help is Chatwoot Shop (docs/CHATWOOT.md).
   assert.match(portalShell, /shellKind === "dealer"/);
-  assert.match(portalShell, /IntercomHelpButton/);
+  assert.doesNotMatch(portalShell, /IntercomMessenger|IntercomHelpButton/);
+  assert.match(portalShell, /ChatwootShopHelpButton/);
   assert.doesNotMatch(opsChrome, /IntercomMessenger/);
   assert.doesNotMatch(landing, /Intercom|widget\.intercom/);
   assert.doesNotMatch(marketing, /Intercom|widget\.intercom/);

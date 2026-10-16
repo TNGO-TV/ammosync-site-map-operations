@@ -4,7 +4,11 @@ import "./globals.css";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DESK_CAPTURE_BADGE, deskModeLabel } from "@/lib/desk-chrome-labels";
-import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
+import {
+  ChatwootShopHelpButton,
+  ChatwootShopMessenger,
+  resetChatwootShop,
+} from "./chatwoot-shop-messenger";
 import styles from "./customer-dashboard.module.css";
 
 /**
@@ -235,7 +239,11 @@ export function PortalDashboardShell<Id extends string>({
             <CollapseIcon collapsed={collapsed} />
             <span className={styles.navLabel}>{collapsed ? "Expand" : "Collapse"}</span>
           </button>
-          {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
+          {signOutHref ? <Link
+              className={styles.signOut}
+              href={signOutHref}
+              onClick={shellKind === "dealer" ? resetChatwootShop : undefined}
+            >Log out</Link> : null}
         </div>
       </aside>
 
@@ -265,7 +273,7 @@ export function PortalDashboardShell<Id extends string>({
           </div>
           <div className={styles.topbarMeta}>
             {shellKind === "dealer" && accountEmail ? (
-              <IntercomHelpButton className={styles.intercomHelp} />
+              <ChatwootShopHelpButton className={styles.intercomHelp} />
             ) : null}
             <span className={styles.modePill}>{deskModeLabel(environmentMode)} · {bookLabel}</span>
             {accountHref ? (
@@ -315,7 +323,7 @@ export function PortalDashboardShell<Id extends string>({
         ))}
       </nav>
       {shellKind === "dealer" ? (
-        <IntercomMessenger audience="DEALER" email={accountEmail} name={accountName} />
+        <ChatwootShopMessenger email={accountEmail} />
       ) : null}
     </div>
   );

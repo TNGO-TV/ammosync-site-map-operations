@@ -1,5 +1,7 @@
 # Intercom — workspace ma1583j3
 
+> **DEALER PARKED (Oct 2026).** Intercom no longer boots on `/dealer`. Dealer Help moved to the Chatwoot Shop inbox — see `docs/CHATWOOT.md`. Shop widget stays OFF (`CHATWOOT_WIDGET_ENABLED` unset/false) until Command GO + Figma approval; until then dealer Help is inert. Client `/app` keeps Intercom (`CONSUMER`) — the Client Chatwoot widget is Thread 1, not this repo.
+
 Messenger, Inbox, and Help Center for AmmoSync. Page name = URL = API. Copy lives in `docs/GLOSSARY.md`. This file is the ops lock for where Intercom is allowed to run.
 
 ## Where it boots
@@ -7,7 +9,7 @@ Messenger, Inbox, and Help Center for AmmoSync. Page name = URL = API. Copy live
 | Surface | Messenger | Audience |
 | --- | --- | --- |
 | Signed-in `/app` | Yes. Help in the top bar. | `CONSUMER` |
-| Signed-in `/dealer` | Yes. Help in the top bar. | `DEALER` |
+| Signed-in `/dealer` | **Parked.** Help → Chatwoot Shop (`docs/CHATWOOT.md`). | — |
 | `/` homepage | No | — |
 | `/join`, `/news`, `/offers`, `/dealers` | No | — |
 | `/dealer-map` | No | — |
@@ -26,7 +28,7 @@ The widget is chrome, not a page. Do not add it to individual paths.
 | `lib/intercom.ts` | App ID `ma1583j3`, widget URL, Help selector, support email. |
 | `app/intercom-messenger.tsx` | Boots Messenger. Shutdown on leave. Help button. |
 | `app/client-portal-chrome.tsx` | CONSUMER boot + Help. Used by Dashboard and every `/app` PathChrome path (Scoop, Stack, Group Buy, Float, Deliver, RangeSync, Buyback, Account). |
-| `app/portal-dashboard-shell.tsx` | DEALER boot + Help only when `shellKind === "dealer"`. Operations uses the same shell with `shellKind === "operations"` and gets no widget. |
+| `app/portal-dashboard-shell.tsx` | Dealer Help now Chatwoot Shop (Intercom parked) only when `shellKind === "dealer"`. Operations uses the same shell with `shellKind === "operations"` and gets no widget. |
 | `app/dealer/dealer-chrome.tsx` | Wraps signed-in shop paths (Signals, Dealer Buy, Bulk Batch, Payouts, Consign, Tiers, POS). |
 | `app/marketing-chrome.tsx` | No widget. Homepage footer is `mailto:support@ammosync.com`. |
 
