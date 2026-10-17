@@ -16,7 +16,7 @@ test("Dealer consign DEMO write is a new helper, not a rewrite of consumer desks
   assert.match(route, /insertDeskConsignment/);
   assert.match(desk, /\/api\/exchange\/consignments/);
   assert.match(buyback, /export async function handoffDeskOrder/);
-  assert.match(deliver, /Request warehouse pickup/);
+  assert.match(deliver, /Collect/);
   assert.doesNotMatch(helper, /acceptDeskBuyback|handoffDeskOrder/);
 });
 
