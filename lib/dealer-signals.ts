@@ -1,4 +1,12 @@
 import { getD1 } from "@/db";
+import { env } from "cloudflare:workers";
+import {
+  dealerDbLive,
+  getFixtureSignal,
+  insertFixtureSignal,
+  listFixtureSignals,
+  updateFixtureSignal,
+} from "@/lib/dealer-path-fixtures";
 import { WAREHOUSE_CODE } from "@/lib/commerce";
 import { ReviewHttpError } from "@/lib/review";
 import { NETWORK_WAREHOUSES } from "@/lib/warehouse-network";
@@ -132,6 +140,7 @@ export async function backfillSignalsFromOrders(): Promise<void> {
 }
 
 export async function listDealerSignals(): Promise<DealerSignal[]> {
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) return listFixtureSignals();
   await ensureDealerSignals();
   await backfillSignalsFromOrders();
   const rows = await getD1().prepare(`${selectSignal()} ORDER BY created_at DESC LIMIT 100`).all<DealerSignal>();
@@ -146,12 +155,27 @@ async function insertShopRow(source: "DEALER_NEED" | "DEALER_OFFER", input: {
   boxes: number;
   warehouseCode?: string;
 }): Promise<DealerSignal> {
-  await ensureDealerSignals();
   if (input.boxes < 1 || input.boxes > 500) {
     throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
   }
   const warehouseCode = resolveWarehouse(input.warehouseCode);
   const id = crypto.randomUUID();
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) {
+    return insertFixtureSignal({
+      id,
+      source,
+      productId: input.productId,
+      mpn: input.mpn,
+      manufacturer: input.manufacturer,
+      caliber: input.caliber ?? "",
+      boxes: input.boxes,
+      amountCents: 0,
+      warehouseCode,
+      status: "OPEN",
+      createdAt: new Date().toISOString(),
+      sourceOrderId: null,
+    });
+  }
   await getD1().prepare(`
     INSERT INTO dealer_buy_signals (
       id, source, product_id, mpn, manufacturer, caliber, boxes, amount_cents, warehouse_code, status
@@ -204,11 +228,28 @@ export async function postCustomerSearchSignal(input: {
   boxes: number;
   warehouseCode?: string;
 }): Promise<DealerSignal> {
-  await ensureDealerSignals();
   if (input.boxes < 1 || input.boxes > 500) {
     throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
   }
+  const warehouseCode = resolveWarehouse(input.warehouseCode);
   const id = crypto.randomUUID();
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) {
+    return insertFixtureSignal({
+      id,
+      source: "CUSTOMER_SEARCH",
+      productId: input.productId,
+      mpn: input.mpn,
+      manufacturer: input.manufacturer,
+      caliber: input.caliber ?? "",
+      boxes: input.boxes,
+      amountCents: 0,
+      warehouseCode,
+      status: "OPEN",
+      createdAt: new Date().toISOString(),
+      sourceOrderId: null,
+    });
+  }
+  await ensureDealerSignals();
   await getD1().prepare(`
     INSERT INTO dealer_buy_signals (
       id, source, product_id, mpn, manufacturer, caliber, boxes, amount_cents, warehouse_code, status
@@ -220,7 +261,7 @@ export async function postCustomerSearchSignal(input: {
     input.manufacturer,
     input.caliber ?? "",
     input.boxes,
-    resolveWarehouse(input.warehouseCode),
+    warehouseCode,
   ).run();
   const row = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!row) throw new ReviewHttpError(500, "SIGNAL_FAILED", "The signal was not saved.");
@@ -228,6 +269,17 @@ export async function postCustomerSearchSignal(input: {
 }
 
 export async function takeDealerSignal(id: string, memberId: string): Promise<DealerSignal> {
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) {
+    const current = getFixtureSignal(id);
+    if (!current) throw new ReviewHttpError(404, "SIGNAL_NOT_FOUND", "That signal was not found.");
+    if (current.status !== "OPEN") {
+      throw new ReviewHttpError(409, "SIGNAL_UNAVAILABLE", "That signal is already claimed.");
+    }
+    const nextStatus = current.source === "CUSTOMER_SEARCH" ? "RESERVED" : "TAKEN";
+    const row = updateFixtureSignal(id, { status: nextStatus, takenByMemberId: memberId });
+    if (!row) throw new ReviewHttpError(404, "SIGNAL_NOT_FOUND", "That signal was not found.");
+    return row;
+  }
   await ensureDealerSignals();
   const current = await getD1().prepare(`${selectSignal()} WHERE id = ?`).bind(id).first<DealerSignal>();
   if (!current) throw new ReviewHttpError(404, "SIGNAL_NOT_FOUND", "That signal was not found.");

@@ -1,4 +1,6 @@
 import { getD1 } from "@/db";
+import { env } from "cloudflare:workers";
+import { accrueFixturePayout, dealerDbLive, listFixturePayouts } from "@/lib/dealer-path-fixtures";
 
 export type ShopPayout = {
   id: string;
@@ -33,6 +35,9 @@ export async function accrueShopPayout(input: {
   boxes: number;
   amountCents?: number;
 }): Promise<ShopPayout> {
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) {
+    return accrueFixturePayout(input);
+  }
   await ensureShopPayouts();
   const existing = await getD1().prepare(`
     SELECT id, signal_id AS signalId, member_id AS memberId, boxes,
@@ -57,6 +62,9 @@ export async function accrueShopPayout(input: {
 }
 
 export async function listShopPayouts(memberId: string): Promise<ShopPayout[]> {
+  if (!dealerDbLive(env as unknown as Record<string, unknown>)) {
+    return listFixturePayouts(memberId);
+  }
   await ensureShopPayouts();
   const rows = await getD1().prepare(`
     SELECT id, signal_id AS signalId, member_id AS memberId, boxes,
