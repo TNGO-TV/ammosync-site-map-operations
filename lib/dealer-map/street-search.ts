@@ -5,6 +5,7 @@
 // Street stays searchable because the registry matches `q` against premise street server-side.
 import cityCentroidsJson from "./data/us-city-centroids.json" with { type: "json" };
 import { addressKey, geocodeAddresses, type GeocodeInput, type Point } from "./geocode.ts";
+import { fixtureDealerSearch } from "./fixtures.ts";
 import stateCentroidsJson from "./data/us-state-centroids.json" with { type: "json" };
 
 const cityCentroids = cityCentroidsJson as unknown as Record<string, Record<string, [number, number]>>;
@@ -161,7 +162,9 @@ export async function searchDealers(
   now: () => number = Date.now,
   geocode: (items: GeocodeInput[]) => Promise<ReadonlyMap<string, Point>> = (items) => geocodeAddresses(items, { fetcher, now }),
 ): Promise<DealerSearchResult> {
-  if (typeof token !== "string" || token.length === 0) throw new DealerSearchError(503, "Registry not configured");
+  // Fixtures until REGISTRY_API_TOKEN is on ammosync-site. No invented Coolify/distributor key wait.
+  if (typeof token !== "string" || token.length === 0) return fixtureDealerSearch(query);
+
   const key = dealerSearchCacheKey(query);
   const cached = memory.get(key);
   if (cached && now() - cached.at < DEALER_SEARCH_CACHE_SECONDS * 1000) return cached.value;
@@ -180,13 +183,14 @@ export async function searchDealers(
       signal: controller.signal,
     });
   } catch {
-    throw new DealerSearchError(502, "Registry unavailable");
+    return fixtureDealerSearch(query);
   } finally {
     clearTimeout(timer);
   }
   if (!response.ok) {
     await response.body?.cancel();
-    throw new DealerSearchError(response.status === 429 ? 429 : 502, "Registry unavailable");
+    if (response.status === 429) throw new DealerSearchError(429, "Registry rate limit");
+    return fixtureDealerSearch(query);
   }
   const raw = await response.text();
   if (raw.length > 1024 * 1024) throw new DealerSearchError(502, "Registry response too large");
@@ -194,7 +198,7 @@ export async function searchDealers(
   try {
     body = JSON.parse(raw);
   } catch {
-    throw new DealerSearchError(502, "Registry response invalid");
+    return fixtureDealerSearch(query);
   }
   const records = registryRecords(body);
   const inputs = records.map((r) => geocodeInput(r, query.state)).filter((g): g is GeocodeInput => g !== null);

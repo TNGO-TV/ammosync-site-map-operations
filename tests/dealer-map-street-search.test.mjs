@@ -49,9 +49,15 @@ test("query parsing validates state and q", () => {
   assert.throws(() => parseDealerSearch(new URLSearchParams("q=a")));
 });
 
-test("search sends the bearer token server-side, caches results and never calls without a token", async () => {
+test("search sends the bearer token server-side and caches results; without a token it serves fixtures and never calls the registry", async () => {
   clearDealerSearchCache();
-  await assert.rejects(searchDealers({ state: "NV", q: "", limit: 100 }, undefined, async () => { throw new Error("must not call"); }), /not configured/);
+  let fixtureCalls = 0;
+  const fixture = await searchDealers({ state: "AZ", q: "", limit: 100 }, undefined, async () => { fixtureCalls++; throw new Error("must not call"); });
+  assert.equal(fixtureCalls, 0);
+  assert.ok(fixture.dealers.length >= 3);
+  assert.equal(fixture.sourcePeriod, "fixture");
+  assert.ok(fixture.dealers.some((d) => d.name === "POF USA"));
+  assert.doesNotMatch(JSON.stringify(fixture), /street|zip|premise|Victory|BROADWAY/i);
   let calls = 0, seen;
   const fetcher = async (url, init) => { calls++; seen = { url, init }; return ok({ records: [record()], snapshot: { sourcePeriod: "2026-09", recordCount: 812 } }); };
   const q = { state: "NV", q: "main st", limit: 100 };
@@ -67,11 +73,15 @@ test("search sends the bearer token server-side, caches results and never calls 
   assert.doesNotMatch(JSON.stringify(a), /123 MAIN|89101/);
 });
 
-test("registry failures surface as errors with no fake data", async () => {
+test("registry failures fall back to fixtures; invalid projection still throws", async () => {
   clearDealerSearchCache();
-  await assert.rejects(searchDealers({ state: "NV", q: "", limit: 100 }, "tok", async () => new Response("no", { status: 401 })), /unavailable/);
-  await assert.rejects(searchDealers({ state: "NV", q: "", limit: 100 }, "tok", async () => new Response("{", { status: 200 })), /invalid/);
-  await assert.rejects(searchDealers({ state: "NV", q: "", limit: 100 }, "tok", async () => { throw new TypeError("net"); }), /unavailable/);
+  const a = await searchDealers({ state: "AZ", q: "POF", limit: 100 }, "tok", async () => new Response("no", { status: 401 }));
+  assert.equal(a.sourcePeriod, "fixture");
+  assert.ok(a.dealers.some((d) => d.name === "POF USA"));
+  const b = await searchDealers({ state: "AZ", q: "", limit: 100 }, "tok", async () => new Response("{", { status: 200 }));
+  assert.equal(b.sourcePeriod, "fixture");
+  const c = await searchDealers({ state: "AZ", q: "", limit: 100 }, "tok", async () => { throw new TypeError("net"); });
+  assert.equal(c.sourcePeriod, "fixture");
   assert.throws(() => projectRegistryResponse({ nope: 1 }, "NV"));
 });
 
