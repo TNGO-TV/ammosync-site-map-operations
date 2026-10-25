@@ -1,4 +1,4 @@
-import { requireDealerClaimActor } from "@/lib/audience-access";
+import { getOwnerUser } from "@/lib/owner-user";
 import { getD1 } from "@/db";
 import { mapQuery, projectLocation, type MapProfile } from "@/lib/dealer-map/contracts";
 import { listDeskDealerMap } from "@/lib/demo-dealer-writes";
@@ -10,7 +10,14 @@ import { ReviewHttpError } from "@/lib/review-error";
 
 export async function GET(request: Request) {
   try {
-    await requireDealerClaimActor();
+    const owner = await getOwnerUser();
+    if (!owner) {
+      throw new ReviewHttpError(
+        403,
+        "OPERATIONS_REQUIRED",
+        "Closest-dealer lookup is limited to AmmoSync operations.",
+      );
+    }
   } catch (e) {
     if (e instanceof ReviewHttpError) {
       return Response.json({ message: e.message }, { status: e.status });

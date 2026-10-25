@@ -26,7 +26,9 @@ test("Task 6 walk: dealer desks gate DEALER and render live components", async (
   assert.match(questionnaire, /requireAudienceAccess\("DEALER", "\/dealer\/questionnaire"\)/);
 
   const map = await readRel("app/dealer-map/page.tsx");
-  assert.match(map, /requireAudienceAccess\("DEALER", "\/dealer-map"\)/);
+  assert.match(map, /requireOwnerUser\("\/dealer-map"\)/);
+  assert.doesNotMatch(map, /requireAudienceAccess\("DEALER"/);
+  assert.doesNotMatch(map, /requireAudienceAccess\("CONSUMER"/);
 });
 
 test("Task 6 chrome walk includes Claim and Questionnaire; Bulk Batch is live path", async () => {
@@ -66,7 +68,6 @@ test("Task 6 customer lock: CONSUMER cannot open /dealer or /dealer-map", async 
     "app/dealer/questionnaire/page.tsx",
     "app/dealer/tiers/page.tsx",
     "app/dealer/pos/page.tsx",
-    "app/dealer-map/page.tsx",
     "app/dealer-map/claim/page.tsx",
   ];
   for (const rel of dealerPages) {
@@ -74,6 +75,12 @@ test("Task 6 customer lock: CONSUMER cannot open /dealer or /dealer-map", async 
     assert.match(page, /requireAudienceAccess\("DEALER"/, `${rel} must gate DEALER`);
     assert.doesNotMatch(page, /requireAudienceAccess\("CONSUMER"/, `${rel} must not gate CONSUMER`);
   }
+
+  // /dealer-map is staff/ops closest-pickup/delivery — owner allowlist only, not DEALER/CONSUMER
+  const dealerMap = await readRel("app/dealer-map/page.tsx");
+  assert.match(dealerMap, /requireOwnerUser\("\/dealer-map"\)/);
+  assert.doesNotMatch(dealerMap, /requireAudienceAccess\("DEALER"/);
+  assert.doesNotMatch(dealerMap, /requireAudienceAccess\("CONSUMER"/);
 
   const consumerHome = await readRel("app/app/page.tsx");
   assert.match(consumerHome, /requireAudienceAccess\("CONSUMER", "\/app"\)/);
@@ -131,16 +138,18 @@ test("Task 6 walk labels stay on glossary dealer words", async () => {
   assert.match(dash, /Rescue/);
 });
 
-test("Task 6 GET /api/dealer-map requires DEALER before registry JSON", async () => {
+test("Task 6 GET /api/dealer-map requires ops owner before registry JSON", async () => {
   const route = await readRel("app/api/dealer-map/route.ts");
-  assert.match(route, /requireDealerClaimActor/);
+  assert.match(route, /getOwnerUser/);
+  assert.match(route, /OPERATIONS_REQUIRED/);
   assert.match(route, /ReviewHttpError/);
+  assert.doesNotMatch(route, /requireDealerClaimActor/);
   assert.ok(
-    route.indexOf("requireDealerClaimActor") < route.indexOf("readMapRegistry"),
+    route.indexOf("getOwnerUser") < route.indexOf("readMapRegistry"),
     "auth must run before registry read",
   );
   assert.ok(
-    route.indexOf("requireDealerClaimActor") < route.indexOf("listDeskDealerMap"),
+    route.indexOf("getOwnerUser") < route.indexOf("listDeskDealerMap"),
     "auth must run before DEMO fallback list",
   );
   assert.doesNotMatch(route, /cache-control": "public/);

@@ -62,17 +62,18 @@ code=code.replace(/from "([^"]+)"/g,(_,name)=>'from '+JSON.stringify(name.endsWi
 const inbox=await handler('app/api/dealer-map/claims/route.ts'),own=await handler('app/api/dealer-map/claim/route.ts');
 const mapList=await handler('app/api/dealer-map/route.ts');
 const request=body=>new Request('https://example.org/api/dealer-map/claims',{method:'POST',headers:{'content-type':'application/json',origin:'https://example.org'},body:JSON.stringify(body)});
-test('directory list rejects anonymous readers and never returns registry JSON without DEALER',async()=>{
+test('directory list rejects anonymous/non-owner with OPERATIONS_REQUIRED and never returns registry JSON',async()=>{
  harness.db=database();harness.user=null;harness.records=[{licenseId:'branch',licenseNumber:'lic',licenseName:'Shop',businessName:'Shop',premiseStreet:'1 Main',premiseCity:'Reno',premiseState:'NV',premiseZip:'89501',website:null}];
  const denied=await mapList.GET(new Request('https://example.org/api/dealer-map?state=NV'));
- assert.equal(denied.status,401);
+ assert.equal(denied.status,403);
  const body=await denied.json();
  assert.equal(body.locations,undefined);
- assert.match(String(body.message||''),/Sign in/i);
+ assert.match(String(body.message||''),/operations|Closest-dealer/i);
  harness.user={userId:'user',email:'email@example.org'};
- // Authenticated path may 503 without full registry/D1 wiring in this harness — must not be 401.
+ // Owner-path in harness may 503 without full registry/D1 wiring — must not be 401/403 gate.
  const allowed=await mapList.GET(new Request('https://example.org/api/dealer-map?state=NV'));
  assert.notEqual(allowed.status,401);
+ assert.notEqual(allowed.status,403);
  harness.db.close();
 });
 test('private inbox rejects nonowners; claimant status hides other identities and private notes',async()=>{

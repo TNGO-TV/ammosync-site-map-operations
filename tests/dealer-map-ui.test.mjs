@@ -7,10 +7,14 @@ const page = read("app/dealer-map/page.tsx");
 const css = read("app/dealer-map/dealer-map-ui.module.css");
 const route = read("app/api/dealer-map/search/route.ts");
 
-test("dealer map page keeps dealer-only access and signed-out redirect", () => {
-  assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer-map"\)/);
+test("dealer map page is ops/owner-only closest-dealer tool (not DEALER/CONSUMER)", () => {
+  assert.match(page, /requireOwnerUser\("\/dealer-map"\)/);
+  assert.doesNotMatch(page, /requireAudienceAccess\("DEALER"/);
+  assert.doesNotMatch(page, /requireAudienceAccess\("CONSUMER"/);
   assert.match(page, /DealerMapUi/);
-  assert.match(route, /requireDealerClaimActor\(\)/);
+  assert.match(route, /getOwnerUser/);
+  assert.match(route, /OPERATIONS_REQUIRED/);
+  assert.doesNotMatch(route, /requireDealerClaimActor/);
 });
 
 test("dealer map reads real dealers only through the server search route", () => {
