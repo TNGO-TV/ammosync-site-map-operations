@@ -3,6 +3,7 @@ import { requireDealerClaimActor } from "@/lib/audience-access";
 import { listDealerSignals, postDealerNeed, postDealerOffer, takeDealerSignal } from "@/lib/dealer-signals";
 import { accrueShopPayout } from "@/lib/shop-payouts";
 import { NETWORK_WAREHOUSES } from "@/lib/warehouse-network";
+import { fanOutSignals, redactForShop, SIGNALS_CAPTURE } from "@/lib/signals-fanout";
 import {
   assertOnlyKeys,
   errorResponse,
@@ -14,25 +15,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function sortSignals(list: Awaited<ReturnType<typeof listDealerSignals>>, hub?: string) {
-  if (!hub) return list;
-  return [...list].sort((a, b) => {
-    const aHub = a.warehouseCode === hub ? 0 : 1;
-    const bHub = b.warehouseCode === hub ? 0 : 1;
-    if (aHub !== bHub) return aHub - bHub;
-    const aOpen = a.status === "OPEN" ? 0 : 1;
-    const bOpen = b.status === "OPEN" ? 0 : 1;
-    return aOpen - bOpen;
-  });
-}
-
 export async function GET(request: Request) {
   const requestId = crypto.randomUUID();
   try {
-    await requireDealerClaimActor();
-    const hub = new URL(request.url).searchParams.get("warehouseCode") ?? undefined;
-    const signals = sortSignals(await listDealerSignals(), hub);
+    const actor = await requireDealerClaimActor();
+    const requested = new URL(request.url).searchParams.get("warehouseCode") ?? "";
+    const hub = NETWORK_WAREHOUSES.some((site) => site.code === requested) ? requested : NETWORK_WAREHOUSES[0].code;
+    const signals = fanOutSignals(await listDealerSignals(), hub).map((row) => redactForShop(row, actor.member.id));
     return jsonResponse({
+      hub,
+      fanOut: "location",
+      capture: SIGNALS_CAPTURE,
       signals,
       catalog: BUY_SHELF_SEED.map((row) => ({
         id: row.id,
@@ -71,7 +64,7 @@ export async function POST(request: Request) {
           amountCents: signal.amountCents,
         });
       }
-      return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
+      return jsonResponse({ signal: redactForShop(signal, actor.member.id), accrued: signal.source === "CUSTOMER_SEARCH", capture: SIGNALS_CAPTURE }, { headers: { "x-request-id": requestId } });
     }
     const product = BUY_SHELF_SEED.find((row) => row.id === payload.productId);
     if (!product) throw new ReviewHttpError(400, "UNKNOWN_SKU", "Choose a live SKU.");
@@ -89,7 +82,7 @@ export async function POST(request: Request) {
         boxes: payload.boxes,
         warehouseCode,
       });
-      return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
+      return jsonResponse({ signal: redactForShop(signal, actor.member.id) }, { headers: { "x-request-id": requestId } });
     }
     const signal = await postDealerNeed({
       memberId: actor.member.id,
@@ -100,7 +93,7 @@ export async function POST(request: Request) {
       boxes: payload.boxes,
       warehouseCode,
     });
-    return jsonResponse({ signal }, { headers: { "x-request-id": requestId } });
+    return jsonResponse({ signal: redactForShop(signal, actor.member.id) }, { headers: { "x-request-id": requestId } });
   } catch (error) {
     return errorResponse(error, requestId);
   }
