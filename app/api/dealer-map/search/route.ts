@@ -1,8 +1,8 @@
-// GET /api/dealer-map/search?state=NV&q=... : dealer-only, read-only registry search.
+// GET /api/dealer-map/search?state=NV&q=... : ops/owner-only closest-dealership search (internal tool).
 // Token comes from the Worker env (REGISTRY_API_TOKEN), server-side only. No D1, no writes.
 // Street + city + state are geocoded server-side; the browser only ever sees name, city, state, website and lat/lon. Never street or ZIP.
 import { env } from "cloudflare:workers";
-import { requireDealerClaimActor } from "@/lib/audience-access";
+import { getOwnerUser } from "@/lib/owner-user";
 import { ReviewHttpError } from "@/lib/review-error";
 import { DealerSearchError, DEALER_SEARCH_CACHE_SECONDS, parseDealerSearch, searchDealers } from "@/lib/dealer-map/street-search";
 
@@ -11,7 +11,14 @@ const NO_STORE = { "cache-control": "private, no-store", "x-content-type-options
 
 export async function GET(request: Request) {
   try {
-    await requireDealerClaimActor();
+    const owner = await getOwnerUser();
+    if (!owner) {
+      throw new ReviewHttpError(
+        403,
+        "OPERATIONS_REQUIRED",
+        "Closest-dealer lookup is limited to AmmoSync operations.",
+      );
+    }
   } catch (e) {
     if (e instanceof ReviewHttpError) return Response.json({ message: e.message }, { status: e.status, headers: NO_STORE });
     throw e;
