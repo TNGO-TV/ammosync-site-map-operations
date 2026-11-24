@@ -35,7 +35,7 @@ export function isPublicPreviewEnabled(
 
   // Canonical marketing hostnames fail closed even if a deployment loses the
   // explicit environment binding. Staging workers.dev is included so anonymous
-  // visitors get the public demo without Google login; allowlisted owners still
+  // visitors get the public site without Google login; allowlisted owners still
   // receive the private working model via isPublicPreviewVisitor.
   const normalizedHostname = hostname?.trim().toLowerCase().replace(/\.$/, "");
   return (
@@ -103,11 +103,11 @@ export function publicPreviewRestrictionForRequest(
     return null;
   }
 
-  // Owner-approved public dealer directory. Exact method/path matches only;
-  // the claim handler still enforces sign-in, same-origin JSON and validation.
+  // Claim handlers may cross the public-preview gate; they still enforce DEALER
+  // sign-in, same-origin JSON and validation. The directory list (/api/dealer-map)
+  // is DEALER-only and must not be public — requireDealerClaimActor gates it.
   // Management and all existing transaction/research APIs remain isolated.
-  if ((request.method === "GET" && url.pathname === "/api/dealer-map")
-    || ((request.method === "POST" || request.method === "GET") && url.pathname === "/api/dealer-map/claim")) return null;
+  if ((request.method === "POST" || request.method === "GET") && url.pathname === "/api/dealer-map/claim") return null;
 
   const isApiPath = isReservedApiPath(url.pathname);
   const isSafePageMethod = request.method === "GET" || request.method === "HEAD";
@@ -116,7 +116,7 @@ export function publicPreviewRestrictionForRequest(
   return {
     code: "PUBLIC_PREVIEW_ISOLATED",
     message:
-      "The public AmmoSync experience is an isolated browser-only demonstration. Server data and transactions are unavailable.",
+      "This request is blocked on the public site. Sign in to use server data and transactions.",
     status: 403,
   };
 }

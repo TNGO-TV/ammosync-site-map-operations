@@ -24,6 +24,7 @@ test("workflow execution has a scheduled surface and no public control API", () 
     "/api/operations/research-captures/bridge/ack/route.ts",
     "/api/operations/research-captures/bridge/submissions/[submissionid]/ciphertext/route.ts",
     "/api/dealer-map/claim/route.ts",
+    "/api/orders/stripe/complete/route.ts",
   ];
   const forbiddenSegments = /\/(workflow|workflows|workflow-commands|command|commands|worker|workers|claim|complete|dispatch|outcome|result|tick|lease|reap)(\/|$)/;
   assert.equal(

@@ -20,20 +20,26 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
 
   assert.match(dash, /Deposit Ammo/);
   assert.match(dash, /Request Delivery/);
-  assert.match(dash, /Create Trade Offer/);
+  assert.match(dash, /Send a Float/);
   assert.match(dash, /Request Release/);
   assert.match(dash, /Release a Flare/);
-  assert.match(dash, /label: "Place order"/);
+  assert.doesNotMatch(dash, /href="\/app\/buyback"/);
+  assert.doesNotMatch(dash, /label: "Buyback"/);
+  assert.match(dash, /label: "Buy"/);
+  assert.doesNotMatch(dash, /Scoop/);
   assert.match(dash, /label: "Deliver"/);
   assert.match(dash, /Account value/);
   assert.match(dash, /Caliber · qty · status · value/);
-  assert.match(dash, /Trade and Group Buy/);
+  assert.match(dash, /Your Vault/);
   assert.match(dash, /Open Group Buy/);
-  assert.match(dash, /One-click Deposit, Delivery, or Trade/);
+  assert.doesNotMatch(dash, /PRODUCTION capture/);
+  assert.doesNotMatch(dash, /Carrier dispatch is off/);
+  assert.doesNotMatch(dash, /client rails/);
   assert.match(dash, /\/api\/app\/sandbox\/deposit/);
   assert.match(dash, /\/api\/app\/sandbox\/delivery/);
-  assert.match(dash, /SANDBOX/);
-  assert.match(dash, /PRODUCTION capture/);
+  assert.match(dash, /\/app\/market-lab/);
+  assert.doesNotMatch(dash, /href="\/news"/);
+  assert.doesNotMatch(dash, /TEST ·/);
   assert.match(dash, /failClosedMessage/);
   assert.doesNotMatch(dash, /href="\/dealer"/);
   assert.doesNotMatch(dash, /Request payout/);
@@ -48,11 +54,13 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
   assert.match(chrome, /Collapse/);
   assert.doesNotMatch(chrome, /href="\/dealer"/);
   assert.match(pathChrome, /ClientPortalChrome/);
-  assert.match(pathChrome, /label: "Place order"/);
+  assert.match(pathChrome, /label: "Buy"/);
+  assert.doesNotMatch(pathChrome, /Scoop/);
   assert.match(pathChrome, /label: "RangeSync"/);
   assert.doesNotMatch(pathChrome, /href="\/dealer"/);
 
-  assert.match(css, /--navy: #12243a/);
+  assert.match(css, /--navy: #100e0c/);
+  assert.match(css, /--copper: #c4845a/);
   assert.match(css, /--bad: #b42318/);
   assert.match(css, /Palette lock/);
   assert.match(css, /Quality lock/);
@@ -69,6 +77,7 @@ test("customer dashboard wires money and delivery quick actions to sandbox adapt
     ["buy desk css", await readRel("app/app/buy/buy-desk.module.css")],
   ]) {
     assert.doesNotMatch(source, purple, name);
+    assert.doesNotMatch(source, /#f3ebe3/i, name);
   }
 
   assert.match(home, /CustomerDashboardHome/);
@@ -106,7 +115,7 @@ test("vault rounds never render NaN when pack size is missing", async () => {
   assert.match(dash, /function finiteNonNeg/);
   assert.match(dash, /function formatRounds/);
   assert.match(dash, /pack size missing or zero/);
-  assert.match(dash, /Lots are on the book, but countable rounds are 0/);
+  assert.match(dash, /Sealed boxes are on the book, but countable rounds are 0/);
   assert.match(dash, /!Number\.isFinite\(value\) \|\| value <= 0/);
   assert.doesNotMatch(dash, /Math\.max\(0, lot\.sealedBoxes\) \* Math\.max\(0, lot\.packSize\)/);
   assert.match(store, /const packSizeRaw = Number\(row\.packSize\)/);

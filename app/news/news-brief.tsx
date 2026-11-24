@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
 import { MARKET_LAB } from "@/lib/market-lab";
 import type { MarketLabBrief } from "@/lib/market-lab-feed";
+import { MarketingChrome } from "../marketing-chrome";
 import styles from "../offers/offers.module.css";
 
 const SIGN_IN_HREF = ownerSignInPath("/app/buy");
@@ -19,23 +20,9 @@ export function NewsBrief({ brief }: { brief: MarketLabBrief }) {
   };
 
   return (
-    <div className={styles.page}>
+    <MarketingChrome surface="news" navLabel="Brief" signInHref={SIGN_IN_HREF}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="AmmoSync home">
-          <span className={styles.brandMark} aria-hidden />
-          <strong>Ammo</strong>
-          <span>Sync</span>
-        </Link>
-        <nav className={styles.headerNav} aria-label="Brief">
-          <Link href="/news">Market Lab</Link>
-          <Link href="/offers">Demo shelf</Link>
-          <Link href={SIGN_IN_HREF} className={styles.headerCta}>
-            Sign in
-          </Link>
-        </nav>
-      </header>
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
         <p className={styles.eyebrow}>{MARKET_LAB[brief.tag].tag}</p>
         <h1>{brief.title}</h1>
         <p className={styles.lede}>{brief.dek}</p>
@@ -48,10 +35,10 @@ export function NewsBrief({ brief }: { brief: MarketLabBrief }) {
         <div className={styles.ctaRow}>
           <Link href="/news" className={styles.ctaSecondary}>All briefs</Link>
           <Link href="/app/buy" className={styles.ctaPrimary}>
-            Place order<span aria-hidden>→</span>
+            Scoop yours<span aria-hidden>→</span>
           </Link>
         </div>
       </main>
-    </div>
+    </MarketingChrome>
   );
 }

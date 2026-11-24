@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { deskModeLabel } from "@/lib/desk-chrome-labels";
+import { IntercomHelpButton, IntercomMessenger } from "./intercom-messenger";
 import styles from "./customer-dashboard.module.css";
 
 export type ClientPortalNavItem = {
@@ -48,6 +50,8 @@ export function ClientPortalChrome({
   const [collapsed, setCollapsed] = useState(false);
   const current = navItems.find((item) => item.current) ?? secondaryItems.find((item) => item.current);
   const navLabel = current?.label ?? "Dashboard";
+  const modeLabel = deskModeLabel(environmentMode);
+  const statusLabel = modeLabel === "TEST" ? bookLabel : `${modeLabel} · ${bookLabel}`;
 
   function toggleCollapsed() {
     setCollapsed((currentValue) => !currentValue);
@@ -66,7 +70,7 @@ export function ClientPortalChrome({
           <span className={styles.brandMark} aria-hidden />
           <div className={styles.brandCopy}>
             <strong>AmmoSync</strong>
-            <small>Client portal</small>
+            <small>Client Portal</small>
           </div>
         </div>
         <p className={styles.navKicker}>Main menu</p>
@@ -82,7 +86,7 @@ export function ClientPortalChrome({
         </nav>
         {secondaryItems.length > 0 ? (
           <>
-            <p className={styles.navKicker}>Account</p>
+            <p className={styles.navKicker}>More</p>
             <nav className={styles.sideNav} aria-label="Client account">
               {secondaryItems.map((item) => (
                 <ChromeNavLink
@@ -96,10 +100,6 @@ export function ClientPortalChrome({
           </>
         ) : null}
         <div className={styles.sideFooter}>
-          <p className={styles.shellBadge}>
-            <i className={`${styles.statusDot} ${styles["tone-pending"]}`} aria-hidden />
-            Sandbox · capture off
-          </p>
           <button
             type="button"
             className={styles.collapseButton}
@@ -111,7 +111,18 @@ export function ClientPortalChrome({
             <CollapseIcon collapsed={collapsed} />
             <span className={styles.navLabel}>{collapsed ? "Expand" : "Collapse"}</span>
           </button>
-          {signOutHref ? <Link className={styles.signOut} href={signOutHref}>Log out</Link> : null}
+          {signOutHref ? (
+            <form method="post" action="/auth/sign-out" className={styles.signOutForm}>
+              {signOutHref.includes("return_to=") ? (
+                <input
+                  type="hidden"
+                  name="return_to"
+                  value={decodeURIComponent((signOutHref.split("return_to=")[1] || "/").split("&")[0])}
+                />
+              ) : null}
+              <button type="submit" className={styles.signOut}>Log out</button>
+            </form>
+          ) : null}
         </div>
       </aside>
 
@@ -137,16 +148,17 @@ export function ClientPortalChrome({
               <span />
               <span />
             </button>
-            <p className={styles.breadcrumb}>Overview / {navLabel}</p>
+            <p className={styles.pageTitle}>{navLabel}</p>
           </div>
           <div className={styles.topbarMeta}>
-            <span className={styles.modePill}>{environmentMode} · {bookLabel}</span>
+            {accountEmail ? <IntercomHelpButton className={styles.intercomHelp} /> : null}
+            <span className={styles.modePill}>{statusLabel}</span>
             {accountHref ? (
               <Link className={styles.accountChip} href={accountHref}>
                 <b>{initials(accountName)}</b>
                 <span>
                   <strong>{accountName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
+                  <small>{accountEmail || "Client Portal"}</small>
                 </span>
               </Link>
             ) : (
@@ -154,7 +166,7 @@ export function ClientPortalChrome({
                 <b>{initials(accountName)}</b>
                 <span>
                   <strong>{accountName}</strong>
-                  <small>{accountEmail || "Member book"}</small>
+                  <small>{accountEmail || "Client Portal"}</small>
                 </span>
               </button>
             )}
@@ -173,6 +185,7 @@ export function ClientPortalChrome({
 
         <div className={styles.content}>{children}</div>
       </div>
+      <IntercomMessenger audience="CONSUMER" email={accountEmail} name={accountName} />
 
       {variant === "portal" ? (
         <nav className={`${styles.mobileNav} ${styles.mobileNavCols6}`} aria-label="Client dashboard mobile">

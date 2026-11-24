@@ -13,7 +13,7 @@ test("Deliver desk posts handoff writes to the existing order route", async () =
 
   assert.match(desk, /\/api\/orders\/\$\{order\.id\}\/handoff/);
   assert.match(desk, /action: "RESERVE" \| "CONFIRM"/);
-  assert.match(desk, /Request warehouse pickup/);
+  assert.match(desk, /Collect/);
   assert.match(desk, /Confirm handoff/);
   assert.match(route, /handoffDeskOrder/);
   assert.match(route, /action === "RESERVE" \|\| payload.action === "CONFIRM"/);

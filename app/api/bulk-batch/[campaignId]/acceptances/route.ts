@@ -38,7 +38,7 @@ export async function POST(request: Request, context: { params: Promise<{ campai
       throw new ReviewHttpError(404, "CAMPAIGN_NOT_FOUND", "The Bulk Batch campaign was not found.");
     }
     if (payload.decision !== "ACCEPT") {
-      throw new ReviewHttpError(400, "INVALID_DECISION", "Bulk Batch confirm is accept only on this desk.");
+      throw new ReviewHttpError(400, "INVALID_DECISION", "Bulk Batch confirm is accept only.");
     }
     const fulfillment = dealerBatchFulfillment(payload.fulfillment);
     const result = await confirmDeskBulkBatch({

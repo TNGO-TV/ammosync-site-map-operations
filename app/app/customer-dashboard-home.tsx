@@ -108,28 +108,18 @@ export function CustomerDashboardHome({
   signOutHref: string;
 }) {
   const [model, setModel] = useState<ModelPayload | null>(null);
-  const [sandbox, setSandbox] = useState<{ stripeConfigured?: boolean } | null>(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([
-      readJson("/api/model?audience=CONSUMER"),
-      readJson("/api/app/sandbox/deposit"),
-    ]).then((results) => {
+    readJson("/api/model?audience=CONSUMER").then((payload) => {
       if (cancelled) return;
-      const [modelResult, sandboxResult] = results;
-      if (modelResult.status === "fulfilled") {
-        setModel(modelResult.value as ModelPayload);
-        setLoadError("");
-      } else {
-        setModel(null);
-        setLoadError(modelResult.reason instanceof Error ? modelResult.reason.message : "The account book could not be loaded.");
-      }
-      if (sandboxResult.status === "fulfilled") {
-        const body = sandboxResult.value as { configured?: boolean };
-        setSandbox({ stripeConfigured: body.configured === true });
-      }
+      setModel(payload as ModelPayload);
+      setLoadError("");
+    }).catch((error: unknown) => {
+      if (cancelled) return;
+      setModel(null);
+      setLoadError(error instanceof Error ? error.message : "The account could not be loaded.");
     });
     return () => {
       cancelled = true;
@@ -201,17 +191,17 @@ export function CustomerDashboardHome({
       priceCents: product.offerPriceCents ?? 0,
       marketPriceCents: product.market?.indexPriceCents,
       trendLabel: typeof product.market?.changePct === "number"
-        ? `${Math.abs(product.market.changePct).toFixed(1)}% book movement`
-        : "Book row",
+        ? `${Math.abs(product.market.changePct).toFixed(1)}% price change`
+        : "Listed price",
       trendDirection: (product.market?.changePct ?? 0) > 0 ? "up" : (product.market?.changePct ?? 0) < 0 ? "down" : "steady",
-      inventoryLabel: typeof product.inventoryBoxes === "number" ? `${product.inventoryBoxes} boxes on shelf` : undefined,
+      inventoryLabel: typeof product.inventoryBoxes === "number" ? `${product.inventoryBoxes} boxes on hand` : undefined,
     }))
   ), [model]);
 
   const recentActivity: DashboardActivity[] = useMemo(() => (
-    (model?.activity ?? []).slice(0, 8).map((item) => ({
+    (model?.activity ?? []).filter((item) => item.category !== "BUYBACK").slice(0, 8).map((item) => ({
       id: item.id,
-      title: item.category === "BUYBACK" ? "Buyback update" : item.category === "CUSTODY" ? "Stored inventory" : `${item.category.slice(0, 1)}${item.category.slice(1).toLowerCase()} update`,
+      title: item.category === "CUSTODY" ? "Stored inventory" : `${item.category.slice(0, 1)}${item.category.slice(1).toLowerCase()} update`,
       detail: item.detail,
       timestamp: formatTime(item.createdAt),
       status: item.state,
@@ -222,18 +212,18 @@ export function CustomerDashboardHome({
     ? {
         tone: "preview",
         label: "Read-only preview",
-        detail: "This session can read the book. Identity-provider sandbox is not connected in this shell.",
+        detail: "You can view this account.",
       }
     : model?.purchasingAccount?.canTransact
       ? {
           tone: "verified",
           label: "Member active",
-          detail: "Purchasing membership is active. This badge is not a live KYC result.",
+          detail: "Your account can buy.",
         }
       : {
           tone: "pending",
           label: "Verification needed",
-          detail: loadError || "Membership is not transact-ready. Identity-provider sandbox wires next.",
+          detail: loadError || "This account cannot buy yet.",
         };
 
   const storedMarketCents = vaultLots.reduce((sum, lot) => sum + (lot.marketReferenceCents || 0), 0);
@@ -263,10 +253,7 @@ export function CustomerDashboardHome({
       verification={verification}
       environmentMode={model?.environment?.mode ?? "DEMO"}
       purchasingAccountId={model?.purchasingAccount?.accountId ?? null}
-      sandbox={{
-        stripeConfigured: sandbox?.stripeConfigured,
-      }}
-      dataLabel={loadError ? "Book unavailable — empty shell" : undefined}
+      dataLabel={loadError ? "Account unavailable" : undefined}
       deskLinks={{
         vault: { href: CUSTOMER_DESK_HREFS.vault },
         groups: { href: CUSTOMER_DESK_HREFS.groups },

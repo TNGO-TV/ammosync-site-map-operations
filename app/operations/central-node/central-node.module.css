@@ -20,7 +20,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f3b42a;
+  color: #c4845a;
 }
 
 .rules {
@@ -87,8 +87,8 @@
 }
 
 .sandbox {
-  color: #12243a;
-  background: #f3b42a;
+  color: #100e0c;
+  background: #c4845a;
 }
 
 .live {

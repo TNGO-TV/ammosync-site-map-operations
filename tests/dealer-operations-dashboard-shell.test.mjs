@@ -22,7 +22,7 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(dash, /PRODUCTION capture stays off/);
   assert.match(dash, /failClosedMessage/);
   assert.match(dash, /Rescue a Flare/);
-  assert.match(dash, /Create consign lot/);
+  assert.match(dash, /Create consign/);
   assert.match(dash, /Request payout/);
   assert.match(dash, /Rescue/);
   assert.match(dash, /List stock for shops/);
@@ -62,11 +62,12 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(shell, /toggleCollapsed/);
   assert.match(shell, /Collapse/);
   assert.match(chrome, /PortalDashboardShell/);
-  assert.match(chrome, /Dealer portal/);
+  assert.match(chrome, /Dealer Portal/);
   assert.doesNotMatch(chrome, /Pay the shop/);
   assert.doesNotMatch(chrome, /href="\/app"/);
 
-  assert.match(css, /--navy: #12243a/);
+  assert.match(css, /--navy: #100e0c/);
+  assert.match(css, /--copper: #c4845a/);
   assert.match(css, /Quality lock/);
   assert.match(css, /overflow-wrap: anywhere/);
   assert.match(css, /frameGrid/);

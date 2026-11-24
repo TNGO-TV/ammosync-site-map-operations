@@ -15,7 +15,7 @@ test("deliver desk posts request pickup and confirm handoff", async () => {
   const desk = await readRel("app/app/deliver/deliver-desk.tsx");
   assert.match(desk, /\/api\/orders\//);
   assert.match(desk, /handoff/);
-  assert.match(desk, /Request warehouse pickup/);
+  assert.match(desk, /Collect/);
   assert.match(desk, /Confirm handoff/);
 });
 

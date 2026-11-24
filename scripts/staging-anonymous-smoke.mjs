@@ -79,8 +79,11 @@ function evaluate(c, status, location, body) {
       if (!/Continue with Google/.test(html)) {
         return { ok: false, detail: "200 HTML missing Continue with Google" };
       }
-      if (!/ammosync-mark\.svg/.test(html)) {
-        return { ok: false, detail: "200 HTML missing ammosync-mark.svg" };
+      if (!/google-g\.svg/.test(html) && !/data-logo-slot/.test(html)) {
+        return { ok: false, detail: "200 HTML missing google-g.svg or logo slot" };
+      }
+      if (!/Magic link/.test(html) || !/Email \+ Password/.test(html)) {
+        return { ok: false, detail: "200 HTML missing Magic link / Email + Password" };
       }
       if (!/\/auth\/sign-in\/google/.test(html)) {
         return { ok: false, detail: "200 HTML missing /auth/sign-in/google CTA" };

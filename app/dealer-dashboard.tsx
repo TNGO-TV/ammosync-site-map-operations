@@ -11,13 +11,14 @@ import {
   IconDashboard,
   IconMap,
   IconPayouts,
+  IconPos,
+  IconResearch,
   IconSignals,
   IconTiers,
   PORTAL_SHELL_NOTICE,
   PortalDashboardShell,
   StatusDot,
   failClosedMessage,
-  firstName,
   type PortalDeskLink,
   type PortalNavItem,
   type PortalVerificationTone,
@@ -102,6 +103,7 @@ export type DealerDashboardProps = {
     tiers?: PortalDeskLink;
     map?: PortalDeskLink;
     claim?: PortalDeskLink;
+    questionnaire?: PortalDeskLink;
   };
 };
 
@@ -124,12 +126,15 @@ export const DEALER_DESK_HREFS = {
   tiers: "/dealer/tiers",
   map: "/dealer-map",
   claim: "/dealer-map/claim",
+  questionnaire: "/dealer/questionnaire",
 } as const;
 
 export const DEALER_SECONDARY_NAV: ReadonlyArray<{ id: string; label: string; href: string }> = [
   { id: "consign", label: "Consign", href: "/dealer/consign" },
   { id: "pos", label: "POS", href: "/dealer/pos" },
   { id: "map", label: "Dealer map", href: "/dealer-map" },
+  { id: "claim", label: "Claim", href: "/dealer-map/claim" },
+  { id: "questionnaire", label: "Questionnaire", href: "/dealer/questionnaire" },
 ];
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -218,8 +223,7 @@ export function DealerDashboard({
     setLocalSignals(null);
   }
   const signalRows = localSignals ?? signals;
-  const bookLabel = dataLabel
-    ?? (environmentMode === "DEMO" ? "DEMO dealer book" : `${environmentMode} dealer book`);
+  const bookLabel = dataLabel ?? "Dealer Portal";
   const displayName = accountDisplayName || dealerName;
   const openRequests = signalRows.filter(isOpenRequest);
   const awaiting = signalRows.filter(isAwaitingSignal);
@@ -239,8 +243,10 @@ export function DealerDashboard({
   const secondaryItems = useMemo<ReadonlyArray<PortalNavItem<string>>>(
     () => [
       { id: "consign", label: "Consign", icon: <IconConsign />, href: deskLinks?.consign?.href ?? DEALER_DESK_HREFS.consign },
-      { id: "pos", label: "POS", icon: <IconTiers />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
+      { id: "pos", label: "POS", icon: <IconPos />, href: deskLinks?.pos?.href ?? DEALER_DESK_HREFS.pos },
       { id: "map", label: "Dealer map", icon: <IconMap />, href: deskLinks?.map?.href ?? DEALER_DESK_HREFS.map },
+      { id: "claim", label: "Claim", icon: <IconMap />, href: deskLinks?.claim?.href ?? DEALER_DESK_HREFS.claim },
+      { id: "questionnaire", label: "Questionnaire", icon: <IconResearch />, href: deskLinks?.questionnaire?.href ?? DEALER_DESK_HREFS.questionnaire },
     ],
     [deskLinks],
   );
@@ -328,7 +334,7 @@ export function DealerDashboard({
 
   return (
     <PortalDashboardShell
-      portalLabel="Dealer portal"
+      portalLabel="Dealer Portal"
       navAria="Dealer dashboard"
       navItems={navItems}
       secondaryItems={secondaryItems}
@@ -341,10 +347,10 @@ export function DealerDashboard({
       bookLabel={bookLabel}
       accountName={displayName}
       accountEmail={accountEmail}
-      accountSub="Dealer book"
+      accountSub="Dealer Portal"
       shellKind="dealer"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not the client Deliver desk"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Customer pays AmmoSync only · Payment to you is not live · Hub pickup is Dealer Buy · Not client Deliver"
     >
       {nav === "dashboard" ? (
         <DealerHome
@@ -400,7 +406,7 @@ export function DealerDashboard({
       <p className={styles.disclosure}>
         Book values are the signed-in dealer ledger, or an honest empty state.
         Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
-        Rescue and List stock for shops stay on the Signals desk.
+        Rescue and List stock for shops stay on Signals.
         A Flare is wanting. A Rescue is the claim. Nearest-shop routing is not live.
         Payment to you is not live. Request payout records a sandbox ledger note. Not a bank transfer.
         {" "}
@@ -460,12 +466,13 @@ function DealerHome({
     : undefined;
   return (
     <>
-      <div className={styles.welcomeRow}>
+      <div className={styles.command}>
         <div>
-          <h1>Welcome back, {firstName(dealerName)}</h1>
+          <p className={styles.commandEyebrow}>Dealer Portal</p>
+          <h1>Signals are open.</h1>
           <p>
-            Flares, counts, and accrued payouts at a glance. One-click Rescue, Dealer Buy, or Bulk Batch.
-            Customer pays AmmoSync only. Shop never checkout. Customers never see /dealer.
+            Flares and Rescues live here. Dealer Buy and Bulk Batch sit next to payouts.
+            Customer pays AmmoSync. Shop never checkout.
           </p>
         </div>
         <div className={styles.welcomeActions}>
@@ -485,7 +492,7 @@ function DealerHome({
 
       <p className={styles.creditLine}>
         Consign book {money(consignCents)}
-        {consignCount > 0 ? ` · ${consignCount} lot${consignCount === 1 ? "" : "s"}` : " · no consign lots"}
+        {consignCount > 0 ? ` · ${consignCount} consign row${consignCount === 1 ? "" : "s"}` : " · no consign"}
         {awaitingCount > 0 ? ` · ${awaitingCount} open Flare${awaitingCount === 1 ? "" : "s"} on Signals` : ""}
         . Payment to you is not live.
       </p>
@@ -528,7 +535,7 @@ function DealerHome({
                 <h2 id="open-signals-title">Open Flares · Rescue here</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.signals}>
-                Open Signals desk →
+                Open Signals →
               </DeskControl>
             </header>
             <div className={styles.vaultHero}>
@@ -739,7 +746,7 @@ function SignalsPanel({
             Rescue a Flare
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open Signals desk →
+            Open Signals →
           </DeskControl>
         </div>
       </header>
@@ -787,7 +794,7 @@ function BuyConsignPanel({
             <h2 id="buy-panel-title">Wholesale pickup</h2>
           </div>
           <DeskControl className={styles.textLink} link={buyLink}>
-            Open Dealer Buy desk →
+            Open Dealer Buy →
           </DeskControl>
         </header>
         <p className={styles.emptyCopy}>
@@ -796,9 +803,9 @@ function BuyConsignPanel({
           There is no dealer Deliver page. Client Request Delivery stays on /app/deliver.
         </p>
         <EmptyState
-          title="Dealer Buy stays on the existing desk"
+          title="Dealer Buy stays on Dealer Buy"
           body="This shell does not quote or capture. Open Dealer Buy to pick up from a live hub."
-          actionLabel="Open Dealer Buy desk"
+          actionLabel="Open Dealer Buy"
           href={buyLink?.href}
         />
       </section>
@@ -806,28 +813,28 @@ function BuyConsignPanel({
         <header className={styles.cardHeader}>
           <div>
             <p>Consign</p>
-            <h2 id="consign-panel-title">Sell-to-us lots</h2>
+            <h2 id="consign-panel-title">Sell to us</h2>
           </div>
           <div className={styles.headerActions}>
-            <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create consign lot")}>
-              Create consign lot
+            <button type="button" className={styles.ghostButton} onClick={() => onFailClosed("Create consign")}>
+              Create consign
             </button>
             <DeskControl className={styles.textLink} link={consignLink}>
-              Open Consign desk →
+              Open Consign →
             </DeskControl>
           </div>
         </header>
         {consignments.length === 0 ? (
           <EmptyState
-            title="No consign lots"
-            body="Send sealed lots you already have into our vault. Payment to you is not live. Customers never see this."
+            title="No consign"
+            body="Send sealed boxes you already have into our Vault. Payment to you is not live. Customers never see this."
           />
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Lot</th>
+                  <th>SKU</th>
                   <th>Qty</th>
                   <th>Ask</th>
                   <th>Status</th>
@@ -868,12 +875,12 @@ function BatchPanel({
           <h2 id="batch-panel-title">FFL roster</h2>
         </div>
         <DeskControl className={styles.textLink} link={deskLink}>
-          Open Bulk Batch desk →
+          Open Bulk Batch →
         </DeskControl>
       </header>
       <p className={styles.emptyCopy}>
         FFL shops commit together, then confirm into vault or pickup. Customers cannot join.
-        This is not a consumer Group Buy. Confirm does not pay your shop.
+        FFL shops only — Bulk Batch, not a customer roster. Confirm does not pay your shop.
       </p>
       {batches.length === 0 ? (
         <EmptyState
@@ -927,7 +934,7 @@ function PayoutsPanel({
             Request payout
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open payouts desk →
+            Open Payouts →
           </DeskControl>
         </div>
       </header>
@@ -1010,6 +1017,9 @@ function TiersPanel({
         </li>
         <li>
           <DeskControl link={deskLinks?.pos}>POS orientation (read-only)</DeskControl>
+        </li>
+        <li>
+          <DeskControl link={deskLinks?.questionnaire}>Questionnaire</DeskControl>
         </li>
         <li>
           <DeskControl link={deskLinks?.map}>Dealer map</DeskControl>

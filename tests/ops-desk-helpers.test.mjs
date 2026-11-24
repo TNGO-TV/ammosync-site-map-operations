@@ -36,5 +36,5 @@ test("consumer and dealer write helpers are wired, Buy/Deliver helpers still pre
   assert.match(acceptances, /confirmDeskGroupBuy/);
   assert.match(accept, /settleDeskBuyback/);
   assert.match(release, /releaseDeskBuybackHold/);
-  assert.match(deliver, /Request warehouse pickup/);
+  assert.match(deliver, /Collect/);
 });

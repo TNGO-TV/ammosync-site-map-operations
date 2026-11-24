@@ -1,5 +1,5 @@
 import { getD1 } from "@/db";
-import { evaluateIntegrationReadiness } from "@/lib/integrations/readiness";
+import { evaluateIntegrationReadiness, resolveRuntimeModeOrBlocked } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import {
   PROVIDER_CLOSE_ATTESTATION_IMPLEMENTED,
@@ -18,7 +18,7 @@ export async function GET() {
     await requireOperationsMember();
     const db = getD1();
     const environment = getServerEnvironment();
-    const runtimeMode = typeof environment.AMMOSYNC_RUNTIME_MODE === "string" ? environment.AMMOSYNC_RUNTIME_MODE : "DEMO";
+    const runtimeMode = resolveRuntimeModeOrBlocked(environment);
     const policyVersion = typeof environment.COMPLIANCE_POLICY_VERSION === "string" ? environment.COMPLIANCE_POLICY_VERSION.trim() : "";
     const approvalScope = runtimeMode === "PRODUCTION" ? "ARIZONA_PRODUCTION" : "ARIZONA_PILOT";
     const now = Math.floor(Date.now() / 1000);

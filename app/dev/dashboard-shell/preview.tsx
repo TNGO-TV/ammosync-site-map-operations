@@ -56,7 +56,7 @@ export function DashboardShellPreview() {
       groupBuys={[
         {
           id: "placeholder-gb",
-          title: "Placeholder Community Buy",
+          title: "Placeholder Group Buy",
           caliber: "9mm",
           manufacturer: "Placeholder",
           committedBoxes: 24,
@@ -64,7 +64,7 @@ export function DashboardShellPreview() {
           boxesRemaining: 16,
           offerPricePerBoxCents: 0,
           status: "OPEN",
-          experienceLabel: "Community Buy",
+          experienceLabel: "Group Buy",
         },
       ]}
       quoteRows={[

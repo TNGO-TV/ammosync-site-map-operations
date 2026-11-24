@@ -58,7 +58,7 @@ export function OperationsLayoutChrome({
 
   return (
     <PortalDashboardShell
-      portalLabel="Operations"
+      portalLabel="Control room"
       navAria={ariaLabel}
       navItems={deskItems}
       secondaryItems={extra}
@@ -66,14 +66,14 @@ export function OperationsLayoutChrome({
       onNav={() => undefined}
       notice={null}
       onDismissNotice={() => undefined}
-      signOutHref="/auth/sign-out"
+      signOutHref="/auth/sign-out?return_to=%2Foperations"
       environmentMode="DEMO"
-      bookLabel="Owner ops book"
+      bookLabel="Control room"
       accountName="Owner"
-      accountSub="Owner ops book"
+      accountSub="Control room"
       shellKind="operations"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
     >
       {children}
     </PortalDashboardShell>

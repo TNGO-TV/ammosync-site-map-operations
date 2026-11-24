@@ -14,7 +14,7 @@ export function ConsignDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=DEALER"));
-      setNotice("Submit sealed lots for vault inspection. Payment to you is not live. Customers never see this.");
+      setNotice("Submit sealed boxes for vault inspection. Payment to you is not live. Customers never see this.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -75,8 +75,8 @@ export function ConsignDesk({ email }: { email: string }) {
     <DealerChrome title="Consign" email={email}>
       <h1>Dealer consign</h1>
       <p className={styles.lede}>
-        Send sealed lots you already have into our vault. This is sell-to-us, not List stock for shops and not pay-the-shop.
-        AmmoSync inspects before anything is listed. Payment to you is not live. Customers never see this desk.
+        Send sealed boxes you already have into our Vault. This is sell-to-us, not List stock for shops and not pay-the-shop.
+        AmmoSync inspects before anything is listed. Payment to you is not live. Customers never see this.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -104,7 +104,7 @@ export function ConsignDesk({ email }: { email: string }) {
                 <p>Trainer step. AmmoSync inspects in the live machine. Payment is not live.</p>
               </div>
             ) : null}
-            {item.status === "LISTED" ? <p>Vault Verified listing is live on Trade for AmmoSync accounts. This is not a shop payout.</p> : null}
+            {item.status === "LISTED" ? <p>Vault Verified listing is live for AmmoSync accounts. This is not a shop payout.</p> : null}
           </article>
         ))}
       </section>

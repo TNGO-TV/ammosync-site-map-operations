@@ -1,7 +1,16 @@
-import { DealerMap } from "./dealer-map";
+import { requireOwnerUser } from "@/lib/owner-user";
+import { DealerMapUi } from "./dealer-map-ui";
+
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Dealer map · AmmoSync",
   description:
-    "ATF name and premise address file. Grey until claimed. Green when the shop joins AmmoSync. Not a live FFL headcount.",
+    "Internal closest-dealership lookup for pickup and delivery. Search-only. Not a dealer or consumer portal.",
+  robots: { index: false, follow: false },
 };
-export default function DealerMapPage() { return <DealerMap />; }
+
+export default async function DealerMapPage() {
+  await requireOwnerUser("/dealer-map");
+  return <DealerMapUi />;
+}

@@ -25,11 +25,11 @@ export function OperationsMissionControlPanels({
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        Snapshot book on this navy desk. Hermes is not attached. Stripe is TEST. This shell does not invent a live agent or live cash.
+        Owner snapshot on the Control room. Hermes is not attached. Stripe is TEST. This shell does not invent a live agent or live cash.
       </p>
       {panels.length === 0 ? (
         <p className={styles.emptyCopy}>
-          Mission Control book is unread. Empty stays empty. Hermes is not attached.
+          Mission Control is unread. Empty stays empty. Hermes is not attached.
         </p>
       ) : (
         <div className={styles.frameGrid}>

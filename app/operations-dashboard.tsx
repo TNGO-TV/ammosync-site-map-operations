@@ -171,8 +171,7 @@ export function OperationsDashboard({
   const checkRows = localChecks ?? providerChecks;
   const setFeedRows = setLocalFeeds;
   const setCheckRows = setLocalChecks;
-  const bookLabel = dataLabel
-    ?? (environmentMode === "DEMO" ? "DEMO ops book" : `${environmentMode} ops book`);
+  const bookLabel = dataLabel ?? "Control room";
 
   const navItems = useMemo<ReadonlyArray<PortalNavItem<OpsNavId>>>(
     () => OPERATIONS_DASHBOARD_NAV.map((item) => ({
@@ -290,8 +289,8 @@ export function OperationsDashboard({
 
   return (
     <PortalDashboardShell
-      portalLabel="Operations"
-      navAria="Operations dashboard"
+      portalLabel="Control room"
+      navAria="Control room"
       navItems={navItems}
       nav={nav}
       onNav={setNav}
@@ -302,10 +301,10 @@ export function OperationsDashboard({
       bookLabel={bookLabel}
       accountName={operatorName}
       accountEmail={accountEmail}
-      accountSub="Owner ops book"
+      accountSub="Control room"
       shellKind="operations"
-      badgeLabel="Sandbox · capture off"
-      banner="SANDBOX · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
+      badgeLabel="TEST · capture off"
+      banner="TEST · Stripe and Delivery health live on the central-node board · PRODUCTION capture off · Tervory slots stay planned"
     >
       {nav === "dashboard" ? (
         <OpsHome
@@ -364,10 +363,10 @@ export function OperationsDashboard({
       ) : null}
 
       <p className={styles.disclosure}>
-        This is the AmmoSync staff ops board. Values come from the signed-in owner book, or an honest empty state.
+        This is the AmmoSync Control room. Values come from the signed-in owner ledger, or an honest empty state.
         Refresh feeds reloads the NEWS store. Provider test revalidates the saved diagnostics report.
         This shell does not publish feeds. Stripe and Delivery sandbox health live on the central-node board.
-        Existing desks remain at Feeds, Provider tests, Research capture, and Central node.
+        Feeds, Provider tests, Research capture, and Central node stay on their paths.
       </p>
     </PortalDashboardShell>
   );
@@ -452,7 +451,7 @@ function OpsHome({
 
       <p className={styles.creditLine}>
         Research queue {captureQueued}
-        {captureQueued === 0 ? " · no open captures" : ` · queued on the research desk`}
+        {captureQueued === 0 ? " · no open captures" : ` · queued on Research capture`}
         {heldFeeds > 0 ? ` · ${heldFeeds} draft/held NEWS row${heldFeeds === 1 ? "" : "s"}` : ""}
         . This shell does not publish.
       </p>
@@ -545,7 +544,7 @@ function OpsHome({
                 <h2 id="ops-activity-title">Feeds · not a scrapbook</h2>
               </div>
               <DeskControl className={styles.textLink} link={deskLinks?.feeds}>
-                Open Feeds desk →
+                Open Feeds →
               </DeskControl>
             </header>
             {feeds.length === 0 ? (
@@ -602,7 +601,7 @@ function OpsHome({
                 Central node
               </DeskControl>
               <DeskControl link={deskLinks?.feeds}>
-                Open Feeds desk
+                Open Feeds
               </DeskControl>
               <DeskControl link={deskLinks?.providerTests}>
                 Open provider tests
@@ -643,7 +642,7 @@ function FeedsPanel({
             Refresh feeds
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open Feeds desk →
+            Open Feeds →
           </DeskControl>
         </div>
       </header>
@@ -753,12 +752,12 @@ function CapturePanel({
             Open research capture
           </button>
           <DeskControl className={styles.textLink} link={deskLink}>
-            Open capture desk →
+            Open Research capture →
           </DeskControl>
         </div>
       </header>
       <p className={styles.emptyCopy}>
-        {queued} queued. This shell never POSTs ciphertext. Capture stays on the existing desk.
+        {queued} queued. This shell never POSTs ciphertext. Capture stays on Research capture.
       </p>
       {captures.length === 0 ? (
         <EmptyState

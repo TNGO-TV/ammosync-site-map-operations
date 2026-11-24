@@ -93,7 +93,7 @@ test("home and worker redirect portal / into gated entry paths", async () => {
   assert.match(page, /portalEntryPathForHost/);
   assert.match(page, /redirect\(portalEntry\)/);
   assert.ok(
-    page.indexOf("portalEntryPathForHost") < page.indexOf("isPublicPreviewVisitor"),
+    page.indexOf("portalEntryPathForHost") < page.indexOf("MarketingLanding"),
     "portal redirect must run before MarketingLanding gate",
   );
 

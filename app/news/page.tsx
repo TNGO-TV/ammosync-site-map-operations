@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ownerSignInPath } from "@/lib/owner-auth-paths";
 import { MARKET_LAB } from "@/lib/market-lab";
 import { listMarketLabFeed } from "@/lib/market-lab-feed";
+import { MarketingChrome } from "../marketing-chrome";
 import styles from "../offers/offers.module.css";
 
 export const metadata = {
@@ -30,30 +31,17 @@ export default function NewsPage() {
   };
 
   return (
-    <div className={styles.page}>
+    <MarketingChrome surface="news" navLabel="News" signInHref={SIGN_IN_HREF}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="AmmoSync home">
-          <span className={styles.brandMark} aria-hidden />
-          <strong>Ammo</strong>
-          <span>Sync</span>
-        </Link>
-        <nav className={styles.headerNav} aria-label="News">
-          <Link href="/">Home</Link>
-          <Link href="/offers">Demo shelf</Link>
-          <Link href="/app/buy">Place order</Link>
-          <Link href={SIGN_IN_HREF} className={styles.headerCta}>
-            Sign in
-          </Link>
-        </nav>
-      </header>
-
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
         <p className={styles.eyebrow}>Market Lab</p>
         <h1>News that can move a box.</h1>
         <p className={styles.lede}>
-          Powder starts in a field. Primers, freight, and policy move before the shelf does.
+          Powder starts in a field. Primers, freight, and policy move before availability does.
           These are AmmoSync briefs. The world wire lands when Tervory is wired — not invented tonight.
+        </p>
+        <p className={styles.lede}>
+          After a brief, <Link href="/app/buy">Scoop yours</Link> to send sealed boxes to your Stack.
         </p>
         <ul className={styles.grid}>
           {feed.map((row) => (
@@ -72,15 +60,6 @@ export default function NewsPage() {
           ))}
         </ul>
       </main>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} AmmoSync</span>
-        <span>
-          <Link href="/">Home</Link>
-          {" · "}
-          <Link href="/offers">Demo shelf</Link>
-        </span>
-      </footer>
-    </div>
+    </MarketingChrome>
   );
 }

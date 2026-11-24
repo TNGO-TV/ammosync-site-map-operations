@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PathChrome } from "../path-chrome";
 import { readJson } from "../path-api";
 import styles from "../path-desk.module.css";
@@ -11,7 +12,7 @@ export function StoreDesk({ email }: { email: string }) {
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=CONSUMER"));
-      setNotice("Sealed lots currently in this vault.");
+      setNotice("Sealed boxes currently in this Vault.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -21,7 +22,7 @@ export function StoreDesk({ email }: { email: string }) {
   return (
     <PathChrome title="Vault" email={email}>
       <h1>Vault</h1>
-      <p className={styles.lede}>Sealed lots in vault: free, reserved for buyback, reserved for Exchange.</p>
+      <p className={styles.lede}>Sealed boxes in Vault: free, held, or listed.</p>
       <p className={styles.notice}>{notice}</p>
       <section className={styles.layout}>
         {(model?.positions ?? []).map((position: any) => (
@@ -29,10 +30,12 @@ export function StoreDesk({ email }: { email: string }) {
             <small>{position.status}</small>
             <strong>{position.manufacturer} {position.productName}</strong>
             <p>{position.mpn} · {position.sealedBoxes} sealed boxes</p>
-            <p>Free {position.availableForBuybackBoxes ?? 0} · buyback reserved {position.buybackReservedBoxes ?? 0} · trade reserved {position.exchangeReservedBoxes ?? 0}</p>
+            <p>Free {position.availableForBuybackBoxes ?? 0} · held {position.buybackReservedBoxes ?? 0} · listed {position.exchangeReservedBoxes ?? 0}</p>
           </article>
         ))}
-        {(model?.positions ?? []).length === 0 ? <p className={styles.empty}>Vault is empty. Buy into storage first.</p> : null}
+        {(model?.positions ?? []).length === 0 ? (
+          <p className={styles.empty}>Vault is empty. <Link href="/app/buy">Buy boxes</Link> into storage and the sealed boxes land here.</p>
+        ) : null}
       </section>
     </PathChrome>
   );

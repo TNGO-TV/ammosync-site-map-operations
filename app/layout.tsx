@@ -3,9 +3,9 @@ import "./base.css";
 import "./theme-premium.css";
 
 const siteUrl = "https://ammosync.com";
-const siteTitle = "AmmoSync | Buy Ammo Smarter. Trade It Easier.";
+const siteTitle = "AmmoSync | Scoop yours. Build your Stack.";
 const siteDescription =
-  "Public demo shelf — vault or pickup. Group buy, trade, and buyback on the same lots.";
+  "Scoop yours. Build your Stack. Float it, pick it up, or sell it back.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         url: "/og-v2.png",
         width: 1200,
         height: 630,
-        alt: "AmmoSync — buy ammunition smarter and trade it easier",
+        alt: "AmmoSync — Scoop yours. Build your Stack.",
       },
     ],
   },
@@ -44,5 +44,18 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-US"><body>{children}</body></html>;
+  return (
+    <html lang="en-US">
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/ammosync-home-hero.webp"
+          type="image/webp"
+          fetchPriority="high"
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }

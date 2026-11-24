@@ -8,50 +8,26 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   const server = await readFile(new URL("dist/server/index.js", root), "utf8");
   const clientAssets = new URL("dist/client/assets/", root);
   const clientFiles = (await readdir(clientAssets)).filter((name) => name.endsWith(".js"));
-  const workingModelFile = clientFiles.find((name) => name.startsWith("working-model-"));
-  assert.ok(workingModelFile, "working model client bundle was not emitted");
-  const workingModel = (await Promise.all(clientFiles.map((name) => readFile(new URL(name, clientAssets), "utf8")))).join("\n");
   const serverAssets = new URL("dist/server/ssr/assets/", root);
-  const publicDemoFile = (await readdir(serverAssets))
-    .find((name) => name.startsWith("public-demo-experience-") && name.endsWith(".js"));
-  assert.ok(publicDemoFile, "public demo server bundle was not emitted");
-  const publicDemo = await readFile(new URL(publicDemoFile, serverAssets), "utf8");
+  const serverFiles = (await readdir(serverAssets)).filter((name) => name.endsWith(".js"));
 
-  assert.match(server, /AmmoSync \| Buy Ammo Smarter\. Trade It Easier\./i);
+  for (const desk of ["buy-desk", "customer-dashboard", "trade-desk", "signals-desk"]) {
+    assert.ok(clientFiles.some((name) => name.startsWith(`${desk}-`)), `${desk} client bundle was not emitted`);
+    assert.ok(serverFiles.some((name) => name.startsWith(`${desk}-`)), `${desk} server bundle was not emitted`);
+  }
+
+  assert.match(server, /AmmoSync \| Scoop yours\. Build your Stack\./i);
   assert.match(
     server,
-    /platform being built for fair ammunition pricing, verified supply, Community Buys/i,
+    /Scoop yours\. Build your Stack\. Float it, pick it up, or sell it back\./i,
   );
-  assert.match(workingModel, /Functional test environment/i);
-  assert.match(workingModel, /Norma USA pilot/i);
-  assert.match(workingModel, /AI is never allowed to invent the evidence/i);
-  assert.match(workingModel, /12-MONTH OBSERVATION LEDGER/i);
-  assert.match(workingModel, /AmmoSync Market Outlook/i);
-  assert.match(workingModel, /TC-E2E-001/i);
-  assert.match(workingModel, /TC-E2E-002/i);
-  assert.match(workingModel, /The Vault Exchange/i);
-  assert.match(workingModel, /Vault Verified/i);
-  assert.match(workingModel, /merchandise sale price/i);
-  assert.match(workingModel, /Team review/i);
-  assert.match(workingModel, /Hot Deals/i);
-  assert.match(workingModel, /RangeSync/i);
-  assert.match(workingModel, /Group Buy|Community Buy/i);
-  assert.match(workingModel, /Bulk Batch/i);
-  assert.match(workingModel, /boxes committed/i);
-  assert.doesNotMatch(workingModel, /5 fulfilled/i);
-  assert.match(workingModel, /AmmoSync Tested/i);
-  assert.match(workingModel, /Norma Range & Training/i);
-  assert.match(workingModel, /No PAN, CVV, pooled funds or real transaction/i);
-  assert.match(workingModel, /owner-controlled operator role/i);
-  assert.match(workingModel, /Shadow Market Lab/i);
-  assert.match(workingModel, /Distributor API intake/i);
-  assert.match(workingModel, /Commercial influence has no input/i);
-  assert.match(workingModel, /CUSTOMER RELEASE LOCKED/i);
+  assert.match(server, /Release a Flare/);
+  assert.match(server, /Build your Stack/);
+  assert.match(server, /ammosync-home-hero/);
+  assert.doesNotMatch(server, /Buy Ammo Smarter/);
   assert.doesNotMatch(server, /codex-preview/i);
-  assert.match(publicDemo, /var heroImage = \{[\s\S]{0,180}width: ammosync_home_hero_default\.width/);
-  const renderedHero = publicDemo.match(/src: heroImage,[\s\S]{0,240}?sizes: "\(max-width: 1040px\) 90vw, 46vw"/)?.[0] ?? "";
-  assert.match(renderedHero, /priority: true/);
-  assert.doesNotMatch(renderedHero, /fill: true/);
+  assert.doesNotMatch(clientFiles.join("\n"), /working-model-/);
+  assert.doesNotMatch(serverFiles.join("\n"), /public-demo-experience-/);
 
   const reviewAuthorization = await readFile(new URL("lib/review.ts", root), "utf8");
   assert.match(reviewAuthorization, /PERMANENT_OPERATIONS_EMAILS/);
@@ -61,9 +37,9 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   assert.doesNotMatch(reviewAuthorization, /role = excluded\.role|SHARED_DEMO|TEAM_REVIEW_FULL_ACCESS_UNTIL/);
 
   const pageSource = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(pageSource, /getOwnerUser/);
-  assert.match(pageSource, /requireOwnerUser/);
-  assert.match(pageSource, /isPublicPreviewVisitor/);
+  assert.match(pageSource, /portalEntryPathForHost/);
+  assert.match(pageSource, /MarketingLanding/);
+  assert.doesNotMatch(pageSource, /WorkingModel|PublicDemoExperience/);
 
   const commerceStore = await readFile(new URL("lib/commerce-store.ts", root), "utf8");
   assert.match(commerceStore, /ELSE 'Verified counterparty'/);
@@ -110,8 +86,10 @@ test("packages the AmmoSync intelligence, commerce, forecast and review experien
   const socialCard = await stat(new URL("dist/client/og-v2.png", root));
   assert.ok(socialCard.size > 10_000, "social preview card was not packaged");
 
-  const homepageHero = await stat(new URL("dist/client/ammosync-home-hero.png", root));
-  assert.ok(homepageHero.size > 10_000, "consumer homepage hero was not packaged");
+  const homepageHeroWebp = await stat(new URL("dist/client/ammosync-home-hero.webp", root));
+  assert.ok(homepageHeroWebp.size > 5_000 && homepageHeroWebp.size < 80_000, "compressed WebP homepage hero was not packaged");
+  const homepageHeroJpg = await stat(new URL("dist/client/ammosync-home-hero.jpg", root));
+  assert.ok(homepageHeroJpg.size > 10_000 && homepageHeroJpg.size < 160_000, "JPEG homepage hero fallback was not packaged");
 
   const brandMark = await stat(new URL("dist/client/ammosync-mark.svg", root));
   assert.ok(brandMark.size > 300, "the proportion-locked AmmoSync mark was not packaged");

@@ -16,8 +16,12 @@ test("offer desks exist and gate CONSUMER", async () => {
   await assertConsumerDesk("buy", "BuyDesk");
   await assertConsumerDesk("group-buy", "GroupBuyDesk");
   await assertConsumerDesk("trade", "TradeDesk");
-  await assertConsumerDesk("buyback", "BuybackDesk");
   await assertConsumerDesk("deliver", "DeliverDesk");
+  const buyback = await readRel("app/app/buyback/page.tsx");
+  const buybackBody = buyback.slice(buyback.indexOf("export default"));
+  assert.match(buybackBody, /await requireAudienceAccess\("CONSUMER", "\/app\/buyback"\)/);
+  assert.ok(buybackBody.indexOf("await requireAudienceAccess") < buybackBody.indexOf('redirect("/app")'));
+  assert.doesNotMatch(buyback, /BuybackDesk/);
   const store = await readRel("app/app/store/page.tsx");
   assert.match(store, /redirect\("\/app\/vault"\)/);
 });

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ammosync-registry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "registry.ammosync.com", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "ammosync-registry", "database_id": "00e0365a-519b-4c1c-acc3-b019645e9e7d", "migrations_dir": "migrations" }],
+  // Workers Rate Limiting. namespace_id is account-unique; do not share it with another binding.
+  "ratelimits": [{ "name": "REGISTRY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }]
+  // Secret: REGISTRY_API_TOKEN (wrangler secret put, stdin). Never committed.
+}

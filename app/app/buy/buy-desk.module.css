@@ -6,16 +6,16 @@
   --ink-2: #ffffff;
   --panel: #ffffff;
   --panel-2: #ffffff;
-  --line: #e2e7ee;
-  --line-soft: #e8edf3;
-  --bone: #152033;
-  --muted: #5c6b7a;
-  /* Brand amber for CTAs (was remapped to navy = unreadable buttons) */
-  --amber: #f3b42a;
-  --amber-2: #8a6508; /* dark gold for accents on light paper */
-  --cta: #f3b42a;
-  --cta-ink: #07080a;
-  --cta-border: #c48a12;
+  --line: #e4d8cc;
+  --line-soft: #ebe0d6;
+  --bone: #100e0c;
+  --muted: #6b5e52;
+  --copper: #c4845a;
+  --amber: var(--copper);
+  --amber-2: #8a5a38;
+  --cta: var(--copper);
+  --cta-ink: #100e0c;
+  --cta-border: #a86b45;
 }
 .header {
   display: flex;
@@ -98,9 +98,9 @@
 .notice {
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1px solid #4a3a12;
+  border: 1px solid #c4a07a;
   border-radius: 2px;
-  background: rgba(243, 180, 42, 0.08);
+  background: rgba(196, 132, 90, 0.08);
   color: var(--amber-2);
   font-weight: 650;
 }
@@ -173,7 +173,7 @@
   background: var(--ink-2);
   color: var(--bone);
   padding: 0 10px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .row input {
   width: 88px;
@@ -203,8 +203,8 @@
 /* Secondary: visible border + readable label (not ghost) */
 .row button.secondary, .secondary {
   background: #ffffff;
-  color: #07080a;
-  border: 1px solid #152033;
+  color: #100e0c;
+  border: 1px solid #100e0c;
 }
 .row button.secondary:hover, .secondary:hover {
   background: #f4f6f8;

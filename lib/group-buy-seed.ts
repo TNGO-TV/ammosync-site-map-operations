@@ -8,7 +8,7 @@ export const CONSUMER_GROUP_BUY_CAMPAIGN_ID = "gbc-consumer-federal-ae9ap";
 type DeskCampaign = {
   id: string;
   audience: "CONSUMER";
-  experienceLabel: "Community Buy";
+  experienceLabel: "Group Buy";
   title: string;
   status: "OPEN";
   product: {
@@ -133,7 +133,7 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
   return {
     id: campaign.id,
     audience: "CONSUMER",
-    experienceLabel: "Community Buy",
+    experienceLabel: "Group Buy",
     title: campaign.title,
     status: "OPEN",
     product: {
@@ -175,6 +175,15 @@ async function loadDeskCampaign(accountId: string): Promise<DeskCampaign | null>
     stockReserved: false,
     orderCreated: false,
   };
+}
+
+/** Open roster already on the book. Does not insert a campaign. */
+export async function readConsumerGroupBuy(accountId: string): Promise<DeskCampaign | null> {
+  try {
+    return await loadDeskCampaign(accountId);
+  } catch {
+    return null;
+  }
 }
 
 export async function listDeskGroupBuys(accountId: string): Promise<DeskCampaign[]> {

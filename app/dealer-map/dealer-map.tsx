@@ -40,7 +40,7 @@ export function DealerMap({ owner = false }: { owner?: boolean }) {
     if (!context?.registerTool) return;
     const lifecycle = new AbortController();
     try {
-      void Promise.resolve(context.registerTool({ name: "read_visible_dealers", description: "Read the currently displayed dealer results and participation statuses. Demo records are explicitly labelled. Does not claim or onboard a location.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, untrustedContentHint: true }, execute: (input: unknown) => {
+      void Promise.resolve(context.registerTool({ name: "read_visible_dealers", description: "Read the currently displayed dealer results and participation statuses. Sample records are explicitly labelled. Does not claim or onboard a location.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, untrustedContentHint: true }, execute: (input: unknown) => {
         if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length) throw new Error("This read tool accepts an empty object.");
         return { demo, state, locations, sourcePeriod: demo ? null : data?.sourcePeriod ?? null };
       } }, { signal: lifecycle.signal })).catch(() => {});
@@ -78,11 +78,11 @@ export function DealerMap({ owner = false }: { owner?: boolean }) {
       <label>Participation<select value={status} onChange={e => {setStatus(e.target.value);setSelectedId(null);}}><option value="ALL">All dealers</option>{Object.entries(PARTICIPATION).map(([key,item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
       <button className={styles.primary} type="submit">Search ↗</button>
       <button type="button" className={pilot?styles.primary:styles.quiet} onClick={()=>{setPilot(v=>!v);setDemo(false);setState("NV");setQuery("");setSearch("");setData(null);setSelectedId(null);setStatus("ALL");setReset(n=>n+1);refresh();}}>{pilot?"All Nevada dealers":"Nevada pilot"}</button>
-      <button type="button" className={styles.quiet} onClick={switchDemo}>{demo ? "Back to directory" : "Explore demo map"}</button>
+      <button type="button" className={styles.quiet} onClick={switchDemo}>{demo ? "Back to directory" : "Explore sample map"}</button>
     </form>
     {pilot && <div className={styles.demoBanner}><strong>Nevada pilot</strong> Two real locations with store-published address pins. Grey means they have not joined AmmoSync.</div>}
     <div className={styles.mapOptions}><label><input type="checkbox" checked={mappedOnly} onChange={e=>{setMappedOnly(e.target.checked);setSelectedId(null);}}/> Mapped only</label><span>Counts group nearby pins. Select a count to explore.</span></div>
-    {demo && <div className={styles.demoBanner} role="status"><strong>Demo map</strong> Fictional dealers and illustrative area pins. No real participation, addresses or claims.</div>}
+    {demo && <div className={styles.demoBanner} role="status"><strong>Sample map</strong> Fictional dealers and illustrative area pins. No real participation, addresses or claims.</div>}
     <section className={styles.workspace} aria-label="Dealer map and directory">
       <aside className={styles.directory}>
         <div className={styles.listHeading}><div><h2>{MAP_STATES[state]}</h2><span>{demo ? "Sample locations" : data?.sourcePeriod ? `Registry · ${data.sourcePeriod}` : "Dealer directory"}</span></div><button className={styles.quiet} onClick={refresh} disabled={loading || demo} aria-label="Refresh directory">↻</button></div>
@@ -92,15 +92,15 @@ export function DealerMap({ owner = false }: { owner?: boolean }) {
       </aside>
       <div className={styles.mapPanel}>
         <MapCanvas locations={locations} selectedId={selectedId} onSelect={setSelectedId} state={state} reset={reset} />
-        <div className={styles.mapTop}><span>{demo ? "DEMO · NEVADA" : `${MAP_STATES[state].toUpperCase()} · DEALER NETWORK`}</span><button onClick={() => {setSelectedId(null);setReset(n => n+1);}}>Show pins</button></div>
-        {mapped === 0 && !selected && <div className={styles.mapEmpty}><span className={styles.crosshair}>⌖</span><h2>{loading && !demo ? "Connecting the directory" : "The directory comes first."}</h2><p>Locations appear as pins once their coordinates are verified. Browse the list now, or explore the demo map.</p>{!demo && <button className={styles.primary} onClick={switchDemo}>Explore demo map →</button>}</div>}
+        <div className={styles.mapTop}><span>{demo ? "SAMPLE · NEVADA" : `${MAP_STATES[state].toUpperCase()} · DEALER NETWORK`}</span><button onClick={() => {setSelectedId(null);setReset(n => n+1);}}>Show pins</button></div>
+        {mapped === 0 && !selected && <div className={styles.mapEmpty}><span className={styles.crosshair}>⌖</span><h2>{loading && !demo ? "Connecting the directory" : "The directory comes first."}</h2><p>Locations appear as pins once their coordinates are verified. Browse the list now, or explore the sample map.</p>{!demo && <button className={styles.primary} onClick={switchDemo}>Explore sample map →</button>}</div>}
         {selected && <LocationCard location={selected} owner={owner} close={() => setSelectedId(null)} />}
         <div className={styles.mapBottom}>Green = joined <span>·</span> Grey = unjoined <span>·</span> Approximate pins are labelled</div>
       </div>
     </section>
     {owner && selected && !demo && <ProfileReview key={selected.id} location={selected} onSaved={refresh} />}
     </>}
-    <footer className={styles.footer}><span>Registry presence is separate from AmmoSync participation.</span><span>{demo ? "Demonstration only" : data ? `Directory checked ${new Date(data.fetchedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · refreshes every minute` : ""}</span></footer>
+    <footer className={styles.footer}><span>Registry presence is separate from AmmoSync participation.</span><span>{demo ? "Sample locations only" : data ? `Directory checked ${new Date(data.fetchedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · refreshes every minute` : ""}</span></footer>
   </main>;
 }
 function LocationCard({ location, owner, close }: { location: DealerLocation; owner: boolean; close: () => void }) {

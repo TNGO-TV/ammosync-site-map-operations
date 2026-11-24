@@ -132,7 +132,7 @@ export function BuyDesk({
   const [loadError, setLoadError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [fulfillment, setFulfillment] = useState<"STORAGE" | "PICKUP">("STORAGE");
-  const [notice, setNotice] = useState("Loading live offers…");
+  const [notice, setNotice] = useState("Loading Buy…");
   const [busy, setBusy] = useState(false);
   const [qtyDraft, setQtyDraft] = useState<Record<string, number>>({});
   const [hubs, setHubs] = useState<HubSite[]>([]);
@@ -159,20 +159,21 @@ export function BuyDesk({
       setHubs(Array.isArray(network.warehouses) ? network.warehouses : []);
       setHubBalances(Array.isArray(network.hubBalances) ? network.hubBalances : []);
       if (!payload.purchasingAccount?.accountId) {
-        setNotice("Account loaded without a purchasing book. Refresh once, then place the order.");
+        setNotice("Account loaded without a purchasing account. Refresh once, then place the order.");
       } else if (!payload.purchasingAccount?.canTransact) {
-        setNotice("Account loaded. This book cannot transact yet.");
+        setNotice("Account loaded. This account cannot buy yet.");
       } else {
-        setNotice("Offers loaded. If a hub has no stock, release a Signal. That is not a purchase.");
+        setNotice("Ready. If a hub has no stock, Release a Flare.");
       }
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Could not load offers.");
+      setLoadError(error instanceof Error ? error.message : "Could not load Buy.");
     }
   }, []);
 
   useEffect(() => {
     setCart(readCart());
     const params = new URLSearchParams(window.location.search);
+    const sku = params.get("sku");
     if (params.get("stripe") === "cancel") {
       setNotice("Card checkout cancelled. Cart is still here.");
       window.history.replaceState({}, "", "/app/buy");
@@ -191,16 +192,25 @@ export function BuyDesk({
         const orders = Array.isArray(body.orders) ? body.orders as Array<{ status?: string; mpn?: string }> : [];
         setNotice(
           orders.length
-            ? `Paid. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}. Open Vault to see the lots.`
-            : "Paid. Open Vault to see the lots.",
+            ? `Purchase complete. The boxes are now in your Vault. ${orders.map((order) => `${order.mpn ?? "SKU"} · ${order.status ?? "ALLOCATED"}`).join("; ")}.`
+            : "Purchase complete. The boxes are now in your Vault.",
         );
       }).catch((error) => {
-        setNotice(error instanceof Error ? error.message : "Stripe confirmation failed.");
+        setNotice(error instanceof Error ? error.message : "Card confirmation failed.");
       }).finally(() => setBusy(false));
       return;
     }
-    void load();
+    void load().then(() => {
+      if (!sku) return;
+      setNotice(`Opened ${sku} from the dashboard.`);
+    });
   }, [load, persist]);
+
+  useEffect(() => {
+    const sku = new URLSearchParams(window.location.search).get("sku");
+    if (!sku || !model) return;
+    document.getElementById(`buy-${sku}`)?.scrollIntoView({ block: "nearest" });
+  }, [model]);
 
   const products = model?.products ?? [];
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
@@ -260,7 +270,7 @@ export function BuyDesk({
           warehouseCode: selectedHub,
         }),
       });
-      setNotice(`Flare released for ${product.manufacturer} ${product.mpn}. Not a purchase. It is on the shop Signals board. A licensed shop can Rescue it. Nearest-shop routing is not live.`);
+      setNotice(`Flare released for ${product.manufacturer} ${product.mpn}. A shop can stock it.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not release the Flare.");
     } finally {
@@ -270,7 +280,7 @@ export function BuyDesk({
 
   async function placeOrder(paymentMethod: "PAYMENTCO" | "AMMOSYNC_CREDIT" = "PAYMENTCO") {
     if (!model?.purchasingAccount.accountId) {
-      setNotice("Place order needs a purchasing account. Refresh this page once, then try again.");
+      setNotice("You need a purchasing account before you can buy. Refresh this page once, then try again.");
       await load();
       return;
     }
@@ -318,7 +328,7 @@ export function BuyDesk({
         }
         persist([]);
         await load();
-        setNotice(`Credit order placed: ${placed.join("; ")}. Open Account to see the remaining credit.`);
+        setNotice(`Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}. Open Account to see the remaining credit.`);
         return;
       }
 
@@ -334,7 +344,7 @@ export function BuyDesk({
           }),
         });
         const url = (checkoutBody.checkout as { url?: string } | undefined)?.url;
-        if (!url) throw new Error("Stripe Checkout did not return a URL.");
+        if (!url) throw new Error("Card checkout did not return a URL.");
         window.location.assign(url);
         return;
       }
@@ -358,26 +368,25 @@ export function BuyDesk({
       await load();
       setNotice(
         fulfillment === "PICKUP"
-          ? `Order placed: ${placed.join("; ")}. Open Deliver for warehouse pickup.`
-          : `Order placed: ${placed.join("; ")}. Open Vault to see the lots.`,
+          ? `Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}. Open Deliver to Collect.`
+          : `Purchase complete. The boxes are now in your Vault. ${placed.join("; ")}.`,
       );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Place order failed.");
+      setNotice(error instanceof Error ? error.message : "The purchase did not complete.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <PathChrome title="Place order" email={email}>
+    <PathChrome title="Buy" email={email}>
       <div className={styles.shell}>
       <main className={styles.main}>
         <div className={styles.deskHead}>
-          <p className={styles.deskEyebrow}>Desk · secondary to your Dashboard positions</p>
-          <h1 className={styles.deskTitle}>Place order</h1>
+          <p className={styles.deskEyebrow}>This hub</p>
+          <h1 className={styles.deskTitle}>Buy</h1>
           <p className={styles.lede}>
-            Live shelf for this hub. Add boxes to cart, or Release a Flare when the hub is empty
-            (not a purchase). Delivery is quoted later. Nearest-shop routing is not live.
+            Buy boxes for this hub. Add boxes to cart, or Release a Flare when the hub is empty.
           </p>
           <p className={styles.notice}>{loadError || notice}</p>
           <label className={styles.fulfill}>
@@ -388,19 +397,19 @@ export function BuyDesk({
               ))}
             </select>
           </label>
-          <p className={styles.meta}>Showing {selectedHubName}. Place order still allocates from Four Peaks Arizona.</p>
+          <p className={styles.meta}>Showing {selectedHubName}. Boxes come from Four Peaks Arizona.</p>
         </div>
 
         <section className={styles.layout}>
           <div className={styles.shelf}>
-            {products.length === 0 && !loadError ? <p className={styles.empty}>No active offers on this account yet.</p> : null}
+            {products.length === 0 && !loadError ? <p className={styles.empty}>No sealed boxes on this account yet.</p> : null}
             {products.map((product) => {
               const qty = qtyDraft[product.id] ?? product.offer.minimumBoxes;
               const unit = priceFor(product, qty);
               const hubBoxes = boxesAtHub(product.id);
               const out = hubBoxes < product.offer.minimumBoxes;
               return (
-                <article key={product.id} className={styles.card}>
+                <article key={product.id} id={`buy-${product.id}`} className={styles.card}>
                   <small>{product.caliber} · {product.packSize}-rd</small>
                   <strong>{product.manufacturer} {product.productName}</strong>
                   <p>{product.specification} · {product.mpn}</p>
@@ -408,7 +417,7 @@ export function BuyDesk({
                     {formatMoney(unit)} / box
                     <span>{hubBoxes} boxes at {selectedHubName}</span>
                   </p>
-                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Flare." : product.offer.fulfillmentSummary}</p>
+                  <p className={styles.meta}>{out ? "No stock at this hub. Release a Flare." : String(product.offer.fulfillmentSummary).replace(/warehouse pickup/gi, "Collect")}</p>
                   <div className={styles.row}>
                     <label>
                       Qty
@@ -466,17 +475,17 @@ export function BuyDesk({
             <label className={styles.fulfill}>
               Fulfillment
               <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "STORAGE" | "PICKUP")}>
-                <option value="STORAGE">Keep in vault</option>
-                <option value="PICKUP">Warehouse pickup</option>
+                <option value="STORAGE">Keep in Vault</option>
+                <option value="PICKUP">Collect</option>
               </select>
             </label>
             <p className={styles.total}>Total {formatMoney(cartTotal)}</p>
             <p className={styles.meta}>AmmoSync credit {formatMoney(Number(model?.balances?.storeCreditAvailableCents ?? model?.balances?.storeCreditCents ?? 0))}</p>
             <button type="button" className={styles.place} onClick={() => void placeOrder()} disabled={busy || cartRows.length === 0}>
-              {busy ? "Working…" : "Place order"}
+              {busy ? "Working…" : "Buy boxes"}
             </button>
             <button type="button" className={styles.place} onClick={() => void placeOrder("AMMOSYNC_CREDIT")} disabled={busy || cartRows.length === 0}>
-              Place order with credit
+              Buy with credit
             </button>
             {model?.recentOrders?.length ? (
               <div className={styles.orders}>

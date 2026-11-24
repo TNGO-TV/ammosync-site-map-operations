@@ -1,3 +1,4 @@
+import { getOwnerUser } from "@/lib/owner-user";
 import { getD1 } from "@/db";
 import { mapQuery, projectLocation, type MapProfile } from "@/lib/dealer-map/contracts";
 import { listDeskDealerMap } from "@/lib/demo-dealer-writes";
@@ -5,7 +6,25 @@ import { resolveRuntimeMode } from "@/lib/integrations/readiness";
 import { getServerEnvironment } from "@/lib/integrations/server-environment";
 import { readMapRegistry } from "@/lib/dealer-map/registry";
 import { NEVADA_PILOT, pilotProfile } from "@/lib/dealer-map/pilot";
+import { ReviewHttpError } from "@/lib/review-error";
+
 export async function GET(request: Request) {
+  try {
+    const owner = await getOwnerUser();
+    if (!owner) {
+      throw new ReviewHttpError(
+        403,
+        "OPERATIONS_REQUIRED",
+        "Closest-dealer lookup is limited to AmmoSync operations.",
+      );
+    }
+  } catch (e) {
+    if (e instanceof ReviewHttpError) {
+      return Response.json({ message: e.message }, { status: e.status });
+    }
+    throw e;
+  }
+
   let query;
   try { query = mapQuery(new URL(request.url).searchParams); } catch (e) { return Response.json({ message: (e as Error).message }, { status: 400 }); }
   const runtimeMode = resolveRuntimeMode(getServerEnvironment());
@@ -18,7 +37,7 @@ export async function GET(request: Request) {
     const ids = data.records.map(r => r.licenseId);
     const profiles = ids.length ? (await getD1().prepare(`SELECT * FROM dealer_map_profiles WHERE license_id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<MapProfile>()).results : [];
     const byId = new Map(profiles.map(p => [p.license_id, p]));
-    return Response.json({ locations: data.records.map(r => projectLocation(r, pilotProfile(r, byId.get(r.licenseId)))), sourcePeriod: data.snapshot?.sourcePeriod ?? null, stateRecordCount: data.snapshot?.recordCount ?? 0, limit: 100, fetchedAt: new Date().toISOString() }, { headers: { "cache-control": "public, max-age=30", "x-content-type-options": "nosniff" } });
+    return Response.json({ locations: data.records.map(r => projectLocation(r, pilotProfile(r, byId.get(r.licenseId)))), sourcePeriod: data.snapshot?.sourcePeriod ?? null, stateRecordCount: data.snapshot?.recordCount ?? 0, limit: 100, fetchedAt: new Date().toISOString() }, { headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
   } catch {
     if (runtimeMode === "DEMO") {
       const locations = listDeskDealerMap({ state: query.state, query: query.query });

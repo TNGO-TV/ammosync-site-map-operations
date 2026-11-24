@@ -33,7 +33,7 @@ export function AudienceShell({
   cards,
   children,
 }: AudienceShellProps) {
-  const roleLabel = audience === "consumer" ? "Client portal" : "Dealer portal";
+  const roleLabel = audience === "consumer" ? "Client Portal" : "Dealer Portal";
   const homeHref = audience === "consumer" ? "/app" : "/dealer";
   const roleNote = membershipLabel
     ?? (accessVia === "owner" ? "Owner privilege" : `${audience.toUpperCase()} membership`);
@@ -50,9 +50,12 @@ export function AudienceShell({
         </div>
         <nav className={styles.nav} aria-label={`${roleLabel} navigation`}>
           <Link href="/">Marketing</Link>
-          {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Place order</Link>}
+          {audience === "dealer" ? <Link href="/dealer-map">Dealer map</Link> : <Link href="/app/buy">Scoop yours</Link>}
           <Link href="/operations">Operations</Link>
-          <Link href={ownerSignOutPath(homeHref)}>Sign out</Link>
+          <form method="post" action="/auth/sign-out" style={{ display: "inline" }}>
+            <input type="hidden" name="return_to" value={homeHref} />
+            <button type="submit" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0, textDecoration: "underline" }}>Sign out</button>
+          </form>
         </nav>
       </header>
       <main className={styles.main}>
@@ -66,9 +69,9 @@ export function AudienceShell({
           {" "}
           Owner tools live in{" "}
           <Link href="/operations">/operations</Link>
-          ; the Working Model remains on{" "}
+          . Public marketing stays on{" "}
           <Link href="/">/</Link>
-          {" "}for allowlisted owners.
+          . Signed-in work is on /app or /dealer.
         </p>
         <div className={styles.chrome}>
           {cards.map((card) => (

@@ -9,13 +9,13 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 
 export function DealerBuyDesk({ email }: { email: string }) {
   const [model, setModel] = useState<any>(null);
-  const [notice, setNotice] = useState("Loading dealer offers…");
+  const [notice, setNotice] = useState("Loading Dealer Buy…");
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(4);
   const load = useCallback(async () => {
     try {
       setModel(await readJson("/api/model?audience=DEALER"));
-      setNotice("Dealer shelf. Four Peaks Arizona locker pickup today. Not pay-the-shop. On-hand is network shelf, not your counter. There is no dealer Deliver page.");
+      setNotice("Dealer Buy. Four Peaks Arizona locker pickup today. Not pay-the-shop. On-hand is network, not your counter. There is no dealer Deliver page.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Load failed.");
     }
@@ -67,10 +67,10 @@ export function DealerBuyDesk({ email }: { email: string }) {
       <h1>Dealer Buy</h1>
       <p className={styles.lede}>
         Wholesale pickup from the Four Peaks Arizona locker for this dealer account.
-        Locker pickup is Four Peaks Arizona today. Choosing a hub on this desk is not live.
-        Boxes shown as on hand are network shelf, not your shop counter.
+        Locker pickup is Four Peaks Arizona today. Choosing a hub on Dealer Buy is not live.
+        Boxes shown as on hand are network, not your shop counter.
         This is not List stock for shops and not pay-the-shop. Money here does not pay the shop.
-        Customer never sees this desk. There is no dealer Deliver page. Client Deliver is a customer rail.
+        Customer never sees this. There is no dealer Deliver page. Client Deliver is a customer rail.
       </p>
       <p className={styles.notice}>{notice}</p>
       <div className={styles.row}>
@@ -81,7 +81,7 @@ export function DealerBuyDesk({ email }: { email: string }) {
           <article key={product.id} className={styles.card}>
             <small>{product.caliber}</small>
             <strong>{product.manufacturer} {product.mpn}</strong>
-            <p>{money.format((product.offerPriceCents ?? 0) / 100)} / box · {product.inventoryBoxes} on network shelf</p>
+            <p>{money.format((product.offerPriceCents ?? 0) / 100)} / box · {product.inventoryBoxes} on network</p>
             <div className={styles.row}>
               <button type="button" disabled={busy} onClick={() => void buy(product)}>Place pickup order</button>
               <button type="button" disabled={busy} onClick={() => void buy(product, "AMMOSYNC_CREDIT")}>Place pickup with credit</button>

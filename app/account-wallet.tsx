@@ -86,13 +86,13 @@ const verificationSteps = [
     shortTitle: "Age",
     title: "Age and purchase eligibility",
     description: "Test rule evaluated against the intended purchase and destination.",
-    passedLabel: "DEMO ELIGIBLE",
+    passedLabel: "ELIGIBLE",
     actionLabel: "eligibility check",
   },
   {
     shortTitle: "Address",
     title: "Address and state",
-    description: "Arizona demo address recorded; production validation is not connected.",
+    description: "Arizona address recorded; production validation is not connected.",
     passedLabel: "TEST PASSED",
     actionLabel: "address check",
   },
@@ -100,7 +100,7 @@ const verificationSteps = [
     shortTitle: "Delivery",
     title: "Delivery eligibility",
     description: "Test destination passed the seeded checkout rule set.",
-    passedLabel: "DEMO ELIGIBLE",
+    passedLabel: "ELIGIBLE",
     actionLabel: "delivery check",
   },
 ] as const;
@@ -151,7 +151,7 @@ export function AccountWallet({
         <div className={`${styles.demoStatus} ${verificationComplete ? "" : styles.demoStatusActive}`} aria-live="polite">
           <i aria-hidden="true" />
           <span>
-            <b>{verificationComplete ? "DEMO VERIFIED" : "SIGNUP REPLAY"}</b>
+            <b>{verificationComplete ? "VERIFIED" : "SIGNUP REPLAY"}</b>
             {verificationComplete ? "Integration-ready test account" : activeVerificationStep?.title}
           </span>
         </div>
@@ -183,24 +183,24 @@ export function AccountWallet({
           <header><span aria-hidden="true">◆</span><b>AMMOSYNC CREDIT</b></header>
           <strong>{money(storeCreditCents)}</strong>
           <p>Allocated for eligible purchases on AmmoSync. This is not withdrawable cash.</p>
-          <small>AVAILABLE IMMEDIATELY IN THIS DEMO</small>
+          <small>AVAILABLE IMMEDIATELY</small>
         </article>
         <article>
           <header><span aria-hidden="true">◷</span><b>PENDING CASH</b></header>
           <strong>{money(cashPendingCents)}</strong>
           <p>Approved buyback proceeds still inside the configured payout waiting period.</p>
-          <small>{policyDays}-DAY DEMO PAYOUT POLICY</small>
+          <small>{policyDays}-DAY PAYOUT POLICY</small>
         </article>
         <article className={styles.cashBalance}>
           <header><span aria-hidden="true">↓</span><b>AVAILABLE TO WITHDRAW</b></header>
           <strong>{money(cashAvailableCents)}</strong>
-          <p>Demo cash balance that has completed the configured waiting period.</p>
+          <p>Cash balance that has completed the configured waiting period.</p>
           <small>{cashAvailableCents > 0 ? "WITHDRAWAL ACTION AVAILABLE" : "NO CASH AVAILABLE"}</small>
         </article>
       </div>
 
       <p className={styles.balanceDisclosure}>
-        All balances and movements on this working model are simulated. No bank account,
+        All balances and movements on this wallet are simulated. No bank account,
         stored-value account, card program or money movement is active.
       </p>
 
@@ -236,7 +236,7 @@ export function AccountWallet({
         ) : (
           <div className={styles.ledgerEmpty}><strong>No wallet movements yet.</strong><span>Buyback credits, scheduled cash and AmmoSync Credit purchases will appear here.</span></div>
         )}
-        <p className={styles.ledgerDisclosure}>Demo ledger only. Entries are persisted in integer cents; they do not represent bank deposits or real money movement.</p>
+        <p className={styles.ledgerDisclosure}>Ledger entries are persisted in integer cents; they do not represent bank deposits or real money movement.</p>
       </section>
 
       <div className={styles.accountGrid}>
@@ -248,11 +248,11 @@ export function AccountWallet({
             </div>
             <div className={styles.verificationHeaderActions}>
               <span>{verificationStage}/5 TEST STEPS</span>
-              <button type="button" onClick={replaySignupDemo}>Replay signup demo</button>
+              <button type="button" onClick={replaySignupDemo}>Replay signup</button>
             </div>
           </header>
 
-          <ol className={styles.signupJourney} aria-label="Demo signup progress">
+          <ol className={styles.signupJourney} aria-label="Signup progress">
             {verificationSteps.map((step, index) => {
               const isPassed = index < verificationStage;
               const isCurrent = index === verificationStage;
@@ -281,7 +281,7 @@ export function AccountWallet({
               <>
                 <span className={styles.runnerIcon} aria-hidden="true">✓</span>
                 <div>
-                  <small>DEMO COMPLETE</small>
+                  <small>COMPLETE</small>
                   <strong>Verified account state reached</strong>
                   <p>The shared team review begins here. Replay the flow to explore every simulated step.</p>
                 </div>
@@ -292,7 +292,7 @@ export function AccountWallet({
                 <div>
                   <small>SIMULATION STEP {verificationStage + 1} OF 5</small>
                   <strong>{activeVerificationStep?.title}</strong>
-                  <p>This advances local demo state only. No verification provider or external API is called.</p>
+                  <p>This advances local session state only. No verification provider or external API is called.</p>
                 </div>
                 <button type="button" onClick={advanceSignupDemo}>
                   Simulate {activeVerificationStep?.actionLabel} <span aria-hidden="true">→</span>
@@ -322,7 +322,7 @@ export function AccountWallet({
           <div className={styles.verificationNotice} role="note">
             <b>TEST VERIFICATION ONLY</b>
             <p>
-              These states demonstrate the intended integration and review flow. They are
+              These states show the intended integration and review flow. They are
               not a real identity check, legal determination, delivery approval or substitute
               for transaction-specific compliance controls.
             </p>
@@ -345,7 +345,7 @@ export function AccountWallet({
             <span><b>03</b> Cash becomes available</span>
           </div>
           <small>
-            The current demonstration policy is {policyDays} days. Operations can configure
+            The current payout policy is {policyDays} days. Operations can configure
             this to 14, 30 or another approved period before launch.
           </small>
         </aside>
@@ -401,7 +401,7 @@ export function AccountWallet({
           </li>
           <li className={recentOrder ? styles.completeStep : ""}>
             <span aria-hidden="true">{recentOrder ? "✓" : "02"}</span>
-            <div><b>Authorization recorded</b><p>{recentOrder ? "The selected demo payment rail created an auditable authorization event." : "Waiting for a successful test authorization."}</p><small>{recentOrder ? "RECORDED" : "PENDING"}</small></div>
+            <div><b>Authorization recorded</b><p>{recentOrder ? "The selected payment rail created an auditable authorization event." : "Waiting for a successful test authorization."}</p><small>{recentOrder ? "RECORDED" : "PENDING"}</small></div>
           </li>
           <li className={orderAllocated ? styles.completeStep : recentOrder ? styles.activeStep : ""}>
             <span aria-hidden="true">{orderAllocated ? "✓" : "03"}</span>

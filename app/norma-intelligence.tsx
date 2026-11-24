@@ -266,7 +266,7 @@ export function NormaIntelligence({ onOpenCommerce }: { onOpenCommerce: () => vo
           {filtered.length === 0 && <div className="empty-sku-result">No exact Norma SKU matches this filter.</div>}
         </div>
         <footer className="catalogue-note">
-          <span><b>Public demo fields:</b> identity, pack configuration and manufacturer MSRP.</span>
+          <span><b>Public catalog fields:</b> identity, pack configuration and manufacturer MSRP.</span>
           <span><b>Private commercial fields:</b> dealer cost and margin remain ring-fenced.</span>
         </footer>
       </section>

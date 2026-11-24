@@ -1,17 +1,20 @@
-.workspace {
+.workspace,
+.shell {
+  color-scheme: light;
   --ink: #f4f6f8;
   --ink-2: #ffffff;
   --panel: #ffffff;
   --panel-2: #ffffff;
-  --line: #e2e7ee;
-  --line-soft: #e8edf3;
-  --bone: #152033;
-  --muted: #5c6b7a;
-  --amber: #f3b42a;
-  --amber-2: #8a6508;
-  --cta: #f3b42a;
-  --cta-ink: #07080a;
-  --cta-border: #c48a12;
+  --line: #e4d8cc;
+  --line-soft: #ebe0d6;
+  --bone: #100e0c;
+  --muted: #6b5e52;
+  --copper: #c4845a;
+  --amber: var(--copper);
+  --amber-2: #8a5a38;
+  --cta: var(--copper);
+  --cta-ink: #100e0c;
+  --cta-border: #a86b45;
   color: var(--bone);
 }
 
@@ -19,10 +22,10 @@
   margin: 0;
   font-size: clamp(28px, 3vw, 40px);
   letter-spacing: -0.045em;
-  color: #152033;
+  color: #100e0c;
 }
 
-.shell { min-height: 100vh; background: var(--ink); color: var(--bone); }
+.shell { min-height: 100vh; background: var(--ink); color: var(--bone); color-scheme: light; }
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -32,7 +35,7 @@
   min-height: 72px;
   padding: 0 clamp(18px, 3vw, 44px);
   border-bottom: 1px solid var(--line);
-  background: rgba(27, 30, 37, 0.94);
+  background: #ffffff;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -57,9 +60,9 @@
 .notice {
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1px solid #4a3a12;
+  border: 1px solid #c4a07a;
   border-radius: 2px;
-  background: rgba(243, 180, 42, 0.08);
+  background: rgba(196, 132, 90, 0.08);
   color: var(--amber-2);
 }
 .layout { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 12px; }
@@ -69,7 +72,7 @@
   padding: 18px 20px;
   background: var(--panel-2);
 }
-.card:hover { border-color: #4a3a12; }
+.card:hover { border-color: #c4a07a; }
 .card small { color: var(--amber-2); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800; }
 .card strong {
   display: block;
@@ -96,7 +99,7 @@
   background: var(--ink-2);
   color: var(--bone);
   padding: 0 10px;
-  color-scheme: dark;
+  color-scheme: light;
   font-variant-numeric: tabular-nums;
 }
 .row input:focus, .row select:focus, .row button:focus-visible {
@@ -123,8 +126,8 @@
 .row button:disabled { opacity: 0.45; cursor: not-allowed; }
 .row button.secondary, .row a.secondary, .secondary {
   background: #ffffff;
-  color: #07080a;
-  border: 1px solid #152033;
+  color: #100e0c;
+  border: 1px solid #100e0c;
 }
 .row button.secondary:hover, .row a.secondary:hover, .secondary:hover {
   background: #f4f6f8;

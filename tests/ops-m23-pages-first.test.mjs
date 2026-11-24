@@ -5,15 +5,21 @@ import { assertConsumerHomeDesks, assertDealerHubDesks } from "./ops-desk-pages.
 
 const root = new URL("../", import.meta.url);
 
-test("marketing landing is a live shelf, not a brochure", async () => {
+test("marketing landing is glossary homepage, not a demo shelf", async () => {
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
-  assert.match(landing, /Buy Ammo Smarter/);
-  assert.match(landing, /PublicShelf/);
+  assert.match(landing, /Scoop yours/);
+  assert.match(landing, /Build your Stack/);
+  assert.match(landing, /Market Lab/);
   assert.match(landing, /href="\/app\/buy"/);
   assert.doesNotMatch(landing, /href="\/dealer"/);
-  assert.match(landing, /PLACE ORDER/);
+  assert.doesNotMatch(landing, /PublicShelf/);
+  assert.doesNotMatch(landing, /Place order/);
+  assert.doesNotMatch(landing, /\bshelf\b/i);
+  assert.doesNotMatch(landing, /\blots\b/i);
+  assert.doesNotMatch(landing, /\bdemo\b/i);
+  assert.match(landing, /SCOOP/);
   assert.match(landing, /GROUP BUY/);
-  assert.match(landing, /TRADE/);
+  assert.match(landing, /FLOAT/);
   assert.match(landing, /BUYBACK/);
   assert.match(landing, /DELIVER/);
 });
