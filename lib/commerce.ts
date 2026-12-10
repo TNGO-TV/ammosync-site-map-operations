@@ -8,10 +8,19 @@ export const CASH_PAYOUT_DELAY_DAYS = 14;
 export const EXCHANGE_COMMISSION_BPS = 300;
 export const EXCHANGE_PILOT_STATE_CODE = "AZ";
 
-export type Fulfillment = "STORAGE" | "PICKUP";
+export const US_STATE_CODES: ReadonlySet<string> = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+  "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+  "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+  "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+  "DC",
+]);
+
+export type Fulfillment = "STORAGE" | "PICKUP" | "SHIP";
 export type QuoteStatus = "ACTIVE" | "USED" | "EXPIRED" | "CANCELLED";
-export type OrderStatus = "AUTHORIZED" | "ALLOCATED" | "PICKUP_RESERVED" | "READY_FOR_HANDOFF" | "DECLINED" | "CANCELLED";
-export type PaymentMethod = "PAYMENTCO" | "AMMOSYNC_CREDIT";
+export type OrderStatus = "AUTHORIZED" | "ALLOCATED" | "PICKUP_RESERVED" | "SHIP_RESERVED" | "READY_FOR_HANDOFF" | "DECLINED" | "CANCELLED";
+export type PaymentMethod = "PAYMENTCO" | "AMMOSYNC_CREDIT" | "ACH" | "BANK_TRANSFER" | "2A_CARD";
 export type SettlementMethod = "AMMOSYNC_CREDIT" | "CASH_PAYOUT";
 export type BuybackStatus = "REVIEW_PENDING" | "OFFERED" | "INSPECTION_PENDING" | "SETTLED" | "PAYOUT_SCHEDULED" | "DECLINED" | "CANCELLED" | "EXPIRED";
 
@@ -64,8 +73,8 @@ export function calculateExchangeCommissionCents(merchandiseSubtotalCents: numbe
   return Math.round((merchandiseSubtotalCents * EXCHANGE_COMMISSION_BPS) / 10_000);
 }
 
-export function isExchangeStateEnabled(stateCode: unknown): stateCode is typeof EXCHANGE_PILOT_STATE_CODE {
-  return typeof stateCode === "string" && stateCode.toUpperCase() === EXCHANGE_PILOT_STATE_CODE;
+export function isExchangeStateEnabled(stateCode: unknown): stateCode is string {
+  return typeof stateCode === "string" && US_STATE_CODES.has(stateCode.trim().toUpperCase());
 }
 
 export function parseJsonArray<T>(value: unknown): T[] {
@@ -92,7 +101,7 @@ export function isPaymentVaultReference(value: unknown): value is string {
 }
 
 export function normalizeFulfillment(value: unknown): Fulfillment | null {
-  if (value === "STORAGE" || value === "PICKUP") return value;
+  if (value === "STORAGE" || value === "PICKUP" || value === "SHIP") return value;
   return null;
 }
 
@@ -104,6 +113,9 @@ export function normalizeSettlementMethod(value: unknown): SettlementMethod | nu
 export function normalizePaymentMethod(value: unknown): PaymentMethod | null {
   if (value === undefined || value === "PAYMENTCO") return "PAYMENTCO";
   if (value === "AMMOSYNC_CREDIT") return "AMMOSYNC_CREDIT";
+  if (value === "ACH" || value === "ECHECK_ACH") return "ACH";
+  if (value === "BANK_TRANSFER" || value === "ACH_BANK_TRANSFER") return "BANK_TRANSFER";
+  if (value === "2A_CARD" || value === "CARD_2A_GATEWAY") return "2A_CARD";
   return null;
 }
 

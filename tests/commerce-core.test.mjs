@@ -46,12 +46,16 @@ test("forecast helpers preserve transparent risk and reference calculations", ()
 test("commerce boundaries accept only known fulfilment values and test references", () => {
   assert.equal(normalizeFulfillment("STORAGE"), "STORAGE");
   assert.equal(normalizeFulfillment("PICKUP"), "PICKUP");
+  assert.equal(normalizeFulfillment("SHIP"), "SHIP");
   assert.equal(normalizeFulfillment("DELIVERY"), null);
   assert.equal(normalizeSettlementMethod("AMMOSYNC_CREDIT"), "AMMOSYNC_CREDIT");
   assert.equal(normalizeSettlementMethod("CASH_PAYOUT"), "CASH_PAYOUT");
   assert.equal(normalizeSettlementMethod("BANK_TRANSFER"), null);
   assert.equal(normalizePaymentMethod(undefined), "PAYMENTCO");
   assert.equal(normalizePaymentMethod("AMMOSYNC_CREDIT"), "AMMOSYNC_CREDIT");
+  assert.equal(normalizePaymentMethod("ACH"), "ACH");
+  assert.equal(normalizePaymentMethod("BANK_TRANSFER"), "BANK_TRANSFER");
+  assert.equal(normalizePaymentMethod("2A_CARD"), "2A_CARD");
   assert.equal(normalizePaymentMethod("CARD_NUMBER"), null);
   assert.equal(isPaymentVaultReference("vaultref:paymentco:pm_opaque_reference_001"), true);
   assert.equal(isPaymentVaultReference("4242424242424242"), false);
@@ -68,6 +72,8 @@ test("TC-E2E-002 calculates exactly 3% on merchandise and keeps other costs sepa
   assert.throws(() => calculateExchangeCommissionCents(400.25), /positive integer/);
   assert.equal(isExchangeStateEnabled("AZ"), true);
   assert.equal(isExchangeStateEnabled("az"), true);
-  assert.equal(isExchangeStateEnabled("CA"), false);
+  assert.equal(isExchangeStateEnabled("CA"), true);
+  assert.equal(isExchangeStateEnabled("TX"), true);
+  assert.equal(isExchangeStateEnabled("XX"), false);
   assert.match(exchangePaymentReference("12345678-1234-4234-8234-123456789abc"), /^pc_test_exchange_[a-z0-9]+$/);
 });

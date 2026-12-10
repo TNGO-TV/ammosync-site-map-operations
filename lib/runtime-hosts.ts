@@ -7,6 +7,8 @@ export const PRODUCTION_RUNTIME_HOSTS: ReadonlySet<string> = new Set([
   "clients.ammosync.com",
   "dealers.ammosync.com",
   "operations.ammosync.com",
+  "ammosync.co.za",
+  "www.ammosync.co.za",
 ]);
 
 /** Worker script names that are production regardless of the host a request used. */

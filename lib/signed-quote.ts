@@ -10,7 +10,7 @@ type SignedQuotePayloadBase = {
   productId: string;
   merchantId: string;
   quantity: number;
-  fulfillment: "STORAGE" | "PICKUP";
+  fulfillment: "STORAGE" | "PICKUP" | "SHIP";
   unitPriceCents: number;
   subtotalCents: number;
   marketReferenceCents: number;

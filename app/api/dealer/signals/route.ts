@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     const product = BUY_SHELF_SEED.find((row) => row.id === payload.productId);
     if (!product) throw new ReviewHttpError(400, "UNKNOWN_SKU", "Choose a live SKU.");
     if (typeof payload.boxes !== "number") {
-      throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
+      throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 100000 boxes.");
     }
     const warehouseCode = typeof payload.warehouseCode === "string" ? payload.warehouseCode : undefined;
     if (payload.action === "OFFER") {

@@ -20,7 +20,7 @@ type StoredQuote = {
   productId: string;
   merchantId: string;
   quantity: number;
-  fulfillment: "STORAGE" | "PICKUP";
+  fulfillment: "STORAGE" | "PICKUP" | "SHIP";
   unitPriceCents: number;
   subtotalCents: number;
   marketReferenceCents: number;
@@ -80,8 +80,8 @@ export async function POST(request: Request) {
     }
     if (!isUuid(clientRequestId)) throw new ReviewHttpError(400, "INVALID_REQUEST_ID", "clientRequestId must be a UUID.");
     if (!isProductId(productId)) throw new ReviewHttpError(400, "INVALID_PRODUCT", "Select a valid exact SKU.");
-    if (!Number.isInteger(quantity) || Number(quantity) < 1 || Number(quantity) > 50) throw new ReviewHttpError(400, "INVALID_QUANTITY", "Quantity must be 1–50 sealed boxes.");
-    if (!fulfillment) throw new ReviewHttpError(400, "INVALID_FULFILLMENT", "Select storage or pickup.");
+    if (!Number.isInteger(quantity) || Number(quantity) < 1 || Number(quantity) > 100_000) throw new ReviewHttpError(400, "INVALID_QUANTITY", "Quantity must be 1–100000 sealed boxes.");
+    if (!fulfillment) throw new ReviewHttpError(400, "INVALID_FULFILLMENT", "Select storage, pickup, or ship.");
 
     const account = await requirePurchasingAccount(member, accountId);
     if (account.accountType === "DEALER" && fulfillment === "STORAGE") {

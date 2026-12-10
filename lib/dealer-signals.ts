@@ -147,8 +147,8 @@ async function insertShopRow(source: "DEALER_NEED" | "DEALER_OFFER", input: {
   warehouseCode?: string;
 }): Promise<DealerSignal> {
   await ensureDealerSignals();
-  if (input.boxes < 1 || input.boxes > 500) {
-    throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 500 boxes.");
+  if (input.boxes < 1 || input.boxes > 100_000) {
+    throw new ReviewHttpError(400, "INVALID_QUANTITY", "Need 1 to 100000 boxes.");
   }
   const warehouseCode = resolveWarehouse(input.warehouseCode);
   const id = crypto.randomUUID();

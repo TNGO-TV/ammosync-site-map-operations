@@ -1,7 +1,7 @@
 import { isProductionRuntimeHost, isProductionWorker } from "../runtime-hosts.ts";
 import { OUTBOX_PUBLISHER_REGISTERED } from "./outbox-registry.ts";
 
-export const RUNTIME_MODES = ["DEMO", "PILOT", "PRODUCTION"] as const;
+export const RUNTIME_MODES = ["DEMO", "PILOT", "PRODUCTION", "LIVE"] as const;
 export type RuntimeMode = typeof RUNTIME_MODES[number];
 
 export type ProviderKey =

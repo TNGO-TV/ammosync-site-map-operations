@@ -69,7 +69,7 @@ type StoredTrade = {
   totalCents: number;
   paymentProvider: string | null;
   paymentReference: string | null;
-  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION";
+  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION" | "LIVE";
   paymentInputRef: string | null;
   sandboxState: ExchangeSandboxState | null;
   sandboxExceptionOpen: number;
@@ -1084,7 +1084,7 @@ async function replayOrConflict(
   existing: StoredTrade,
   payload: Record<string, unknown>,
   requestId: string,
-  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION",
+  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION" | "LIVE",
   paymentInputRef: string,
   buyer: ActiveMember,
   qaConfiguration: PrivateExchangeQaConfiguration | null = null,

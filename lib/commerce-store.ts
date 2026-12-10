@@ -995,7 +995,7 @@ export async function getCommerceModel(memberId: string, purchasingAccount: Purc
 
 export async function getProductForQuote(
   productId: string,
-  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION",
+  runtimeMode: "DEMO" | "PILOT" | "PRODUCTION" | "LIVE",
   account: PurchasingContext,
   quantity: number,
 ) {

@@ -44,7 +44,9 @@
         { "pattern": "www.ammosync.com", "custom_domain": true },
         { "pattern": "clients.ammosync.com", "custom_domain": true },
         { "pattern": "dealers.ammosync.com", "custom_domain": true },
-        { "pattern": "operations.ammosync.com", "custom_domain": true }
+        { "pattern": "operations.ammosync.com", "custom_domain": true },
+        { "pattern": "ammosync.co.za", "custom_domain": true },
+        { "pattern": "www.ammosync.co.za", "custom_domain": true }
       ],
       "d1_databases": [
         {

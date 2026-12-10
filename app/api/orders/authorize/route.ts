@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       throw new ReviewHttpError(400, "INVALID_REQUEST", "A valid quote and request ID are required.");
     }
     const paymentMethod = normalizePaymentMethod(payload.paymentMethod);
-    if (!paymentMethod) throw new ReviewHttpError(400, "INVALID_PAYMENT_METHOD", "Choose PaymentCo simulation or available AmmoSync Credit.");
+    if (!paymentMethod) throw new ReviewHttpError(400, "INVALID_PAYMENT_METHOD", "Choose 2A Card, ACH, Bank Transfer, PaymentCo, or AmmoSync Credit.");
     if (runtimeMode === "DEMO" && paymentMethod === "PAYMENTCO") {
       assertSimulatedMoneyMovementAllowed(environment);
     }
