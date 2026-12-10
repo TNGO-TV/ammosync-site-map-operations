@@ -17,7 +17,7 @@ test("Task 6 walk: dealer desks gate DEALER and render live components", async (
   }
   const home = await readRel("app/dealer/page.tsx");
   assert.match(home, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.match(home, /DealerDashboardHome/);
+  assert.match(home, /DealerPortalView|DealerDashboardHome/);
 
   const claim = await readRel("app/dealer-map/claim/page.tsx");
   assert.match(claim, /requireAudienceAccess\("DEALER"/);

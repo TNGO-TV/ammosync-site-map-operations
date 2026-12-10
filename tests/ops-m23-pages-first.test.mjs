@@ -42,10 +42,10 @@ test("dealer hub lists live desks", async () => {
   await assertDealerHubDesks();
 });
 
-test("home keeps marketing for the public and sends members to /app", async () => {
+test("home routes to institutional terminal portals and keeps portal desks intact", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /MarketingLanding/);
-  assert.match(page, /redirect\(portalEntry\)/);
+  assert.match(page, /\/client/);
+  assert.match(page, /\/dealer/);
   assert.doesNotMatch(page, /WorkingModel/);
   await access(new URL("app/app/page.tsx", root));
   await access(new URL("app/dealer/page.tsx", root));

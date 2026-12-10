@@ -74,7 +74,7 @@ test("dealer dashboard wires payout sandbox on /dealer and keeps Flare/Rescue la
   assert.match(css, /frameTile/);
   assert.doesNotMatch(css, /#6d28d9|#7c3aed|#8b5cf6|purple/i);
 
-  assert.match(home, /DealerDashboardHome/);
+  assert.match(home, /DealerPortalView|DealerDashboardHome/);
   assert.match(home, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
   assert.doesNotMatch(home, /AudienceShell/);
   assert.match(loader, /\/api\/dealer\/signals/);

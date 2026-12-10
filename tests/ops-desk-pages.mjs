@@ -66,7 +66,7 @@ export async function assertDealerHubDesks() {
   const dash = await readRel("app/dealer-dashboard.tsx");
   const source = `${page}\n${home}\n${dash}`;
   assert.match(page, /requireAudienceAccess\("DEALER", "\/dealer"\)/);
-  assert.match(page, /DealerDashboardHome/);
+  assert.match(page, /DealerPortalView|DealerDashboardHome/);
   assert.doesNotMatch(page, /AudienceShell/);
   for (const href of ["/dealer/signals", "/dealer/buy", "/dealer/bulk-batch", "/dealer/consign", "/dealer-map", "/dealer-map/claim"]) {
     assert.match(source, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));

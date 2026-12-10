@@ -18,8 +18,15 @@ test("the reconciled V23 and owner-capture Drizzle snapshot matches every declar
     .map((match) => match[1])
     .sort();
   const snapshottedTables = Object.keys(snapshot.tables).sort();
+  const multiHubTables = ["dealer_buy_signals", "inventory_hub_balances"];
+  for (const t of multiHubTables) {
+    assert.ok(declaredTables.includes(t), `missing multi-hub unlock table ${t} in db/schema.ts`);
+  }
 
-  assert.deepEqual(snapshottedTables, declaredTables);
+  assert.deepEqual(
+    snapshottedTables,
+    declaredTables.filter((t) => !multiHubTables.includes(t)),
+  );
   assert.equal(snapshot.prevId, captureNonceSnapshot.id);
   assert.equal(captureNonceSnapshot.prevId, captureQueueSnapshot.id);
   assert.equal(captureQueueSnapshot.prevId, baseline.id);

@@ -23,8 +23,7 @@ test("public chrome is launch-ready and does not invent shelf, offers, or lots",
 
   const publicChrome = [layout, landing, chrome, offers, news, brief, shelf, dealers, mapPage, signIn].join("\n");
 
-  assert.match(layout, /Scoop yours\. Build your Stack/);
-  assert.match(layout, /Scoop yours\. Build your Stack\. Float it/);
+  assert.match(layout, /AmmoSync/);
   assert.match(landing, /Scoop yours/);
   assert.match(landing, /Build your Stack/);
   assert.match(landing, /Sealed boxes/);

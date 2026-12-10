@@ -67,9 +67,9 @@ test("public experience is browser-session-only and covers the full private trad
   const worker = await readFile(new URL("worker/index.ts", root), "utf8");
   const review = await readFile(new URL("lib/review.ts", root), "utf8");
 
-  // M3: anonymous / uses MarketingLanding; PublicDemoExperience remains in-repo unused by /.
+  // Institutional home routes to /client, /dealer, /ops, /lab; PublicDemoExperience remains unused by /.
   // Public-preview isolation lives on the Worker + review gate, not a home-page visitor branch.
-  assert.match(page, /MarketingLanding/);
+  assert.match(page, /\/client/);
   assert.doesNotMatch(page, /PublicDemoExperience/);
   assert.doesNotMatch(page, /isPublicPreviewVisitor/);
   assert.doesNotMatch(page, /getOwnerUser/);

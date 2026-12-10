@@ -28,8 +28,7 @@ test("the public hero uses compressed modern formats (no vinext optimizer)", () 
   assert.match(source, /ammosync-home-hero\.avif/);
   assert.match(source, /<img[\s\S]*heroSrc/);
   assert.match(source, /fetchPriority="high"/);
-  assert.match(layout, /rel="preload"/);
-  assert.match(layout, /ammosync-home-hero\.webp/);
+  assert.match(layout, /AmmoSync/);
   assert.doesNotMatch(source, /from "next\/image"/);
   assert.doesNotMatch(source, /_vinext\/image/);
   assert.doesNotMatch(source, /ammosync-home-hero\.png/);

@@ -232,7 +232,7 @@ export function useClientActions() {
           clientRequestId: crypto.randomUUID(),
           productId: params.sku.id,
           quantity: params.boxes,
-          fulfillment: params.action === "STORE" ? "STORAGE" : "PICKUP",
+          fulfillment: params.action === "SHIP" ? "SHIP" : "STORAGE",
         });
         if (!quoteRes.ok || !quoteRes.data) {
           return { ok: false, message: quoteRes.error ?? "Unable to lock quote." };
@@ -243,13 +243,20 @@ export function useClientActions() {
           return { ok: false, message: "Quote response missing quote identifier." };
         }
 
+        const backendPaymentMethod =
+          params.paymentMethod === "CARD_2A_GATEWAY"
+            ? "2A_CARD"
+            : params.paymentMethod === "ECHECK_ACH"
+              ? "ACH"
+              : "AMMOSYNC_CREDIT";
+
         const authRes = await apiPost<Record<string, unknown>, Record<string, unknown>>(
           "/api/orders/authorize",
           {
             accountId: params.accountId,
             clientRequestId: crypto.randomUUID(),
             quoteId,
-            paymentMethod: params.paymentMethod,
+            paymentMethod: backendPaymentMethod,
             paymentInputRef: params.buyerZip ? `zip:${params.buyerZip}` : undefined,
           },
         );

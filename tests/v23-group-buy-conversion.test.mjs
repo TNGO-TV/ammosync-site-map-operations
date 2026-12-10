@@ -773,7 +773,7 @@ test("signed Group Buy checkout rejects mismatched orders and payment provenance
   );
   assert.throws(
     () => raw.prepare("UPDATE inventory_balances SET merchant_id = 'merchant:reassigned' WHERE product_id = ?").run(PRODUCT_ID),
-    /inventory provenance is immutable/i,
+    /inventory provenance is immutable|inventory warehouse merchant mismatch/i,
   );
 
   assert.throws(

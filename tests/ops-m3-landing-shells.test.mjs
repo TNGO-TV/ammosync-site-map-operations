@@ -8,9 +8,8 @@ test("anonymous home uses marketing landing; signed-in members go to /app", asyn
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   const landing = await readFile(new URL("app/marketing-landing.tsx", root), "utf8");
 
-  assert.match(page, /portalEntryPathForHost/);
-  assert.match(page, /MarketingLanding/);
-  assert.match(page, /redirect\(portalEntry\)/);
+  assert.match(page, /\/client/);
+  assert.match(page, /\/dealer/);
   assert.doesNotMatch(page, /PublicDemoExperience/);
   assert.doesNotMatch(page, /WorkingModel/);
 
@@ -40,7 +39,7 @@ test("consumer and dealer shells use audience access and link to operations", as
   assert.match(consumer, /CustomerDashboardHome|Consumer dashboard|Dashboard · AmmoSync/);
 
   assert.match(dealer, /requireAudienceAccess\("DEALER"/);
-  assert.match(dealer, /Dealer dashboard/);
+  assert.match(dealer, /Dealer Portal|Dealer dashboard/);
 
   assert.match(shell, /\/operations/);
   assert.match(shell, /membership|Owner privilege/);

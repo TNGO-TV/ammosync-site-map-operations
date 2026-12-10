@@ -14,9 +14,11 @@ test("robots.ts allows public paths and blocks portals", async () => {
   assert.match(robots, /sitemap: "https:\/\/ammosync\.com\/sitemap\.xml"/);
 });
 
-test("sitemap includes /dealers", async () => {
+test("sitemap includes public terminal routes", async () => {
   const sitemap = await read("app/sitemap.ts");
-  assert.match(sitemap, /ammosync\.com\/dealers/);
+  assert.match(sitemap, /ammosync\.co\.za/);
+  assert.match(sitemap, /\/client/);
+  assert.match(sitemap, /\/lab/);
 });
 
 test("favicon.ico route redirects to favicon.svg", async () => {

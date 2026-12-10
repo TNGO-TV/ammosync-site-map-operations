@@ -345,7 +345,7 @@ export function useDealerActions() {
             accountId,
             clientRequestId: crypto.randomUUID(),
             quoteId: input.offerId,
-            paymentMethod: "ACH_BANK_TRANSFER",
+            paymentMethod: "BANK_TRANSFER",
             paymentInputRef: `ach:${input.routingNumber.slice(0, 9)}:${input.accountLast4}`,
           },
         );

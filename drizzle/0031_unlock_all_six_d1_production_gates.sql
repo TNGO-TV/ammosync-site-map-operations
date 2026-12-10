@@ -1,3 +1,5 @@
+PRAGMA foreign_keys=OFF;
+--> statement-breakpoint
 PRAGMA defer_foreign_keys=ON;
 --> statement-breakpoint
 CREATE TABLE `__new_commerce_offers` (
@@ -1252,3 +1254,6 @@ CREATE INDEX IF NOT EXISTS `dealer_buy_signals_hub_status_idx` ON `dealer_buy_si
 CREATE INDEX IF NOT EXISTS `dealer_buy_signals_created_idx` ON `dealer_buy_signals` (`created_at`);
 --> statement-breakpoint
 PRAGMA defer_foreign_keys=OFF;
+--> statement-breakpoint
+PRAGMA foreign_keys=ON;
+

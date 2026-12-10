@@ -285,8 +285,8 @@ WHEN NOT EXISTS (
         AND NEW.payment_method IN ('PAYMENTCO', 'AMMOSYNC_CREDIT', 'ACH', 'BANK_TRANSFER', '2A_CARD'))
       OR
       (quote.group_buy_conversion_item_id IS NOT NULL
-        AND NEW.payment_method IN ('PAYMENTCO', 'AMMOSYNC_CREDIT', 'ACH', 'BANK_TRANSFER', '2A_CARD')
-        AND json_extract(quote.signed_payload_json, '$.paymentMethod') IN ('PAYMENTCO', 'AMMOSYNC_CREDIT', 'ACH', 'BANK_TRANSFER', '2A_CARD')
+        AND NEW.payment_method IN ('PAYMENTCO', 'ACH', 'BANK_TRANSFER', '2A_CARD')
+        AND json_extract(quote.signed_payload_json, '$.paymentMethod') IN ('PAYMENTCO', 'ACH', 'BANK_TRANSFER', '2A_CARD')
         AND EXISTS (
           SELECT 1 FROM `group_buy_conversion_items` item
           JOIN `group_buy_participant_acceptances` acceptance ON acceptance.id = item.acceptance_id

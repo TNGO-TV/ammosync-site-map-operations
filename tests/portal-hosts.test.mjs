@@ -90,12 +90,10 @@ test("home and worker redirect portal / into gated entry paths", async () => {
   assert.match(helpers, /operations\.ammosync\.com/);
   assert.doesNotMatch(helpers, /clients\.ammosync\.co\.za/);
 
-  assert.match(page, /portalEntryPathForHost/);
-  assert.match(page, /redirect\(portalEntry\)/);
-  assert.ok(
-    page.indexOf("portalEntryPathForHost") < page.indexOf("MarketingLanding"),
-    "portal redirect must run before MarketingLanding gate",
-  );
+  assert.match(page, /\/client/);
+  assert.match(page, /\/dealer/);
+  assert.match(page, /\/ops/);
+  assert.match(page, /\/lab/);
 
   assert.match(worker, /portalEntryPathForHost/);
   assert.match(worker, /status:\s*307/);

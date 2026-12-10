@@ -4,11 +4,11 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 
-test("authenticated home keeps the public shelf instead of bouncing into /app", () => {
+test("authenticated home keeps the institutional portal directory instead of bouncing into /app", () => {
   const page = readFileSync(new URL("app/page.tsx", root), "utf8");
 
-  assert.match(page, /requestHeaders\.get\("host"\) \?\? requestHeaders\.get\("x-forwarded-host"\)/);
-  assert.match(page, /MarketingLanding/);
+  assert.match(page, /\/client/);
+  assert.match(page, /\/dealer/);
   assert.doesNotMatch(page, /getOwnerUser/);
   assert.doesNotMatch(page, /redirect\("\/app"\)/);
   assert.doesNotMatch(page, /getCommerceModel/);
