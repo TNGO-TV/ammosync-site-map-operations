@@ -40,11 +40,6 @@
       "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
       "workers_dev": false,
       "routes": [
-        { "pattern": "ammosync.com", "custom_domain": true },
-        { "pattern": "www.ammosync.com", "custom_domain": true },
-        { "pattern": "clients.ammosync.com", "custom_domain": true },
-        { "pattern": "dealers.ammosync.com", "custom_domain": true },
-        { "pattern": "operations.ammosync.com", "custom_domain": true },
         { "pattern": "ammosync.co.za", "custom_domain": true },
         { "pattern": "www.ammosync.co.za", "custom_domain": true }
       ],
