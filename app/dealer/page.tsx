@@ -1,22 +1,13 @@
-import { requireAudienceAccess } from "@/lib/audience-access";
-import { ownerSignOutPath } from "@/lib/owner-auth-paths";
-import { DealerDashboardHome } from "./dealer-dashboard-home";
+import type { Metadata } from "next";
+import { DealerPortalView } from "./dealer-portal";
 
-export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Dealer dashboard · AmmoSync",
+export const metadata: Metadata = {
+  title: "Dealer Portal (Verified FFL) · AmmoSync",
+  description:
+    "Verified FFL wholesale bulk/pallet desk across 6 hubs, out-of-stock dealer_buy_signals board, vault consignments, and ACH/Bank Transfer settlement.",
   robots: { index: false, follow: false },
 };
 
-export default async function DealerPortalShellPage() {
-  const access = await requireAudienceAccess("DEALER", "/dealer");
-  const name = access.identity.displayName || access.identity.email.split("@")[0] || "there";
-
-  return (
-    <DealerDashboardHome
-      dealerName={name}
-      email={access.identity.email}
-      signOutHref={ownerSignOutPath("/dealer")}
-    />
-  );
+export default function DealerPortalPage() {
+  return <DealerPortalView />;
 }
