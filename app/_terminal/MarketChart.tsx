@@ -45,7 +45,10 @@ export function PriceForecastChart({
   const buildPath = (getter: (p: MarketLabPricePoint) => number) => {
     if (series.length === 0) return "";
     return series
-      .map((pt, i) => `${i === 0 ? "M" : "L"}${mapX(i, series.length).toFixed(1)},${mapY(getter(pt)).toFixed(1)}`)
+      .map(
+        (pt, i) =>
+          `${i === 0 ? "M" : "L"}${mapX(i, series.length).toFixed(1)},${mapY(getter(pt)).toFixed(1)}`,
+      )
       .join(" ");
   };
 
@@ -61,7 +64,6 @@ export function PriceForecastChart({
         role="img"
         aria-label={`Tiger spot versus market index and ${horizon} CPR forecast chart`}
       >
-        {/* Grid & Y-axis ticks */}
         {yTicks.map((tick) => {
           const y = mapY(tick);
           return (
@@ -71,14 +73,14 @@ export function PriceForecastChart({
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke={tick === 0 ? "#343e4e" : "#1c222c"}
+                stroke={tick === 0 ? "#4A5C6A" : "#253745"}
                 strokeWidth={tick === 0 ? 1.25 : 1}
               />
               <text
                 x={padLeft - 8}
                 y={y + 3}
                 textAnchor="end"
-                fill="#8a95a5"
+                fill="#9BA8AB"
                 fontSize="10"
                 fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
               >
@@ -88,17 +90,15 @@ export function PriceForecastChart({
           );
         })}
 
-        {/* Y-axis spine */}
         <line
           x1={padLeft}
           y1={padTop}
           x2={padLeft}
           y2={padTop + plotH}
-          stroke="#343e4e"
+          stroke="#4A5C6A"
           strokeWidth="1"
         />
 
-        {/* X-axis ticks */}
         {xTicks.map((label, idx) => {
           const step = xTicks.length > 7 ? Math.ceil(xTicks.length / 7) : 1;
           if (idx % step !== 0 && idx !== xTicks.length - 1) return null;
@@ -109,7 +109,7 @@ export function PriceForecastChart({
               x={x}
               y={height - 8}
               textAnchor="middle"
-              fill="#626d7d"
+              fill="#6E808D"
               fontSize="10"
               fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
             >
@@ -118,7 +118,6 @@ export function PriceForecastChart({
           );
         })}
 
-        {/* Zero baseline when empty, or live series paths */}
         {series.length === 0 ? (
           <>
             <line
@@ -126,7 +125,7 @@ export function PriceForecastChart({
               y1={mapY(0)}
               x2={width - padRight}
               y2={mapY(0)}
-              stroke="#d98a4e"
+              stroke="#CCD0CF"
               strokeWidth="1.5"
               strokeDasharray="4 4"
             />
@@ -134,7 +133,7 @@ export function PriceForecastChart({
               x={padLeft + plotW / 2}
               y={padTop + plotH / 2}
               textAnchor="middle"
-              fill="#626d7d"
+              fill="#9BA8AB"
               fontSize="11"
               fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
             >
@@ -143,12 +142,12 @@ export function PriceForecastChart({
           </>
         ) : (
           <>
-            <path d={indexPath} fill="none" stroke="#8a95a5" strokeWidth="1.5" />
-            <path d={spotPath} fill="none" stroke="#d98a4e" strokeWidth="2" />
+            <path d={indexPath} fill="none" stroke="#9BA8AB" strokeWidth="1.5" />
+            <path d={spotPath} fill="none" stroke="#CCD0CF" strokeWidth="2" />
             <path
               d={forecastPath}
               fill="none"
-              stroke="#22c55e"
+              stroke="#5EC29B"
               strokeWidth="1.5"
               strokeDasharray="5 3"
             />
@@ -158,15 +157,15 @@ export function PriceForecastChart({
 
       <div className="term-chart-legend" style={{ marginBlockStart: 8 }}>
         <span className="term-legend-item">
-          <span className="term-legend-swatch" style={{ background: "#d98a4e" }} />
+          <span className="term-legend-swatch" style={{ background: "#CCD0CF" }} />
           Tiger Spot CPR
         </span>
         <span className="term-legend-item">
-          <span className="term-legend-swatch" style={{ background: "#8a95a5" }} />
+          <span className="term-legend-swatch" style={{ background: "#9BA8AB" }} />
           Market Index CPR
         </span>
         <span className="term-legend-item">
-          <span className="term-legend-swatch" style={{ background: "#22c55e" }} />
+          <span className="term-legend-swatch" style={{ background: "#5EC29B" }} />
           {horizon.toUpperCase()} Forecast Curve
         </span>
       </div>
@@ -228,14 +227,14 @@ export function ShortageProbabilityChart({
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke={tick === 0 ? "#343e4e" : "#1c222c"}
+                stroke={tick === 0 ? "#4A5C6A" : "#253745"}
                 strokeWidth={tick === 0 ? 1.25 : 1}
               />
               <text
                 x={padLeft - 8}
                 y={y + 3}
                 textAnchor="end"
-                fill="#8a95a5"
+                fill="#9BA8AB"
                 fontSize="10"
                 fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
               >
@@ -250,7 +249,7 @@ export function ShortageProbabilityChart({
           y1={padTop}
           x2={padLeft}
           y2={padTop + plotH}
-          stroke="#343e4e"
+          stroke="#4A5C6A"
           strokeWidth="1"
         />
 
@@ -264,7 +263,7 @@ export function ShortageProbabilityChart({
               x={x}
               y={height - 8}
               textAnchor="middle"
-              fill="#626d7d"
+              fill="#6E808D"
               fontSize="10"
               fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
             >
@@ -280,7 +279,7 @@ export function ShortageProbabilityChart({
               y1={mapY(0)}
               x2={width - padRight}
               y2={mapY(0)}
-              stroke="#ef4444"
+              stroke="#D66868"
               strokeWidth="1.5"
               strokeDasharray="4 4"
             />
@@ -288,7 +287,7 @@ export function ShortageProbabilityChart({
               x={padLeft + plotW / 2}
               y={padTop + plotH / 2}
               textAnchor="middle"
-              fill="#626d7d"
+              fill="#9BA8AB"
               fontSize="11"
               fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
             >
@@ -296,13 +295,13 @@ export function ShortageProbabilityChart({
             </text>
           </>
         ) : (
-          <path d={probPath} fill="none" stroke="#ef4444" strokeWidth="2" />
+          <path d={probPath} fill="none" stroke="#D66868" strokeWidth="2" />
         )}
       </svg>
 
       <div className="term-chart-legend" style={{ marginBlockStart: 8 }}>
         <span className="term-legend-item">
-          <span className="term-legend-swatch" style={{ background: "#ef4444" }} />
+          <span className="term-legend-swatch" style={{ background: "#D66868" }} />
           Shortage Probability % ({horizon.toUpperCase()})
         </span>
       </div>

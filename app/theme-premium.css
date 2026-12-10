@@ -1,31 +1,29 @@
-/* Public surface. Copper is locked — it plays on ink and on bone.
-   --amber keeps the existing token name and now points at Copper.
-   Hit stays --green. Do not invert ink back to beige. */
+/* Luxury Midnight Navy & Platinum Palette — ammosync.co.za */
 :root {
-  --ink: #07080a;
-  --ink-2: #101216;
-  --panel: #14161b;
-  --panel-2: #1b1e25;
-  --line: #2c3038;
-  --line-soft: #22252c;
-  --bone: #f3ebe3;
-  --muted: #b8b4a8;
-  --copper: #c4845a;
-  --copper-light: #e0a06a;
+  --ink: #06141b;
+  --ink-2: #0a1a24;
+  --panel: #11212d;
+  --panel-2: #182b38;
+  --line: #253745;
+  --line-soft: #1b2d3a;
+  --bone: #ccd0cf;
+  --muted: #9ba8ab;
+  --copper: #ccd0cf;
+  --copper-light: #e6eae9;
   --amber: var(--copper);
   --amber-2: var(--copper-light);
-  --green: #3dd68c;
-  --red: #ff6f64;
+  --green: #5ec29b;
+  --red: #d66868;
 }
 
 html,
 body {
   background: var(--ink);
   color: var(--bone);
-  font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 ::selection {
-  background: rgba(196, 132, 90, 0.28);
-  color: var(--bone);
+  background: rgba(204, 208, 207, 0.22);
+  color: #e6eae9;
 }

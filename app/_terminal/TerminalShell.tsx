@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "./BrandLogo";
 
 export type TerminalRoute = "/" | "/client" | "/dealer" | "/ops" | "/lab";
 
@@ -38,11 +39,7 @@ export function TerminalShell({
 
       <header className="term-header">
         <div className="term-header-inner">
-          <Link href={isolatedDealer ? "/dealer" : "/"} className="term-brand">
-            <span className="term-brand-mark" aria-hidden="true" />
-            <span>AMMOSYNC</span>
-            <span className="term-brand-domain">ammosync.co.za</span>
-          </Link>
+          <BrandLogo href={isolatedDealer ? "/dealer" : "/"} />
 
           {isolatedDealer ? (
             <nav className="term-nav" aria-label="Dealer navigation">
